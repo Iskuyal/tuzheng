@@ -57,8 +57,8 @@
     },
     {
       "path": "docs/submission/README.md",
-      "bytes": 10385,
-      "sha256": "293f5eb4374c99949ff18ccc8bf7c39823b8e9e6c587f0f8beb4e84a39573901",
+      "bytes": 10396,
+      "sha256": "b4b0632e282e84995de773a4bf7a3fdb92f10e8dca104233e84dd35b000d2f03",
       "rehashedAt": "2026-11-28T04:30:00+08:00",
       "rehashedNote": "该文件在 16f2b9d 更正候选、门禁数字、技术报告哈希与仓库可见性口径后重算"
     }
