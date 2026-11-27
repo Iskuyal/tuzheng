@@ -80,7 +80,7 @@
 
 2026-11-28：专家子代理通道已恢复。fixer 已成功生成 36 张当前主题截图；designer 正在更新赛事报告；一次 explorer 因系统提前停止，无产出。03/04 的收口由 root 完成，05 的界面改动仍留给 designer。
 
-2026-11-28 04:30：交付前提已写入文档并推送。`git archive` 导出的包不含 `.git`，直接 `npm test` 会红 7 项（`fatal: not a git repository`，来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 读仓库状态），补 `git init && git add -A && git commit` 后 488 项全绿、未改代码；该前提已进根 `README.md`「评审获取方式」、`docs/DEVELOPMENT.md`「离线检查」与上传清单第 6 节。同轮把 `docs/submission/README.md` 的候选改为 `038d3b4`、门禁数字改为全量 e2e 174 通过 3 跳过 / 208 文档 1095 链接、技术报告行改成本轮实测 18 页 1680790 `b9eff99c…`、代码访问行注明实测为 PRIVATE；manifest 与上传清单同步重算（九项 node crypto 复算 `checked 9 bad 0`）。`npm run docs:check` 208 份 / 1095 链接 / 0 缺失，`npm run verify:materials` 157 项。已推送：`038d3b4`、`16f2b9d`、`76e2311`。
+2026-11-28 04:30：交付前提已写入文档并推送。`git archive` 导出的包不含 `.git`，直接 `npm test` 会红 7 项（`fatal: not a git repository`，来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 读仓库状态），补 `git init && git add -A && git commit` 后 488 项全绿、未改代码；该前提已进根 `README.md`「评审获取方式」、`docs/DEVELOPMENT.md`「离线检查」与上传清单第 6 节。同轮把 `docs/submission/README.md` 的候选改为 `038d3b4`、门禁数字改为全量 e2e 174 通过 3 跳过 / 208 文档 1095 链接、技术报告行改成本轮实测 18 页 1680790 `b9eff99c…`、代码访问行注明实测为 PRIVATE；manifest 与上传清单同步重算（九项 node crypto 复算 `checked 9 bad 0`）。`npm run docs:check` 208 份 / 1095 链接 / 0 缺失，`npm run verify:materials` 157 项。已推送：`038d3b4`、`16f2b9d`、`76e2311`、`2b3d7f7`。上传清单第 6 节与本段同时记下同一条前提；军训期间用的[应急包备忘](emergency-kit.md)已建（手机要存的四份材料、六份备份、无网络回放路径与三句禁忌表述）。
 
 状态定义：`needs-info` 需要外部信息；`ready-for-agent` 规格完整可执行；`in_progress` 正在做；`completed` 仅在所有验收项有实际证据后使用；`ready-for-human` 必须由负责人完成。
 
