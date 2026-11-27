@@ -90,9 +90,10 @@ onMounted(loadSamples);
           <p class="room-hero-description">把图表与配文放在一起，看看哪里值得再问一句。<br class="room-desktop-break" />从图内矛盾，到适用来源，每一步都说明为什么。</p>
           <div class="room-hero-actions">
             <RouterLink class="room-button" to="/source-audit?sample=cpi-2025-12" @click="event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) requestLandingSourceSample(); }">试用 CPI 来源核验样例 <span aria-hidden="true">→</span></RouterLink>
+            <RouterLink class="room-inline-link" data-testid="open-source-replay" to="/source-audit?replay=product-live-2026-10-13">看一份真实核验记录（历史回放） ↗</RouterLink>
             <RouterLink class="room-inline-link" to="/audit">只有截图？先做图内检查 ↗</RouterLink>
           </div>
-          <p class="room-support">载入团队自制 CPI 样例，点击运行后才调用模型。</p>
+          <p class="room-support">载入团队自制 CPI 样例，点击运行后才调用模型；历史回放直接看归档，不调用模型。</p>
           <label class="room-upload" for="landing-source-upload">
             <span class="room-upload-icon" aria-hidden="true">＋</span>
             <span><strong>图表＋配文：进入来源核验</strong><small>只查收录资料 · PNG / JPG / WebP，最大 5 MB</small></span><span class="room-upload-arrow" aria-hidden="true">→</span>

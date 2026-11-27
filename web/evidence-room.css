@@ -287,3 +287,22 @@
   .room-share-image-preview { max-height:44dvh; }
 }
 
+/* 历史回放：与“本次核验结果”明确分开，先说明来源、日期和归档边界。 */
+.room-source.has-result .room-source-layout > .source-replay,
+.room-source.has-result .room-source-layout > .source-replay-loading { grid-column:1 / -1; grid-row:1; }
+.source-replay { margin:0 0 26px; padding:20px 22px; border:1px solid var(--amber); border-left:4px solid var(--amber); border-radius:4px; background:var(--amber-pale); color:var(--ink); min-width:0; overflow-wrap:anywhere; }
+.source-replay .eyebrow { margin:0 0 6px; color:var(--amber); }
+.source-replay h2 { margin:0 0 10px; font-size:clamp(20px,3vw,26px); line-height:1.35; }
+.source-replay p { margin:8px 0; font-size:14px; line-height:1.8; }
+.source-replay-meta { display:flex; flex-wrap:wrap; gap:8px; margin:13px 0; }
+.source-replay-meta span { padding:5px 9px; border:1px solid var(--amber); border-radius:3px; background:var(--paper); font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.source-replay-source { flex:1 1 100%; }
+.source-replay-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:14px; }
+.source-replay-actions span { color:var(--muted); font-size:12px; line-height:1.6; }
+.source-replay-loading { margin:0 0 18px; padding:12px 15px; border-left:3px solid var(--amber); background:var(--amber-pale); font-size:14px; }
+@media (max-width:760px) {
+  .source-replay { padding:16px 15px; }
+  .source-replay-actions { flex-direction:column; align-items:stretch; }
+  .source-replay-actions .room-button { width:100%; }
+}
+

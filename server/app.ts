@@ -46,6 +46,7 @@ import {
 } from "./source-investigation.js";
 import { SOURCE_INVESTIGATION_PROMPT } from "./source-prompt.js";
 import { SourceSessionStore, inputFingerprint } from "./source-sessions.js";
+import { sourceReplayPayload } from "./source-replay.js";
 import type { SourceInvestigationResult } from "../shared/source-audit.js";
 
 export interface UploadedChartImage {
@@ -398,6 +399,19 @@ export function createApp(options: AppOptions = {}): Express {
 
   app.get("/api/source-audit/sample", (_request, response) => {
     response.json({ sample: sourceAuditSamplePayload() });
+  });
+
+  // 历史回放只返回内置归档，不读取模型配置，也不会触发模型请求。
+  app.get("/api/source-audit/replay", (request, response) => {
+    const id = typeof request.query.id === "string" ? request.query.id : undefined;
+    const replay = sourceReplayPayload(id);
+    if (!replay) {
+      response.status(404).json({
+        error: { code: "REPLAY_NOT_FOUND", message: "这份历史核验记录不存在。" },
+      });
+      return;
+    }
+    response.json({ replay });
   });
 
   app.post("/api/source-audit/investigate", upload.single("image"), async (request, response) => {

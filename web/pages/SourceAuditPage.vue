@@ -18,6 +18,7 @@ import {
   type SourceInvestigationResult,
   type ToolTraceEvent,
 } from "../../shared/source-audit.js";
+import type { SourceReplayMeta, SourceReplayRecord } from "../../shared/source-replay.js";
 
 interface SourceAuditSample {
   id: string;
@@ -96,6 +97,11 @@ const errorCode = ref("");
 const adoptedNotice = ref("");
 const result = ref<SourceInvestigationResult | null>(null);
 const history = ref<HistoryEntry[]>([]);
+/** 历史回放的来源说明；非空时页面处于回放态，结果不是本次模型调用。 */
+const replayMeta = ref<SourceReplayMeta | null>(null);
+const replayLoading = ref(false);
+/** 回放写入配文时短暂为真，避免 watch(caption) 把刚载入的回放结果判成输入改动。 */
+const applyingReplay = ref(false);
 const clarificationAnswer = ref("");
 const libraryOpen = ref(false);
 watch(() => route.hash, (hash) => {
@@ -137,6 +143,15 @@ function changeBefore(
 
 /** 把当前结论顶进历史并标记原因；历史只作展示，不参与当前判断。 */
 function retireCurrentResult(reason: string, adopted = false): void {
+  // 历史回放不是本页产生的结论：输入一改就退出回放，不能混进“历史结论”。
+  if (replayMeta.value) {
+    replayMeta.value = null;
+    result.value = null;
+    history.value = [];
+    clarificationAnswer.value = "";
+    clarificationDeferred.value = false;
+    return;
+  }
   if (!result.value) return;
   history.value.unshift({ result: result.value, reason, adopted });
   result.value = null;
@@ -183,6 +198,7 @@ onBeforeUnmount(() => {
 // 配文一改动（含月份、范围、比较方式这些写在配文里的口径），旧结论立即失效。
 // 无条件作废：即便当前没有展示中的结论，在途请求也必须被挡掉。
 watch(caption, () => {
+  if (applyingReplay.value) return;
   invalidateCurrentResult("配文已改动，结论已失效");
 });
 
@@ -196,6 +212,8 @@ onMounted(async () => {
   } catch {
     // 资料库清单只用于展示，取不到时不影响核验路径。
   }
+  const replayId = typeof route.query.replay === "string" ? route.query.replay : "";
+  if (replayId) await loadReplay(replayId);
   try {
     const response = await fetch("/api/source-audit/sample", { signal: sampleController.signal });
     if (!response.ok) throw new Error("sample-unavailable");
@@ -336,6 +354,76 @@ async function loadSampleImage(): Promise<void> {
   }
 }
 
+/**
+ * 载入一份内置历史回放：结果、配文和图片都来自归档，pendingFile 保持空，
+ * 因此页面没有任何“当前上传”可提交，也不会自动发起模型请求。
+ */
+async function loadReplay(id: string): Promise<void> {
+  replayLoading.value = true;
+  errorMessage.value = "";
+  errorCode.value = "";
+  adoptedNotice.value = "";
+  const timeoutSignal = AbortSignal.timeout(8000);
+  try {
+    const response = await fetch(`/api/source-audit/replay?id=${encodeURIComponent(id)}`, {
+      signal: AbortSignal.any([sampleController.signal, timeoutSignal]),
+    });
+    const body = await response.json().catch(() => null) as
+      | { replay?: SourceReplayRecord; error?: { message?: string } }
+      | null;
+    if (!response.ok || !body?.replay) {
+      errorMessage.value = body?.error?.message ?? "历史回放暂时无法载入，请稍后重试。";
+      return;
+    }
+    const replay = body.replay;
+    applyingReplay.value = true;
+    requestSeq += 1;
+    controller?.abort();
+    controller = null;
+    if (busy.value) {
+      busy.value = false;
+      stopTimer();
+    }
+    if (previewUrl.value.startsWith("blob:")) URL.revokeObjectURL(previewUrl.value);
+    replayMeta.value = replay.meta;
+    result.value = replay.result;
+    history.value = [];
+    caption.value = replay.caption;
+    previewUrl.value = replay.meta.imageUrl;
+    selectedFileName.value = "cpi-2025-12.png（历史归档）";
+    pendingFile.value = null;
+    inputNotice.value = "";
+    clarificationAnswer.value = "";
+    clarificationDeferred.value = false;
+    await nextTick();
+    document.getElementById("source-result-title")?.focus();
+  } catch {
+    if (timeoutSignal.aborted && !sampleController.signal.aborted) {
+      errorMessage.value = "历史回放载入超时，请检查服务端后重试。";
+    } else if (!sampleController.signal.aborted) {
+      errorMessage.value = "历史回放暂时无法载入，请稍后重试。";
+    }
+  } finally {
+    applyingReplay.value = false;
+    replayLoading.value = false;
+  }
+}
+
+/** 退出回放：清掉归档结果与图片，回到需要重新上传/载入样例的初始状态。 */
+function exitReplay(): void {
+  replayMeta.value = null;
+  result.value = null;
+  history.value = [];
+  caption.value = "";
+  previewUrl.value = "";
+  selectedFileName.value = "";
+  pendingFile.value = null;
+  inputNotice.value = "已退出历史回放；请上传图表或载入团队样例，再运行来源核验。";
+  errorMessage.value = "";
+  errorCode.value = "";
+  document.getElementById("source-audit-upload")?.focus();
+}
+
 function cancelRun(): void {
   requestSeq += 1;
   controller?.abort();
@@ -417,6 +505,11 @@ function buildAuditForm(): FormData {
 }
 
 async function runInvestigation(): Promise<void> {
+  if (replayMeta.value) {
+    exitReplay();
+    errorMessage.value = "当前是历史回放，不是本次模型调用；请先上传图片或载入团队样例，再运行核验。";
+    return;
+  }
   errorMessage.value = "";
   errorCode.value = "";
   adoptedNotice.value = "";
@@ -601,8 +694,30 @@ function adoptSuggestion(): void {
         </div>
       </section>
 
+      <p v-if="replayLoading" class="source-replay-loading" role="status" data-testid="source-replay-loading">正在载入历史回放…</p>
+
+      <section v-if="replayMeta" class="source-replay" data-testid="source-replay-banner" aria-label="历史回放说明">
+        <p class="eyebrow">历史回放，非本次模型调用</p>
+        <h2>{{ replayMeta.recordedAt }} 的一次真实核验记录</h2>
+        <p>{{ replayMeta.boundary }}</p>
+        <div class="source-replay-meta">
+          <span>记录日期：{{ replayMeta.recordedAt }}</span>
+          <span>归档构建：{{ replayMeta.baseCommit.slice(0, 7) }}</span>
+          <span>模型：{{ replayMeta.model }}</span>
+          <span>归档请求：{{ replayMeta.requestCount }} 次</span>
+          <span class="source-replay-source">来源：{{ replayMeta.source }}</span>
+          <span :title="replayMeta.resultSha256">结果指纹：{{ replayMeta.resultSha256.slice(0, 12) }}…</span>
+          <span :title="replayMeta.imageSha256">图片指纹：{{ replayMeta.imageSha256.slice(0, 12) }}…</span>
+        </div>
+        <p>图片与配文来自归档；本页未调用模型，也没有产生新的核验结论。修改配文或图片会退出回放。</p>
+        <div class="source-replay-actions">
+          <button type="button" class="room-button secondary" data-testid="exit-source-replay" @click="exitReplay">退出回放，自己核验</button>
+          <span>退出后需要重新上传图片或载入团队样例。</span>
+        </div>
+      </section>
+
       <section v-if="result" class="source-result" aria-label="核验结果">
-        <h2 id="source-result-title" tabindex="-1">本次核验结果</h2>
+        <h2 id="source-result-title" tabindex="-1">{{ replayMeta ? "历史回放结果" : "本次核验结果" }}</h2>
         <p class="room-result-boundary">仅核对当前主张与适用的收录来源；未确认整张图、原始数据或制作过程的真实性。</p>
         <nav class="room-result-directory" aria-label="本页结果目录"><span>接下来</span><a href="#source-claims">查看依据 ↓</a><a href="#source-citations">引用来源 ↓</a><a v-if="result.captionSuggestion" href="#source-suggestions">查看修改建议 ↓</a><a v-if="result.clarification && !clarificationDeferred" href="#source-clarification">补充回答 ↓</a><a href="#source-process" @click.prevent="navigateSection('source-process')">核验过程 ↓</a></nav>
         <div class="room-share-entry">
