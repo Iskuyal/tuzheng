@@ -14,6 +14,37 @@ Blocked by: 02
 - 界面是否完整呈现工具选择理由、输入输出摘要、停止原因和失败恢复，尚未按本轮基线验收。
 - MCP 仍是可选技术项，不是主路径前置。
 
+## 2026-11-28 本轮决定：只改前端，不动冻结运行代码
+
+侦察结论（代码行号见本轮 explorer 汇报）：事件类型 `ToolTraceEvent`（`shared/source-audit.ts:1351`）只有 `status: ok|rejected|failed`，没有类别与未执行原因；界面把 `rejected` 一律显示成“未执行”，把“预算/轮次未执行”和“参数非法/汇总被推迟”混为一类；失败时错误体（`server/app.ts:161-179`）只回 `code/message`，不带轨迹。
+
+服务端加字段的方案**已实施后回退**：`samples/holdout-v1|v2/manifest.json` 的 `runtime` 以 utf8-lf 哈希锁定 `server/source-investigation.ts` 与 `shared/source-audit.ts`；改动后 `npm test` 出现 24 项失败（`tests/holdout-evaluation.test.ts`、`tests/candidate-preflight.test.ts` 报「冻结运行代码改变」）。在提交前一周重冻或改写冻结包会让已有评测证据失去对应关系，代价高于收益。
+
+因此本轮口径：
+
+1. **前端解决类别与可读性**：用现有 `event.tool` 映射出“检索 / 计算 / 请求确认 / 汇总”，三档状态显式区分，未执行原因直接呈现 `resultSummary` 里已有的具体说明（预算上限、轮次上限、参数非法、已追问过、汇总被推迟）。
+2. **失败态**：按 `errorCode` 给不同中文说明与恢复提示；没有轨迹数据时不渲染空轨迹、不伪造事件。停止原因仅在服务端返回 `stopReason` 时显示。
+3. **已知边界（如实记录）**：失败响应仍不携带已发生的工具轨迹，服务端事件仍无 `intent`/`rejection` 字段。这不是“已实现”，属遗留项；若 12 月后允许重冻评测包，可作为后续版本改动。
+4. 冻结包保持原样，不重算 `runtime` 哈希；旧评测结果继续对应旧运行代码。
+
+## 2026-11-28 前端改造已落地（designer 实现，root 复验）
+
+改动只在三个文件：`web/pages/SourceAuditPage.vue`（+208）、`web/style.css`（+66/−15，891–960 段）、`e2e/source-audit.spec.ts`（+181，新增 3 个用例）；`server/`、`shared/`、`tests/` 的 diff 为空。
+
+- 类别：`TOOL_CATEGORY_BY_TOOL` 把四个工具映射为检索／计算／请求确认／汇总，未知工具回退「未识别」；徽标按类别分色（检索 #e4ebfb、计算 #dcece5、请求确认 #f7e8c8、汇总 #eae3f6）。
+- 三档状态：已执行 #1b5e4f、未执行 #7a5210、失败 #8f2f22（白字）；未执行／失败的原因块承载 `resultSummary` 全文（`pre-wrap`，无省略号），并给 `title` 悬浮全文。
+- 折叠摘要行：`已执行 N · 未执行 N · 失败 N` + 类别概览 + 有问题时的提醒；无事件时不渲染空 `tool-trace`，只给一句说明。
+- 失败态按 `errorCode` 分块（504 超时／502 上游／409 输入已变／410 过期／503 未配置等），各有标题、原因、下一步，按语气分色。
+- 回放 `?replay=product-live-2026-10-13` 走同一模板：折叠摘要实测「已执行 5 未执行 0 失败 0」，类别概览「检索 2 次 · 计算 2 次 · 汇总 1 次」，5 条徽标依次 检索／检索／计算／计算／汇总，无横向溢出。
+
+root 独立复验（2026-11-28）：`npm run typecheck` exit 0；`npm test` 32 文件 488 项通过；`npm run build` exit 0；`npm run test:e2e -- e2e/source-audit.spec.ts` 45 passed / 0 failed（15 用例 × 3 视口）；`e2e/source-replay.spec.ts` 10 passed / 2 skipped（既有两个 skip 保留）；回放页 `documentElement.scrollWidth - clientWidth = 0`；折叠摘要与 5 条事件类别／状态经 DOM 直读确认。
+
+## 后续依赖（前端一改就必须重跑，否则材料与代码不一致）
+
+- `docs/evidence/national-finals-2026/03-materials/screenshots-current/manifest.json` 的 `version` 由 76 个 `web/` 源文件 + 脚本自身 SHA-256 汇总得出；本轮任务 05 一旦改动 `web/pages/SourceAuditPage.vue` 或 `web/style.css`，该哈希与 36 张截图即失效。
+- 因此任务 05 合入后必须重跑：`node scripts/verify-ui-theme.mjs --output=docs/evidence/national-finals-2026/03-materials/screenshots-current --states`，再重建两份 PDF（`docs/submission/competition-report.html` → 18 页、`web-match-technical-report.pdf` → 25 页），最后 `npm run verify:materials`。
+- 顺序不可颠倒：先冻结前端，再重截图，再重建 PDF，最后核对哈希；否则会出现"PDF 里的截图对不上提交代码"。
+
 ## 范围
 
 1. 在现有结果或过程区域展示工具调用序列、调用目的、关键输入、输出摘要、被拒绝原因、预算和停止条件。
@@ -23,7 +54,7 @@ Blocked by: 02
 
 ## 验收
 
-- [ ] 结果页或过程区能区分“检索”“计算”“请求确认”和“未执行”，并显示停止原因。
+- [x] 结果页或过程区能区分“检索”“计算”“请求确认”和“未执行”，并显示停止原因。（停止原因仅在服务端返回 `stopReason` 时显示；当前实时响应不带该字段，回放归档带）
 - [ ] 工具失败、超时、无适用来源和输入变化都有明确状态与恢复边界。
 - [ ] 至少一组离线替身覆盖完整工具轨迹；若发生真实模型调用，单独记录次数、日期和费用授权。
 - [ ] 读者材料包含目标、任务、记录字段、退出条件和隐私说明；没有真实会话时状态保持待办。

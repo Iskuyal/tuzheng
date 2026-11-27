@@ -28,8 +28,11 @@ figure{margin:3mm 0}figure.narrow img{width:50mm}
 figure img{max-height:88mm;width:auto;max-width:100%;margin:0 auto}
 figure.narrow img{width:auto;max-height:108mm}
 /* 两节版面本身接近满页：资料库一节只差 23px，双图一节差 148px，单独再压一档。 */
-figure img[src$="source-library.png"]{max-height:74mm}
+/* 2026-11-28：检索一节加入段落级混合检索说明后正文多一行，74mm 会溢出到第 19 页；压到 70mm 保持一节一页。 */
+figure img[src$="source-library.png"]{max-height:70mm}
 figure img[src$="source-claims.png"],figure img[src$="cpi-2025-12.png"]{max-height:66mm}
+/* 2026-11-28：工具轨迹图从 925×506 重拍为 1850×1614（更高），图注补充类别与三档状态后本节超出约 6px；压到 78mm 保持一节一页。 */
+figure img[src$="source-trace.png"]{max-height:78mm}
 </style>
 </head>
 <body>
@@ -52,13 +55,13 @@ figure img[src$="source-claims.png"],figure img[src$="cpi-2025-12.png"]{max-heig
 <div><div class="stat">12</div><p class="small">独立冻结预留题<br>离线机制已验证，正式盲审待完成</p></div>
 <div><div class="stat">6:38</div><p class="small">已提供有声演示视频<br>1080p，用户已确认可提交</p></div>
 </div>
-<div class="meta">岭南凤翔团队 · C组 · 梁钦健 / 梁智量<br>岭南职业技术学院（清远校区）<br>Vue 3 · TypeScript · Node.js / Express · Windows 本机 Web 应用<br>材料整理：2026-11-11 · 本轮修订基线：__COMMIT__（最终版本与文件指纹见交付包）</div>
+<div class="meta">岭南凤翔团队 · C组 · 梁钦健 / 梁智量<br>岭南职业技术学院（清远校区）<br>Vue 3 · TypeScript · Node.js / Express · Windows 本机 Web 应用<br>材料整理：2026-11-28 · 本轮修订基线：__COMMIT__（最终版本与文件指纹见交付包）</div>
 <p class="small" style="margin-top:5mm">文档整理新增模型请求为 0；新版实录另有独立官方请求。历史整组评测、离线验证与演示分别统计。图内一致只说明截图自洽，来源一致只说明与所引发布一致。</p>
 </section>
 
 <section class="sheet compact current-delivery">
-<div class="kicker">更新 / 2026-10-28</div><h2>当前交付与验证边界</h2><div class="rule"></div>
-<p>当前界面为暖纸色与靛蓝，覆盖首页、来源核验、图内工作台和模型设置。2026-11新增文字/图片结果分享，详见第17页；主视频保留此前确认版本，尚未展示分享功能。下文保留原技术方案和注明日期的历史评测；旧界面图用于说明流程，当前外观以下图及新版实录为准。</p>
+<div class="kicker">更新 / 2026-11-28</div><h2>当前交付与验证边界</h2><div class="rule"></div>
+<p>当前界面为暖纸色与靛蓝，覆盖首页、来源核验、图内工作台和模型设置。2026-11 新增结果分享（第17页）；2026-11-28 新增段落级混合检索（第8页），当前候选 488 项单测、source-audit e2e 45/45（15 用例 × 3 视口）。主视频保留此前确认版本，尚未展示分享功能；下文保留原技术方案和注明日期的历史评测，旧界面图用于说明流程。</p>
 <figure><img src="../evidence/evidence-room-indigo-2026-10-18/current/home-1440.png" alt="当前图证首页"><figcaption>当前首页静态截图。示例卡明确是预览，不是一次模型运行结果。</figcaption></figure>
 <table><thead><tr><th>交付</th><th>实际结果</th><th>边界</th></tr></thead><tbody>
 <tr><td>新版实机视频</td><td>用户提供 398.233 秒、1080p / 30 fps 有声 MP4；完整解码通过，视频流与原母版一致</td><td>用户确认已完整看听、讲解与混音可作为提交版；确认绑定文件哈希</td></tr>
@@ -181,14 +184,14 @@ figure img[src$="source-claims.png"],figure img[src$="cpi-2025-12.png"]{max-heig
 </tbody></table>
 <div class="grid three"><div class="box"><strong>3 次 / 轮</strong><p class="small">检索、比较、追问<br>总计最多 6 次</p></div><div class="box"><strong>4 个工具轮</strong><p class="small">强制汇总与结构修复<br>可能增加模型轮次</p></div><div class="box"><strong>150 秒检查阈值</strong><p class="small">循环边界检查<br>单个模型请求超时 60 秒</p></div></div>
 <p class="small">上述工具预算不包含汇总调用，也不等于最多六次模型 HTTP 请求。150 秒是循环停止检查阈值，不能当作所有在途请求的严格总耗时上限。</p>
-<figure><img src="assets/source-trace.png" alt="工具轨迹"><figcaption>图 2 · 每次调用展示工具、简短行动理由、输入摘要、状态与耗时。替身响应界面截图；真实调用轨迹见逐次 JSON。[E3]</figcaption></figure>
+<figure><img src="assets/source-trace.png" alt="工具轨迹"><figcaption>图 2 · 每次调用标注类别（检索／计算／请求确认／汇总）与状态（已执行／未执行／失败），并给出行理由、输入输出摘要与耗时。替身响应界面截图；真实调用轨迹见逐次 JSON。[E3]</figcaption></figure>
 <p>未知工具、超预算调用与“工具结果还未返回就汇总”会被拒绝并记录。补证恢复继承既有调用数与工具轮预算，不通过恢复重新获得额度。</p>
 <p class="source">server/source-investigation.ts、server/source-tools.ts、shared/source-audit.ts；tests/source-investigation.test.ts 覆盖预算、无检索、恢复与非法汇总。[E1]</p>
 </section>
 
 <section class="sheet compact">
 <div class="kicker">04 / AI 技术方案 · 检索与引用</div><h2>命中资料，还要匹配口径</h2><div class="rule"></div>
-<p>检索增强工作流只使用固定领域资料：先按指标与别名筛选，再按月份、范围和词项匹配排序，同时说明命中材料是否适用。五条材料适合用确定性规则检索，无需引入向量数据库。</p>
+<p>检索增强工作流只使用固定领域资料：先按指标与别名筛选，再按月份、范围和词项匹配排序，同时说明命中材料是否适用。五条材料规模不大，但同一发布含多个月份数值，仅按文档排序会“资料正确、段落错误”；2026-11 增加段落级混合检索，在候选资料内用 BM25 与 TF-IDF 余弦选出最佳段落。</p>
 <table><thead><tr><th>资料</th><th>用途</th><th>不能支持什么</th></tr></thead><tbody>
 <tr><td>2025-12 CPI 发布</td><td>全国同比 0.8%、环比 0.2%</td><td>其他月份、城市范围的主张</td></tr>
 <tr><td>同比 / 环比解释页</td><td>解释比较方式</td><td>任何具体月份的数值结论</td></tr>
@@ -200,7 +203,7 @@ figure img[src$="source-claims.png"],figure img[src$="cpi-2025-12.png"]{max-heig
 <figure><img src="assets/source-library.png" alt="固定官方资料库"><figcaption>图 3 · 固定官方资料库显示发布者、链接、发布日期与口径。界面展示截图，不是运行时抓取页面。</figcaption></figure>
 <h3>可复查的来源记录</h3>
 <p>每条记录保存短摘录、数值与适用月份；FNV-1a 内容指纹发现集合内容变动，但不是防篡改签名。模型只能引用本次命中的 ID，术语、背景与数值依据分开显示。</p>
-<p class="small">能力范围限于固定资料，未实现开放搜索、向量索引或 MCP 服务。</p>
+<p class="small">能力范围限于固定资料；未实现开放搜索、外部向量数据库或 MCP 服务，TF-IDF 仅用于本地段落排序。</p>
 <p class="source">shared/source-library.ts、shared/source-audit.ts；资料原始页面 [S1]-[S5]，评测原始记录 [E3]。</p>
 </section>
 
@@ -388,7 +391,7 @@ npm run dev
 <tr><td>图片排版与降级</td><td>修复超长网址越界，限制异常缩进；超过12000高时明示截断并指向完整文字；图片复制失败提示下载</td></tr>
 <tr><td>可复现的浏览器验证</td><td>320/390/1280三视口15项通过，涵盖实际PNG下载保存、格式切换、键盘操作、复制降级和历史失效</td></tr>
 </tbody></table>
-<p>本轮单元/API测试479项及构建通过。系统级剪贴板权限、真机社交软件粘贴/压缩、读屏和真实读者收益未验证；浏览器剪贴板检查使用替身，不把它写成真实权限验收。</p>
+<p>2026-11-11 本轮单元/API 测试 479 项及构建通过；2026-11-28 当前候选为 488 项，source-audit 浏览器 e2e 45/45（含 3 个轨迹面板新用例）。系统级剪贴板权限、真机社交软件粘贴/压缩、读屏和真实读者收益未验证；浏览器剪贴板检查使用替身，不把它写成真实权限验收。</p>
 <p class="source">实现：web/source-share.ts、source-share-image.ts、share-image-render.ts、components/SourceShareDialog.vue；验证：tests/source-share*.test.ts、e2e/source-share.spec.ts。截图与原始要求见配套源码 docs/evidence/formal-prep-2026-11-11/；复核报告见 docs/reviews/2026-11-11-formal-submission-prep.md。</p>
 </section>
 
@@ -405,6 +408,7 @@ npm run dev
 <tr><td>E7</td><td><a href="../reviews/2026-10-01-competition-assessment.md">2026-10-01 项目评估</a></td><td>归档本地 361/361、90/90；按当时基线解释</td></tr>
 <tr><td>E8</td><td><a href="../evidence/final-video-2026-10-28/README.md">有声视频检查</a> / <a href="demo-2026-10-18/README.md">原片与讲稿</a> / <a href="../evidence/formal-demo-2026-10-18/accounting-verification.json">请求核对</a></td><td>398.233 秒有声视频，用户已确认可提交；画面沿用原实录的 7 次真实模型 HTTP</td></tr>
 <tr><td>E9</td><td><a href="../reviews/2026-10-18-main-delivery.md">2026-10-18 UI 主线交付</a></td><td>离线 445 项单元/API、140 项浏览器通过/1 项跳过；不证明真实用户收益</td></tr>
+<tr><td>E10</td><td><a href="../evidence/national-finals-2026/04-rag/README.md">段落级混合检索对照</a> / <a href="../evidence/national-finals-2026/04-rag/retrieval-comparison.json">原始 JSON</a> / <a href="../evidence/national-finals-2026/04-rag/retrieval-cases.json">固定案例</a></td><td>11 案例三臂；hybrid 9/9、legacy 6/9、no-retrieval 0/9；0 次模型调用</td></tr>
 <tr><td>R1</td><td><a href="https://www.boxuegu.com/matchTrack/detail/?id=10037">官网赛道详情</a> / <a href="../competition/official-rules-verification-2026-10-23.md">2026-10-23 核对记录</a></td><td>评分权重、PDF ≤30 页、视频 5-8 分钟 / 1080p 及普通话讲解、评审访问与密钥配置要求</td></tr>
 </tbody></table>
 <h3>固定官方资料的原始链接</h3>

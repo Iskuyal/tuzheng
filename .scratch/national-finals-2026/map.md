@@ -63,20 +63,22 @@
 | --- | --- | --- | --- |
 | [01](issues/01-baseline-and-deadline.md) | 核对要求、建立国赛任务板与质量基线 | completed | 无 |
 | [02](issues/02-stable-replay-path.md) | 稳定主路径与无密钥回放 | completed（2026-11-28，[证据](../../docs/evidence/national-finals-2026/02-replay/README.md)） | 01 |
-| [03](issues/03-materials-freeze.md) | 重建并冻结提交材料 | in_progress（2026-11-28 完成核对与冻结清单，[证据](../../docs/evidence/national-finals-2026/03-materials/README.md)） | 02 |
+| [03](issues/03-materials-freeze.md) | 重建并冻结提交材料 | in_progress（2026-11-28 完成核对、冻结清单、36 张当前主题截图与两份 PDF 重建；有声视频重录、逐张目视确认、网盘/UID/回执仍为人工项，[证据](../../docs/evidence/national-finals-2026/03-materials/README.md)） | 02 |
 | [04](issues/04-rag-upgrade.md) | RAG 改进与可复核对照实验 | completed（2026-11-28，[证据](../../docs/evidence/national-finals-2026/04-rag/README.md)） | 02 |
-| [05](issues/05-agent-trace-and-reader-ready.md) | Agent 工具轨迹与真实读者材料准备 | ready-for-agent | 02 |
+| [05](issues/05-agent-trace-and-reader-ready.md) | Agent 工具轨迹与真实读者材料准备 | in_progress（2026-11-28 前端轨迹改造已落地并复验通过：类别徽标／三档状态／分码失败说明／回放兼容；剩余材料侧同步见任务文件） | 02 |
 | [06](issues/06-cleanroom-and-submit.md) | 干净环境复验、最终提交与回执 | ready-for-agent | 03、04、05 |
 
 2026-11-28：02 已完成本地实现与实测，回放入口保留；03/04/05 可开始。
 
-2026-11-28：03 的「核对 + 冻结清单」已完成（verify:materials 157 项、docs:check 195 文档/988 链接、9 个交付文件 SHA-256 入证据目录）。重建 PDF、重录有声视频、重新截图仍未执行，属人工待办。
+2026-11-28：03 的「核对 + 冻结清单 + 当前主题截图」已完成（verify:materials 157 项、docs:check 197 文档/998 链接、9 个交付文件 SHA-256 入证据目录；fixer 生成 36 张截图，manifest version f1cae86…，failedScreens 0）。重建 PDF、重录有声视频、逐张目视确认仍未执行，属人工待办；赛事报告正在由 designer 更新 04 检索章节。
 
 2026-11-28：04 完成离线三臂对照。hybrid 9/9 Top-1、9/9 引用正确、9/9 段落级、4/4 口径冲突可见、0 次错误确定性；legacy 6/9、0/4 冲突可见、2 次错误确定性；no-retrieval 全 0。全量 488 项单测、构建、source-audit e2e 36 项、197 文档/994 链接通过；0 次模型调用。默认仍为 legacy，设置 `SOURCE_RETRIEVAL=hybrid` 才启用新路径。
 
-2026-11-28 总门禁（`08a1889` + 未提交改动）：`npm test` 32 文件 / **488 项通过**；`npm run build` 通过；`npm run typecheck` 通过；`npm run test:e2e -- e2e/source-audit.spec.ts` **36 项通过**；`npm run docs:check` 197 文档 / 994 链接 / 0 缺失；`npm run verify:materials` 157 项通过，0 次模型请求。
+2026-11-28 总门禁（`4481142` + 03 未提交文档/截图）：`npm test` 32 文件 / **488 项通过**；`npm run build` 通过；`npm run typecheck` 通过；`npm run test:e2e -- e2e/source-audit.spec.ts` **36 项通过**；`npm run docs:check` 197 文档 / 998 链接 / 0 缺失；`npm run verify:materials` 157 项通过，0 次模型请求。
 
-2026-11-28：专家子代理通道受阻。fixer×2、designer×1 三次派发均返回 `MODEL_SELECTION_INVALID`：「fixer/designer 专家尚未配置模型：请在 dsh-expert-group 设置页为该角色选择模型」。在配置前，03/04 的非前端工作由 root 直接完成，05 的界面改动只留给 designer。
+2026-11-28 03:40 复跑门禁（含轨迹面板前端改动与材料重建）：`npm run typecheck` exit 0；`npm test` 32 文件 / **488 项通过**；`npm run build` exit 0；`npm run test:e2e -- e2e/source-audit.spec.ts` **45 项通过**（15 用例 × 3 视口，新增 3 个轨迹用例）；`npm run test:e2e -- e2e/source-replay.spec.ts` 10 通过 / 2 既有跳过；`npm run docs:check` 197 文档 / 1004 链接 / 0 缺失；`npm run verify:materials` 157 项通过，0 次模型请求。PDF：赛事报告 18 页 / 1680780 字节 / `2b8089529e45f18d…`，技术报告 25 页 / 1651675 字节 / `76a59a55ffd17b63…`。
+
+2026-11-28：专家子代理通道已恢复。fixer 已成功生成 36 张当前主题截图；designer 正在更新赛事报告；一次 explorer 因系统提前停止，无产出。03/04 的收口由 root 完成，05 的界面改动仍留给 designer。
 
 状态定义：`needs-info` 需要外部信息；`ready-for-agent` 规格完整可执行；`in_progress` 正在做；`completed` 仅在所有验收项有实际证据后使用；`ready-for-human` 必须由负责人完成。
 

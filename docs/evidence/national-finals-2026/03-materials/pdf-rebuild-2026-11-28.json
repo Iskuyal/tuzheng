@@ -1,0 +1,251 @@
+{
+  "generatedAt": "2026-11-28T02:42:11+08:00",
+  "generatedBy": "fixer 子代理（agent-2）",
+  "candidateCommit": "44811427b0f51b7812fe7530efcbe80958f92d22",
+  "branch": "main",
+  "scope": "按当前候选代码重建提交 PDF 并核对页数；未提交、未上传、未跑真实模型请求",
+  "artifacts": [
+    {
+      "path": "docs/submission/web-match-competition-report.pdf",
+      "source": "docs/submission/competition-report.html",
+      "bytes": 1541864,
+      "sha256": "5ecb3e820d841a232e59164352a02d2853433152bcde2ef564155929dd88eef8",
+      "pages": 18,
+      "pageLimit": 30,
+      "builtAt": "2026-11-28T02:41:44+08:00",
+      "output": "页数：18 / 上限 30；已写入"
+    },
+    {
+      "path": "docs/submission/web-match-technical-report.pdf",
+      "source": "docs/submission/technical-report.html",
+      "bytes": 1512177,
+      "sha256": "3c3cfa2ae14c620483579d51b7ea1e21e4e0e9063a8278fba017b394ff0bf208",
+      "pages": 25,
+      "pageLimit": 30,
+      "builtAt": "2026-11-28T02:40:47+08:00",
+      "output": "页数：25 / 上限 30；已写入"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "docs/submission/competition-report.html",
+      "bytes": 52218,
+      "sha256": "66ad249f02d99499d483b9b066fad56d095d47f4236d3f1cd1b2876c6b665f55"
+    },
+    {
+      "path": "docs/submission/technical-report.html",
+      "bytes": 80309,
+      "sha256": "dc9ab58f9a7c63dad5e86612b22d09a011f3a973ade73a6fb05b34ffeadf83fc"
+    }
+  ],
+  "commands": [
+    {
+      "command": "node docs/submission/build-report.mjs --competition",
+      "attempt": 1,
+      "exitCode": 1,
+      "stdout": "页数：19 / 上限 30",
+      "stderrTail": "Error: 18 节排成 19 页，请修复分页，保留已有文件。",
+      "conclusion": "检索一节正文加长后多排 1 页；脚本按设计拒绝覆盖交付文件，旧 PDF 未被改写"
+    },
+    {
+      "command": "node docs/submission/build-report.mjs --competition",
+      "attempt": 2,
+      "exitCode": 0,
+      "stdout": "页数：18 / 上限 30\n已写入 docs/submission/web-match-competition-report.pdf"
+    },
+    {
+      "command": "node docs/submission/build-report.mjs",
+      "exitCode": 0,
+      "stdout": "页数：25 / 上限 30\n已写入 docs/submission/web-match-technical-report.pdf"
+    },
+    {
+      "command": "npm run verify:materials",
+      "exitCode": 0,
+      "stdout": "已核对 157 项当前交付材料；正式视频 398.233 秒、至少 1080p、1 条音轨，字节与归档指纹一致。视频已获用户最终确认；负责人抽查与赛事提交仍待完成。0 次模型请求。"
+    },
+    {
+      "command": "npm run docs:check",
+      "exitCode": 0,
+      "stdout": "197 份文档，1003 条本地链接，0 缺失（不检查网络与锚点）。"
+    },
+    {
+      "command": "node docs/submission/build-report.mjs --competition --check",
+      "exitCode": 0,
+      "stdout": "现有 PDF：docs/submission/web-match-competition-report.pdf；页数：18 / 上限 30"
+    }
+  ],
+  "pageAudit": {
+    "method": "python -X utf8 + pypdf 4 步：统计页数、逐页抽取首行 kicker、比对目录页码、核对正文页码引用",
+    "toc": "项目概述与需求 3-4；系统架构 5；AI 选型 6；工具调查与检索 7-8；核心案例 9-11；前端 12；评测 13-14；测试运行 15；创新 16；结果分享 17；证据与复现索引 18",
+    "pageKickers": [
+      "1 cover",
+      "2 当前交付与验证边界",
+      "3 01 项目概述",
+      "4 02 需求分析",
+      "5 03 系统架构",
+      "6 04 选型与读取",
+      "7 04 受限工具循环",
+      "8 04 检索与引用",
+      "9 05 CPI 案例",
+      "10 05 必要补证",
+      "11 05 官方修订",
+      "12 06 前端工程",
+      "13 07 评测设计",
+      "14 07 实际评测结果",
+      "15 08 测试运行与部署",
+      "16 09 创新局限展望",
+      "17 10 预参赛反馈落实",
+      "18 附录 证据与复现索引"
+    ],
+    "inTextRefs": "第17页结果为结果分享节、第8页含「段落级混合检索」，与实测页码一致"
+  },
+  "fixes": [
+    {
+      "file": "docs/submission/competition-report.html",
+      "change": "figure img[src$=\"source-library.png\"]{max-height:74mm} 改为 70mm（附 2026-11-28 注释）",
+      "reason": "检索一节新增段落级混合检索说明后正文多一行，74mm 时 18 节排成 19 页；70mm 保持一节一页",
+      "evidence": "70/68/66/64mm 四个候选均为 18 页且 source 行留在第 8 页；取改动最小的 70mm"
+    },
+    {
+      "file": "docs/submission/competition-report.html",
+      "change": "目录 11 项页码、评分维度表 6 页引用、正文「第18页/第9页」改为实测页码（分享 17、混合检索 8）",
+      "reason": "原页码按 19 页手工推算，修复分页后总页数回到 18，逐页核对发现整体偏 1 页",
+      "evidence": "pypdf 逐页 kicker 与目录 11 项一一对应；正文两处页码引用与第 8 / 17 页内容一致"
+    }
+  ],
+  "untouched": [
+    "介绍 PDF（tuzheng-project-introduction.pdf）、项目手册 PDF、全部 mp4/webm 视频未重建、未改动",
+    "materials.json 与 docs/submission/README.md 的字节/哈希由 root 与 designer 维护，本轮未改"
+  ],
+  "boundaries": [
+    "重建用本机 Edge（playwright channel msedge）+ pypdf；未安装新依赖、未联网",
+    "Chromium 打印的 PDF 内嵌生成时间，重建后 SHA-256 必然变化，须以交付文件实测值为准",
+    "verify:materials 通过只证明材料内部一致，不证明赛事已提交或人工验收"
+  ],
+  "finalVerification": {
+    "note": "全部证据与 README 编辑完成后复跑，以下为最终值（此前 02:41 的初次构建命令保留在 commands 中）",
+    "window": "2026-11-28T02:43:40+08:00 ~ 2026-11-28T02:43:42+08:00",
+    "runs": [
+      {
+        "command": "npm run verify:materials",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T02:43:40+08:00",
+        "stdout": "已核对 157 项当前交付材料；正式视频 398.233 秒、至少 1080p、1 条音轨，字节与归档指纹一致。视频已获用户最终确认；负责人抽查与赛事提交仍待完成。0 次模型请求。"
+      },
+      {
+        "command": "npm run docs:check",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T02:43:41+08:00",
+        "stdout": "197 份文档，1003 条本地链接，0 缺失（不检查网络与锚点）。"
+      },
+      {
+        "command": "node docs/submission/build-report.mjs --competition --check",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T02:43:41+08:00",
+        "stdout": "现有 PDF：docs/submission/web-match-competition-report.pdf；页数：18 / 上限 30"
+      }
+    ]
+  },
+  "round2": {
+    "generatedAt": "2026-11-28T03:35:38+08:00",
+    "executor": "lead（root 代理）",
+    "scope": "source-trace.png 换新界面截图 + 图注补充类别/三档状态后重建赛事 PDF；同时把材料内 e2e 计数从 36/36 更正为实测 45/45",
+    "assets": [
+      {
+        "path": "docs/submission/assets/source-trace.png",
+        "width": 1850,
+        "height": 1614,
+        "bytes": 283170,
+        "sha256Prefix": "a95136c8",
+        "previous": {
+          "width": 925,
+          "height": 506,
+          "bytes": 70101,
+          "note": "2026-11-13 改版前界面"
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "node docs/submission/build-report.mjs --competition",
+        "attempt": 1,
+        "exitCode": 1,
+        "stdout": "页数：19 / 上限 30",
+        "stderrTail": "Error: 18 节排成 19 页，请修复分页，保留已有文件。",
+        "conclusion": "仅改图注未压图高；新图 1850×1614 比旧图高，受限工具循环一节超出 6px"
+      },
+      {
+        "command": "node .diag-sections.mjs（临时诊断，已删除）",
+        "exitCode": 0,
+        "stdout": "第 7 节 h=1007 / 可用 1002 → OVER+6；第 8 节 -5；其余均有余量",
+        "conclusion": "在 680px 视口 + print 媒体下量 section.sheet 高度，定位溢出章节"
+      },
+      {
+        "command": "node docs/submission/build-report.mjs --competition",
+        "attempt": 2,
+        "exitCode": 0,
+        "stdout": "页数：18 / 上限 30\n已写入 docs/submission/web-match-competition-report.pdf"
+      },
+      {
+        "command": "npm run test:e2e -- e2e/source-audit.spec.ts",
+        "exitCode": 0,
+        "stdout": "45 passed (32.0s)",
+        "conclusion": "15 用例 × 3 视口（320/390/1280），含 3 个轨迹面板新用例"
+      },
+      {
+        "command": "npm run docs:check",
+        "exitCode": 0,
+        "stdout": "197 份文档，1003 条本地链接，0 缺失（不检查网络与锚点）。"
+      },
+      {
+        "command": "npm run verify:materials",
+        "exitCode": 0,
+        "stdout": "已核对 157 项当前交付材料；正式视频 398.233 秒、至少 1080p、1 条音轨，字节与归档指纹一致。视频已获用户最终确认；负责人抽查与赛事提交仍待完成。0 次模型请求。"
+      }
+    ],
+    "fixes": [
+      {
+        "file": "docs/submission/competition-report.html",
+        "change": "新增 figure img[src$=\"source-trace.png\"]{max-height:78mm}",
+        "reason": "该节在 A4 打印宽度下超出 6px；78mm 压回 997px（可用 1002）",
+        "evidence": "诊断脚本实测第 7 节 1007 → 997；构建 18 节 18 页"
+      },
+      {
+        "file": "docs/submission/competition-report.html",
+        "change": "图 2 图注补充「类别（检索／计算／请求确认／汇总）与状态（已执行／未执行／失败）」",
+        "reason": "轨迹面板新增类别与三档状态，图注需与界面一致"
+      },
+      {
+        "file": "docs/submission/competition-report.html",
+        "change": "e2e 36/36 → 45/45（两处：当前交付段、预参赛反馈落实段）",
+        "reason": "36 是轨迹面板新用例之前的旧值；本轮跑 e2e 实测 45 passed"
+      },
+      {
+        "file": "docs/submission/README.md",
+        "change": "e2e 36/36 → 45/45、988/998 条本地链接 → 1003 条",
+        "reason": "与 docs:check 实测 1003 条链接、e2e 45 项一致"
+      }
+    ],
+    "finalArtifacts": [
+      {
+        "path": "docs/submission/web-match-competition-report.pdf",
+        "pages": 18,
+        "bytes": 1680780,
+        "sha256": "2b8089529e45f18dd54606bb959822327e50c445909d650e3a32a38b212c6836",
+        "builtAt": "2026-11-28T03:35:38+08:00"
+      },
+      {
+        "path": "docs/submission/web-match-technical-report.pdf",
+        "pages": 25,
+        "bytes": 1651675,
+        "sha256": "76a59a55ffd17b63e1052cc0dfceddd76a81591d0ca4a4197c826210566f8826",
+        "builtAt": "2026-11-28T03:30:32+08:00"
+      }
+    ],
+    "boundaries": [
+      "未重录视频、未上传、未做真实模型请求；0 次模型请求",
+      "Chromium 打印 PDF 内嵌生成时间，SHA-256 每次重建都变，以交付文件实测值为准",
+      "e2e 45 项只覆盖 source-audit 一条路径的三档视口，不是全量浏览器回归"
+    ]
+  }
+}

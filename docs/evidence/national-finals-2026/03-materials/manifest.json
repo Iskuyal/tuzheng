@@ -1,12 +1,14 @@
 {
-  "generatedAt": "2026-11-28T02:40:00+08:00",
+  "generatedAt": "2026-11-28T03:36:00+08:00",
   "generatedBy": "lead（root 代理，人工核对）",
   "candidateCommit": "08a18899319560d53ccbbd98b790854e65de2966",
   "branch": "main",
-  "note": "工作区尚有 10 项未提交改动；本清单只冻结 docs/submission 下 9 个交付文件，不代表代码已提交。",
+  "note": "冻结时刻工作区仍有未提交改动（数量随并行工作变化，故不写死）；本清单只冻结 docs/submission 下 9 个交付文件，不代表代码已提交。",
+  "pdfRebuiltAt": "2026-11-28T03:35:38+08:00",
+  "pdfRebuildRecord": "docs/evidence/national-finals-2026/03-materials/pdf-rebuild-2026-11-28.json",
   "verifier": {
     "npm run verify:materials": "通过：已核对 157 项；正式视频 398.233 秒、至少 1080p、1 条音轨；0 次模型请求",
-    "npm run docs:check": "通过：195 份文档、988 条本地链接、0 缺失"
+    "npm run docs:check": "通过：197 份文档、1004 条本地链接、0 缺失"
   },
   "files": [
     {
@@ -21,18 +23,20 @@
     },
     {
       "path": "docs/submission/competition-report.html",
-      "bytes": 51765,
-      "sha256": "f3f644b1107f1e301d2ae62cae9d7d2fdb1ae688b16f853021675ce2d2055c02"
+      "bytes": 52595,
+      "sha256": "86c705a90f19f32f62ba27eab0411ea93b60aab7df1397fd42d8189d6ad35f82"
     },
     {
       "path": "docs/submission/web-match-technical-report.pdf",
-      "bytes": 1173102,
-      "sha256": "518d49a47c470aa525b6b970c5676099fc9e098a8849e2551f2ea922336ad9ee"
+      "bytes": 1651675,
+      "pages": 25,
+      "sha256": "76a59a55ffd17b63e1052cc0dfceddd76a81591d0ca4a4197c826210566f8826"
     },
     {
       "path": "docs/submission/web-match-competition-report.pdf",
-      "bytes": 1539022,
-      "sha256": "9185b3c495fa43e71bd999846fa7d9a0d33d68893a87f42d70b8c8d3cd8b4fcc"
+      "bytes": 1680780,
+      "pages": 18,
+      "sha256": "2b8089529e45f18dd54606bb959822327e50c445909d650e3a32a38b212c6836"
     },
     {
       "path": "docs/submission/tuzheng-project-manual.pdf",
@@ -51,13 +55,13 @@
     },
     {
       "path": "docs/submission/README.md",
-      "bytes": 10055,
-      "sha256": "91126a4adfea6a21f9844234b8c029f019c6e0d1307854660376f0230a3d2189"
+      "bytes": 10097,
+      "sha256": "128a7273d9c61a99f8a3059d6f4eababfb1321761f59021e3e0c1f7b9f04dde4"
     }
   ],
   "notIncluded": [
     "docs/submission/tuzheng-formal-demo-silent.mp4 与 -v2 字节相同但为历史副本，未计入",
-    "docs/submission/assets/*.png 截图未逐张重新生成，本轮不冻结",
+    "docs/submission/assets/*.png 中仅 source-trace.png 本轮按新界面重拍（1850×1614 / 283170 字节 / sha256 a95136c8…），其余截图沿用 2026-11-13 版本，未逐张重生成",
     "docs/submission/demo-2026-10-18/、code-demo/、closeout/ 为过程资料，不计入交付包"
   ]
 }

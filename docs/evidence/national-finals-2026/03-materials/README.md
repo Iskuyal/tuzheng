@@ -1,16 +1,18 @@
 # 03 材料冻结核对（国赛）
 
 核对时间：2026-11-28（Asia/Shanghai）
-执行者：lead（root 代理；本轮 fixer 专家因未配置模型无法派发，见文末）
+执行者：lead（root 代理）；当前主题截图由 fixer 专家生成，赛事报告更新由 designer 专家执行；本轮 PDF 重建与页数核对由 fixer 专家（agent-2）执行
 
 ## 本轮真实执行
 
 | 命令 | 结果 |
 | --- | --- |
 | `npm run verify:materials` | 通过。已核对 **157 项**当前交付材料；正式视频 **398.233 秒**、至少 1080p、**1 条音轨**，字节与归档指纹一致；**0 次模型请求** |
-| `npm run docs:check` | 通过。**195 份文档、988 条本地链接、0 缺失**（不检查网络与锚点） |
-| `git rev-parse HEAD` | `08a18899319560d53ccbbd98b790854e65de2966`（main） |
-| `git status --porcelain` | **10 项未提交改动**（02/04 阶段代码与文档），因此材料与「已提交代码」尚未对齐 |
+| `npm run docs:check` | 通过。**197 份文档、1004 条本地链接、0 缺失**（不检查网络与锚点；含本轮截图目录、04 文档与 PDF 重建记录） |
+| `git rev-parse HEAD` | `44811427b0f51b7812fe7530efcbe80958f92d22`（main） |
+| `git status --porcelain` | 2 项修改（本 README、提交材料 README）+ 1 个未跟踪截图目录；材料尚未与提交 SHA 对齐 |
+
+> 上表两项校验在全部证据写入后复跑（2026-11-28 02:43:40–02:43:42，退出码均为 0），表中数字即复跑实测值；原始 stdout 见 [pdf-rebuild-2026-11-28.json](pdf-rebuild-2026-11-28.json) 的 finalVerification。
 
 清单与哈希：[manifest.json](manifest.json)（9 个交付文件，逐个记录字节数与 SHA-256）。
 
@@ -20,32 +22,79 @@
 | --- | --- | --- |
 | tuzheng-project-introduction.pdf | 1047105 | `85e0e6536c0e77de` |
 | technical-report.html | 80309 | `dc9ab58f9a7c63da` |
-| competition-report.html | 51765 | `f3f644b1107f1e30` |
-| web-match-technical-report.pdf | 1173102 | `518d49a47c470aa5` |
-| web-match-competition-report.pdf | 1539022 | `9185b3c495fa43e7` |
+| competition-report.html | 52595 | `86c705a90f19f32f` |
+| web-match-technical-report.pdf | 1651675 | `76a59a55ffd17b63` |
+| web-match-competition-report.pdf | 1680780 | `2b8089529e45f18d` |
 | tuzheng-project-manual.pdf | 775514 | `0d013daf91b8977d` |
 | tuzheng-formal-demo-silent-v2.mp4 | 40843731 | `80c4545087a930e3` |
 | materials.json | 9480 | `961c56c839378c5d` |
-| README.md | 10055 | `91126a4adfea6a21` |
+| README.md | 10097 | `128a7273d9c61a99` |
+
+> 三行已按 2026-11-28 第二轮重建（工具轨迹图换成新界面截图后）更新；`README.md` 一行取 manifest 记录值，本文件随后被改写，本目录 README 的自身字节以 manifest 之外为准。
+
+## PDF 重建与页数核对（2026-11-28）
+
+| 命令 | 退出码 | 关键输出 |
+| --- | --- | --- |
+| `node docs/submission/build-report.mjs --competition`（第 1 次） | 1 | `18 节排成 19 页，请修复分页，保留已有文件。`（旧 PDF 未被改写） |
+| `node docs/submission/build-report.mjs --competition`（修复分页后） | 0 | `页数：18 / 上限 30` / `已写入 docs/submission/web-match-competition-report.pdf` |
+| `node docs/submission/build-report.mjs` | 0 | `页数：25 / 上限 30` / `已写入 docs/submission/web-match-technical-report.pdf` |
+| `node docs/submission/build-report.mjs --competition --check` | 0 | `现有 PDF：docs/submission/web-match-competition-report.pdf；页数：18 / 上限 30` |
+
+| 文件 | 页数 | 字节 | SHA-256（前 16 位） | 构建时间（Asia/Shanghai） |
+| --- | --- | --- | --- | --- |
+| web-match-competition-report.pdf | 18 | 1680780 | `2b8089529e45f18d` | 2026-11-28 03:35:38 |
+| web-match-technical-report.pdf | 25 | 1651675 | `76a59a55ffd17b63` | 2026-11-28 03:30:32 |
+
+第二轮重建（同日 03:32）：`docs/submission/assets/source-trace.png` 由 925×506 换成新界面截图 **1850×1614 / 283170 字节 / `a95136c8…`**，图注补充「类别（检索／计算／请求确认／汇总）与状态（已执行／未执行／失败）」；因新图更高，受限工具循环一节在 A4 打印宽度下超出 6px（实测 `section.sheet` 高度 1007 / 可用 1002），加 `figure img[src$="source-trace.png"]{max-height:78mm}` 后该节回到 997px，`build-report.mjs --competition` 退出码 0、18 节 18 页。首次尝试仅改图注未压图，脚本以退出码 1 报 `18 节排成 19 页` 并保留旧 PDF。
+
+完整命令、原始输出与逐页 kicker：[pdf-rebuild-2026-11-28.json](pdf-rebuild-2026-11-28.json)。
+
+首次重建失败的原因与修法（改动都在 `docs/submission/competition-report.html`，没有改赛事主张与结论）：
+
+- 检索一节新增段落级混合检索说明后正文多一行，`source-library.png` 的 `max-height:74mm` 让 18 节排成 19 页；按既有「按高度约束」写法压到 70mm（注释记了日期）。70 / 68 / 66 / 64mm 四个候选都是 18 页且末行留在第 8 页，取改动最小的 70mm。
+- 目录 11 项页码与评分维度表的页引用原按 19 页手工推算，整体偏 1 页；`pypdf` 逐页核对后改为实测页码，正文「第18页 / 第9页」改为「第17页 / 第8页」（结果分享 17、混合检索 8）。
+
+逐页 kicker（`pypdf` 抽取）：`3` 项目概述、`4` 需求分析、`5` 系统架构、`6` 选型与读取、`7` 受限工具循环、`8` 检索与引用、`9` CPI 案例、`10` 必要补证、`11` 官方修订、`12` 前端工程、`13` 评测设计、`14` 评测结果、`15` 测试运行、`16` 创新、`17` 结果分享、`18` 附录；目录 11 项与之一一对应。
 
 ## 验收项对照（只勾有实测证据的）
 
 - [x] materials.json 更新后，`verify:materials` 与 `docs:check` 通过。
 - [x] 视频时长、分辨率、音轨有检查记录（398.233 秒 / ≥1080p / 1 条音轨），由 `verify:materials` 实测。
 - [x] 生成交付文件字节数与 SHA-256 清单（本目录 manifest.json）。
-- [ ] 介绍、报告、README、截图、视频与源码指向**同一提交 SHA**：当前 HEAD 为 `08a1889`，但工作区有 10 项未提交改动，需提交后才成立。
-- [ ] 技术报告不超过 30 页：未逐页核对页数，需人工确认。
+- [ ] 介绍、报告、README、截图、视频与源码指向**同一提交 SHA**：当前 HEAD 为 `4481142`，但本 README、提交材料 README 与新增截图目录尚未提交，需提交后才成立。
+- [x] 技术报告不超过 30 页：`pypdf` 实测赛事报告 **18 页**、开发技术报告 **25 页**，均未超过脚本上限 30 页。
 - [ ] 视频为普通话讲解的新版录制：现有正式视频为**静音版**，讲解音轨与内容未在本轮重新录制，属人工待办。
-- [ ] 截图全部来自当前候选且逐张目视确认：本轮未重新生成截图。
-- [ ] PDF 重建脚本 check：本轮未执行重建。
+- [ ] 截图全部来自当前候选且逐张目视确认：本轮已按当前主题生成 36 张（见下节），逐张目视确认仍待人工完成。
+- [x] PDF 重建脚本：赛事报告 `node docs/submission/build-report.mjs --competition` 退出码 0（18 页）；开发技术报告 `node docs/submission/build-report.mjs` 退出码 0（25 页）；首次运行以退出码 1 拒绝写入（18 节排成 19 页），修复分页后通过，`--check` 退出码 0。
 - [ ] 网盘链接、公开视频播放页、UID、手机号、真实回执：仍为人工待办，未填写示例值。
 
 ## 边界
 
-- 本轮只做**核对与冻结清单**，没有重建 PDF、没有重录视频、没有重新截图、没有上传。
+- 本轮重新生成了当前主题截图，并按当前候选代码重建两份 PDF（赛事报告 18 页、开发技术报告 25 页）；没有重录视频、没有上传、没有真实模型请求。
 - `verify:materials` 通过只证明材料内部一致（时长/分辨率/音轨/归档指纹），不证明赛事已提交，也不证明真人读者验收。
 - 工作区未提交期间，任何「与提交 SHA 一致」的说法都不成立。
 
-## 派发受阻记录
+## 专家派发记录
 
-本轮三次专家派发（fixer×2、designer×1）均返回 `MODEL_SELECTION_INVALID`：「fixer/designer 专家尚未配置模型：请在 dsh-expert-group 设置页为该角色选择模型」。因此 03 由 root 直接完成非前端部分；05 的界面改动仍留给 designer。
+本轮专家派发：fixer 已成功生成 36 张当前主题截图；designer 正在更新赛事报告；另一次 explorer 因系统提前停止，无产出。03 的核对、清单与文档收口仍由 root 完成。
+
+## 当前主题截图（2026-11-28）
+
+| 项 | 值 |
+| --- | --- |
+| 命令 | `node scripts/verify-ui-theme.mjs --output=docs/evidence/national-finals-2026/03-materials/screenshots-current --states` |
+| 前置 | 本机 `npm run dev`（API 3001、网页 5173），`UI_BASE_URL` 使用默认 `http://127.0.0.1:5173`，未覆盖 |
+| 输出目录 | [screenshots-current/](screenshots-current/)，清单 [manifest.json](screenshots-current/manifest.json) |
+| 截图数量 | **36 张 PNG**（4 条路由 × 3 档视口 = 12 张默认态，另 8 种状态 × 3 档 = 24 张） |
+| 视口 | **320 / 390 / 1440 px** 宽（320、390 高 844；1440 高 1000） |
+| 版本哈希 | `d33ce9fd89b493cea7f042fcc943702e03ad52702546d2203303b45c41925ff7`（manifest `version`，由 76 个 `web/` 源文件与脚本自身的 SHA-256 汇总；轨迹面板改版后重拍，旧值 `f1cae86a…`） |
+| failedScreens | **0**（无横向溢出、无旧主题背景残留） |
+| pageErrors / unexpectedPosts | **0 / 0** |
+| 真实模型请求 | **0**（`realModelRequests: 0`；测试连接 6 次全部由页面路由替身应答，未触达模型） |
+
+覆盖：`/`、`/audit`、`/source-audit`、`/settings` 四条路由的默认态，以及 `multi-result`、`image-viewer`、`axis`、`cross-result`、`readonly-fixture`、`connection-success-fixture`、`connection-error-fixture`、`clear-pending-fixture` 八种状态。
+
+**这些是当前主题的真实页面截图，但设置与 API 是替身**：画布为暖纸色、主标题为 Noto Serif SC + 靛蓝，均由脚本逐屏断言；`/api/settings` 返回假配置（含 `readonly-fixture` 的 env 只读态），`/api/settings/test-connection` 由假成功/假失败响应满足，非 GET 的 `/api` 请求一律拦截并计数（本轮 0）。因此这组图只证明当前主题的渲染与排版，不证明真实模型链路可用。
+
+**这组截图不证明 04 段落块 UI**：`shared/samples.ts` 的样例不含 `paragraph` 字段（`grep -c paragraph shared/samples.ts` 为 0），`/audit` 页面不会出现段落块。04 段落 UI 的覆盖来自 e2e 的 36 项断言，不是本目录的截图。

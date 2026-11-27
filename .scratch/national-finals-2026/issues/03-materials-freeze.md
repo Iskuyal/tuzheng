@@ -11,7 +11,14 @@ Blocked by: 02
 
 ## 进度（2026-11-28）
 
-已完成「核对 + 冻结清单」：`verify:materials` 157 项通过、`docs:check` 195 份文档 988 条链接 0 缺失、9 个交付文件的字节数与 SHA-256 已写入证据目录 manifest.json。未做重建、未重录、未重新截图。
+已完成「核对 + 冻结清单 + 当前主题截图 + 两份 PDF 重建」：
+
+- `verify:materials` 157 项通过、`docs:check` 197 份文档 1003 条链接 0 缺失；9 个交付文件的字节数与 SHA-256 写入 [manifest.json](../../../docs/evidence/national-finals-2026/03-materials/manifest.json)。
+- 36 张当前主题截图（manifest version `d33ce9fd…`，轨迹面板改版后重拍，failedScreens 0）。
+- 赛事报告 `web-match-competition-report.pdf` **18 页 / 1680780 字节 / `2b8089529e45f18d…`**；开发技术报告 `web-match-technical-report.pdf` **25 页 / 1651675 字节 / `76a59a55ffd17b63…`**。
+- `source-trace.png` 换新界面截图（1850×1614 / 283170 字节 / `a95136c8…`）。
+
+仍未做：重录有声视频、36 张截图逐张目视确认、盘链接/UID/手机号/真实回执（人工项）。
 
 ## 前置
 
@@ -29,13 +36,13 @@ Blocked by: 02
 
 ## 验收
 
-- [ ] 介绍、报告、README、截图、视频和源码都能指向同一提交 SHA。（核对时 HEAD 为 08a1889，工作区有 10 项未提交改动，需先提交）
+- [ ] 介绍、报告、README、截图、视频和源码都能指向同一提交 SHA。（当前 HEAD 为 4481142；本 README、提交材料 README 与新增截图目录尚未提交，需先提交）
 - [ ] 技术报告不超过 30 页；覆盖项目概述、需求、架构、AI 方案、核心实现、测试部署、总结展望、创新点。（未逐页核对）
 - [x] 视频为 MP4、至少 1080p、5 至 8 分钟、普通话讲解；时长和音轨有检查记录。未重新录制的部分明确标为旧版本。
       → 实测 398.233 秒、≥1080p、1 条音轨（verify:materials）；但当前正式视频为静音版，普通话讲解录制仍属人工待办。
-- [ ] 所有截图来自当前候选，无空态、无本机密钥、无个人手机号或邮箱。（本轮未重新生成截图）
+- [ ] 所有截图来自当前候选，无空态、无本机密钥、无个人手机号或邮箱。（已生成 36 张当前主题截图，failedScreens 0；逐张目视确认仍待人工）
 - [x] materials.json 更新后，verify:materials 与 docs:check 通过。
-      → verify:materials 157 项通过、docs:check 195 文档/988 链接/0 缺失。
+      → verify:materials 157 项通过、docs:check 197 文档/998 链接/0 缺失。
 - [ ] PDF 重建脚本的 check 通过。（本轮未执行重建，未跑 check）
 - [x] 生成固定包 SHA-256、文件字节数和候选 manifest；旧包保留且不参与递归哈希。（见证据目录 manifest.json）
 - [ ] 网盘链接、公开视频播放页、UID、手机号和真实回执仍列为人工待办，不填示例值。
