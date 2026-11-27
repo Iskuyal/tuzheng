@@ -49,6 +49,7 @@ RUN1=7EE4872127D066C5FEECB606DD58A5FE535D0730984B8081FE4E98ED54D1AEDD
 RUN2=7EE4872127D066C5FEECB606DD58A5FE535D0730984B8081FE4E98ED54D1AEDD
 SAME=True
 ```
+**限定**：这条只说明「同一次工作区状态下连跑两次输出相同」。整份 JSON 与目录内 [retrieval-comparison.json](retrieval-comparison.json) 并不逐字节相等——`code` 字段记录生成时的 `commit`／`dirty`／`status` 快照，工作区一变它就会变（2026-11-28 重跑实测：8 个顶层键中只有 `code` 不同，其余 `summary`／`execution`／`inputs` 等逐字段相同）。对外表述请用「同一提交、同一工作区内重跑，结果字段逐字段一致」，不要写成「与冻结文件字节完全一致」。
 
 ## 失败与降级案例（必须保留）
 
