@@ -78,6 +78,17 @@ function hit(document: SourceDocumentFixture, applicable: boolean, matchReasons:
       mismatchFields: applicable ? [] : ["period"],
       missingFields: [],
     },
+    ...(applicable && document.kind === "data-release"
+      ? {
+          paragraph: {
+            index: 1,
+            total: 2,
+            text: document.excerpt.split("。")[0] + "。",
+            keywordScore: 6.2,
+            vectorScore: 0.81,
+          },
+        }
+      : {}),
   };
 }
 
@@ -488,6 +499,8 @@ test("从自制图与配文走到带引用与工具轨迹的来源结论", async
   await expect(citedDocument).toBeFocused();
   // 引用角色可见：这份材料是用作数值依据的。
   await expect(citedDocument.getByTestId("cited-badge")).toContainText("用作数值依据");
+  await expect(citedDocument.getByTestId("hit-paragraph")).toContainText("命中段落 1/2");
+  await expect(citedDocument.getByTestId("hit-paragraph")).toContainText("同比上涨0.8%");
   await expect(citedDocument).toContainText("国家统计局");
   await expect(citedDocument).toContainText("发布 2026-01-09");
   await expect(citedDocument.locator(".source-document-link")).toHaveAttribute(

@@ -165,6 +165,8 @@
 .room-source .source-document-head h3 { font:500 22px/1.7 "Noto Serif SC",SimSun,serif; }
 .room-source .source-document-meta { color:var(--muted); font-size:14px; line-height:1.8; }
 .room-source .source-document-excerpt { color:var(--ink); font-size:16px; line-height:1.9; padding:15px 0; border-block:1px solid var(--line); }
+.room-source .source-document-paragraph { margin:12px 0 0; padding:12px 14px; border-left:3px solid var(--teal); background:var(--surface-tint); color:var(--ink); font-size:14px; line-height:1.8; }
+.room-source .source-document-paragraph span { display:block; margin-bottom:4px; color:var(--muted); font-size:12px; letter-spacing:.04em; }
 .room-source .source-document-fingerprint { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
 .room-source .source-document-link { font-size:14px; min-height:44px; display:inline-flex; align-items:center; }
 .room-source .source-suggestion { background:var(--teal-pale); border-radius:4px; padding:24px; }

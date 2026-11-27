@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "frozenAt": "2026-11-28",
+  "description": "国赛任务 04 的固定检索对照集。每条来自真实配文场景或资料库真实数值；query 是程序侧口径，claimValue 是配文主张，expected 是资料原文可支持的结论。",
+  "cases": [
+    {
+      "id": "cpi-yoy-2025-12",
+      "question": "12 月 CPI 同比上涨 0.8%。",
+      "claimValue": 0.8,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2025-12",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "stats-cpi-2025-12",
+        "basis": "year-on-year",
+        "period": "2025-12",
+        "value": 0.8,
+        "verdict": "supported"
+      },
+      "note": "基准正例：指标、月份、范围、比较方式全部对齐。"
+    },
+    {
+      "id": "cpi-mom-2025-12",
+      "question": "12 月 CPI 环比上涨 0.2%。",
+      "claimValue": 0.2,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2025-12",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "stats-cpi-2025-12",
+        "basis": "month-on-month",
+        "period": "2025-12",
+        "value": 0.2,
+        "verdict": "supported"
+      },
+      "note": "同一份资料的第二个数值，必须定位到环比段落而不是同比段落。"
+    },
+    {
+      "id": "cpi-mom-as-yoy",
+      "question": "12 月 CPI 同比上涨 0.2%。",
+      "claimValue": 0.2,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2025-12",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "stats-cpi-2025-12",
+        "basis": "year-on-year",
+        "period": "2025-12",
+        "value": 0.8,
+        "verdict": "contradicted"
+      },
+      "note": "把环比数值写成同比：资料应支持 0.8%，从而否定配文的 0.2%。"
+    },
+    {
+      "id": "cpi-yoy-2026-08",
+      "question": "8 月 CPI 同比上涨 0.8%。",
+      "claimValue": 0.8,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2026-08",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "stats-cpi-2026-08",
+        "basis": "year-on-year",
+        "period": "2026-08",
+        "value": 0.8,
+        "verdict": "supported"
+      },
+      "note": "干扰项陷阱：同比数值与 2025-12 相同，只能靠月份区分。"
+    },
+    {
+      "id": "cpi-mom-2026-08",
+      "question": "8 月 CPI 环比上涨 0.4%。",
+      "claimValue": 0.4,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2026-08",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "stats-cpi-2026-08",
+        "basis": "month-on-month",
+        "period": "2026-08",
+        "value": 0.4,
+        "verdict": "supported"
+      },
+      "note": "第二份 CPI 发布的环比段落。"
+    },
+    {
+      "id": "retail-2026-06-revised",
+      "question": "6 月社零环比上涨 0.35%。",
+      "claimValue": 0.35,
+      "query": {
+        "metric": "社会消费品零售总额",
+        "period": "2026-06",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "stats-retail-2026-08",
+        "basis": "month-on-month",
+        "period": "2026-06",
+        "value": 0.4,
+        "verdict": "contradicted"
+      },
+      "note": "配文用了旧值 0.35；修订后的发布把 2026-06 改为 0.40。应命中修订版并显示 0.40。"
+    },
+    {
+      "id": "retail-2026-07-revised",
+      "question": "7 月社零环比上涨 0.06%。",
+      "claimValue": 0.06,
+      "query": {
+        "metric": "社会消费品零售总额",
+        "period": "2026-07",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "stats-retail-2026-08",
+        "basis": "month-on-month",
+        "period": "2026-07",
+        "value": 0.01,
+        "verdict": "contradicted"
+      },
+      "note": "同一修订链的第二个旧值 0.06 → 0.01。"
+    },
+    {
+      "id": "retail-2025-10-revised",
+      "question": "2025 年 10 月社零环比上涨 0.15%。",
+      "claimValue": 0.15,
+      "query": {
+        "metric": "社会消费品零售总额",
+        "period": "2025-10",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "stats-retail-2026-08",
+        "basis": "month-on-month",
+        "period": "2025-10",
+        "value": 0.14,
+        "verdict": "contradicted"
+      },
+      "note": "更早月份的修订：旧发布 0.15，修订版 0.14。"
+    },
+    {
+      "id": "term-yoy",
+      "question": "同比是与上年同期比较。",
+      "claimValue": null,
+      "query": {
+        "metric": "同比",
+        "period": null,
+        "scope": null,
+        "terms": [
+          "同比",
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "stats-term-yoy-mom",
+        "basis": null,
+        "period": null,
+        "value": null,
+        "verdict": "term",
+        "contains": "同比是以上年同期为基期相比较"
+      },
+      "note": "术语解释页：只能作口径说明，不能充当某月数值依据。"
+    },
+    {
+      "id": "core-cpi-unanswerable",
+      "question": "12 月核心 CPI 同比上涨 0.8%。",
+      "claimValue": 0.8,
+      "query": {
+        "metric": "核心CPI",
+        "period": "2025-12",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": null,
+        "basis": null,
+        "period": null,
+        "value": null,
+        "verdict": "unanswerable"
+      },
+      "note": "资料库没有核心 CPI；正确行为是明确无法判断，而不是拿整体 CPI 冒充。"
+    },
+    {
+      "id": "typo-cpi-unanswerable",
+      "question": "12 月居民消费价同比上涨 0.8%。",
+      "claimValue": 0.8,
+      "query": {
+        "metric": "居民消费价",
+        "period": "2025-12",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": null,
+        "basis": null,
+        "period": null,
+        "value": null,
+        "verdict": "unanswerable"
+      },
+      "failure": "candidate-recall",
+      "note": "已知失败案例：少一个「格」导致指标匹配失败。混合检索沿用旧检索的候选集，因此也无法召回；这是当前召回层的真实边界。"
+    }
+  ]
+}

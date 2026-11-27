@@ -37,6 +37,7 @@ import {
   SOURCE_LIBRARY,
   type SourceDocument,
 } from "../shared/source-library.js";
+import { searchSourceLibraryHybrid } from "../shared/source-retrieval.js";
 import {
   AnthropicSourceInvestigationDriver,
   ResponsesSourceInvestigationDriver,
@@ -175,6 +176,13 @@ function sendInvestigationError(error: unknown, response: express.Response): voi
   response.status(502).json({
     error: { code: "SOURCE_INVESTIGATION_FAILED", message: "暂时无法完成来源调查，请稍后重试。" },
   });
+}
+
+function sourceSearch() {
+  return process.env.SOURCE_RETRIEVAL === "hybrid"
+    ? (query: { metric: string | null; period: string | null; scope: string | null; terms?: string[] }) =>
+        searchSourceLibraryHybrid({ ...query, terms: query.terms ?? [] })
+    : undefined;
 }
 
 export function createApp(options: AppOptions = {}): Express {
@@ -463,7 +471,10 @@ export function createApp(options: AppOptions = {}): Express {
         : new ResponsesSourceInvestigationDriver(config, image, caption, SOURCE_INVESTIGATION_PROMPT);
 
     try {
-      const investigation: SourceInvestigationResult = await runSourceInvestigation(driver, { caption });
+      const investigation: SourceInvestigationResult = await runSourceInvestigation(driver, {
+        caption,
+        search: sourceSearch(),
+      });
       // 签发调查记录 ID 并保存可恢复会话：追问提出后，回答要能续在同一段对话上。
       const fingerprint = inputFingerprint(image.buffer, caption);
       const investigationId = sessionStore.create({ fingerprint, driver, result: investigation });
@@ -565,6 +576,7 @@ export function createApp(options: AppOptions = {}): Express {
       const investigation: SourceInvestigationResult = await runSourceInvestigation(session.driver, {
         caption,
         resume: { answer, prior: session.result },
+        search: sourceSearch(),
       });
       // 同一记录、同一段对话：恢复段更新会话里的最新结果，ID 保持不变。
       investigation.investigationId = session.id;

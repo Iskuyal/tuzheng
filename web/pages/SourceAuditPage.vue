@@ -15,10 +15,12 @@ import {
   type ClaimSourceStatus,
   type PublicSourceLibraryEntry,
   type SourceClaim,
+  type SourceHit,
   type SourceInvestigationResult,
   type ToolTraceEvent,
 } from "../../shared/source-audit.js";
 import type { SourceReplayMeta, SourceReplayRecord } from "../../shared/source-replay.js";
+import type { ParagraphHit } from "../../shared/source-retrieval.js";
 
 interface SourceAuditSample {
   id: string;
@@ -124,6 +126,10 @@ function statusClass(status: ClaimSourceStatus): string {
 }
 
 /** 引用只显示标题；找不到（理论上不该发生）时退回资料 ID。 */
+function paragraphOf(hit: SourceHit) {
+  return (hit as ParagraphHit).paragraph ?? null;
+}
+
 function sourceTitle(sourceId: string): string {
   return result.value?.hits.find((hit) => hit.document.id === sourceId)?.document.title ?? sourceId;
 }
@@ -860,6 +866,7 @@ function adoptSuggestion(): void {
             </div>
           </div>
           <p class="source-section-note">
+            本次命中 {{ result.hits.length }} 条；被结论引用的标为「本次引用」，其余标为「未采用」。
             只有本次命中的材料可以被引用；被引用的材料标明原始链接与发布日期。
           </p>
           <component
@@ -871,7 +878,7 @@ function adoptSuggestion(): void {
             class="source-document-card"
             :class="{ 'is-cited': citedSourceIds.has(hit.document.id) }"
           >
-            <summary v-if="!citedSourceIds.has(hit.document.id)" class="room-uncited-summary">未采用：{{ hit.document.title }}</summary>
+            <summary v-if="!citedSourceIds.has(hit.document.id)" class="room-uncited-summary">未采用：{{ hit.document.title }}（未被本次结论引用）</summary>
             <div class="source-document-head">
               <h3>{{ hit.document.title }}</h3>
               <span v-if="citedSourceIds.has(hit.document.id)" class="source-cited-badge" data-testid="cited-badge">
@@ -885,6 +892,10 @@ function adoptSuggestion(): void {
               <template v-if="hit.document.basis.period"> · 适用 {{ hit.document.basis.period }}</template>
             </p>
             <p class="source-document-excerpt">{{ hit.document.excerpt }}</p>
+            <p v-if="paragraphOf(hit)" class="source-document-paragraph" data-testid="hit-paragraph">
+              <span>命中段落 {{ paragraphOf(hit)?.index }}/{{ paragraphOf(hit)?.total }}</span>
+              {{ paragraphOf(hit)?.text }}
+            </p>
             <details class="room-source-proof">
             <summary>适用性与内容指纹</summary>
             <ul class="source-reason-list">
