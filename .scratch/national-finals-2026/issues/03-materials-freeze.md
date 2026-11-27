@@ -37,14 +37,14 @@ Blocked by: 02
 ## 验收
 
 - [x] 介绍、报告、README、截图、视频和源码都能指向同一提交 SHA。
-      → 2026-11-28：轨迹面板（`26b5be6`）、材料冻结（`6d7afb7`）、按基线重出 PDF（`8728cbb`）、答辩四件套与读者材料（`fdea5ad`）、答辩材料基线表述随提交滚动（`3be404f`）均已推送到 `origin/main`；`git diff --stat origin/main HEAD` 为空。PDF 字节与 SHA-256 与 [manifest.json](../../../docs/evidence/national-finals-2026/03-materials/manifest.json) 一致。
+      → 2026-11-28：轨迹面板（`26b5be6`）、材料冻结（`6d7afb7`）、按基线重出 PDF（`8728cbb`）、答辩四件套与读者材料（`fdea5ad`）、答辩材料基线表述随提交滚动（`3be404f`）以及后续口径更正与应急包（`038d3b4`、`16f2b9d`、`76e2311`、`2b3d7f7`、`1958d34`、`35d16e5`）均已推送到 `origin/main`；`git diff --stat origin/main HEAD` 为空。PDF 字节与 SHA-256 与 [manifest.json](../../../docs/evidence/national-finals-2026/03-materials/manifest.json) 一致。
 - [x] 技术报告不超过 30 页；覆盖项目概述、需求、架构、AI 方案、核心实现、测试部署、总结展望、创新点。
       → 2026-11-28 实测 25 页（上限 30），`node docs/submission/build-report.mjs --check` exit 0；逐页章节由 pypdf 文本抽取复核（第 7、8 节边界完整，未被截断）。
 - [x] 视频为 MP4、至少 1080p、5 至 8 分钟、普通话讲解；时长和音轨有检查记录。未重新录制的部分明确标为旧版本。
       → 实测 398.233 秒、≥1080p、1 条音轨（verify:materials）；但当前正式视频为静音版，普通话讲解录制仍属人工待办。
 - [ ] 所有截图来自当前候选，无空态、无本机密钥、无个人手机号或邮箱。（已生成 36 张当前主题截图，failedScreens 0；逐张目视确认仍待人工）
 - [x] materials.json 更新后，verify:materials 与 docs:check 通过。
-      → verify:materials 157 项通过、docs:check 197 文档/998 链接/0 缺失。
+      → verify:materials 157 项通过；docs:check 提交后实测 209 文档/1097 链接/0 缺失（冻结当时为 197/1004，份数与链接数随并行新增文档变化，以提交前最后一次输出为准）。
 - [x] PDF 重建脚本的 check 通过。
       → 2026-11-28 两份均 exit 0：`--competition --check` 报「现有 PDF：web-match-competition-report.pdf；页数：18 / 上限 30」，`--check` 报「web-match-technical-report.pdf；页数：25 / 上限 30」。
 - [x] 生成固定包 SHA-256、文件字节数和候选 manifest；旧包保留且不参与递归哈希。（见证据目录 manifest.json）
