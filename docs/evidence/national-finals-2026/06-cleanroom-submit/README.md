@@ -1,0 +1,62 @@
+# 06 干净环境复验（国赛提交）
+
+复验时间：2026-11-28（Asia/Shanghai）
+执行者：fixer 专家（agent，程序化复验）；真实提交回执、UID、手机号、网盘链接、第二台电脑与目视确认由负责人完成
+
+## 本轮真实执行
+
+导出口径：在仓库之外用 `git archive --format=zip --prefix=tuzheng/ 8728cbb` 导出固定包，另存临时目录后解压，全部命令都在解压目录内从零执行。结构与数据见 [cleanroom-2026-11-28.json](cleanroom-2026-11-28.json)。
+
+| 项 | 实测值 |
+| --- | --- |
+| 提交 | `8728cbbb2eb23e489d42b1869accc776949ea1cc`（main，简称 8728cbb） |
+| 固定包 | `tuzheng-8728cbb.zip`，**352706663 字节**，SHA-256 `5f78d92be107e0a4abfe4346a5e52ef75ad7ec409d5301f7988a9a68ca5b3355` |
+| 解压产物 | 1323 个文件、385M；不含 `.git`（git archive 语义） |
+| 环境 | Windows 10.0.26200.9974、Node v26.8.1、npm 11.19.0、MSYS bash |
+
+## 六条门禁
+
+| 命令 | 退出码 | 关键输出 |
+| --- | --- | --- |
+| `npm ci` | 0 | added 213 packages, and audited 214 packages in 15s；11 vulnerabilities（依赖审计项，本轮未处理） |
+| `npm run typecheck` | 0 | web / server / e2e 三份 tsconfig 全通过，无诊断 |
+| `npm test`（首次，无 .git） | 1 | **7 failed / 481 passed（488）**；失败全部来自 git：`git status --porcelain=v1 --untracked-files=all` 与 `git rev-parse HEAD` 报 `fatal: not a git repository` |
+| `npm test`（`git init` 后） | 0 | **32 个测试文件、488 项全通过**，Duration 3.88s |
+| `npx vitest run` 定向复跑（真实仓库） | 0 | 上述两组用例 **14 项**全通过 |
+| `npm run build` | 0 | vite **63 modules transformed**，built in 1.23s；server tsc 成功 |
+| `npm run docs:check` | 0 | **197 份文档，1004 条本地链接，0 缺失** |
+| `npm run verify:materials` | 0 | **已核对 157 项**；正式视频 398.233 秒、至少 1080p、1 条音轨；**0 次模型请求** |
+
+> 首轮 `npm test` 的失败是导出包形态导致：这两个用例按设计要读仓库状态，而 `git archive` 不打包 `.git`。代码未改，补齐本地 `.git` 后 488 项全绿，并在真实仓库定向复跑确认。
+
+> `docs:check` 复跑（写入本目录后，2026-11-28 04:00）：**202 份文档、1053 条本地链接、0 缺失**。数字高于上文 197/1004，是因为同一工作区里其他角色并发新增了 `docs/submission/national-finals-2026/` 下的 defense/qa 文档；本目录两份文件已计入该次复跑，缺失仍为 0。
+
+## 无密钥回放
+
+| 检查 | 结果 |
+| --- | --- |
+| `GET /api/source-audit/replay?id=product-live-2026-10-13` | **200**，11734 字节 |
+| 回放标记 | `product-live-2026-10-13` / `recordedAt 2026-10-13` / `baseCommit 8a89374` / `requestCount 4` |
+| 未知 id | 404 `REPLAY_NOT_FOUND` |
+| 页面 `/source-audit?replay=product-live-2026-10-13` | **200** |
+| e2e `e2e/source-replay.spec.ts` | 退出 0，**10 passed / 2 skipped**；断言 `investigateCalls === 0` 与横幅「历史回放，非本次模型调用」 |
+| 真实模型调用 | **0 次**；未配置任何 API Key（`%LOCALAPPDATA%\TuZheng\settings.json` 不存在，未设置 `MODEL_*`） |
+
+服务以 `PORT=3111 WEB_PORT=5211 npm run dev` 后台启动，验证完成后终止进程，端口复测为 connection refused。
+
+## 泄漏扫描
+
+| 项 | 结论 | 依据 |
+| --- | --- | --- |
+| 真实 API Key（`sk-`） | 未命中 | 575 个 <2M 文本候选，`grep -IlE 'sk-[A-Za-z0-9_-]{16,}'` 命中 0 文件 |
+| 长 base64 | 未命中 | 22 行命中全为 `package-lock.json` 的 sha512 integrity；其余为 sha256 常量 |
+| 手机号 | 未命中 | 11 位手机号正则命中 0 行 |
+| 邮箱 | 仅占位 | 只有 `secret@example.com`、`password@example.com` 各 1 处 |
+| `C:\Users\<name>` | 7 文件，均为示例 | 用户名仅 `Administrator`、`dusta`；本机真实账户（`Z. Leon` / `ZA8F8` / `/c/Users/`）0 命中 |
+| node_modules / dist / 缓存 | 未命中 | 导出包内计数均为 0 |
+| .env | 仅模板 | 只有 `.env.example`，键值全空 |
+| >20MB 大文件 | 6 个，均相关 | 全部是交付用演示视频（最大 41465801 字节的 `tuzheng-formal-demo-uncut.webm`） |
+
+## 本次未覆盖
+
+真实赛事提交回执、真实参赛 UID 与手机号、网盘分享链接、第二台电脑复验、目视确认截图与重录视频、依赖审计的 11 项 vulnerabilities、以及本轮改动的提交与推送（两个证据文件仅在本地工作区）。

@@ -66,7 +66,7 @@
 | [03](issues/03-materials-freeze.md) | 重建并冻结提交材料 | in_progress（2026-11-28 完成核对、冻结清单、36 张当前主题截图与两份 PDF 重建；有声视频重录、逐张目视确认、网盘/UID/回执仍为人工项，[证据](../../docs/evidence/national-finals-2026/03-materials/README.md)） | 02 |
 | [04](issues/04-rag-upgrade.md) | RAG 改进与可复核对照实验 | completed（2026-11-28，[证据](../../docs/evidence/national-finals-2026/04-rag/README.md)） | 02 |
 | [05](issues/05-agent-trace-and-reader-ready.md) | Agent 工具轨迹与真实读者材料准备 | in_progress（2026-11-28 前端轨迹改造已落地并复验通过：类别徽标／三档状态／分码失败说明／回放兼容；剩余材料侧同步见任务文件） | 02 |
-| [06](issues/06-cleanroom-and-submit.md) | 干净环境复验、最终提交与回执 | in_progress | 03、04、05 |
+| [06](issues/06-cleanroom-and-submit.md) | 干净环境复验、最终提交与回执 | in_progress（2026-11-28 自动化复验完成，[证据](../../docs/evidence/national-finals-2026/06-cleanroom-submit/README.md)；回执／UID／网盘／第二台电脑仍为人工项） | 03、04、05 |
 
 2026-11-28：02 已完成本地实现与实测，回放入口保留；03/04/05 可开始。
 
@@ -118,3 +118,8 @@
 - 每个任务开始前记录当前提交 SHA 和可运行命令；失败时回到上一个已验证候选，不重写 Git 历史。
 - RAG 或 Agent 改动无法稳定复现时，提交版保留已验证的旧路径，新实现留在分支/任务记录中。
 - 材料冻结后只允许阻断修复；任何改动都必须重新测试、重打包并更新哈希。
+2026-11-28 04:00 干净环境复验（任务 06，fixer 专家执行 + root 复核）：在仓库外 `git archive --format=zip --prefix=tuzheng/ 8728cbb` 导出固定包 **352706663 字节 / SHA-256 `5f78d92be107e0a4abfe4346a5e52ef75ad7ec409d5301f7988a9a68ca5b3355`**（root 独立复算一致），解压 1323 文件 / 385M、不含 `.git`。`npm ci` 0、`typecheck` 0、`build` 0（vite 63 modules）、`docs:check` 0、`verify:materials` 0（157 项）。`npm test` 首轮 **1**（7 failed / 481 passed），失败全是 `fatal: not a git repository`——`tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 按设计读仓库状态；`git init` 后 **488 项全绿**，真实仓库定向复跑 14 项通过，未改代码。回放 `GET /api/source-audit/replay?id=product-live-2026-10-13` → 200 / 11734 字节，未知 id 404 `REPLAY_NOT_FOUND`，e2e 10 passed / 2 skipped，**0 次模型调用**。泄漏扫描：`sk-` 0 命中、手机号 0 命中、邮箱仅 `example.com` 占位、本机真实账户 0 命中、node_modules/dist/缓存/.env 均 0、>20MB 仅交付视频。详见 [06 证据](../../docs/evidence/national-finals-2026/06-cleanroom-submit/README.md)。
+
+2026-11-28 04:01 root 补测回放可重复性：连续两次 `curl` 回放接口，两次均 **11734 字节、SHA-256 `524ed7a4…` 逐字节相同**；归档源文件 `docs/evidence/product-live-demo-2026-10-13/source-result.json` 的 SHA-256 为 `2bfad4f622618019d9f2f0a7ee16aa72975a458918bff512cc7b93e8c6008fa3`。两者值不同属正常：接口返回的是页面装载对象，归档文件是原始记录体。由此确认 02 与 05 稿里「两次重跑输出字节一致」对**回放接口**成立。
+
+2026-11-28 04:02 更正一处表述范围：`docs/evidence/national-finals-2026/04-rag/README.md` 的可重复性段落与 `docs/submission/national-finals-2026/qa-prep.md` 第 4 题补上限定——检索对照的「字节一致」只指**同一提交、同一工作区内连跑两次**；整份记录与冻结版并不逐字节相等，8 个顶层键中 `code`（commit/dirty/status 快照）必变，其余 `summary`／`execution`／`inputs` 逐字段相同。

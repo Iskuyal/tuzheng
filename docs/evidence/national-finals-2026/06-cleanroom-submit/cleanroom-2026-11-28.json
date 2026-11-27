@@ -1,0 +1,171 @@
+{
+  "generatedAt": "2026-11-28T03:57:23+08:00",
+  "generatedBy": "fixer 专家（agent，程序化复验；人工项未涉及）",
+  "task": ".scratch/national-finals-2026/issues/06-cleanroom-and-submit.md 范围 1–3、验收前 4 条",
+  "branch": "main",
+  "commit": "8728cbbb2eb23e489d42b1869accc776949ea1cc",
+  "commitShort": "8728cbb",
+  "remote": "https://github.com/Iskuyal/tuzheng",
+  "archive": {
+    "path": "C:\\Users\\Z. Leon\\AppData\\Local\\Temp\\tuzheng-cleanroom-20261128-0342\\tuzheng-8728cbb.zip",
+    "command": "git -C /d/tuzheng-main archive --format=zip --prefix=tuzheng/ 8728cbb -o <path>",
+    "bytes": 352706663,
+    "sha256": "5f78d92be107e0a4abfe4346a5e52ef75ad7ec409d5301f7988a9a68ca5b3355",
+    "extractedTo": "C:\\Users\\Z. Leon\\AppData\\Local\\Temp\\tuzheng-cleanroom-20261128-0342\\extract\\tuzheng",
+    "extractedFiles": 1323,
+    "extractedBytes": "385M",
+    "extractTool": "/usr/bin/tar（bsdtar 3.8.9）；本机无 unzip/7z，PowerShell Expand-Archive 参数解析失败",
+    "note": "包在仓库之外导出并解压；解压产物不含 .git 目录（git archive 语义）。"
+  },
+  "env": {
+    "os": "Microsoft Windows [Version 10.0.26200.9974]",
+    "node": "v26.8.1",
+    "npm": "11.19.0",
+    "shell": "MSYS bash",
+    "timezone": "Asia/Shanghai",
+    "executedAt": "2026-11-28T03:43:00+08:00 / 2026-11-28T03:57:23+08:00"
+  },
+  "steps": [
+    {
+      "name": "install",
+      "command": "npm ci",
+      "workdir": "干净解压目录",
+      "exitCode": 0,
+      "summary": "added 213 packages, and audited 214 packages in 15s；node_modules 130M；11 vulnerabilities（依赖审计项，非本轮改动）"
+    },
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "summary": "vue-tsc --noEmit（web）+ tsc --noEmit（server/e2e）三份 tsconfig 全通过，无诊断输出"
+    },
+    {
+      "name": "test-first-run",
+      "command": "npm test",
+      "exitCode": 1,
+      "summary": "7 failed / 481 passed（488）。失败全因环境缺 Git 元数据：tests/candidate-preflight.test.ts 报 Command failed: git status --porcelain=v1 --untracked-files=all（fatal: not a git repository），tests/source-audit-recording.test.ts 报 Command failed: git rev-parse HEAD（fatal: not a git repository）。这两个用例按设计读取仓库状态，git archive 导出包天然没有 .git。"
+    },
+    {
+      "name": "test-after-git-init",
+      "command": "git init && git add -A && git commit && npm test",
+      "exitCode": 0,
+      "summary": "32 个测试文件、488 项全通过，Duration 3.88s；说明首轮失败源自导出包形态，不是代码缺陷"
+    },
+    {
+      "name": "test-targeted-in-repo",
+      "command": "npx vitest run tests/candidate-preflight.test.ts tests/source-audit-recording.test.ts",
+      "workdir": "D:\\tuzheng-main（真实仓库）",
+      "exitCode": 0,
+      "summary": "14 项定向复跑全通过，交叉确认这两组用例在带 .git 的环境下稳定通过"
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "exitCode": 0,
+      "summary": "typecheck + vite build（63 modules transformed，built in 1.23s）+ tsc server build 全部成功"
+    },
+    {
+      "name": "docs:check",
+      "command": "npm run docs:check",
+      "exitCode": 0,
+      "summary": "197 份文档，1004 条本地链接，0 缺失（不检查网络与锚点）"
+    },
+    {
+      "name": "verify:materials",
+      "command": "npm run verify:materials",
+      "exitCode": 0,
+      "summary": "已核对 157 项当前交付材料；正式视频 398.233 秒、至少 1080p、1 条音轨，字节与归档指纹一致；0 次模型请求"
+    }
+  ],
+  "replay": {
+    "url": "http://127.0.0.1:3111/api/source-audit/replay?id=product-live-2026-10-13",
+    "pageUrl": "http://127.0.0.1:5211/source-audit?replay=product-live-2026-10-13",
+    "status": 200,
+    "pageStatus": 200,
+    "bytes": 11734,
+    "marker": "product-live-2026-10-13",
+    "recordedAt": "2026-10-13",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "baseCommit": "8a89374ada8a78ab8088c8fc9ccf09d05faebc07",
+    "requestCount": 4,
+    "resultSha256": "2bfad4f622618019d9f2f0a7ee16aa72975a458918bff512cc7b93e8c6008fa3",
+    "boundary": "历史回放：这是 2026-10-13 实际产品录制中保留下来的模型返回结果，不是本次页面的模型调用",
+    "unknownIdStatus": 404,
+    "unknownIdBody": "REPLAY_NOT_FOUND",
+    "modelCalls": 0,
+    "credentialsConfigured": false,
+    "credentialsEvidence": "C:\\Users\\Z. Leon\\AppData\\Local\\TuZheng\\settings.json 不存在；未设置任何 MODEL_* 环境变量；回放接口不触达模型",
+    "e2e": {
+      "command": "E2E_BASE_URL=http://127.0.0.1:5211 npx playwright test --config config/playwright.config.ts e2e/source-replay.spec.ts",
+      "exitCode": 0,
+      "summary": "10 passed / 2 skipped（超时用例只在 320px 跑）；spec 断言 investigateCalls === 0 与横幅文案「历史回放，非本次模型调用」"
+    },
+    "serverStarted": "PORT=3111 WEB_PORT=5211 npm run dev（后台运行），验证完成后已终止进程，端口复测 connection refused"
+  },
+  "leakScan": [
+    {
+      "item": "真实 API Key（sk- 前缀）",
+      "result": "未命中",
+      "evidence": "575 个 <2M 文本候选文件（find 过滤二进制）经 xargs grep -IlE 'sk-[A-Za-z0-9_-]{16,}' 过滤，命中 0 个文件、0 个字符串"
+    },
+    {
+      "item": "长 base64 密钥块",
+      "result": "未命中（命中项均为完整性哈希）",
+      "evidence": "grep -rnoE '[A-Za-z0-9+/]{80,}={0,2}' 的 22 行命中全部来自 package-lock.json 的 sha512 integrity 值；其余 64 位命中是 tests/source-audit-evaluation.test.ts、server/source-replay.ts 中的 sha256 常量，非凭据"
+    },
+    {
+      "item": "手机号",
+      "result": "未命中",
+      "evidence": "grep -rnoE '(^|[^0-9a-fA-F])1[3-9][0-9]{9}([^0-9a-fA-F]|$)' 在 md/ts/json/mjs/html/vue/yml/txt 范围命中 0 行（命中文件数 0）"
+    },
+    {
+      "item": "邮箱",
+      "result": "仅示例占位地址",
+      "evidence": "全量提取结果仅 secret@example.com ×1、password@example.com ×1，均为文档/测试示例占位，无真实邮箱"
+    },
+    {
+      "item": "Windows 本机用户目录绝对路径（C:\\\\Users\\\\<name>）",
+      "result": "命中 7 个文件，均为部署示例占位，非本机真实账户",
+      "evidence": "命中文件：docs/DEPLOY-DEMO-QUICK.md、docs/DEPLOY-WINDOWS-SERVER.md、docs/STAGE-2-PROMPT.md、docs/STAGE-3-PROMPT.md、docs/STAGE-4-PROMPT.md、docs/STAGE-5-PROMPT.md、config/nginx/nginx.conf.example；去重后用户名仅 Administrator（如 C:\\\\Users\\\\Administrator\\\\Desktop\\\\web\\\\tuzheng）与 dusta；本机真实账户字面量（Z. Leon / ZA8F8 / /c/Users/）在文本内 0 命中"
+    },
+    {
+      "item": "node_modules",
+      "result": "未命中",
+      "evidence": "导出包内 node_modules 目录数 0（npm ci 后才生成，不进入归档）"
+    },
+    {
+      "item": "dist",
+      "result": "未命中",
+      "evidence": "导出包内 dist 目录数 0（build 产物在复验后生成，不进入归档）"
+    },
+    {
+      "item": ".env",
+      "result": "未命中（仅模板）",
+      "evidence": "find . -name '.env*' 仅返回 ./.env.example；模板内 MODEL_API_KEY= 等键值全部留空，无真实配置"
+    },
+    {
+      "item": "缓存目录",
+      "result": "未命中",
+      "evidence": ".cache / test-results / coverage / playwright-report / .vitest 均不存在"
+    },
+    {
+      "item": ">20MB 无关大文件",
+      "result": "命中 6 个，均为交付用演示视频，非无关文件",
+      "evidence": "41465801 docs/submission/tuzheng-formal-demo-uncut.webm；40843731 docs/submission/tuzheng-formal-demo-silent.mp4；40843731 docs/submission/tuzheng-formal-demo-silent-v2.mp4；36498045 docs/submission/tuzheng-competition-demo-2026-10-28.mp4；32715359 docs/submission/demo-2026-10-18/raw-live.webm；30447883 docs/submission/tuzheng-competition-demo-2026-10-18-silent.mp4"
+    }
+  ],
+  "boundaries": [
+    "真实赛事提交回执：未做（需负责人在官方平台提交后回填）",
+    "真实参赛 UID 与手机号：未写（由负责人提供，证据文件不落真实身份信息）",
+    "网盘分享链接：未生成（需负责人上传后回填）",
+    "第二台电脑（不同硬件/系统）复验：未做（本轮只在本机 Windows 10.0.26200 导出并解压复验）",
+    "目视确认截图与重录视频：未做（本轮不做视觉验收，也不重录演示视频）",
+    "npm test 在「无 .git 的归档包」中首轮不通过：记为环境依赖限制，未改代码；补齐 .git 后 488 项全绿，并在真实仓库定向复跑确认",
+    "依赖审计 11 vulnerabilities：只记录，未处理（超出本次验收范围）",
+    "未提交、未推送：本轮产出仅两个证据文件，工作区改动未 commit"
+  ],
+  "artifacts": [
+    "docs/evidence/national-finals-2026/06-cleanroom-submit/cleanroom-2026-11-28.json",
+    "docs/evidence/national-finals-2026/06-cleanroom-submit/README.md"
+  ]
+}
