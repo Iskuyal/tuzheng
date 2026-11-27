@@ -2,7 +2,7 @@
 
 更新：2026-11-28。省赛历史材料以[11月16日指南](formal-submit-guide-2026-11-16.md)保留记录；11月11日旧包不含后续技术PDF重建和提交。用户报告预参赛81分，随后报告省赛82分、二等奖并晋级国赛；原始成绩和正式提交回执尚未提供。国赛内部死线为2026-12-17，计划12月16日完成提交；仓库所载赛事文档写12月27日，最新通知与提交入口待负责人核对。
 
-国赛阶段的任务板、死线和不一致记录见[国赛提交计划](../../.scratch/national-finals-2026/map.md)。2026-11-28 当前候选为 `4481142`：32 文件 488 项单测、生产构建、source-audit 浏览器 e2e 45/45（320/390/1280 三档）、197 份文档/1004 条本地链接、157 项材料核对通过；0 次模型调用。未跑全量浏览器 e2e、未部署公网、未做赛事提交。
+国赛阶段的任务板、死线和不一致记录见[国赛提交计划](../../.scratch/national-finals-2026/map.md)。2026-11-28 当前候选为 `038d3b4`（先于本轮文档提交的代码候选为 `8728cbb`）：32 文件 488 项单测、生产构建、全量浏览器 e2e 174 项通过 3 项跳过（320/390/1280 三档，其中 source-audit 45/45）、208 份文档/1095 条本地链接、157 项材料核对通过；0 次模型调用。未部署公网、未做赛事提交。
 
 以下保留前轮材料来源：h09已在新v2包明确季调口径，v1及旧判保留；本轮核对预指导与正式提交入口，具体操作见[预指导提交指南](pre-guidance-submit-guide.md)。有声视频及第二Windows确认见[交付更新](closeout/delivery-update-2026-10-28.json)。当前材料由 [materials.json](materials.json)选择；团队、访问、报名和停止核账的旧记录保留。
 
@@ -14,14 +14,14 @@
 | 项目说明与运行 | [README](../../README.md)、[开发指南](../DEVELOPMENT.md) | 已写入岭南凤翔团队、梁钦健/梁智量、岭南职业技术学院（清远校区）和 C组；个人电话邮箱未提供 |
 | 作品说明书 | [10页PDF](tuzheng-project-manual.pdf)、[Word源稿](tuzheng-project-manual.docx)、[draw.io图源](tuzheng-project-manual.drawio) | 11月16日新增；移除匿名字样及说明，补回团队成员学校；新包08号文件，表单第6项仍用4页介绍 |
 | 正式作品介绍 | [4页PDF](tuzheng-project-introduction.pdf)、[HTML源](pre-guidance-introduction.html) | 2026-11-11按正式表单七项修订，含分享截图、81分的预参赛性质及原创说明 |
-| 赛事技术报告 | [PDF](web-match-competition-report.pdf)、[HTML 源](competition-report.html)、[重建记录](../evidence/formal-prep-2026-11-13/pdf-rebuild.json) | 18页；2026-11-13 按当前主题截图重建（1,539,022 字节，`9185b3c4…`），11-11 版作废；含分享功能、验证与边界 |
+| 赛事技术报告 | [PDF](web-match-competition-report.pdf)、[HTML 源](competition-report.html)、[重建记录](../evidence/national-finals-2026/03-materials/pdf-rebuild-2026-11-28.json) | **18 页 / 1,680,790 字节 / `b9eff99c…`**（2026-11-28 按轨迹面板改版后重建，`build-report.mjs --competition --check` exit 0）；开发技术报告 25 页 / 1,651,675 字节 / `90810f1c…`。11-13 版 1,539,022 字节 / `9185b3c4…` 已作废，仅存档 |
 | 正式提交核对表 | [今天七项对应](formal-submit-guide-2026-11-15.md)、[13日历史核对](formal-checklist-2026-11-13.md) | 团队/学校/PDF已具备，B站链接已提供；UID、手机号由本人填写，网盘链接及回执待提供 |
 | 当前有声演示视频 | [MP4](tuzheng-competition-demo-2026-10-28.mp4)、[技术检查](../evidence/final-video-2026-10-28/README.md) | 398.233 秒、1920×1080/30 fps、一条 AAC 音轨，完整解码通过；画面与原母版一致，用户已完整看听并确认可作为提交版，确认绑定文件哈希 |
 | 公开视频播放页 | [图证B站视频](https://www.bilibili.com/video/BV1iKxF6bE3o/)、[元数据检查](../evidence/pre-upload-2026-11-15/bilibili-read.json) | 用户11月15日提供；未登录页面HTTP200、399秒、源分辨率1920×1080；约61秒弹登录窗，正常关闭后可续播至70秒，未证明全片连续观看；不与本地MP4作字节相同声明 |
 | 配音资料 | [九段时间轴与完整讲稿](demo-2026-10-18/voiceover.md)、[章节 SRT](demo-2026-10-18/chapters.srt) | 已按最终成片对齐 |
 | 实录工程与证明 | [工程及原片](demo-2026-10-18/README.md)、[视频检查](../evidence/formal-demo-2026-10-18/video-verification.json) | 当次官方模型 7 次实际 HTTP；当前图文路径演示，非独立评测 |
 | 版本交付与人工回执 | [固定交付工具](closeout/README.md)、[非视频接管](closeout/non-video-handoff.md)、[空白回执](closeout/acceptance-receipt.json) | 基线固定包已重新验证；新提交的包以其 manifest 为准，模板不是人工验收结果 |
-| 代码访问 | [GitHub 仓库](https://github.com/Iskuyal/tuzheng)、[匿名访问证据](../evidence/non-video-closeout-2026-10-23/anonymous-access.json) | 用户授权后已设为 PUBLIC；当时远端 `4d37f74` 的仓库、README、PDF、无声视频和运行说明匿名访问通过 |
+| 代码访问 | [GitHub 仓库](https://github.com/Iskuyal/tuzheng)、[匿名访问证据](../evidence/non-video-closeout-2026-10-23/anonymous-access.json) | 2026-10-23 曾设为 PUBLIC 并做过匿名访问核对（当时远端 `4d37f74`）；**2026-11-28 实测当前为 PRIVATE**，匿名访问不再成立，是否重新公开待负责人决定 |
 | 报名、缴费与联系人 | [用户确认记录](closeout/progress-2026-10-23.json) | 用户确认“已报名缴费，联系人已核对”；未读取赛事个人中心，尚无作品提交回执 |
 | 第二台 Windows | [用户确认记录](closeout/delivery-update-2026-10-28.json) | 用户确认另一位开发者已验收；原机器报告、环境与测试版本未提供，不代填，也不要求重复验收 |
 | 12 题代理复核 | [原v1报告](../reviews/2026-10-28-holdout-agent-review.md)、[v2修订](../../samples/holdout-v2/README.md)、[v2复核记录](../evidence/submission-prep-2026-10-29/h09-v2-review.json) | v1的11通过/1待澄清结果保留；新v2明确h09口径，代理复核12项通过；无人员盲审、人工签字或新模型成绩 |
