@@ -1,6 +1,6 @@
 # 04 RAG 三臂离线对照实验
 
-生成时间：2026-11-28（Asia/Shanghai）｜候选提交：`08a18899319560d53ccbbd98b790854e65de2966`（工作区 dirty）
+生成时间：2026-11-28（Asia/Shanghai）｜首次记录于 `08a18899` 的未提交工作区，随 `4481142` 提交；2026-11-28 在 `8728cbb` 上重跑并逐字段比对一致
 模型调用：**0 次**（`modelCalls: 0`，`execution: "offline: fixed library + fixed queries; no network, no model"`）
 
 ## 三臂定义
@@ -64,13 +64,14 @@ SAME=True
 | `npx vitest run tests/source-retrieval.test.ts tests/source-audit.test.ts` | 2 个文件、**71 项通过**（source-retrieval 7 + source-audit 64） |
 | `npm test` | 32 个文件、**488 项通过** |
 | `npm run build` | Vite 63 模块 + server tsc 通过 |
-| `npm run test:e2e -- e2e/source-audit.spec.ts` | **36 项通过**（320/390/1280 三档，38.8s） |
-| `npm run docs:check` | 197 份文档、996 条本地链接、0 缺失 |
+| `npm run test:e2e -- e2e/source-audit.spec.ts` | **45 项通过**（15 用例 × 320/390/1280 三档，32.0s；轨迹面板改版后复跑） |
+| `npm run docs:check` | 197 份文档、1004 条本地链接、0 缺失 |
 
 ## 边界
 
 - 全部为**离线**实验：固定资料库 + 固定问题集，没有真实模型调用，没有网络抓取。
-- 本文件记录的是 `08a1889` + 04 未提交改动；提交后 `code.commit` 会变为新 HEAD，需要重跑并更新本文件，不能把旧 `dirty=true` 当成已提交状态。
+- 本文件记录的是 `08a1889` + 04 未提交改动；这些改动已随 `4481142` 提交并推送到 `origin/main`。
+- 2026-11-28 在 `8728cbb` 上用 `npx tsx scripts/evaluate-retrieval.ts` 重跑一次，`summary` 与目录内 `retrieval-comparison.json` **逐字段相同**（脚本比对 `JSON.stringify` 相等），说明该对照可由固定问题集与固定资料库复现；重跑仍为 0 次模型调用。
 - 界面侧「命中 N 条 / 采用与淘汰原因」由 `web/pages/SourceAuditPage.vue` 承担；`e2e/source-audit.spec.ts` 已在 320/390/1280 三档断言“命中段落 i/n”和“本次引用/未采用”，但截图证据仍归 05 任务。
 - “向量”是离线 TF-IDF 余弦，不是神经 embedding；结论仅限本问题集与当前资料库，不外推为“通用检索显著提升”。
 - 默认仍走 legacy；不设 `SOURCE_RETRIEVAL=hybrid` 时行为不变。
