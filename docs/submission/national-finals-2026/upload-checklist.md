@@ -18,7 +18,7 @@
 | 作品说明书 PDF（10 页） | [tuzheng-project-manual.pdf](../tuzheng-project-manual.pdf) | 775514 | `0d013daf91b8977db6959fe5a0423fb090afbef2920e0d72c2b74c25047e6f3b` | 已具备 | 网盘包内第 08 号补充说明 | A |
 | 无声演示母版 MP4 | [tuzheng-formal-demo-silent-v2.mp4](../tuzheng-formal-demo-silent-v2.mp4) | 40843731 | `80c4545087a930e3737a3eff4cfdc9cb87e0cdf64317d602f8175d2389c97807` | 已具备 | 归档副本，不作提交件 | B |
 | 材料选择清单 | [materials.json](../materials.json) | 9480 | `961c56c839378c5d7f02411dfb40136e33fc263d5d8ea0b11b276cd3d23c656a` | 已具备 | 校验脚本读取入口 | B |
-| 提交材料说明 | [docs/submission/README.md](../README.md) | 10097 | `128a7273d9c61a99f8a3059d6f4eababfb1321761f59021e3e0c1f7b9f04dde4` | 已具备 | 材料索引与人工待办记录 | A |
+| 提交材料说明 | [docs/submission/README.md](../README.md) | 10385 | `293f5eb4374c99949ff18ccc8bf7c39823b8e9e6c587f0f8beb4e84a39573901` | 已具备 | 材料索引与人工待办记录；该文件随本轮修订变化，改动后需重算此行的字节与哈希 | A |
 
 ## 2 正式有声视频（不在上述九项内）
 
