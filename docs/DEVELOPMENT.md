@@ -62,6 +62,8 @@ npm run test:e2e
 
 浏览器测试覆盖 320/390/1280 三个视口，模型相关路径使用替身，既有开发服务可被复用。没有系统 Edge 时，需先安装 Playwright Chromium 并调整 `config/playwright.config.ts` 的浏览器通道。
 
+上述命令假定当前目录是一个 git 仓库。若在 `git archive` 或 ZIP 导出的目录内运行，先执行 `git init && git add -A && git commit` 建立仓库，再按上表顺序运行；否则 `npm test` 会有 7 项失败，报错为 `fatal: not a git repository`。启动开发服务与无密钥回放都不依赖仓库状态。
+
 `npm run verify:model-config` 使用临时用户目录和假密钥，串行验证 file/env × 默认 3001/5173、自定义 3107/5187 四组真实进程；这些端口须先空闲，脚本不停止已有服务。它检查配置读取和代理，不做模型调用。
 
 `npm run verify:ui -- --states --text-200 --output=.cache/ui-check` 生成四路由与状态的界面检查；模型连接使用替身。`npm run verify:sample-renders` 核对 SVG 与同名 PNG 是否同源：字节一致即 PASS；字节不同但像素差异 ≤0.3% 判 WARN（抗锯齿级）；环境指纹与 `samples/render-env.json` 不同且差异中等则 SKIP 并写明「未核对」；同一环境下差异超阈值、或任何环境下差异 ≥25% 判 FAIL。换机器或换 CI 镜像后需重渲染 PNG 再跑一次 `--record` 登记环境；CI 仍把它当作不阻塞的信号。

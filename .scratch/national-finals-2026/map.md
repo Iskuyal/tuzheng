@@ -123,3 +123,5 @@
 2026-11-28 04:01 root 补测回放可重复性：连续两次 `curl` 回放接口，两次均 **11734 字节、SHA-256 `524ed7a4…` 逐字节相同**；归档源文件 `docs/evidence/product-live-demo-2026-10-13/source-result.json` 的 SHA-256 为 `2bfad4f622618019d9f2f0a7ee16aa72975a458918bff512cc7b93e8c6008fa3`。两者值不同属正常：接口返回的是页面装载对象，归档文件是原始记录体。由此确认 02 与 05 稿里「两次重跑输出字节一致」对**回放接口**成立。
 
 2026-11-28 04:02 更正一处表述范围：`docs/evidence/national-finals-2026/04-rag/README.md` 的可重复性段落与 `docs/submission/national-finals-2026/qa-prep.md` 第 4 题补上限定——检索对照的「字节一致」只指**同一提交、同一工作区内连跑两次**；整份记录与冻结版并不逐字节相等，8 个顶层键中 `code`（commit/dirty/status 快照）必变，其余 `summary`／`execution`／`inputs` 逐字段相同。
+
+2026-11-28 04:22 补充一条交付前提（root 实测）：`git archive` 导出的固定包不含 `.git`，直接跑 `npm test` 会 7 项失败（`fatal: not a git repository`），全部来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 按设计读取仓库状态；补 `git init && git add -A && git commit` 后 488 项全绿，未改代码。已要求把这条前提写进根 `README.md` 的「评审获取方式」、`docs/DEVELOPMENT.md` 的「离线检查」与上传清单第 6 节，避免评委按 ZIP 解压后误判。这不是缺陷，回放与 `npm run dev` 不受影响。
