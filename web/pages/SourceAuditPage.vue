@@ -293,9 +293,163 @@ function toolLabel(tool: string): string {
   return TOOL_LABELS[tool] ?? tool;
 }
 
+/**
+ * 工具类别只在前端按工具名归类：共享类型被冻结包以哈希锁定，不新增字段、不改 shared 映射。
+ * 未知工具名统一回退「未识别」，不让新工具静默混进已知类别。
+ */
+const TOOL_CATEGORY_BY_TOOL: Record<string, string> = {
+  search_source_library: "检索",
+  compare_values: "计算",
+  request_clarification: "请求确认",
+  report_source_finding: "汇总",
+};
+const TOOL_CATEGORY_ORDER = ["检索", "计算", "请求确认", "汇总", "未识别"];
+
+function toolCategoryLabel(tool: string): string {
+  return TOOL_CATEGORY_BY_TOOL[tool] ?? "未识别";
+}
+
 function traceStatusLabel(status: ToolTraceEvent["status"]): string {
   return status === "ok" ? "已执行" : status === "rejected" ? "未执行" : "失败";
 }
+
+/** 未执行／失败的具体原因取自 resultSummary；空值也给一句话，不留空框。 */
+function traceReason(event: ToolTraceEvent): string {
+  const reason = (event.resultSummary ?? "").trim();
+  return reason || "程序没有记录具体原因，请对照停止原因与相邻条目。";
+}
+
+/** 折叠摘要用的计数：已执行／未执行／失败，外加按类别的一句概览。 */
+const traceCounts = computed(() => {
+  const events = result.value?.trace ?? [];
+  const counts = { total: events.length, ok: 0, rejected: 0, failed: 0 };
+  const categories = new Map<string, number>();
+  for (const event of events) {
+    counts[event.status] += 1;
+    const label = toolCategoryLabel(event.tool);
+    categories.set(label, (categories.get(label) ?? 0) + 1);
+  }
+  return { ...counts, categories };
+});
+const traceCategoryText = computed(() => {
+  const parts = TOOL_CATEGORY_ORDER
+    .map((label) => ({ label, count: traceCounts.value.categories.get(label) ?? 0 }))
+    .filter((entry) => entry.count > 0)
+    .map((entry) => `${entry.label} ${entry.count} 次`);
+  return parts.length ? parts.join(" · ") : "暂无工具事件";
+});
+const traceNeedsAttention = computed(() => traceCounts.value.rejected + traceCounts.value.failed > 0);
+
+interface ErrorGuide {
+  tone: "setup" | "timeout" | "upstream" | "changed" | "expired" | "generic";
+  title: string;
+  hint: string;
+  action: string;
+}
+
+/**
+ * 失败态按错误码分别解释：超时、上游失败、输入变化、会话过期、未配置各有自己的原因与恢复动作，
+ * 不再所有错误共用一行红字。未知错误码回退一条中性说明并保留原始错误码。
+ */
+const ERROR_GUIDES: Record<string, ErrorGuide> = {
+  MODEL_NOT_CONFIGURED: {
+    tone: "setup",
+    title: "模型还没有配置好",
+    hint: "来源核验要调用模型来选择工具；当前没有可用的 API Key，或设置不完整（503）。",
+    action: "到模型设置页填写地址、模型名与 API Key，测试连接成功后再回来运行核验。",
+  },
+  SOURCE_INVESTIGATION_TIMEOUT: {
+    tone: "timeout",
+    title: "模型调用超时（504）",
+    hint: "模型在规定时间内没有返回结果，这次调查在停止前没有形成任何结论。",
+    action: "可以重试一次；如果图片较大，先裁剪到图表主体再运行。",
+  },
+  SOURCE_INVESTIGATION_FAILED: {
+    tone: "upstream",
+    title: "上游模型或网络失败（502）",
+    hint: "请求没有拿到可用结果：可能是上游服务不可用，或返回内容格式不合法。",
+    action: "稍后重试一次；连续失败时到设置页测试连接，确认地址、模型名与协议可用。",
+  },
+  SOURCE_INVESTIGATION_INVALID: {
+    tone: "upstream",
+    title: "模型返回的结果不可用",
+    hint: "模型返回的调查结果没有通过程序校验，本次结果被丢弃，没有用来顶替上一份结论。",
+    action: "重试一次；若反复出现，换用支持工具调用的模型。",
+  },
+  INPUT_CHANGED: {
+    tone: "changed",
+    title: "输入已改变（409）",
+    hint: "图片或配文与发起这次调查时不一致，依赖旧输入的结论已失效。",
+    action: "请重新核验：按当前图片与配文重新发起调查。",
+  },
+  NO_PENDING_CLARIFICATION: {
+    tone: "changed",
+    title: "没有待回答的追问（409）",
+    hint: "这次调查当前没有需要补充的口径问题，补充回答无处可接。",
+    action: "查看结果里的未解决项；需要补充时重新运行一次核验。",
+  },
+  SESSION_BUSY: {
+    tone: "changed",
+    title: "这次调查正在处理另一份补充（409）",
+    hint: "同一份调查同一时间只处理一份补充回答。",
+    action: "等当前补充处理完成，再提交这次回答。",
+  },
+  SESSION_EXPIRED: {
+    tone: "expired",
+    title: "这次调查已过期（410）",
+    hint: "服务端已找不到这次调查的记录，补充回答不能复活一次失效的调查。",
+    action: "请重新上传图片，运行一次新的核验。",
+  },
+  SETTINGS_READ_ONLY: {
+    tone: "setup",
+    title: "模型设置当前只读（409）",
+    hint: "模型配置由环境变量提供，页面不能改写。",
+    action: "由部署者修改环境变量并重启服务，或改用设置页保存的配置。",
+  },
+  INVALID_ENV_SETTINGS: {
+    tone: "setup",
+    title: "环境变量里的模型配置不完整（503）",
+    hint: "显式启用环境配置时必须一次给全协议、地址、模型与密钥。",
+    action: "补齐环境变量后重启服务；或改回设置页保存的配置。",
+  },
+  INVALID_STORED_SETTINGS: {
+    tone: "setup",
+    title: "已保存的模型配置不可用（503）",
+    hint: "保存的地址、模型或密钥没有通过校验。",
+    action: "到设置页重新填写并测试连接。",
+  },
+  IMAGE_REQUIRED: {
+    tone: "changed",
+    title: "请求里没有图片（400）",
+    hint: "服务端没有收到图片文件，这次请求没有开始调查。",
+    action: "重新选择图片后运行；若仍失败，刷新页面再试。",
+  },
+  UNSUPPORTED_IMAGE: {
+    tone: "changed",
+    title: "图片格式无法识别（415）",
+    hint: "文件内容不是可用的 PNG、JPG 或 WebP。",
+    action: "另存为 PNG 或 JPG 后重新上传。",
+  },
+};
+/** 调查在服务端侧失败、没有返回任何工具事件时用这句说明；配置类错误不套用。 */
+const INVESTIGATION_FAILURE_CODES = [
+  "SOURCE_INVESTIGATION_TIMEOUT",
+  "SOURCE_INVESTIGATION_FAILED",
+  "SOURCE_INVESTIGATION_INVALID",
+];
+const failureTraceNote = computed(
+  () => Boolean(errorCode.value) && INVESTIGATION_FAILURE_CODES.includes(errorCode.value as string),
+);
+
+const errorGuide = computed<ErrorGuide | null>(() => {
+  if (!errorCode.value) return null;
+  return ERROR_GUIDES[errorCode.value] ?? {
+    tone: "generic",
+    title: "这次核验没有完成",
+    hint: "服务端返回了一个页面还没有专门说明的错误。",
+    action: "可以先重试一次；仍然失败时把下面的错误码一起反馈。",
+  };
+});
 
 function formatDuration(ms: number): string {
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} 秒` : `${ms} 毫秒`;
@@ -677,6 +831,23 @@ function adoptSuggestion(): void {
               前往模型设置并测试连接
             </RouterLink>
           </p>
+          <div
+            v-if="errorMessage && errorGuide"
+            class="error-guide"
+            :data-tone="errorGuide.tone"
+            :data-error-code="errorCode"
+            data-testid="error-guide"
+          >
+            <div class="error-guide-head">
+              <p class="error-guide-title" data-testid="error-guide-title">{{ errorGuide.title }}</p>
+              <span class="error-guide-code">错误码 {{ errorCode }}</span>
+            </div>
+            <p class="error-guide-hint" data-testid="error-guide-hint">{{ errorGuide.hint }}</p>
+            <p class="error-guide-action" data-testid="error-guide-action">下一步：{{ errorGuide.action }}</p>
+          </div>
+          <p v-if="failureTraceNote" class="source-trace-empty" data-testid="trace-empty-failure">
+            本次调查在停止前没有可展示的工具事件：服务端没有返回任何工具调用记录，所以这里不列轨迹，也没有可展开的调用详情。
+          </p>
           <div v-if="errorMessage" class="room-recovery"><button type="button" class="room-inline-button" @click="focusMaterials">返回材料，继续编辑</button><span>材料已保留；可修改后再运行。</span></div>
           <div v-if="adoptedNotice" class="source-adopted-notice" role="status" data-testid="adopted-notice"><strong>当前结果已失效</strong><p>{{ adoptedNotice }}</p><p>当前配文：{{ caption }}</p><a href="#source-history" @click.prevent="navigateSection('source-history')">查看上次结果（历史） ↓</a></div>
           <div class="source-run-row">
@@ -1037,21 +1208,48 @@ function adoptSuggestion(): void {
 
 
         <details id="source-process" class="source-section source-tool-details">
-          <summary>查看工具轨迹与调用预算</summary>
+          <summary class="source-tool-summary">
+            <span class="trace-summary-line">
+              <span class="trace-summary-title">查看工具轨迹与调用预算</span>
+              <span class="trace-summary-counts" data-testid="trace-summary">
+                <span class="trace-count is-ok" :class="{ 'is-zero': !traceCounts.ok }">已执行 {{ traceCounts.ok }}</span>
+                <span class="trace-count is-rejected" :class="{ 'is-zero': !traceCounts.rejected }">未执行 {{ traceCounts.rejected }}</span>
+                <span class="trace-count is-failed" :class="{ 'is-zero': !traceCounts.failed }">失败 {{ traceCounts.failed }}</span>
+              </span>
+            </span>
+            <span class="trace-summary-cats" data-testid="trace-categories">类别概览：{{ traceCategoryText }}</span>
+            <span v-if="traceNeedsAttention" class="trace-summary-alert" data-testid="trace-summary-alert">
+              有 {{ traceCounts.rejected + traceCounts.failed }} 次调用没有执行成功，展开可看具体原因。
+            </span>
+          </summary>
           <p class="source-section-note">
             每轮最多 3 次工具调用，单次调查共 6 次；检索、比较与追问计入预算，汇总不计入。
           </p>
-          <ol class="source-trace" data-testid="tool-trace">
-            <li v-for="(event, index) in result.trace" :key="`${event.round}-${event.order}-${index}`" :class="`trace-${event.status}`">
+          <p v-if="!result.trace.length" class="source-trace-empty" data-testid="trace-empty">
+            本次调查在停止前没有可展示的工具事件：没有工具调用被执行，也没有调用被拒绝。下面的停止原因记录了它为什么停下。
+          </p>
+          <ol v-else class="source-trace" data-testid="tool-trace">
+            <li
+              v-for="(event, index) in result.trace"
+              :key="`${event.round}-${event.order}-${index}`"
+              :class="`trace-${event.status}`"
+              :data-trace-status="event.status"
+              :data-trace-category="toolCategoryLabel(event.tool)"
+            >
               <div class="trace-head">
                 <span class="trace-round">第 {{ event.round }} 轮 · {{ event.order }}</span>
+                <span class="trace-category" data-testid="trace-category">{{ toolCategoryLabel(event.tool) }}</span>
                 <span class="trace-tool">{{ toolLabel(event.tool) }}</span>
-                <span class="trace-status">{{ traceStatusLabel(event.status) }}</span>
+                <span class="trace-status" data-testid="trace-status">{{ traceStatusLabel(event.status) }}</span>
                 <span class="trace-duration">{{ formatDuration(event.durationMs) }}</span>
               </div>
               <p class="trace-detail">{{ event.detail }}</p>
               <p class="trace-io">输入：{{ event.inputSummary }}</p>
-              <p class="trace-io">结果：{{ event.resultSummary }}</p>
+              <p v-if="event.status === 'ok'" class="trace-io">结果：{{ event.resultSummary }}</p>
+              <div v-else class="trace-reason" :class="`is-${event.status}`" data-testid="trace-reason">
+                <span class="trace-reason-label">{{ event.status === "rejected" ? "未执行原因" : "失败原因" }}</span>
+                <p class="trace-reason-text" data-testid="trace-skip-reason" :title="traceReason(event)">{{ traceReason(event) }}</p>
+              </div>
             </li>
           </ol>
         </details>

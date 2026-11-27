@@ -1057,3 +1057,184 @@ test("重新核验后取消，旧结论不复活且只作历史展示", async ({
 
   await expectNoHorizontalOverflow(page);
 });
+
+
+// ── 类别标签、未执行原因、失败态错误码：本轮新增的呈现契约 ───────────────────────────
+
+test("工具轨迹按类别标注，折叠时即可看出有没有被拒绝的调用", async ({ page }) => {
+  await page.route("**/api/source-audit/investigate", async (route) => {
+    await route.fulfill({ status: 200, json: { investigation: FULL_INVESTIGATION } });
+  });
+
+  await page.goto("/source-audit");
+  await page.getByTestId("load-source-sample").click();
+  await expect(page.locator(".source-image-stage img")).toBeVisible();
+  await page.getByTestId("run-source-audit").click();
+  await expect(page.getByTestId("stop-reason")).toBeVisible();
+
+  // 折叠状态：三档计数 + 类别概览 + 一句「有调用没成功」的提示。
+  const summary = page.getByTestId("trace-summary");
+  await expect(summary).toContainText("已执行 2");
+  await expect(summary).toContainText("未执行 1");
+  await expect(summary).toContainText("失败 0");
+  await expect(page.getByTestId("trace-categories")).toContainText("检索 2 次");
+  await expect(page.getByTestId("trace-categories")).toContainText("计算 1 次");
+  await expect(page.getByTestId("trace-summary-alert")).toContainText("有 1 次调用没有执行成功");
+
+  // 展开后每条都带类别标签，类别与工具名分开显示。
+  await page.getByText("查看工具轨迹与调用预算", { exact: true }).click();
+  const category = page.getByTestId("trace-category");
+  await expect(category).toHaveCount(3);
+  await expect(category.nth(0)).toHaveText("检索");
+  await expect(category.nth(1)).toHaveText("计算");
+  await expect(category.nth(2)).toHaveText("检索");
+  await expect(page.getByTestId("trace-status").nth(0)).toHaveText("已执行");
+  await expect(page.getByTestId("trace-status").nth(2)).toHaveText("未执行");
+
+  // 未执行条目的原因完整可读：单独成块、带标签，正文与 title 都是完整句子。
+  const reason = page.getByTestId("trace-reason").first();
+  await expect(reason).toContainText("未执行原因");
+  const skipReason = page.getByTestId("trace-skip-reason").first();
+  await expect(skipReason).toHaveText("本轮超过 3 次工具调用上限，本次调用未执行。");
+  await expect(skipReason).toHaveAttribute("title", "本轮超过 3 次工具调用上限，本次调用未执行。");
+
+  await expectNoHorizontalOverflow(page);
+});
+
+test("未知工具回退未识别，失败条目给出失败原因而不是未执行", async ({ page }) => {
+  const UNKNOWN_TOOL_INVESTIGATION = {
+    ...FULL_INVESTIGATION,
+    trace: [
+      {
+        round: 1,
+        order: 1,
+        detail: "模型调用了一个页面还不认识的工具。",
+        status: "failed",
+        tool: "lookup_future_index",
+        inputSummary: '{"metric":"全国居民消费价格","period":"2027-01"}',
+        resultSummary: "资料库里没有这个区间的记录，本次调用没有取到结果。",
+        durationMs: 0,
+      },
+      {
+        ...SEARCH_EVENT,
+        round: 2,
+        order: 1,
+        status: "rejected",
+        resultSummary:
+          "本轮已经追问过一次，同类追问不再重复执行：上次追问的是「0.8% 是同比还是环比」，仍未有回答，所以这次调用被跳过。",
+      },
+    ],
+  };
+  await page.route("**/api/source-audit/investigate", async (route) => {
+    await route.fulfill({ status: 200, json: { investigation: UNKNOWN_TOOL_INVESTIGATION } });
+  });
+
+  await page.goto("/source-audit");
+  await page.getByTestId("load-source-sample").click();
+  await expect(page.locator(".source-image-stage img")).toBeVisible();
+  await page.getByTestId("run-source-audit").click();
+  await expect(page.getByTestId("stop-reason")).toBeVisible();
+
+  await expect(page.getByTestId("trace-summary")).toContainText("失败 1");
+  await expect(page.getByTestId("trace-summary")).toContainText("未执行 1");
+  await expect(page.getByTestId("trace-categories")).toContainText("未识别 1 次");
+
+  await page.getByText("查看工具轨迹与调用预算", { exact: true }).click();
+  await expect(page.getByTestId("trace-category").nth(0)).toHaveText("未识别");
+  await expect(page.getByTestId("trace-category").nth(1)).toHaveText("检索");
+
+  // 失败与未执行分开呈现：标签不同，原因都在，且长原因不被省略号截断。
+  const failedReason = page.getByTestId("trace-reason").nth(0);
+  await expect(failedReason).toContainText("失败原因");
+  await expect(failedReason).toContainText("资料库里没有这个区间的记录");
+  const rejectedReason = page.getByTestId("trace-skip-reason").nth(1);
+  await expect(rejectedReason).toHaveText(
+    "本轮已经追问过一次，同类追问不再重复执行：上次追问的是「0.8% 是同比还是环比」，仍未有回答，所以这次调用被跳过。",
+  );
+
+  // 长原因完整换行显示，没有被容器裁掉。
+  const clipped = await rejectedReason.evaluate((node) => node.scrollWidth > node.clientWidth + 1);
+  expect(clipped).toBe(false);
+
+  await expectNoHorizontalOverflow(page);
+});
+
+test("失败态按错误码给出各自说明，且不伪造任何工具轨迹", async ({ page }) => {
+  const cases = [
+    {
+      status: 504,
+      code: "SOURCE_INVESTIGATION_TIMEOUT",
+      message: "来源调查超时。请稍后重试或换用更小的图片。",
+      title: "模型调用超时（504）",
+      tone: "timeout",
+    },
+    {
+      status: 502,
+      code: "SOURCE_INVESTIGATION_FAILED",
+      message: "暂时无法完成来源调查，请稍后重试。",
+      title: "上游模型或网络失败（502）",
+      tone: "upstream",
+    },
+    {
+      status: 409,
+      code: "INPUT_CHANGED",
+      message: "输入已改变，请重新核验。",
+      title: "输入已改变（409）",
+      tone: "changed",
+    },
+    {
+      status: 410,
+      code: "SESSION_EXPIRED",
+      message: "这次调查已过期，请重新上传图片。",
+      title: "这次调查已过期（410）",
+      tone: "expired",
+    },
+    {
+      status: 503,
+      code: "MODEL_NOT_CONFIGURED",
+      message: "来源核验需要调用模型选择工具。请前往模型设置页填写地址、模型名和 API Key。",
+      title: "模型还没有配置好",
+      tone: "setup",
+    },
+  ] as const;
+
+  await page.goto("/source-audit");
+  await page.getByTestId("load-source-sample").click();
+  await expect(page.locator(".source-image-stage img")).toBeVisible();
+
+  for (const item of cases) {
+    await page.unroute("**/api/source-audit/investigate");
+    await page.route("**/api/source-audit/investigate", async (route) => {
+      await route.fulfill({
+        status: item.status,
+        json: { error: { code: item.code, message: item.message } },
+      });
+    });
+
+    await page.getByTestId("run-source-audit").click();
+
+    const guide = page.getByTestId("error-guide");
+    await expect(guide).toBeVisible();
+    await expect(guide).toHaveAttribute("data-error-code", item.code);
+    await expect(guide).toHaveAttribute("data-tone", item.tone);
+    await expect(page.getByTestId("error-guide-title")).toHaveText(item.title);
+    await expect(page.getByTestId("error-guide-action")).toContainText("下一步");
+
+    // 失败态不渲染轨迹：既没有空列表，也没有伪造的条目。
+    await expect(page.getByTestId("tool-trace")).toHaveCount(0);
+    await expect(page.getByTestId("trace-empty")).toHaveCount(0);
+    await expect(page.getByTestId("stop-reason")).toHaveCount(0);
+    await expect(page.locator(".source-result")).toHaveCount(0);
+
+    // 服务端在停止前没有返回任何工具事件时，用一句明确说明代替轨迹。
+    if (item.code.startsWith("SOURCE_INVESTIGATION_")) {
+      await expect(page.getByTestId("trace-empty-failure")).toBeVisible();
+      await expect(page.getByTestId("trace-empty-failure")).toContainText("没有可展示的工具事件");
+    } else {
+      await expect(page.getByTestId("trace-empty-failure")).toHaveCount(0);
+    }
+
+    await expectNoHorizontalOverflow(page);
+  }
+});
+

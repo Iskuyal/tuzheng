@@ -889,19 +889,65 @@ h2 { margin: 0; color: var(--ink); font-size: 22px; line-height: 1.25; letter-sp
 .source-excluded ul { margin: 0; padding-left: 19px; color: var(--muted); font-size: 13px; line-height: 1.65; }
 
 .source-trace { margin: 0; padding: 0; list-style: none; }
-.source-trace li { margin-bottom: 10px; padding: 12px 13px; border: 1px solid var(--line); background: #fff; }
-.source-trace li.trace-rejected { border-style: dashed; border-color: var(--amber); background: var(--amber-pale); }
-.source-trace li.trace-failed { border-color: var(--red); background: var(--red-pale); }
-.trace-head { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.source-trace li { margin-bottom: 10px; padding: 12px 13px; border: 1px solid var(--line); background: #fff; overflow-wrap: anywhere; }
+.source-trace li.trace-ok { box-shadow: inset 3px 0 0 #2c7a63; }
+.source-trace li.trace-rejected { border-style: dashed; border-color: var(--amber); background: var(--amber-pale); box-shadow: inset 3px 0 0 var(--amber); }
+.source-trace li.trace-failed { border-color: var(--red); background: var(--red-pale); box-shadow: inset 3px 0 0 var(--red); }
+.trace-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; }
 .trace-round { color: var(--quiet); font-family: var(--mono); font-size: 12px; }
+/* 类别与状态各用一套固定色：四个类别要在同一行互相区分，状态块压在它们之上仍要清楚。
+   阅读室主题把 --teal/--teal-pale 收成了单一深蓝，因此这里不跟随主题变量。 */
+.trace-category { padding: 2px 7px; border: 1px solid #4b74c9; color: #1f4fa3; background: #e4ebfb; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.source-trace li[data-trace-category="计算"] .trace-category { border-color: #3f8d78; color: #0d5c4b; background: #dcece5; }
+.source-trace li[data-trace-category="请求确认"] .trace-category { border-color: #a8762a; color: #6b4a0e; background: #f7e8c8; }
+.source-trace li[data-trace-category="汇总"] .trace-category { border-color: #7a5fb5; color: #4a327a; background: #eae3f6; }
+.source-trace li[data-trace-category="未识别"] .trace-category { border-color: #8b8d99; color: #4a5263; background: #e8e7e2; }
 .trace-tool { color: var(--ink); font-size: 13px; font-weight: 700; }
-.trace-status { padding: 2px 7px; color: #fff; background: var(--quiet); font-size: 11px; }
-.trace-ok .trace-status { background: var(--teal); }
-.trace-rejected .trace-status { background: var(--amber); }
-.trace-failed .trace-status { background: var(--red); }
+.trace-status { padding: 3px 8px; color: #fff; background: #4a5263; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.source-trace li[data-trace-status="ok"] .trace-status { background: #1b5e4f; }
+.source-trace li[data-trace-status="rejected"] .trace-status { background: #7a5210; }
+.source-trace li[data-trace-status="failed"] .trace-status { background: #8f2f22; }
 .trace-duration { color: var(--quiet); font-family: var(--mono); font-size: 12px; }
-.trace-detail { margin: 8px 0 0; color: var(--ink); font-size: 13px; line-height: 1.55; }
-.trace-io { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; word-break: break-word; }
+.trace-detail { margin: 8px 0 0; color: var(--ink); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.trace-io { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; word-break: break-word; overflow-wrap: anywhere; }
+/* 未执行／失败的原因单独成块：完整文字换行显示，不做省略号截断。 */
+.trace-reason { margin: 8px 0 0; padding: 8px 10px; border: 1px solid #f0d7a8; border-left: 3px solid var(--amber); background: #fff; }
+.trace-reason.is-failed { border-color: #f3c4b8; border-left-color: var(--red); }
+.trace-reason-label { display: block; color: #5f420c; font-size: 11px; font-weight: 800; }
+.trace-reason.is-failed .trace-reason-label { color: #7d2a1d; }
+.trace-reason-text { margin: 3px 0 0; color: var(--ink); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* 折叠状态下的计数：这次调查有没有被拒绝的调用，一眼可见。 */
+.source-tool-summary { display: block; }
+.trace-summary-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.trace-summary-title { color: var(--ink); font-size: 15px; font-weight: 800; }
+.trace-summary-counts { display: flex; flex-wrap: wrap; gap: 5px; }
+.trace-count { padding: 2px 7px; border: 1px solid var(--line-strong); color: #4a5263; background: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.trace-count.is-ok { border-color: #2c7a63; color: #10493c; background: #dcece5; }
+.trace-count.is-rejected { border-color: #a8762a; color: #5f420c; background: #f7e8c8; }
+.trace-count.is-failed { border-color: #a4402f; color: #7d2a1d; background: #f4dfd8; }
+.trace-count.is-zero { border-color: var(--line); color: var(--quiet); background: transparent; font-weight: 400; }
+.trace-summary-cats { display: block; margin-top: 3px; color: var(--quiet); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.trace-summary-alert { display: block; margin-top: 3px; color: #5f420c; font-size: 12px; font-weight: 700; line-height: 1.5; }
+.source-trace-empty { margin: 0; padding: 12px 13px; border: 1px dashed var(--line-strong); background: #f8faf9; color: #344e5b; font-size: 13px; line-height: 1.65; }
+/* 失败态：按错误码给出各自的原因与下一步，不再只有一行红字。 */
+.error-guide { margin-top: 9px; padding: 10px 12px; border: 1px solid var(--line-strong); border-left: 3px solid var(--red); background: #fff; }
+/* 四类语气各自可分：配置问题=信息蓝，输入变化=提醒琥珀，上游失败=红，过期=深红。 */
+.error-guide[data-tone="setup"] { border-left-color: #4b74c9; background: #f2f5fc; }
+.error-guide[data-tone="generic"] { border-left-color: #4a5263; background: #f6f5f2; }
+.error-guide[data-tone="changed"] { border-left-color: #2c7a63; background: #ecf4f0; }
+.error-guide[data-tone="timeout"] { border-left-color: #a8762a; background: #fbf0d8; }
+.error-guide[data-tone="expired"] { border-left-color: #8c2f24; background: #f4e0d9; }
+.error-guide-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.error-guide-title { margin: 0; color: var(--ink); font-size: 14px; font-weight: 800; }
+.error-guide-code { color: var(--quiet); font-family: var(--mono); font-size: 11px; overflow-wrap: anywhere; }
+.error-guide-hint { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.error-guide-action { margin: 6px 0 0; color: var(--ink); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .trace-summary-title { font-size: 14px; }
+  .trace-summary-counts { width: 100%; }
+  .trace-reason { padding: 7px 8px; }
+  .source-trace li { padding: 10px 11px; }
+}
 
 .source-library { margin-top: 38px; padding-top: 22px; border-top: 1px solid var(--line); }
 .source-library .section-heading { min-height: 0; }
