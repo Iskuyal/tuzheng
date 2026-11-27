@@ -23,8 +23,8 @@
 | tuzheng-project-introduction.pdf | 1047105 | `85e0e6536c0e77de` |
 | technical-report.html | 80309 | `dc9ab58f9a7c63da` |
 | competition-report.html | 52595 | `86c705a90f19f32f` |
-| web-match-technical-report.pdf | 1651675 | `76a59a55ffd17b63` |
-| web-match-competition-report.pdf | 1680780 | `2b8089529e45f18d` |
+| web-match-technical-report.pdf | 1651675 | `90810f1c40bec7e8` |
+| web-match-competition-report.pdf | 1680790 | `b9eff99c466fd182` |
 | tuzheng-project-manual.pdf | 775514 | `0d013daf91b8977d` |
 | tuzheng-formal-demo-silent-v2.mp4 | 40843731 | `80c4545087a930e3` |
 | materials.json | 9480 | `961c56c839378c5d` |
@@ -43,8 +43,8 @@
 
 | 文件 | 页数 | 字节 | SHA-256（前 16 位） | 构建时间（Asia/Shanghai） |
 | --- | --- | --- | --- | --- |
-| web-match-competition-report.pdf | 18 | 1680780 | `2b8089529e45f18d` | 2026-11-28 03:35:38 |
-| web-match-technical-report.pdf | 25 | 1651675 | `76a59a55ffd17b63` | 2026-11-28 03:30:32 |
+| web-match-competition-report.pdf | 18 | 1680790 | `b9eff99c466fd182` | 2026-11-28 03:41:02（基线 6d7afb7） |
+| web-match-technical-report.pdf | 25 | 1651675 | `90810f1c40bec7e8` | 2026-11-28 03:41:12（基线 6d7afb7） |
 
 第二轮重建（同日 03:32）：`docs/submission/assets/source-trace.png` 由 925×506 换成新界面截图 **1850×1614 / 283170 字节 / `a95136c8…`**，图注补充「类别（检索／计算／请求确认／汇总）与状态（已执行／未执行／失败）」；因新图更高，受限工具循环一节在 A4 打印宽度下超出 6px（实测 `section.sheet` 高度 1007 / 可用 1002），加 `figure img[src$="source-trace.png"]{max-height:78mm}` 后该节回到 997px，`build-report.mjs --competition` 退出码 0、18 节 18 页。首次尝试仅改图注未压图，脚本以退出码 1 报 `18 节排成 19 页` 并保留旧 PDF。
 

@@ -76,7 +76,7 @@
 
 2026-11-28 总门禁（`4481142` + 03 未提交文档/截图）：`npm test` 32 文件 / **488 项通过**；`npm run build` 通过；`npm run typecheck` 通过；`npm run test:e2e -- e2e/source-audit.spec.ts` **36 项通过**；`npm run docs:check` 197 文档 / 998 链接 / 0 缺失；`npm run verify:materials` 157 项通过，0 次模型请求。
 
-2026-11-28 03:40 复跑门禁（含轨迹面板前端改动与材料重建）：`npm run typecheck` exit 0；`npm test` 32 文件 / **488 项通过**；`npm run build` exit 0；`npm run test:e2e -- e2e/source-audit.spec.ts` **45 项通过**（15 用例 × 3 视口，新增 3 个轨迹用例）；`npm run test:e2e -- e2e/source-replay.spec.ts` 10 通过 / 2 既有跳过；`npm run docs:check` 197 文档 / 1004 链接 / 0 缺失；`npm run verify:materials` 157 项通过，0 次模型请求。PDF：赛事报告 18 页 / 1680780 字节 / `2b8089529e45f18d…`，技术报告 25 页 / 1651675 字节 / `76a59a55ffd17b63…`。
+2026-11-28 03:40 复跑门禁（含轨迹面板前端改动与材料重建）：`npm run typecheck` exit 0；`npm test` 32 文件 / **488 项通过**；`npm run build` exit 0；`npm run test:e2e -- e2e/source-audit.spec.ts` **45 项通过**（15 用例 × 3 视口，新增 3 个轨迹用例）；`npm run test:e2e -- e2e/source-replay.spec.ts` 10 通过 / 2 既有跳过；`npm run docs:check` 197 文档 / 1004 链接 / 0 缺失；`npm run verify:materials` 157 项通过，0 次模型请求。PDF（基线 `6d7afb7`）：赛事报告 18 页 / 1680790 字节 / `b9eff99c466fd182…`，技术报告 25 页 / 1651675 字节 / `90810f1c40bec7e8…`。代码已提交：`26b5be6` 轨迹面板、`6d7afb7` 材料冻结。
 
 2026-11-28：专家子代理通道已恢复。fixer 已成功生成 36 张当前主题截图；designer 正在更新赛事报告；一次 explorer 因系统提前停止，无产出。03/04 的收口由 root 完成，05 的界面改动仍留给 designer。
 
