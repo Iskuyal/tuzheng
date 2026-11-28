@@ -238,3 +238,14 @@ CI 抖动修复并推送后，主工作区 `git status --porcelain` 为空、HEA
 - 证明：包内源码能在没有 `.git`、没有 `node_modules`、没有历史产物的干净目录里安装、类型检查、跑完 499 项单测、构建、通过材料与截图自检；包内文件字节与校验清单一致；包内没有明文密钥与手机号。
 - 不证明：截图只有结构与像素统计（不是空白、尺寸与清单一致），**不能替代人看布局、文案与错别字**；不证明已上传、已通过赛事形式审查、官方截止日期已核对；不覆盖第二台电脑复验、目视复核 36 张截图与重录视频；不覆盖依赖审计（`npm audit` 的 vulnerabilities 项本轮未处理）。
 
+## 2026-11-29 02:06 在 HEAD `06ce87c` 上的重建（与上一节包对齐）
+
+上一节复验的是 `f8b5c05` 的包，复验期间 HEAD 前移到 `41e8e398`，`--check` 的「源码提交」检测项因此失败。之后又做了两件会改仓库内容的事（去掉证据里的本机账户名、`git rm` 调试残留 `n`），提交为 `06ce87c`。为了让「包 = 当前 HEAD」重新成立，在干净工作区重建了一次。
+
+- 命令：`python -X utf8 docs/submission/closeout/create-nationals-package.py --build`，退出码 0，模式 `build`，工作区干净，源码提交 `06ce87cae3e4ba4f1fbf4493af1c3ef361591250`。
+- 产物：`.cache/nationals-package-2026-11-29/06ce87cae3e4ba4f1fbf4493af1c3ef361591250/图证_国赛作品材料_20261129.zip`，**392872634 字节 / SHA-256 `a1ea2d00a19fc28561ae06ef600facf4e80596765e5850d414e923e91603c27d`**，8 个文件，`localTest: false`，`readyForCloudUpload: true`，`builtAt 2026-11-29T02:06:22+08:00`。
+- `--check` 同一目录：退出码 0，**13 项全通过**（文件名集合、CRC、7 项逐项 SHA-256、旁注 `a1ea2d00…c27d`、源码提交与当前 HEAD 一致、`formSubmitted: false`、`officialDeadline: null`、`modelRequests: 0`）。
+- 包内与上一轮（`f8b5c05`）的差异只有源码包与两份 md：`04_图证完整源码.zip` 352861098 / `13ea35ea3dbe5855ef5d8bc4e2044c46425aba1a78a4bd40dea79989888810fe`；`05_运行与提交说明.md` 2880 / `bc9fe4e0647e731cb2756c75bbf8099390ae89020b4f38d6641588de87e342a4`；`06_评审意见落实说明.md` 2758 / `a49f6f6a5da91e6a3dba33e5803c2d961a5f5725c0c70811dffecdd40ea98301`。四份交付件字节与哈希未变：`01` 1047105 / `85e0e653…`、`02` 1680781 / `22c6f17a…`、`03` 36498045 / `5fdae469…`、`08` 775514 / `0d013daf…`。
+- 重建前的门禁：`npm run typecheck` 0；`npm test` **32 文件 / 499 项**；`npm run docs:check` 213 份 / 1133 条链接 / 0 缺失；`npm run verify:materials` 157 项 / 0 次模型请求。
+- 仍未做：任何人工项（官方通知核对、真实 UID 与手机号、网盘链接、提交回执、第二台电脑、截图逐张目视、有声视频听审、A/B 分工）。ZIP 名日期是 `20261129`，若正式提交在 12 月，重新构建即可，脚本按当天日期命名。
+
