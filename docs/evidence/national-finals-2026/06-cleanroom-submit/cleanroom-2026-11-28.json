@@ -7,11 +7,11 @@
   "commitShort": "8728cbb",
   "remote": "https://github.com/Iskuyal/tuzheng",
   "archive": {
-    "path": "C:\\Users\\Z. Leon\\AppData\\Local\\Temp\\tuzheng-cleanroom-20261128-0342\\tuzheng-8728cbb.zip",
+    "path": "C:\\Users\\<本机账户>\\AppData\\Local\\Temp\\tuzheng-cleanroom-20261128-0342\\tuzheng-8728cbb.zip",
     "command": "git -C /d/tuzheng-main archive --format=zip --prefix=tuzheng/ 8728cbb -o <path>",
     "bytes": 352706663,
     "sha256": "5f78d92be107e0a4abfe4346a5e52ef75ad7ec409d5301f7988a9a68ca5b3355",
-    "extractedTo": "C:\\Users\\Z. Leon\\AppData\\Local\\Temp\\tuzheng-cleanroom-20261128-0342\\extract\\tuzheng",
+    "extractedTo": "C:\\Users\\<本机账户>\\AppData\\Local\\Temp\\tuzheng-cleanroom-20261128-0342\\extract\\tuzheng",
     "extractedFiles": 1323,
     "extractedBytes": "385M",
     "extractTool": "/usr/bin/tar（bsdtar 3.8.9）；本机无 unzip/7z，PowerShell Expand-Archive 参数解析失败",
@@ -94,7 +94,7 @@
     "unknownIdBody": "REPLAY_NOT_FOUND",
     "modelCalls": 0,
     "credentialsConfigured": false,
-    "credentialsEvidence": "C:\\Users\\Z. Leon\\AppData\\Local\\TuZheng\\settings.json 不存在；未设置任何 MODEL_* 环境变量；回放接口不触达模型",
+    "credentialsEvidence": "C:\\Users\\<本机账户>\\AppData\\Local\\TuZheng\\settings.json 不存在；未设置任何 MODEL_* 环境变量；回放接口不触达模型",
     "e2e": {
       "command": "E2E_BASE_URL=http://127.0.0.1:5211 npx playwright test --config config/playwright.config.ts e2e/source-replay.spec.ts",
       "exitCode": 0,
@@ -164,6 +164,12 @@
     "依赖审计 11 vulnerabilities：只记录，未处理（超出本次验收范围）",
     "未提交、未推送：本轮产出仅两个证据文件，工作区改动未 commit"
   ],
+  "redaction": {
+    "redactedAt": "2026-11-29T02:05:00+08:00",
+    "what": "把本文件里的本机 Windows 账户名替换为 <本机账户>",
+    "why": "原始记录写的是导出包的绝对路径，含本机真实账户名；账户名与本轮结论无关，保留无收益",
+    "effect": "只改这三处路径文本，字节数与 sha256 因此变化；门禁数字、包哈希与本轮结论未改"
+  },
   "artifacts": [
     "docs/evidence/national-finals-2026/06-cleanroom-submit/cleanroom-2026-11-28.json",
     "docs/evidence/national-finals-2026/06-cleanroom-submit/README.md"

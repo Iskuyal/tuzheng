@@ -1,0 +1,395 @@
+{
+  "kind": "tuzheng-national-finals-cleanroom-verification",
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29T01:59:20+08:00",
+  "recordedBy": "fixer 专家（agent，程序化复验；目视与人工项未涉及）",
+  "scope": "对已构建的最终交付包做干净环境复验：把包内 04_图证完整源码.zip 导出到仓库之外的临时目录，从零安装依赖并跑全部门禁；不改任何产品代码。",
+  "head": {
+    "commitAtVerificationStart": "a20e8f02de354238e5709e4706b7f7efa2fedac9",
+    "commitAtVerificationStartNote": "任务书给出的起始 HEAD，本轮开始时读取确认存在（git cat-file -t 返回 commit）。",
+    "commitAtVerificationEnd": "41e8e39891a8a7b509a002569653db9781e6ff08",
+    "commitAtVerificationEndTime": "2026-11-29T01:50:28+08:00",
+    "commitAtVerificationEndSubject": "docs: 阶段记录同步答辩折算的严格口径值",
+    "worktreePorcelainAtStart": "空",
+    "worktreePorcelainAtEnd": "空",
+    "branch": "main",
+    "movedDuringVerification": true,
+    "movedBy": [
+      "da5a594 docs: 答辩稿严格口径压进上限并补齐证据索引",
+      "41e8e39 docs: 阶段记录同步答辩折算的严格口径值"
+    ],
+    "movedFiles": [
+      "docs/submission/national-finals-2026/defense-3min.md",
+      "docs/submission/national-finals-2026/defense-5min.md",
+      "docs/evidence/national-finals-2026/（若干证据与索引文档）",
+      ".scratch/national-finals-2026/（任务与阶段记录）"
+    ],
+    "movedFilesTouchingFrozenDeliverables": [],
+    "frozenDeliverablesUnchanged": true,
+    "note": "HEAD 在本轮执行期间因并行角色写文档而前移；两次提交都只改答辩稿与证据/任务文档，未触及 03-materials/manifest.json 冻结的 9 个文件，也未触及 samples/、web/、server/、shared/、tests/、scripts/、package.json。"
+  },
+  "premiseCheck": {
+    "statedPremise": "任务书称 HEAD 实测 a20e8f02de354238e5709e4706b7f7efa2fedac9、工作区干净，最终包对应 f8b5c05。",
+    "observed": "包与 f8b5c05 对应（包内校验清单 sourceSha 即 f8b5c05a5b051cb1787ace3667bf80dcfe6b66d7），起始时 HEAD 确为 a20e8f02；但执行期间 HEAD 前移到 41e8e39891a8a7b509a002569653db9781e6ff08。",
+    "impact": "对同一目录重跑 create-nationals-package.py --check，源码提交漂移检测项由通过变为失败，其余 15 项仍通过，脚本退出码 1。包内 8 个文件的字节未变，四份交付件哈希未变；漂移只发生在源码包应包含的答辩稿文档上。",
+    "action": "按实测记录，不按任务书旧前提记录；是否在 41e8e39 上重建包由负责人决定（本轮不改包、不重建）。"
+  },
+  "sourceArchive": {
+    "packagePath": ".cache/nationals-package-2026-11-28/f8b5c05a5b051cb1787ace3667bf80dcfe6b66d7/图证_国赛作品材料_20261128.zip",
+    "packageBytes": 392859278,
+    "packageSha256": "2a04f4914382dc1e9b87defb893b8cfe573c97fd4f0e63cd4081b57e9b7363c0",
+    "packageEntries": 8,
+    "packageInnerBytes": 392858238,
+    "innerSourceZip": "04_图证完整源码.zip",
+    "sourceBytes": 352847742,
+    "sourceSha256": "867c3d6970b69e31c3a4ff2d9947c0cb39f01f2bfb5e878e2d6ac2cb41f6706c",
+    "sourceEntries": 1486,
+    "sourceFileEntries": 1354,
+    "sourceDirEntries": 132,
+    "sourceUncompressedBytes": 400760388,
+    "sourceContainsGitDir": false,
+    "sourceFirstEntry": ".env.example",
+    "exportedTo": "仓库之外的系统临时目录（本轮结束后删除，不入仓库）",
+    "extract": {
+      "command": "tar -xf 04_图证完整源码.zip（MSYS bsdtar 3.8.9）",
+      "files": 1354,
+      "dirs": 132,
+      "bytes": 400759103,
+      "excluded": [
+        ".git",
+        "node_modules",
+        "dist",
+        ".cache",
+        "coverage"
+      ],
+      "matchesSourceFileEntries": true,
+      "note": "解压后文件数与源码包 file entries 均为 1354，逐项一致；bytes 与包内 uncompressed 差 1285 字节，来自目录项与文件系统归整，非内容差异。"
+    },
+    "packageHashesRecomputed": {
+      "01_图证作品介绍.pdf": {
+        "bytes": 1047105,
+        "sha256": "85e0e6536c0e77dead1b3afecbeb81e915569905410ac4a6c3a8fdf0d87cb8b4"
+      },
+      "02_图证技术报告.pdf": {
+        "bytes": 1680781,
+        "sha256": "22c6f17a61a507c688397c22b0fe5e20bcc50fea7af0d287f4de960b29e89a52"
+      },
+      "03_图证演示视频.mp4": {
+        "bytes": 36498045,
+        "sha256": "5fdae469d8fde160b4111da76de8da8d1e3286062530e1fb67c057eb6ff91e09"
+      },
+      "04_图证完整源码.zip": {
+        "bytes": 352847742,
+        "sha256": "867c3d6970b69e31c3a4ff2d9947c0cb39f01f2bfb5e878e2d6ac2cb41f6706c"
+      },
+      "05_运行与提交说明.md": {
+        "bytes": 2880,
+        "sha256": "43937f1482dfefbf80f26bbd838a0dbe5a5c5cdeb463257fd1db092ddf4caa8a"
+      },
+      "06_评审意见落实说明.md": {
+        "bytes": 2758,
+        "sha256": "e1e2ab6e5f7ef335f19625d819a5799f8cc0bc0d69e8cf93cc3ece5fbd80f5ee"
+      },
+      "07_文件校验.json": {
+        "bytes": 3413,
+        "sha256": "b119fd33924ee1e921fd97fbfde130e8f34156be5a97573c5f104af7f2e785e0"
+      },
+      "08_图证作品说明书.pdf": {
+        "bytes": 775514,
+        "sha256": "0d013daf91b8977db6959fe5a0423fb090afbef2920e0d72c2b74c25047e6f3b"
+      }
+    },
+    "packageCheck": {
+      "command": "python -X utf8 docs/submission/closeout/create-nationals-package.py --check .cache/nationals-package-2026-11-28/f8b5c05a5b051cb1787ace3667bf80dcfe6b66d7",
+      "exitCode": 1,
+      "passedItems": 15,
+      "failedItems": 1,
+      "failure": "源码提交：包对应 f8b5c05a5b051cb1787ace3667bf80dcfe6b66d7，当前 HEAD 为 41e8e39891a8a7b509a002569653db9781e6ff08",
+      "passingItems": [
+        "文件名集合：8 项与预期一致",
+        "CRC：全部条目通过",
+        "校验清单条目：7 项与包内实际文件对应",
+        "01/02/03/04/05/06/08 逐项字节与 SHA-256",
+        "旁注 ZIP-SHA256.txt：2a04f4914382dc1e9b87defb893b8cfe573c97fd4f0e63cd4081b57e9b7363c0",
+        "kind：tuzheng-national-submission-package",
+        "formSubmitted：false",
+        "officialDeadline：null",
+        "modelRequests：0"
+      ],
+      "note": "唯一失败项是提交漂移检测；这是脚本按设计的工作方式，不是包内容损坏。"
+    }
+  },
+  "gates": [
+    {
+      "name": "install",
+      "command": "npm ci",
+      "workdir": "干净解压目录（无 .git）",
+      "exitCode": 0,
+      "result": "pass",
+      "evidence": "213 个包安装完成；node_modules 131M；npm 对 esbuild@0.28.2 的 postinstall 给出未审批提示（install-scripts 警告），不影响后续门禁。"
+    },
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "workdir": "干净解压目录（无 .git）",
+      "exitCode": 0,
+      "result": "pass",
+      "evidence": "web（vue-tsc --noEmit）、server（tsc --noEmit）、e2e 三份 tsconfig 全部通过，无诊断输出。"
+    },
+    {
+      "name": "test-without-git",
+      "command": "npm test",
+      "workdir": "干净解压目录（无 .git）",
+      "exitCode": 1,
+      "result": "fail-by-environment",
+      "evidence": "Test Files 2 failed | 30 passed (32)；Tests 7 failed | 492 passed (499)；Duration 3.55s；日志中 fatal: not a git repository 出现 3 次。失败全部来自 git 命令：git status --porcelain=v1 --untracked-files=all 与 git rev-parse HEAD。",
+      "failedCases": [
+        "tests/candidate-preflight.test.ts > 准备及核验不发网络请求，绑定原冻结包、脏工作区及五题计划",
+        "tests/candidate-preflight.test.ts > 到HTTP上限立即停止，126阶段预分配保留未执行planned，脱敏日志可独立核对",
+        "tests/candidate-preflight.test.ts > 负责人抽查必须覆盖12题并绑定候选锁，模板与重复题不能通过",
+        "tests/candidate-preflight.test.ts > 准备时提供的签字哈希在候选落盘并重新核验后仍可使用",
+        "tests/candidate-preflight.test.ts > 五题共享传输与原评分器，停止保留18阶段，默认参数不执行",
+        "tests/source-audit-recording.test.ts > 开跑前保存计划，每次结束先保存再走下一题；中断保留结果及未执行分母",
+        "tests/source-audit-recording.test.ts > 已有原始文件拒绝覆盖，也不留下半创建的另一路输出"
+      ]
+    },
+    {
+      "name": "test-with-git",
+      "command": "npm test",
+      "workdir": "干净解压目录 + 本地 git init 与一次提交（068e3fb1ac59ff60804bebe7278bf67e21caf552，跟踪 1354 个文件）",
+      "exitCode": 0,
+      "result": "pass",
+      "evidence": "Test Files 32 passed (32)；Tests 499 passed (499)；Duration 3.74s；fatal: not a git repository 计数 0；FAIL 行 0。代码未改，只补齐 git 元数据。"
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "workdir": "干净解压目录",
+      "exitCode": 0,
+      "result": "pass",
+      "evidence": "vite v7.3.6，63 modules transformed，built in 1.03s；随后 server 端 tsc 构建成功；产出 dist/client 与 dist/server。"
+    },
+    {
+      "name": "docs-check",
+      "command": "npm run docs:check",
+      "workdir": "干净解压目录",
+      "exitCode": 0,
+      "result": "pass",
+      "evidence": "213 份文档，1124 条本地链接，0 缺失（不检查网络与锚点）。"
+    },
+    {
+      "name": "materials",
+      "command": "npm run verify:materials",
+      "workdir": "干净解压目录",
+      "exitCode": 0,
+      "result": "pass",
+      "evidence": "已核对 157 项当前交付材料；正式视频 398.233 秒、至少 1080p、1 条音轨，字节与归档指纹一致；0 次模型请求。"
+    },
+    {
+      "name": "screens",
+      "command": "npm run verify:screens",
+      "workdir": "干净解压目录",
+      "exitCode": 0,
+      "result": "pass",
+      "evidence": "checked 36 / suspicious 0 / dimensionMismatch 0 / sha256Mismatch 0 / missing 0 / undecodable 0；整页 27 张、元素截图 9 张；退出码 0（环境有 Pillow 12.3.0）。"
+    },
+    {
+      "name": "demo-walkthrough",
+      "command": "BASE_URL=http://127.0.0.1:5211 node scripts/verify-demo-walkthrough.mjs --output <临时目录>",
+      "workdir": "干净解压目录（dev server 已起）",
+      "exitCode": 0,
+      "result": "pass",
+      "evidence": "三档全部通过：320x640 1569ms、390x844 773ms、1280x900 929ms；基准档 929ms，三档累计 3271ms，单档最长 1569ms；investigate 调用 0 次、外部请求拦截 0 次、页面错误 0 次；replayResponses 三档各 1 次 200；allPassed true。withinTarget false：300–480 秒的目标针对台上讲解，脚本量到的是机器操作与渲染耗时，两者不可替代。"
+    }
+  ],
+  "devServer": {
+    "command": "PORT=3111 WEB_PORT=5211 npm run dev（后台运行，日志重定向到临时文件）",
+    "ports": {
+      "api": 3111,
+      "web": 5211
+    },
+    "startupLog": [
+      "端口检查通过：API 3111、网页 5211",
+      "VITE v7.3.6 ready in 656 ms",
+      "图证服务端已启动：http://127.0.0.1:3111",
+      "来源检索：hybrid"
+    ],
+    "shutdown": "验证结束后终止后台作业，netstat 确认 :3111 与 :5211 均无监听，兜底检查两个 PID 已退出"
+  },
+  "withoutGit": {
+    "conclusion": "git archive 导出的源码包不含 .git；32 个测试文件里 2 个按设计要读仓库状态，因此首次 npm test 有 7 项失败。",
+    "failedTestFiles": [
+      "tests/candidate-preflight.test.ts",
+      "tests/source-audit-recording.test.ts"
+    ],
+    "failedCount": 7,
+    "passedCount": 492,
+    "totalCount": 499,
+    "rootCause": "Error: Command failed: git status --porcelain=v1 --untracked-files=all / git rev-parse HEAD，底层报 fatal: not a git repository (or any of the parent directories): .git",
+    "resolution": "在解压目录内 git init 并做一次提交（068e3fb）后重跑，499 项全通过；产品代码与测试断言均未修改。",
+    "notAProductDefect": true
+  },
+  "replay": {
+    "endpoint": "GET http://127.0.0.1:3111/api/source-audit/replay?id=product-live-2026-10-13",
+    "status": 200,
+    "bytes": 11734,
+    "sha256": "524ed7a42f636bd2ac1c37fd5f498bcf2655e3987d43a648b83425695def24de",
+    "meta": {
+      "id": "product-live-2026-10-13",
+      "recordedAt": "2026-10-13",
+      "provider": "openai-responses",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "baseCommit": "8a89374ada8a78ab8088c8fc9ccf09d05faebc07",
+      "requestCount": 4,
+      "source": "docs/evidence/product-live-demo-2026-10-13/source-result.json"
+    },
+    "traceEntries": 5,
+    "unknownId": {
+      "url": "GET http://127.0.0.1:3111/api/source-audit/replay?id=does-not-exist-20261129",
+      "status": 404,
+      "bytes": 86,
+      "sha256": "19a4a56949f5fd37396d550feec94dce56aebdb259cde217f131a9d2dfa4597c",
+      "code": "REPLAY_NOT_FOUND",
+      "message": "这份历史核验记录不存在。"
+    },
+    "page": {
+      "url": "GET http://127.0.0.1:5211/source-audit?replay=product-live-2026-10-13",
+      "status": 200
+    },
+    "modelRequests": 0,
+    "noKeyPreconditions": [
+      "%LOCALAPPDATA%\\TuZheng\\settings.json 不存在",
+      "环境变量中 MODEL_* 计数 0",
+      "环境变量中 API_KEY / OPENAI 计数 0"
+    ]
+  },
+  "leakScan": {
+    "method": "两遍：先从 04_图证完整源码.zip 直接按条目解码扫描（不经过解压树，避免 node_modules/dist 干扰），再对整包 8 个文件按字节扫描；所有明文一律打码，只记命中数与文件路径。",
+    "scannedTextCandidates": {
+      "files": 599,
+      "bytes": 12907986,
+      "rule": "扩展名属文本类且单文件小于 2MB，跳过含 NUL 的二进制"
+    },
+    "items": [
+      {
+        "id": "api-key",
+        "pattern": "sk-[A-Za-z0-9_-]{16,}",
+        "filesHit": 0,
+        "occurrences": 0,
+        "result": "未命中",
+        "note": "整包按字节扫描时 04_图证完整源码.zip 内部计到 2 次，那是压缩流里的偶然字节序列，不是明文；解压树上同长度正则命中 0 文件。解压树上可检索到的 sk- 前缀全部是 tests/ 里的短测试串（sk-test 等，少于 16 字符）。"
+      },
+      {
+        "id": "phone",
+        "pattern": "(?<![0-9a-fA-F])1[3-9]\\d{9}(?![0-9a-fA-F])",
+        "filesHit": 0,
+        "occurrences": 0,
+        "result": "未命中",
+        "note": "朴素正则 1[3-9]\\d{9} 命中 12 处，逐条取上下文后全部落在 sha256 十六进制串内部（例如 08a18899319560...），属误报；加上十六进制边界排除后命中 0。"
+      },
+      {
+        "id": "windows-user-path",
+        "pattern": "C:\\Users\\<name> 与 /c/Users/<name>",
+        "filesHit": 8,
+        "occurrences": 43,
+        "result": "命中；2026-11-29 已处置（见 remediation）",
+        "detail": [
+          "docs/DEPLOY-DEMO-QUICK.md：22 次，用户名为通用占位 Administrator",
+          "docs/STAGE-5-PROMPT.md：7 次；docs/STAGE-2-PROMPT.md、STAGE-3-PROMPT.md、STAGE-4-PROMPT.md 各 1 次，用户名为 dusta（团队示例名）",
+          "config/nginx/nginx.conf.example：5 次，通用占位 Administrator",
+          "tests/settings.test.ts：2 次，示例名",
+          "docs/evidence/national-finals-2026/06-cleanroom-submit/cleanroom-2026-11-28.json：4 次，其中 3 次是用户目录路径，1 次是该文件自述文本里的字面量，本机真实 Windows 账户名"
+        ],
+        "realAccountHits": {
+          "files": [
+            "docs/evidence/national-finals-2026/06-cleanroom-submit/cleanroom-2026-11-28.json",
+            "docs/evidence/national-finals-2026/06-cleanroom-submit/README.md"
+          ],
+          "occurrences": 5
+        },
+        "assessment": "泄漏面来自上一轮复验证据本身：它把临时目录与本机 settings.json 的绝对路径连同真实账户名一起写进仓库，并已随提交 9832e14 进入源码包。不是产品代码或配置的问题，但确实随包外发。",
+        "remediation": "2026-11-29 本轮复验后处置：把 cleanroom-2026-11-28.json 的 3 处绝对路径与该文件 README 里的 1 处对应表述替换为 <本机账户>，并在该 JSON 里加 redaction 字段说明范围与原因；历史提交中的旧值未重写历史。"
+      },
+      {
+        "id": "email",
+        "pattern": "RFC 5322 简化式",
+        "filesHit": 4,
+        "occurrences": 0,
+        "result": "仅占位",
+        "note": "命中全是 secret@example.com、password@example.com、test@example.invalid 一类占位域名。"
+      },
+      {
+        "id": "env-file",
+        "result": "仅模板",
+        "detail": {
+          "path": ".env.example",
+          "keysWithoutValue": [
+            "MODEL_CONFIG_SOURCE",
+            "MODEL_PROVIDER",
+            "MODEL_BASE_URL",
+            "MODEL_NAME",
+            "MODEL_API_KEY"
+          ],
+          "keysWithValue": [
+            "PORT",
+            "WEB_PORT"
+          ]
+        },
+        "note": "包内没有 .env，只有 .env.example；含值的两个键是默认端口，不含密钥。"
+      },
+      {
+        "id": "forbidden-dirs",
+        "result": "未命中",
+        "detail": {
+          "node_modules": 0,
+          "dist": 0,
+          "cache": 0,
+          "git": 0,
+          "coverage": 0
+        },
+        "note": "计数针对源码包条目；解压树里的 node_modules 与 dist 是本轮 npm ci / npm run build 的产物，不是包内容。"
+      },
+      {
+        "id": "large-files",
+        "result": "6 个大于 20MB，均为演示视频",
+        "detail": [
+          "docs/submission/demo-2026-10-18/raw-live.webm 32715359",
+          "docs/submission/tuzheng-competition-demo-2026-10-18-silent.mp4 30447883",
+          "docs/submission/tuzheng-competition-demo-2026-10-28.mp4 36498045",
+          "docs/submission/tuzheng-formal-demo-silent-v2.mp4 40843731",
+          "docs/submission/tuzheng-formal-demo-silent.mp4 40843731",
+          "docs/submission/tuzheng-formal-demo-uncut.webm 41465801"
+        ]
+      }
+    ],
+    "junkFileFinding": {
+      "path": "n",
+      "bytes": 298,
+      "trackedInRepo": true,
+      "lastCommit": "ac0f915 test: 首页入口也接入挂载兜底，修 CI 上 evidence-room 首例超时",
+      "contentPreview": "numeric=6 -=5 ids=[\"fake-1\"...\"fake-5\"] hasTerm=false（CRLF 换行，多行同类记录）",
+      "assessment": "仓库根目录被跟踪的调试输出残留，随源码包外发；不影响构建与测试，但属交付卫生问题。",
+      "remediation": "2026-11-29 本轮复验后用 git rm 从索引删除，未重写历史提交。"
+    }
+  },
+  "differencesFrom20261128": {
+    "title": "与 2026-11-28 那轮（提交 8728cbb）的差异",
+    "points": [
+      "被测提交不同：上轮 8728cbbb2eb23e489d42b1869accc776949ea1cc，本轮是包内源码提交 f8b5c05a5b051cb1787ace3667bf80dcfe6b66d7。",
+      "单测规模：上轮 488 项（32 个文件），本轮 499 项（32 个文件），新增 11 项。",
+      "新增脚本：scripts/verify-demo-walkthrough.mjs（三档走查）与 scripts/verify-screenshots.py（截图结构与像素统计），本轮都实际跑过。",
+      "源码包条目：上轮 1323 个文件，本轮 1486 个条目 / 1354 个文件。",
+      "文档规模：上轮 docs:check 为 197 份 / 1004 条链接，本轮解压包内为 213 份 / 1124 条链接；主仓库当前为 213 份 / 1132 条链接（差额来自本轮并行写入的证据文档）。",
+      "新增门禁：本轮把 npm run verify:screens 与 scripts/verify-demo-walkthrough.mjs 纳入干净环境门禁，上轮没有这两项。",
+      "泄漏扫描口径不同：上轮用 grep 扫解压树；本轮改为直接按条目解码源码包，并补了十六进制边界排除，把上轮可能误报的手机号正则收紧。",
+      "本轮明确记录了一条上轮未记录的交付卫生问题：仓库根目录被跟踪的调试输出文件 n（298 字节）。"
+    ]
+  },
+  "notCovered": [
+    "真实赛事提交回执、参赛 UID 与手机号、网盘分享链接与提取码：未涉及，仍需负责人完成。",
+    "第二台电脑复验、目视确认 36 张截图与重录视频：未涉及；截图只有结构与像素统计，不能替代人看布局、文案与错别字。",
+    "dependency audit 的 vulnerabilities 项：未处理，属本轮范围外。",
+    "包内 8 个文件的字节与哈希只能证明包内一致性与源码提交对应，不证明已上传、已验收或官方截止日期已核对。",
+    "本轮没有重建包，也没有修改任何被 03-materials/manifest.json 冻结的交付文件。"
+  ]
+}
