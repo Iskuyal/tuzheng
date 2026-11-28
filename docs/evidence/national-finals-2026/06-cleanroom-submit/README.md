@@ -162,3 +162,15 @@ CI 抖动修复并推送后，主工作区 `git status --porcelain` 为空、HEA
 - 两个生成的说明文件：`05_运行与提交说明.md` 2880 / `c19d4aa6…3078`，`06_评审意见落实说明.md` 2758 / `b04a90d8…96b9`；这两个哈希每轮都变，不是稳定资产。
 - `--check` 同一目录：退出码 0，13 项全通过（含旁注 `4b0a80b1…4111`、源码提交与当前 HEAD 一致、`formSubmitted: false`、`officialDeadline: null`、`modelRequests: 0`）。
 - **映射口径仍然成立**：包内 `02_图证技术报告.pdf` 取注册表 `technicalReport.path`，指向**赛事**技术报告；25 页开发技术报告（1651674 / `725bd669…`）不在包内。
+
+### 2026-11-28 21:59 在提交 b3e1d28 上的重建（单测计数改到 499 后）
+
+`competition-report.html` 两处「490 项单测」改为「499 项」并重出 18 页赛事报告（1680781 / `22c6f17a…`）后，HEAD 再次前移，按约定在干净工作区重建：
+
+- 命令：`python -X utf8 docs/submission/closeout/create-nationals-package.py --build`，退出码 0，模式 `build`，工作区干净，源码提交 `b3e1d281ce39c6307072fdd05807368711b7fd68`。
+- 产物：`.cache/nationals-package-2026-11-28/b3e1d281…/图证_国赛作品材料_20261128.zip`，**392843420 字节 / SHA-256 `7865e2a856b46ea8e4b8b012b79d8ef89d7cff4febbdccfd773e91c15a12da0d`**，8 个文件，`localTest: false`，`readyForCloudUpload: true`，`builtAt 2026-11-28T21:59:54+08:00`。
+- 源码包 `04_图证完整源码.zip`：**352831884 字节 / `d3279e36d5c3c334eab0b741f57f20d8bcc398a5d78a73ce250ecd3cffdcbcc7`**，1484 个条目（比上轮 1482 多 2 条，来自本轮新增的存证与测试文件）。
+- 四份交付件：`01_图证作品介绍.pdf` 1047105 / `85e0e653…b8b4`（未动）；**`02_图证技术报告.pdf` 1680781 / `22c6f17a…9a52`（本轮随赛事报告重出而变；1680787 / `7cab2b2d…`、1680790 / `b9eff99c…` 均已作废）**；`03_图证演示视频.mp4` 36498045 / `5fdae469…1e09`（未动）；`08_图证作品说明书.pdf` 775514 / `0d013daf…6f3b`（未动）。
+- 两个生成的说明文件：`05_运行与提交说明.md` 2880 / `8e190742…6e7d`，`06_评审意见落实说明.md` 2758 / `17adc04c…d0c1`；这两个哈希每轮都变（内容含构建时的提交号），不是稳定资产。
+- `--check` 同一目录：退出码 0，13 项全通过（含旁注 `7865e2a8…4a0d`、源码提交与当前 HEAD 一致、`formSubmitted: false`、`officialDeadline: null`、`modelRequests: 0`）。
+- **映射口径仍然成立**：包内 `02_图证技术报告.pdf` 取注册表 `technicalReport.path`，指向**赛事**技术报告；25 页开发技术报告（1651674 / `725bd669…`）不在包内，属既定映射而非漏打包。

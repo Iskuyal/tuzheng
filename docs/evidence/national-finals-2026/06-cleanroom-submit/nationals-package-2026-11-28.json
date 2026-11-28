@@ -311,5 +311,67 @@
     "checkExitCode": 0,
     "checkSummary": "13 项全通过：8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 4b0a80b1…4111、源码提交与当前 HEAD 一致、formSubmitted false、officialDeadline null、modelRequests 0",
     "boundary": "仍不覆盖真实赛事系统上传、官方截止日期核对、第二台机器复验与真实回执；包只证明八个文件的字节与 SHA-256 与校验清单一致、源码包对应清单记录的提交"
+  },
+  "rebuildAfterTestCount499": {
+    "recordedAt": "2026-11-28T21:59:54+08:00",
+    "headAtBuild": "b3e1d281ce39c6307072fdd05807368711b7fd68",
+    "packagePath": ".cache/nationals-package-2026-11-28/b3e1d281ce39c6307072fdd05807368711b7fd68/图证_国赛作品材料_20261128.zip",
+    "packageBytes": 392843420,
+    "packageSha256": "7865e2a856b46ea8e4b8b012b79d8ef89d7cff4febbdccfd773e91c15a12da0d",
+    "fileCount": 8,
+    "localTest": false,
+    "readyForCloudUpload": true,
+    "sourceArchive": {
+      "name": "04_图证完整源码.zip",
+      "bytes": 352831884,
+      "sha256": "d3279e36d5c3c334eab0b741f57f20d8bcc398a5d78a73ce250ecd3cffdcbcc7",
+      "entries": 1484
+    },
+    "deliverables": [
+      {
+        "name": "01_图证作品介绍.pdf",
+        "bytes": 1047105,
+        "sha256": "85e0e6536c0e77dead1b3afecbeb81e915569905410ac4a6c3a8fdf0d87cb8b4",
+        "changed": false
+      },
+      {
+        "name": "02_图证技术报告.pdf",
+        "bytes": 1680781,
+        "sha256": "22c6f17a61a507c688397c22b0fe5e20bcc50fea7af0d287f4de960b29e89a52",
+        "changed": true,
+        "note": "随赛事报告单测计数 490→499 重出而变；1680787 / 7cab2b2d… 与 1680790 / b9eff99c… 均已作废"
+      },
+      {
+        "name": "03_图证演示视频.mp4",
+        "bytes": 36498045,
+        "sha256": "5fdae469d8fde160b4111da76de8da8d1e3286062530e1fb67c057eb6ff91e09",
+        "changed": false
+      },
+      {
+        "name": "08_图证作品说明书.pdf",
+        "bytes": 775514,
+        "sha256": "0d013daf91b8977db6959fe5a0423fb090afbef2920e0d72c2b74c25047e6f3b",
+        "changed": false
+      }
+    ],
+    "generatedDocs": [
+      {
+        "name": "05_运行与提交说明.md",
+        "bytes": 2880,
+        "sha256": "8e190742a569568bee35f136d30f2597fd1796e5b5d5596551b98cc48b616e7d"
+      },
+      {
+        "name": "06_评审意见落实说明.md",
+        "bytes": 2758,
+        "sha256": "17adc04c244dd7b8c2f059425b7569c9672fb982ab75b1b720a51d7b55b4d0c1"
+      }
+    ],
+    "checkSummary": "--check 退出码 0，13 项全通过（8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 7865e2a8…4a0d、源码提交与 HEAD 一致、formSubmitted false、officialDeadline null、modelRequests 0）",
+    "mappingNote": "包内 02_图证技术报告.pdf 取 registry.technicalReport.path，指向赛事技术报告（18 页）；25 页开发技术报告 1651674 / 725bd669… 不入包属既定映射",
+    "boundaries": [
+      "05 与 06 两份说明文件内容含构建时提交号，每轮重建哈希都会变，不是稳定资产",
+      "本记录只描述 2026-11-28 21:59 这一次构建；HEAD 前移后 --check 必报漂移，属设计",
+      "未跑真实模型请求（modelRequests: 0），未提交官网表单（formSubmitted: false）"
+    ]
   }
 }
