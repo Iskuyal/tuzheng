@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { tabTo } from "./keyboard.js";
-import { gotoSourceAudit } from "./navigation.js";
+import { gotoLanding, gotoSourceAudit } from "./navigation.js";
 
 test("从首页打开无密钥历史回放，完整结果不触发模型请求", async ({ page }) => {
   let investigateCalls = 0;
@@ -11,7 +11,7 @@ test("从首页打开无密钥历史回放，完整结果不触发模型请求",
     return route.abort();
   });
 
-  await page.goto("/");
+  await gotoLanding(page);
   const entry = page.getByTestId("open-source-replay");
   await expect(entry).toHaveAttribute("href", "/source-audit?replay=product-live-2026-10-13");
   await tabTo(page, entry);

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { tabTo } from "./keyboard.js";
-import { gotoSourceAudit } from "./navigation.js";
+import { gotoLanding, gotoSourceAudit } from "./navigation.js";
 
 test("首页来源主入口载入 CPI 输入，刷新保留入口语义且不自动调用模型", async ({ page }) => {
   let modelRequests = 0;
@@ -8,7 +8,7 @@ test("首页来源主入口载入 CPI 输入，刷新保留入口语义且不自
     modelRequests += 1;
     await route.fulfill({ status: 503, json: { error: { message: "本用例不调用模型" } } });
   });
-  await page.goto("/");
+  await gotoLanding(page);
   const entry = page.getByRole("link", { name: "试用 CPI 来源核验样例" });
   await expect(entry).toBeVisible();
   await expect(entry).toHaveAttribute("href", "/source-audit?sample=cpi-2025-12");

@@ -34,6 +34,26 @@ export async function gotoSourceAudit(page: Page, path = "/source-audit"): Promi
   }
 }
 
+/**
+ * 打开首页并确认应用已挂载。
+ *
+ * 与来源核验页同理：首页的上传入口 `#landing-source-upload` 也是组件渲染后才存在，
+ * 样式表没取回来时整页不挂载，直接 setInputFiles 只会等到元素超时。判据用 attached
+ * 而不是 visible：这个 input 本身是隐藏的，可见性永远不成立。
+ */
+export async function gotoLanding(page: Page, path = "/"): Promise<void> {
+  await page.goto(path);
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await expect(page.locator("#landing-source-upload")).toBeAttached({ timeout: MOUNT_TIMEOUT });
+      return;
+    } catch (error) {
+      if (attempt >= MOUNT_RETRIES) throw error;
+      await page.reload();
+    }
+  }
+}
+
 /** 打开来源核验页并载入团队自制样例，让各用例从同一起点开始。 */
 export async function openSourceAuditWithSample(page: Page): Promise<void> {
   await gotoSourceAudit(page);

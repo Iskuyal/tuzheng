@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { gotoSourceAudit } from "./navigation.js";
+import { gotoLanding, gotoSourceAudit } from "./navigation.js";
 
 test("证据阅读室：自己的图文从首页进入来源工作台，不自动发送模型", async ({ page }) => {
   let requests = 0;
   await page.route("**/api/source-audit/investigate", async (route) => { requests += 1; await route.abort(); });
-  await page.goto("/");
+  await gotoLanding(page);
   await page.locator("#landing-source-upload").setInputFiles("web/public/samples/consistent.png", { timeout: 2500 });
   await expect(page).toHaveURL(/\/source-audit$/);
   await expect(page.locator(".source-file-name")).toContainText("consistent.png");
