@@ -218,5 +218,39 @@
     "checkExitCode": 0,
     "checkSummary": "13 项全通过：8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 c501438d…23aa、源码提交与当前 HEAD 一致、formSubmitted false、officialDeadline null、modelRequests 0",
     "ciAfterPush": "提交 1db3708 推送后 CI run 46116794964 结论 success，verify 作业 19 步中 18 步通过、1 步 skipped（无失败产物即跳过 trace 上传）"
+  },
+  "rebuildAfterRetrievalDefault": {
+    "recordedAt": "2026-11-28T17:19:39+08:00",
+    "why": "来源检索默认从 legacy 切到段落级混合检索（提交 c06a8b0）后 HEAD 前移，正式上传前必须在最终提交上重新构建一次。",
+    "headAtBuild": "c06a8b01de4ee5aa7ea3cb3d072eb8af94fae5d3",
+    "worktreeClean": true,
+    "command": "python -X utf8 docs/submission/closeout/create-nationals-package.py --build",
+    "exitCode": 0,
+    "mode": "build",
+    "builtAt": "2026-11-28T17:19:39+08:00",
+    "outputDir": ".cache/nationals-package-2026-11-28/c06a8b01de4ee5aa7ea3cb3d072eb8af94fae5d3",
+    "packageName": "图证_国赛作品材料_20261128.zip",
+    "packageBytes": 392802028,
+    "packageSha256": "ea4774d85bea84d1a02de2a6f1acc890d99035166ca6f4a6f6022ac75fc20241",
+    "fileCount": 8,
+    "localTest": false,
+    "readyForCloudUpload": true,
+    "sourceArchive": {
+      "path": "04_图证完整源码.zip",
+      "bytes": 352790483,
+      "sha256": "48eff9b2bf646c329367a10ae1822f8b8920a185f1c0abca575eb3d991a3537e",
+      "entries": 1478,
+      "delta": "比上一轮 1474 条多 4 个条目，来自检索默认切换与新增 2 条用例涉及的改动文件"
+    },
+    "unchangedDeliverables": "01/02/03/08 四份交付件仍取自 03 材料冻结清单，字节与 SHA-256 与前两轮完全相同；本轮只有源码包与两个生成的说明文件随提交前移而变化。",
+    "generatedDocHashes": {
+      "05_运行与提交说明.md": "d1fdaaa357abc60c816c4cbf11462f4d21c4ddb082d1b1d33e4017edbe0824e6",
+      "06_评审意见落实说明.md": "f773739c66c9b5428a97794f2174d38594bbfa9f9375ab98d27050bc5f1c199b"
+    },
+    "checkCommand": "python -X utf8 docs/submission/closeout/create-nationals-package.py --check .cache/nationals-package-2026-11-28/c06a8b01de4ee5aa7ea3cb3d072eb8af94fae5d3",
+    "checkExitCode": 0,
+    "checkSummary": "13 项全通过：8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 ea4774d8…0241、源码提交与当前 HEAD 一致、formSubmitted false、officialDeadline null、modelRequests 0",
+    "ciAfterPush": "提交 c06a8b0 推送后 CI run 46129514983 结论 success（gh run watch --exit-status 退出 0，唯一注解是 Node.js 20 运行时弃用提示）",
+    "boundary": "两个生成的说明文件哈希每轮都会变（内容含构建时的提交号），不是稳定资产；评委若只用包内 01/02/03/08 核验，对照的是 03 材料冻结清单，与本轮重建无关。"
   }
 }

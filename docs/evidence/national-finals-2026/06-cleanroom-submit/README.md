@@ -126,3 +126,15 @@ CI 抖动修复并推送后，主工作区 `git status --porcelain` 为空、HEA
 
 - 只证明：包内八个文件的字节与 SHA-256 与校验清单一致，源码包对应清单记录的提交。
 - 不证明：作品已提交到赛事系统、评委已验收或给出评分、官方截止日期已核对。官方截止日期未经负责人核对，以赛事官方最新通知为准。
+
+### 2026-11-28 17:19 在提交 c06a8b0 上的重建（来源检索默认切换后）
+
+来源检索默认从旧排序切到段落级混合检索（提交 `c06a8b0`）后 HEAD 前移，正式上传前按约定在最终提交上重跑一次默认构建：
+
+- 命令：`python -X utf8 docs/submission/closeout/create-nationals-package.py --build`，退出码 0，模式 `build`，工作区干净，源码提交 `c06a8b01de4ee5aa7ea3cb3d072eb8af94fae5d3`。
+- 产物：`.cache/nationals-package-2026-11-28/c06a8b01de…/图证_国赛作品材料_20261128.zip`，**392802028 字节 / SHA-256 `ea4774d85bea84d1a02de2a6f1acc890d99035166ca6f4a6f6022ac75fc20241`**，8 个文件，`localTest: false`，`readyForCloudUpload: true`，`builtAt 2026-11-28T17:19:39+08:00`。
+- 源码包 `04_图证完整源码.zip`：**352790483 字节 / `48eff9b2bf646c329367a10ae1822f8b8920a185f1c0abca575eb3d991a3537e`**，1478 个条目。
+- 四份交付件字节与哈希与前两轮完全一致（仍取自 03 材料冻结清单）：`01_图证作品介绍.pdf` 1047105 / `85e0e653…b8b4`；`02_图证技术报告.pdf` 1680790 / `b9eff99c…a9c4`；`03_图证演示视频.mp4` 36498045 / `5fdae469…1e09`；`08_图证作品说明书.pdf` 775514 / `0d013daf…6f3b`。
+- 两个生成的说明文件：`05_运行与提交说明.md` 2880 / `d1fdaaa3…24e6`，`06_评审意见落实说明.md` 2758 / `f773739c…c199b`。这两个哈希每轮都会变（内容含构建时的提交号），不是稳定资产。
+- `--check` 同一目录：退出码 0，13 项全通过（8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 `ea4774d8…0241`、源码提交与当前 HEAD 一致、`formSubmitted: false`、`officialDeadline: null`、`modelRequests: 0`）。
+- 推送后 CI run `46129514983` 结论 success（`gh run watch --exit-status` 退出 0，唯一注解是 Node.js 20 运行时弃用提示）。
