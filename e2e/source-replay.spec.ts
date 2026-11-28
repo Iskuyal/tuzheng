@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { tabTo } from "./keyboard.js";
+import { gotoSourceAudit } from "./navigation.js";
 
 test("从首页打开无密钥历史回放，完整结果不触发模型请求", async ({ page }) => {
   let investigateCalls = 0;
@@ -49,7 +50,7 @@ test("非法回放 id 明确失败，不触发模型请求", async ({ page }) =>
     return route.abort();
   });
 
-  await page.goto("/source-audit?replay=not-a-real-replay");
+  await gotoSourceAudit(page, "/source-audit?replay=not-a-real-replay");
   await expect(page.getByRole("alert")).toContainText("不存在");
   await expect(page.getByTestId("source-replay-banner")).toHaveCount(0);
   await expect(page.getByTestId("source-overview")).toHaveCount(0);
@@ -63,7 +64,7 @@ test("回放载入超时后明确失败，不残留回放结果", async ({ page 
     await route.abort().catch(() => undefined);
   });
 
-  await page.goto("/source-audit?replay=product-live-2026-10-13");
+  await gotoSourceAudit(page, "/source-audit?replay=product-live-2026-10-13");
   await expect(page.getByRole("alert")).toContainText("载入超时", { timeout: 12_000 });
   await expect(page.getByTestId("source-replay-banner")).toHaveCount(0);
   await expect(page.getByTestId("source-overview")).toHaveCount(0);
@@ -76,7 +77,7 @@ test("改动配文或切换样例立即退出回放，不残留旧结论", async
     return route.abort();
   });
 
-  await page.goto("/source-audit?replay=product-live-2026-10-13");
+  await gotoSourceAudit(page, "/source-audit?replay=product-live-2026-10-13");
   await expect(page.getByTestId("source-replay-banner")).toBeVisible();
   await expect(page.getByTestId("source-overview")).toBeVisible();
 

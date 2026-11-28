@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { gotoSourceAudit } from "./navigation.js";
 
 // 来源核验结果分享：替身响应，不触发真实模型调用。
 // 网络响应由 page.route 覆盖，页面渲染、摘要拼装、剪贴板降级与焦点管理都走真实实现。
@@ -266,7 +267,7 @@ async function stubClipboard(page: Page, record: boolean): Promise<void> {
 
 /** 走到「本次核验结果」：载入团队自制样例 → 发起核验 → 结果区出现。 */
 async function reachResult(page: Page): Promise<void> {
-  await page.goto("/source-audit?sample=cpi-2025-12");
+  await gotoSourceAudit(page, "/source-audit?sample=cpi-2025-12");
   await expect(page.locator("main h1")).toBeVisible();
   if (!(await page.locator(".source-image-stage img").isVisible())) {
     await page.getByTestId("load-source-sample").click();

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { tabTo } from "./keyboard.js";
+import { gotoSourceAudit } from "./navigation.js";
 
 test("首页来源主入口载入 CPI 输入，刷新保留入口语义且不自动调用模型", async ({ page }) => {
   let modelRequests = 0;
@@ -35,7 +36,7 @@ test("来源输入、原生文件选择、技术展开与取消可用键盘完�
     await pending;
     await route.fulfill({ status: 503, json: { error: { message: "替身响应" } } }).catch(() => {});
   });
-  await page.goto("/source-audit");
+  await gotoSourceAudit(page);
   const mechanism = page.locator(".source-mechanism summary");
   await tabTo(page, mechanism);
   await expect(mechanism).toHaveCSS("outline-style", "solid");
@@ -72,7 +73,7 @@ test("CPI 深链载入失败有反馈，手动上传可恢复且无模型请求"
   let attempts = 0;
   await page.route("**/api/source-audit/sample", (route) => route.fulfill({ status: 503, json: {} }));
   await page.route("**/api/source-audit/investigate", async (route) => { attempts += 1; await route.abort(); });
-  await page.goto("/source-audit?sample=cpi-2025-12");
+  await gotoSourceAudit(page, "/source-audit?sample=cpi-2025-12");
   await expect(page.getByRole("alert")).toContainText("手动上传");
   await page.getByLabel("选择图表图片", { exact: true }).setInputFiles("web/public/samples/cpi-2025-12.png");
   await expect(page.locator(".source-image-stage img")).toBeVisible();
@@ -90,7 +91,7 @@ test("CPI 图片迟到时不会覆盖用户已修改的配文或新上传的图�
     await gate;
     await route.continue();
   });
-  await page.goto("/source-audit?sample=cpi-2025-12");
+  await gotoSourceAudit(page, "/source-audit?sample=cpi-2025-12");
   await expect.poll(() => downloading).toBe(true);
   await page.locator("#source-audit-caption").fill("这是用户正在编辑的配文");
   await page.getByLabel("选择图表图片", { exact: true }).setInputFiles("web/public/samples/consistent.png");

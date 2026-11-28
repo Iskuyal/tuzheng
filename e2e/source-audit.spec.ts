@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { tabTo } from "./keyboard.js";
+import { gotoSourceAudit, openSourceAuditWithSample } from "./navigation.js";
 
 // 页面路径用替身响应覆盖：真实模型调用另见 docs/evidence/stage-4-source-audit-2026-09-29.md。
 // 替身只替换网络响应，页面与程序校验仍走真实实现。
@@ -378,7 +379,7 @@ test.beforeAll(async ({ request }) => {
 
 test("建议说明引用了当前配文没有的文字时，保留原记录并提示未对齐", async ({ page }) => {
   await page.route("**/api/source-audit/investigate", (route) => route.fulfill({ json: { investigation: FULL_INVESTIGATION } }));
-  await page.goto("/source-audit?sample=cpi-2025-12");
+  await gotoSourceAudit(page, "/source-audit?sample=cpi-2025-12");
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await page.getByTestId("run-source-audit").click();
   await expect(page.getByTestId("suggestion-notes")).toContainText("物价压力缓解");
@@ -403,7 +404,7 @@ test("来源结论、依据展开、补证及采用建议可用键盘完成并�
     expect(route.request().postData()).toContain("环比");
     await route.fulfill({ json: { investigation: { ...FULL_INVESTIGATION, investigationId: "keyboard-stub" } } });
   });
-  await page.goto("/source-audit?sample=cpi-2025-12");
+  await gotoSourceAudit(page, "/source-audit?sample=cpi-2025-12");
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await tabTo(page, page.getByTestId("run-source-audit"));
   await page.keyboard.press("Enter");
@@ -452,7 +453,7 @@ test("从自制图与配文走到带引用与工具轨迹的来源结论", async
     await route.fulfill({ status: 200, json: { investigation: FULL_INVESTIGATION } });
   });
 
-  await page.goto("/source-audit");
+  await gotoSourceAudit(page);
   await expect(page.getByRole("heading", { name: /先把图表与配文/ })).toBeVisible();
   // 未选择图片时先给出可操作提示，不发请求。
   await page.getByTestId("run-source-audit").click();
@@ -533,8 +534,7 @@ test("修改建议逐处给出原句、理由与引用；采用后写入配文�
     await route.fulfill({ status: 200, json: { investigation: FULL_INVESTIGATION } });
   });
 
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   await expect(page.locator("#source-audit-caption")).toHaveValue("比上月上涨 0.8%");
   await page.getByTestId("run-source-audit").click();
 
@@ -580,8 +580,7 @@ test("版本复查：结论卡展示修订前后值、官方声明原句与两�
     await route.fulfill({ status: 200, json: { investigation: REVISION_INVESTIGATION } });
   });
 
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   await page.getByTestId("run-source-audit").click();
 
   // 主张卡默认折叠，展开后再断言版本复查区块。
@@ -697,8 +696,7 @@ test("推断依据不足、观点与未展开内容逐条展示，主张卡可�
     await route.fulfill({ status: 200, json: { investigation } });
   });
 
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await page.getByTestId("run-source-audit").click();
 
@@ -766,8 +764,7 @@ test("引用错月份材料时降级为来源待核对并列出被拒绝的引�
     await route.fulfill({ status: 200, json: { investigation: mismatched } });
   });
 
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   // 样例图要先取回并设成待上传文件，否则点核验会被表单校验挡下。
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await page.getByTestId("run-source-audit").click();
@@ -785,8 +782,7 @@ test("引用错月份材料时降级为来源待核对并列出被拒绝的引�
 });
 
 test("上游失败或超时时只显示失败原因，不展示任何结论", async ({ page }) => {
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   await expect(page.locator(".source-image-stage img")).toBeVisible();
 
   await page.route("**/api/source-audit/investigate", async (route) => {
@@ -823,8 +819,7 @@ test("没有模型密钥时给出可操作提示，并列出固定资料库", as
     });
   });
 
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   // 样例图要先取回并设成待上传文件，否则点核验会被表单校验挡下。
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await page.getByTestId("run-source-audit").click();
@@ -928,8 +923,7 @@ test("追问 → 提交补充 → 沿同一记录恢复出新结论，旧结论�
     await route.fulfill({ status: 200, json: { investigation: RESUMED_INVESTIGATION } });
   });
 
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await page.getByTestId("run-source-audit").click();
 
@@ -996,8 +990,7 @@ test("现场改配文后旧结论立即失效转为历史，迟到响应不复�
     }
   });
 
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await page.getByTestId("run-source-audit").click();
   await expect(page.getByTestId("stop-reason")).toBeVisible();
@@ -1039,8 +1032,7 @@ test("重新核验后取消，旧结论不复活且只作历史展示", async ({
     }
   });
 
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await page.getByTestId("run-source-audit").click();
   await expect(page.getByTestId("stop-reason")).toBeVisible();
@@ -1066,8 +1058,7 @@ test("工具轨迹按类别标注，折叠时即可看出有没有被拒绝的�
     await route.fulfill({ status: 200, json: { investigation: FULL_INVESTIGATION } });
   });
 
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await page.getByTestId("run-source-audit").click();
   await expect(page.getByTestId("stop-reason")).toBeVisible();
@@ -1129,8 +1120,7 @@ test("未知工具回退未识别，失败条目给出失败原因而不是未�
     await route.fulfill({ status: 200, json: { investigation: UNKNOWN_TOOL_INVESTIGATION } });
   });
 
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await page.getByTestId("run-source-audit").click();
   await expect(page.getByTestId("stop-reason")).toBeVisible();
@@ -1198,8 +1188,7 @@ test("失败态按错误码给出各自说明，且不伪造任何工具轨迹",
     },
   ] as const;
 
-  await page.goto("/source-audit");
-  await page.getByTestId("load-source-sample").click();
+  await openSourceAuditWithSample(page);
   await expect(page.locator(".source-image-stage img")).toBeVisible();
 
   for (const item of cases) {

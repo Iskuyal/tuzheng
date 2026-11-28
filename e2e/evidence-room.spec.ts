@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoSourceAudit } from "./navigation.js";
 
 test("证据阅读室：自己的图文从首页进入来源工作台，不自动发送模型", async ({ page }) => {
   let requests = 0;
@@ -14,7 +15,7 @@ test("证据阅读室：自己的图文从首页进入来源工作台，不自�
 });
 
 test("证据阅读室：模型设置返回后保留图像和编辑中的配文", async ({ page }) => {
-  await page.goto("/source-audit?sample=cpi-2025-12");
+  await gotoSourceAudit(page, "/source-audit?sample=cpi-2025-12");
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await page.locator("#source-audit-caption").fill("尚未核验的自定义配文");
   await page.getByTestId("source-model-settings").click({ timeout: 2500 });
@@ -28,7 +29,7 @@ test("证据阅读室：模型设置返回后保留图像和编辑中的配文",
 test("证据阅读室：回到首页再次选择 CPI 样例，替换旧材料且不发模型请求", async ({ page }) => {
   let requests = 0;
   await page.route("**/api/source-audit/investigate", async (route) => { requests += 1; await route.abort(); });
-  await page.goto("/source-audit");
+  await gotoSourceAudit(page);
   await page.getByLabel("选择图表图片", { exact: true }).setInputFiles("web/public/samples/consistent.png");
   await page.locator("#source-audit-caption").fill("旧配文");
   await page.getByRole("link", { name: "图证首页" }).click();
@@ -39,7 +40,7 @@ test("证据阅读室：回到首页再次选择 CPI 样例，替换旧材料且
 });
 
 test("证据阅读室：原图可键盘放大，Escape 关闭并返回触发按钮", async ({ page }, testInfo) => {
-  await page.goto("/source-audit?sample=cpi-2025-12");
+  await gotoSourceAudit(page, "/source-audit?sample=cpi-2025-12");
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   const open = page.getByRole("button", { name: "放大查看原图" });
   await open.click({ timeout: 2500 });
@@ -61,7 +62,7 @@ test("证据阅读室：取消新图片选择后，预览和核验仍使用已�
     expect(route.request().postDataBuffer()?.includes(Buffer.from("consistent.png"))).toBe(true);
     await route.fulfill({ status: 503, json: { error: { message: "离线恢复测试，不调用模型" } } });
   });
-  await page.goto("/source-audit");
+  await gotoSourceAudit(page);
   const upload = page.getByLabel("选择图表图片", { exact: true });
   await upload.setInputFiles("web/public/samples/consistent.png");
   await page.locator("#source-audit-caption").fill("测试配文");
