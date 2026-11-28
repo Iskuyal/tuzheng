@@ -11,6 +11,7 @@
 | 样例 | `eval:samples`、`verify:sample-renders` | 规则固定评测与 SVG/PNG 同源核对；同源核对按 PASS/WARN/SKIP/FAIL 四档输出，环境指纹不同会 SKIP（不代表通过） |
 | 冻结与离线三臂 | `eval:preflight`、`eval:holdout` | 候选锁、冻结包或替身机制，不能作为模型成绩 |
 | 真实模型评测 | `eval:source-audit`、`eval:demo:http`、`eval:holdout:http` | 另行授权、预算和账本后执行；`eval:source-audit -- --check-only` 与 replay 为零调用分支 |
+| 演示走查 | `verify:demo` | 用 Playwright 走一遍无密钥历史回放路径并逐步计时；只证明机器路径通畅，秒数不等于讲稿耗时，需另做台上彩排 |
 | 读者试用 | `study:readers` | 空白任务包与记录统计；没有原始真实答复时不产生用户收益结论 |
 
 `holdout-evaluation.ts`、`holdout-http.ts`、`holdout-fixtures.ts`、`source-audit-recording.ts` 是相关入口共用的执行、计数和记录实现。固定交付脚本放在 [docs/submission/closeout/](../docs/submission/closeout/README.md)，视频原始工程随对应日期材料保留。

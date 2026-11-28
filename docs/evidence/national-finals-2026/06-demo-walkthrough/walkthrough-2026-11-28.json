@@ -1,0 +1,86 @@
+{
+  "kind": "demo-walkthrough",
+  "scenario": "无密钥历史回放（replay=product-live-2026-10-13）",
+  "startedAt": "2026-11-28T08:34:57.488Z",
+  "baseUrl": "http://127.0.0.1:5173",
+  "gitHead": "ff0764d",
+  "viewport": {
+    "width": 1280,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "browser": {
+    "channel": "msedge",
+    "version": "158.0.4370.45"
+  },
+  "steps": [
+    {
+      "name": "首页首屏",
+      "startedAtMs": 435,
+      "durationMs": 266,
+      "ok": true,
+      "note": "首屏标题「看见数字，也看见依据。」可见"
+    },
+    {
+      "name": "首页进入历史回放入口",
+      "startedAtMs": 700,
+      "durationMs": 131,
+      "ok": true,
+      "note": "入口「看一份真实核验记录（历史回放） ↗」→ /source-audit?replay=product-live-2026-10-13"
+    },
+    {
+      "name": "回放结果区渲染完成",
+      "startedAtMs": 831,
+      "durationMs": 97,
+      "ok": true,
+      "note": "样例按钮与 #source-process 可见；replay 接口 1 次 200；investigate 0 次"
+    },
+    {
+      "name": "展开工具轨迹",
+      "startedAtMs": 928,
+      "durationMs": 67,
+      "ok": true,
+      "note": "5 条工具事件，类别与状态齐全：检索/已执行、检索/已执行、计算/已执行、计算/已执行、汇总/已执行"
+    },
+    {
+      "name": "引用与主张",
+      "startedAtMs": 995,
+      "durationMs": 13,
+      "ok": true,
+      "note": "2 条「本次引用」，来源「2025年12月份居民消费价格同比上涨0.8%」带原始链接与发布信息；主张卡片 1 张"
+    },
+    {
+      "name": "打开分享弹层",
+      "startedAtMs": 1008,
+      "durationMs": 51,
+      "ok": true,
+      "note": "弹层已打开，文字摘要 1612 字"
+    },
+    {
+      "name": "关闭弹层并还焦",
+      "startedAtMs": 1059,
+      "durationMs": 12,
+      "ok": true,
+      "note": "Escape 关闭弹层，焦点回到「分享这次核验」按钮"
+    }
+  ],
+  "totalMs": 1071,
+  "totalSeconds": 1.07,
+  "targetRangeSeconds": [
+    300,
+    480
+  ],
+  "withinTarget": false,
+  "allPassed": true,
+  "failures": [],
+  "investigateRequests": 0,
+  "replayResponses": [
+    {
+      "url": "http://127.0.0.1:5173/api/source-audit/replay?id=product-live-2026-10-13",
+      "status": 200
+    }
+  ],
+  "blockedExternalRequests": [],
+  "pageErrors": 0,
+  "boundary": "耗时是机器操作与页面渲染的实测值，不是人讲稿的耗时；300–480 秒的目标针对台上讲解，本脚本量到的秒数不能替代彩排掐表。"
+}
