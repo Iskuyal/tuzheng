@@ -284,5 +284,49 @@
       "同一 td 内的「这三件事」指存在／口径匹配／摘录未改动，与条数无关，未动",
       "未改任何代码、未跑真实模型请求"
     ]
+  },
+  "round4": {
+    "generatedAt": "2026-11-28T20:54:00+08:00",
+    "executor": "root 代理（赛事报告单测计数更正后重出）",
+    "scope": "competition-report.html 两处「488 项单测」改为「490 项」（第 64 行当前交付段、第 394 行 11-11 对照段里的当前候选数）：2026-11-28 晚检索默认切 hybrid 后新增 2 条默认模式用例，单测总数 488→490；改后重出赛事报告 PDF",
+    "commands": [
+      "node docs/submission/build-report.mjs --competition"
+    ],
+    "fixes": [
+      {
+        "file": "docs/submission/competition-report.html",
+        "line": 64,
+        "change": "当前候选 488 项单测 → 490 项单测",
+        "reason": "npm test 实测 32 文件 490 项（新增 2 条来源检索默认模式用例）"
+      },
+      {
+        "file": "docs/submission/competition-report.html",
+        "line": 394,
+        "change": "2026-11-28 当前候选为 488 项 → 490 项",
+        "reason": "同上；该段仍保留 2026-11-11 当轮的 479 项，作为历史时点记录不动"
+      }
+    ],
+    "finalArtifacts": [
+      {
+        "path": "docs/submission/competition-report.html",
+        "bytes": 52595,
+        "sha256": "fb147bf350ff47d1b29732d6f7fdfa51bb9bb392f9e4f1d57f96f715d4627bc3"
+      },
+      {
+        "path": "docs/submission/web-match-competition-report.pdf",
+        "pages": 18,
+        "bytes": 1680787,
+        "sha256": "7cab2b2d4e927c835ca232e7d8d1090455bdec0c0bf6571d0c6168667b2694be"
+      }
+    ],
+    "unchanged": [
+      "technical-report.html（80309 / a74e54c2…）与 web-match-technical-report.pdf（25 页 / 1651674 / 725bd669…）本轮未动",
+      "页面结构未改，仍是 18 节排成 18 页；只替换了两个数字"
+    ],
+    "boundaries": [
+      "Chromium 打印 PDF 内嵌生成时间，SHA-256 每次重建都变，以交付文件实测值为准",
+      "round3 里写的「competition-report 本轮未动」只对 round3 那一刻成立，本轮已改，以 round4 为准",
+      "未改任何代码、未跑真实模型请求"
+    ]
   }
 }

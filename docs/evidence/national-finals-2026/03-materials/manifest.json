@@ -27,7 +27,7 @@
     {
       "path": "docs/submission/competition-report.html",
       "bytes": 52595,
-      "sha256": "86c705a90f19f32f62ba27eab0411ea93b60aab7df1397fd42d8189d6ad35f82"
+      "sha256": "fb147bf350ff47d1b29732d6f7fdfa51bb9bb392f9e4f1d57f96f715d4627bc3"
     },
     {
       "path": "docs/submission/web-match-technical-report.pdf",
@@ -37,9 +37,9 @@
     },
     {
       "path": "docs/submission/web-match-competition-report.pdf",
-      "bytes": 1680790,
+      "bytes": 1680787,
       "pages": 18,
-      "sha256": "b9eff99c466fd182bd34030dfff41c0899743c08696444ba7027bd37c12ba9c4"
+      "sha256": "7cab2b2d4e927c835ca232e7d8d1090455bdec0c0bf6571d0c6168667b2694be"
     },
     {
       "path": "docs/submission/tuzheng-project-manual.pdf",
@@ -59,7 +59,7 @@
     {
       "path": "docs/submission/README.md",
       "bytes": 10555,
-      "sha256": "f5f8e5e056dcf32b64fb907ea1bb125614d94b53a614c8d2dccd77c889260c67",
+      "sha256": "cbdc208c73565f062fd8c70cc88ca9b39d482a08d3f336920911050829478237",
       "rehashedAt": "2026-11-28T20:22:00+08:00",
       "rehashedNote": "该文件在 16f2b9d 更正候选、门禁数字、技术报告哈希与仓库可见性口径，并在 3cb944e 起把文档计数改为不以固定数字断言后重算"
     }

@@ -11,14 +11,14 @@
 | 材料名 | 仓库内路径 | 字节数 | SHA-256 | 状态 | 表单字段／用途 | 负责 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 4 页作品介绍 PDF | [tuzheng-project-introduction.pdf](../tuzheng-project-introduction.pdf) | 1047105 | `85e0e6536c0e77dead1b3afecbeb81e915569905410ac4a6c3a8fdf0d87cb8b4` | 已具备 | 表单第 6 项，单文件 ≤100MB | A |
-| 赛事技术报告 PDF（18 页） | [web-match-competition-report.pdf](../web-match-competition-report.pdf) | 1680790 | `b9eff99c466fd182bd34030dfff41c0899743c08696444ba7027bd37c12ba9c4` | 已具备 | 网盘包内第 02 号，≤30 页 | A |
+| 赛事技术报告 PDF（18 页） | [web-match-competition-report.pdf](../web-match-competition-report.pdf) | 1680787 | `7cab2b2d4e927c835ca232e7d8d1090455bdec0c0bf6571d0c6168667b2694be` | 已具备 | 网盘包内第 02 号，≤30 页 | A |
 | 开发技术报告 PDF（25 页） | [web-match-technical-report.pdf](../web-match-technical-report.pdf) | 1651674 | `725bd669f2547180beea7161a6e3d564da2e047c5c40ce1249d9dde5abb2640e` | 已具备 | 网盘包内，开发过程归档 | A |
-| 赛事报告 HTML 源 | [competition-report.html](../competition-report.html) | 52595 | `86c705a90f19f32f62ba27eab0411ea93b60aab7df1397fd42d8189d6ad35f82` | 已具备 | 源码 ZIP 内，可复查排版来源 | B |
+| 赛事报告 HTML 源 | [competition-report.html](../competition-report.html) | 52595 | `fb147bf350ff47d1b29732d6f7fdfa51bb9bb392f9e4f1d57f96f715d4627bc3` | 已具备 | 源码 ZIP 内，可复查排版来源 | B |
 | 开发报告 HTML 源 | [technical-report.html](../technical-report.html) | 80309 | `a74e54c23e6153e5f09613f5b0445c43860643a0c8a220d203014753ec8b34c5` | 已具备 | 源码 ZIP 内 | B |
 | 作品说明书 PDF（10 页） | [tuzheng-project-manual.pdf](../tuzheng-project-manual.pdf) | 775514 | `0d013daf91b8977db6959fe5a0423fb090afbef2920e0d72c2b74c25047e6f3b` | 已具备 | 网盘包内第 08 号补充说明 | A |
 | 无声演示母版 MP4 | [tuzheng-formal-demo-silent-v2.mp4](../tuzheng-formal-demo-silent-v2.mp4) | 40843731 | `80c4545087a930e3737a3eff4cfdc9cb87e0cdf64317d602f8175d2389c97807` | 已具备 | 归档副本，不作提交件 | B |
 | 材料选择清单 | [materials.json](../materials.json) | 9480 | `961c56c839378c5d7f02411dfb40136e33fc263d5d8ea0b11b276cd3d23c656a` | 已具备 | 校验脚本读取入口 | B |
-| 提交材料说明 | [docs/submission/README.md](../README.md) | 10555 | `f5f8e5e056dcf32b64fb907ea1bb125614d94b53a614c8d2dccd77c889260c67` | 已具备 | 材料索引与人工待办记录；该文件随本轮修订变化，改动后需重算此行的字节与哈希 | A |
+| 提交材料说明 | [docs/submission/README.md](../README.md) | 10555 | `cbdc208c73565f062fd8c70cc88ca9b39d482a08d3f336920911050829478237` | 已具备 | 材料索引与人工待办记录；该文件随本轮修订变化，改动后需重算此行的字节与哈希 | A |
 
 ## 2 正式有声视频（不在上述九项内）
 
@@ -51,7 +51,7 @@
 | 公开视频播放页 | B 站链接已由用户于 2026-11-15 提供，国赛是否沿用未确认，游客全程连贯播放也未复核 | B | 确认国赛表单可用的公开播放地址；用未登录窗口从头播到尾，记录中断点与处理方式 |
 | 真实提交回执 | 尚无任何形式的提交回执 | 提交人 | 表单提交成功页截图或系统回执文件，写明时间；未拿到前仓库不得写「已提交」 |
 | 另一台 Windows 复验 | 用户 2026-10-28 称另一位开发者已验收，但环境、版本与原始报告未提供 | A | 在该机器按 README 执行 `npm ci`、`npm run dev`、无密钥回放，交出命令输出与截图（含 Node／npm／Windows 版本） |
-| 36 张截图逐张目视确认 | 只跑过自动断言，没有人眼逐张核对；2026-11-28 三次自动化目视尝试（1440 桌面档、320 档、390 档各一次，各 12 张）都在读第一张图时失败，工具报错为 `cannot read "..." as an image: model "deepseek/deepseek-v4.1-flash" does not declare image input; switch to an image-capable model to read images`，三次均当即停止、未产出任何画面判断、未写复核文件，详见[存证](../../evidence/national-finals-2026/03-materials/screenshot-review-unavailable-2026-11-28.md)；本轮只核对了「36 个 PNG 存在且 PNG 文件头可解析」这类文件级事实，不构成目视结论 | A | 36 张全部看过并逐张记录 ok／problem／unclear 与具体问题、处理方式，写明复核时点与所用模型或「人工目视」；改图后按任务 05 的顺序重跑截图与两份 PDF |
+| 36 张截图逐张目视确认 | 只跑过自动断言，没有人眼逐张核对；2026-11-28 四次自动化目视尝试（1440 桌面档、320 档、390 档各一次各 12 张，当晚 20:52 又用观察者模型单读一张复核）都在读第一张图时失败，工具报错为 `cannot read "..." as an image: model "deepseek/deepseek-v4.1-flash" does not declare image input; switch to an image-capable model to read images`，三次均当即停止、未产出任何画面判断、未写复核文件，详见[存证](../../evidence/national-finals-2026/03-materials/screenshot-review-unavailable-2026-11-28.md)；本轮只核对了「36 个 PNG 存在且 PNG 文件头可解析」这类文件级事实，不构成目视结论 | A | 36 张全部看过并逐张记录 ok／problem／unclear 与具体问题、处理方式，写明复核时点与所用模型或「人工目视」；改图后按任务 05 的顺序重跑截图与两份 PDF |
 | 有声视频最终听审 | 工具侧普通话听审与混音评审均未执行 | B | 从头看完听完，逐项记录口播与画面是否对应、有无发音／混音问题；有改动则重录并更新哈希 |
 | 表单第 6 项上传 | 文件只在仓库内，尚未提交到表单 | 提交人 | 表单里上传 4 页介绍 PDF，保存成功提示 |
 | 仓库匿名访问复核 | 2026-10-23 的匿名检查对应旧远端 `4d37f74`；该检查对当前状态不成立（2026-11-28 实测仓库为 **PRIVATE**） | B | 未登录窗口打开仓库、README 与两份 PDF，记录 HTTP 状态与**复核当时**的提交 SHA；若最终保持私库，本行改为记录网盘包的匿名下载核对 |
