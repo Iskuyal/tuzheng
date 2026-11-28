@@ -1,0 +1,25 @@
+# 二进制类型声明：下列扩展名按原始字节存取，不做换行转换，也不参与文本 diff。
+# 本文件刻意不写「* text=auto eol=lf」这类强制换行规则。原因：仓库里多份交付件的字节数与 SHA-256
+# 已被 docs/submission/materials.json 与 docs/evidence/ 下的证据文件冻结，例如
+# docs/submission/README.md 现在磁盘上是 10452 字节（CRLF），去掉 CR 后为 10378 字节；
+# 一旦强制 eol，工作区字节即变，冻结哈希随之推翻。
+# 现状：1338 个已跟踪文件里 96 个是「索引 LF、工作区 CRLF」，来自本机 core.autocrlf=true 的检出，
+# 索引字节未被改写，也不由本文件改写。
+# samples/holdout-v1/.gitattributes 与 samples/holdout-v2/.gitattributes 自带「** -text」，
+# 按 git「目录越深优先级越高」的规则在本文件之下仍然生效，本文件不覆盖它们。
+# svg 按二进制处理，是为了避免 40 个设计稿 svg 在文本 diff 里产生大量换行噪声。
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.mp4 binary
+*.webm binary
+*.zip binary
+*.woff binary
+*.woff2 binary
+*.ico binary
+*.ttf binary
+*.svg binary

@@ -58,7 +58,7 @@ ZIP 快照与单提交克隆都不含完整提交历史，ZIP 里连 `.git` 目�
 
 2026-10-18 实录使用当前生产页面和 DeepSeek 官方真实请求：7 次模型 HTTP，用量完整。这段实录展示产品操作；模型效果评测、CI、人工验收和真实读者收益另有各自的记录，见[证据索引](docs/evidence/README.md)。
 
-2026-10-23 已补入团队资料，并按用户授权将 [GitHub 仓库](https://github.com/Iskuyal/tuzheng)设为 PUBLIC；当时仓库和材料的[匿名访问检查](docs/evidence/non-video-closeout-2026-10-23/anonymous-access.json)通过。2026-10-28 用户提供有声视频，并确认第二台 Windows 已由另一位开发者验收，见[交付更新](docs/submission/closeout/delivery-update-2026-10-28.json)；该机器原始报告未提供。旧请求已按用户决定停止核账，负责人抽查和赛事作品提交仍待完成。
+2026-10-23 曾补入团队资料，并按用户授权把 [GitHub 仓库](https://github.com/Iskuyal/tuzheng)设为 PUBLIC，当时的[匿名访问检查](docs/evidence/non-video-closeout-2026-10-23/anonymous-access.json)通过，该结论只对应当时远端提交 `4d37f74`。2026-11-28 实测仓库为 PRIVATE，匿名访问不再成立；评审要取用材料需改用仓库 ZIP、被授予访问权后的 `git clone --depth 1`，或网盘包；是否重新公开由负责人决定。2026-10-28 用户提供有声视频，并确认第二台 Windows 已由另一位开发者验收，见[交付更新](docs/submission/closeout/delivery-update-2026-10-28.json)；该机器原始报告未提供。旧请求已按用户决定停止核账，负责人抽查和赛事作品提交仍待完成。
 
 ## 开发与检查
 
