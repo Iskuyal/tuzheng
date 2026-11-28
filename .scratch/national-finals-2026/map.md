@@ -66,7 +66,7 @@
 | [03](issues/03-materials-freeze.md) | 重建并冻结提交材料 | in_progress（2026-11-28 完成核对、冻结清单、36 张当前主题截图与两份 PDF 重建；有声视频重录、逐张目视确认、网盘/UID/回执仍为人工项，[证据](../../docs/evidence/national-finals-2026/03-materials/README.md)） | 02 |
 | [04](issues/04-rag-upgrade.md) | RAG 改进与可复核对照实验 | completed（2026-11-28，[证据](../../docs/evidence/national-finals-2026/04-rag/README.md)） | 02 |
 | [05](issues/05-agent-trace-and-reader-ready.md) | Agent 工具轨迹与真实读者材料准备 | completed（2026-11-28 界面侧：类别徽标／三档状态／分码失败说明／回放兼容，e2e 45 通过；材料侧：[05 读者材料包](../../docs/evidence/national-finals-2026/05-agent-reader/README.md) 六份文件，真人会话为负责人待办） | 02 |
-| [06](issues/06-cleanroom-and-submit.md) | 干净环境复验、最终提交与回执 | in_progress（2026-11-28 自动化复验完成，[证据](../../docs/evidence/national-finals-2026/06-cleanroom-submit/README.md)；回执／UID／网盘／第二台电脑仍为人工项） | 03、04、05 |
+| [06](issues/06-cleanroom-and-submit.md) | 干净环境复验、最终提交与回执 | in_progress（2026-11-28 自动化复验与国赛打包脚本完成，[证据](../../docs/evidence/national-finals-2026/06-cleanroom-submit/README.md)；回执／UID／网盘／第二台电脑仍为人工项） | 03、04、05 |
 
 2026-11-28：02 已完成本地实现与实测，回放入口保留；03/04/05 可开始。
 
