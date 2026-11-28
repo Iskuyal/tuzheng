@@ -373,5 +373,39 @@
       "本记录只描述 2026-11-28 21:59 这一次构建；HEAD 前移后 --check 必报漂移，属设计",
       "未跑真实模型请求（modelRequests: 0），未提交官网表单（formSubmitted: false）"
     ]
+  },
+  "rebuildOnFinalHeadForDelivery": {
+    "recordedAt": "2026-11-28T22:26:08+08:00",
+    "headAtBuild": "f8b5c05a5b051cb1787ace3667bf80dcfe6b66d7",
+    "packagePath": ".cache/nationals-package-2026-11-28/f8b5c05a5b051cb1787ace3667bf80dcfe6b66d7/图证_国赛作品材料_20261128.zip",
+    "packageBytes": 392859278,
+    "packageSha256": "2a04f4914382dc1e9b87defb893b8cfe573c97fd4f0e63cd4081b57e9b7363c0",
+    "fileCount": 8,
+    "localTest": false,
+    "readyForCloudUpload": true,
+    "sourceArchive": {
+      "name": "04_图证完整源码.zip",
+      "bytes": 352847742,
+      "sha256": "867c3d6970b69e31c3a4ff2d9947c0cb39f01f2bfb5e878e2d6ac2cb41f6706c",
+      "entries": 1486
+    },
+    "unchangedDeliverables": [
+      "01_图证作品介绍.pdf 1047105 / 85e0e653…b8b4",
+      "02_图证技术报告.pdf 1680781 / 22c6f17a…9a52",
+      "03_图证演示视频.mp4 36498045 / 5fdae469…1e09",
+      "08_图证作品说明书.pdf 775514 / 0d013daf…6f3b"
+    ],
+    "generatedNotes": [
+      "05_运行与提交说明.md 2880 / 43937f14…efbf",
+      "06_评审意见落实说明.md 2758 / e1e2ab6e…f335"
+    ],
+    "checkSummary": "--check 退出码 0，13 项全通过：8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 2a04f491…63c0、源码提交与当前 HEAD 一致、formSubmitted false、officialDeadline null、modelRequests 0",
+    "why": "daf79a5 修正陈旧的当前值与互相矛盾的引用、f8b5c05 重跑答辩折算证据后，HEAD 前移到 f8b5c05，按约定在干净工作区重建一次作为收尾定版。",
+    "boundaries": [
+      "这是本机 .cache 下的构建产物，不进仓库。",
+      "每轮重建时 05/06 两份说明的哈希都会变（内容含构建提交号），不能当稳定资产引用。",
+      "包内 02 号按注册表 technicalReport.path 取赛事技术报告，25 页开发技术报告不在包内。",
+      "--check 只证明包内文件与清单自洽，不证明官方接受、不替代上传后的回执。"
+    ]
   }
 }
