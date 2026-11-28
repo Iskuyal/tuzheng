@@ -35,7 +35,7 @@ Blocked by: 02
 - [x] 对照实验有固定输入、可重跑命令、原始输出和汇总指标；不以单次演示替代对照。（retrieval-cases.json + evaluate-retrieval.ts + retrieval-comparison.json）
 - [x] 至少记录一个失败或无法判断的案例，说明系统如何停止或降级。（core-cpi / typo-cpi 两题正确 no-hits 留空）
 - [x] 有检索与无检索的差异能被界面和记录同时观察；未获真实模型授权时，只使用离线替身并明确标注。（记录侧见 retrieval-comparison.json；界面侧 e2e 断言命中段落与采用/未采用标签）
-- [x] 类型检查、相关单元测试、构建和回归测试通过；模型调用次数按实际记录。（typecheck、7 项新增单测、全量 488 项、构建、source-audit e2e 36 项、docs:check 通过；0 次模型请求）
+- [x] 类型检查、相关单元测试、构建和回归测试通过；模型调用次数按实际记录。（typecheck、7 项新增单测、全量 488 项、构建、source-audit e2e 36 项→轨迹面板改版后 45 项、docs:check 通过；0 次模型请求）
 - [x] 若改进无法稳定复现或指标无提升，提交版保留旧路径，不写入“显著提升”等未证实结论。（`SOURCE_RETRIEVAL` 默认仍为旧路径，可回退）
 
 ## 证据与回退
