@@ -277,14 +277,51 @@ export function searchSourceLibraryHybrid(
     .slice(0, limit);
 }
 
+/**
+ * 审计路径的混合检索入口：段落级混合检索 + 按旧检索口径补齐术语解释页。
+ *
+ * 旧检索（searchSourceLibrary）只要术语页与查询相关就给它加分，因而它总会进 hits；
+ * 混合检索的候选是指标「精确相等」的资料，而术语页的指标写的是「统计术语：同比与环比」，
+ * 永远不可能与「全国居民消费价格」这类数据发布指标精确相等。默认切到混合检索后命中会少这一条，
+ * auditClaimsAgainstSources 从 hits 派生的 excludedSources 也就少一条排除原因——而「环比」这类比较方式
+ * 恰恰只能靠术语页解释。这里按旧口径把术语页补回，使两条路径对 excludedSources 的语义保持一致。
+ *
+ * 相关性判定刻意复用冻结实现，不另写一套规则：直接用同一个 query 跑全库 searchSourceLibrary，
+ * 它只在 relatedToQuery 成立时才给术语页加分，因此「结果里出现 kind === "term-explanation"」就等于旧检索判定的「相关」。
+ * 由此得到三条约束：
+ * 1. 术语页只在旧检索本就会命中时才补，不让无关指标把它拉进来；
+ * 2. 数值依据一个都不少，术语页一律追加在它们之后，不改动它们之间的排序；
+ * 3. 名额上限仍是 limit，数值依据优先占位，术语页只用剩余名额。
+ * 术语页的 applicableForValue 恒为 false（见 evaluateApplicability），所以它不会被当成数值依据，只用于解释比较方式。
+ */
+export function searchSourceLibraryForAudit(
+  query: SourceQuery,
+  library: readonly SourceDocument[] = SOURCE_LIBRARY,
+  limit = 5,
+): ParagraphHit[] {
+  const valueHits = searchSourceLibraryHybrid(query, library, limit);
+  // 一条数值依据都没有时不补术语页：本次确实没有可用来源，不能凭术语页凑出「有来源」。
+  if (valueHits.length === 0) return valueHits;
+  if (valueHits.some((hit) => hit.document.kind === "term-explanation")) return valueHits;
+  const termHits = searchSourceLibrary(query, library, library.length).filter(
+    (hit) => hit.document.kind === "term-explanation",
+  );
+  if (termHits.length === 0) return valueHits;
+  const room = Math.max(0, limit - valueHits.length);
+  return room === 0 ? valueHits : [...valueHits, ...termHits.slice(0, room)];
+}
+
 /** 给界面/分享文案用：只读取运行时附加段落，不依赖共享类型扩展。 */
 export function paragraphOf(hit: SourceHit): ParagraphSelection | null {
   return (hit as ParagraphHit).paragraph ?? null;
 }
 
-/** 查询是否应走混合检索；默认保持旧路径，显式设置 SOURCE_RETRIEVAL=hybrid 才切换。 */
+/**
+ * 查询是否应走混合检索：默认走段落级混合检索，只有显式设置 SOURCE_RETRIEVAL=legacy 才回退到旧排序。
+ * 其余取值（含未设置、拼写错误）一律按 hybrid 处理，避免一个写错的环境变量把默认行为悄悄退回旧路径。
+ */
 export function sourceRetrievalMode(): "legacy" | "hybrid" {
-  return process.env.SOURCE_RETRIEVAL === "hybrid" ? "hybrid" : "legacy";
+  return process.env.SOURCE_RETRIEVAL === "legacy" ? "legacy" : "hybrid";
 }
 
 export { evaluateApplicability };

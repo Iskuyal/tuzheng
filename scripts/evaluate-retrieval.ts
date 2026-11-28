@@ -179,7 +179,7 @@ const report = {
     caseCount: file.cases.length,
   },
   summary: { noRetrieval: arms[0], legacy: arms[1], hybrid: arms[2] },
-  note: "no-retrieval 臂不返回任何材料；legacy 是当前默认检索；hybrid 通过 SOURCE_RETRIEVAL=hybrid 启用。所有臂共用同一套固定查询和资料库，数值一致性按资料原文的 measure 复算。",
+  note: "no-retrieval 臂不返回任何材料；hybrid 是当前默认检索；legacy 是旧排序，设 SOURCE_RETRIEVAL=legacy 可回退。所有臂共用同一套固定查询和资料库，数值一致性按资料原文的 measure 复算。",
 };
 
 process.stdout.write(JSON.stringify(report, null, 2) + "\n");

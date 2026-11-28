@@ -8,8 +8,8 @@
 | 臂 | 含义 | 启用方式 |
 | --- | --- | --- |
 | no-retrieval | 不返回任何材料，用于对照「没有检索时会怎样」 | 实验内直接构造 |
-| legacy | 当前默认检索 `searchSourceLibrary`（整篇文档级） | 默认路径 |
-| hybrid | 段落级 BM25 + TF-IDF 混合检索与重排 `searchSourceLibraryHybrid` | `SOURCE_RETRIEVAL=hybrid` |
+| legacy | 旧排序 `searchSourceLibrary`（整篇文档级） | `SOURCE_RETRIEVAL=legacy` 回退 |
+| hybrid | 段落级 BM25 + TF-IDF 混合检索与重排 `searchSourceLibraryHybrid` | 默认路径 |
 
 三臂共用**同一套固定问题集与同一份资料库**，数值一致性按资料原文的 measure 复算。
 
@@ -75,4 +75,4 @@ SAME=True
 - 2026-11-28 在 `8728cbb` 上用 `npx tsx scripts/evaluate-retrieval.ts` 重跑一次，`summary` 与目录内 `retrieval-comparison.json` **逐字段相同**（脚本比对 `JSON.stringify` 相等），说明该对照可由固定问题集与固定资料库复现；重跑仍为 0 次模型调用。
 - 界面侧「命中 N 条 / 采用与淘汰原因」由 `web/pages/SourceAuditPage.vue` 承担；`e2e/source-audit.spec.ts` 已在 320/390/1280 三档断言“命中段落 i/n”和“本次引用/未采用”，但截图证据仍归 05 任务。
 - “向量”是离线 TF-IDF 余弦，不是神经 embedding；结论仅限本问题集与当前资料库，不外推为“通用检索显著提升”。
-- 默认仍走 legacy；不设 `SOURCE_RETRIEVAL=hybrid` 时行为不变。
+- 默认已启用段落级混合检索；设 `SOURCE_RETRIEVAL=legacy` 可回退到旧排序。默认切换后本目录 [retrieval-comparison.json](retrieval-comparison.json) 里的 `note` 文案已过时（冻结文件不再改动），`summary` 三臂数值仍与本轮重跑逐字段相同。

@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import request from "supertest";
+import { afterEach, describe, expect, it } from "vitest";
+import { createApp } from "../server/app.js";
+import { DEFAULT_PROVIDER_CONFIGS, type ModelSettings, type ModelSettingsStore } from "../server/model-settings.js";
 import { SOURCE_LIBRARY } from "../shared/source-library.js";
 import { searchSourceLibrary, type SourceHit } from "../shared/source-audit.js";
 import { paragraphsOf, searchSourceLibraryHybrid, type ParagraphHit } from "../shared/source-retrieval.js";
@@ -97,5 +100,121 @@ describe("段落级混合检索", () => {
     });
     expect(core).toEqual([]);
     expect(typo).toEqual([]);
+  });
+});
+
+const PNG_HEADER = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+/** 只给「默认走哪条检索」这两条用例用的最小设置源，避免读写本机配置。 */
+function stubSettingsStore(): ModelSettingsStore {
+  let current: ModelSettings = {
+    activeProvider: "anthropic",
+    providers: {
+      "openai-responses": { ...DEFAULT_PROVIDER_CONFIGS["openai-responses"] },
+      anthropic: { ...DEFAULT_PROVIDER_CONFIGS.anthropic, apiKey: "sk-test" },
+    },
+  };
+  return {
+    read: async () => current,
+    write: async (settings) => { current = settings; },
+  };
+}
+
+/** 先检索再汇总的脚本化驱动器：只为拿到 investigation.hits。 */
+function searchThenReportDriver() {
+  const replies = [
+    {
+      model: "stub-source-model",
+      usage: { inputTokens: 120, outputTokens: 40 },
+      text: null,
+      calls: [{
+        id: "s1",
+        name: "search_source_library",
+        input: { metric: "全国居民消费价格", period: "2025-12", scope: "全国", terms: ["同比", "环比"] },
+      }],
+      truncated: false,
+    },
+    {
+      model: "stub-source-model",
+      usage: { inputTokens: 120, outputTokens: 40 },
+      text: null,
+      calls: [{
+        id: "r1",
+        name: "report_source_finding",
+        input: {
+          claims: [{
+            claimText: "比上月上涨 0.8%",
+            metric: "全国居民消费价格",
+            scope: "全国",
+            period: "2025-12",
+            value: 0.8,
+            basis: "month-on-month",
+            kind: "direct",
+            direction: null,
+            fromImage: false,
+            imageExcerpt: null,
+          }],
+          citations: [],
+          noApplicableSourceReason: "仅作检索路径对照。",
+          unresolvedItems: [],
+          omittedClaims: [],
+        },
+      }],
+      truncated: false,
+    },
+  ];
+  let index = 0;
+  const next = () => replies[index++] ?? { ...replies[1], calls: [] };
+  return {
+    model: "stub-source-model",
+    async start() { return next(); },
+    async resume() { return next(); },
+    async continue() { return next(); },
+    async finalize() { return next(); },
+  };
+}
+
+/** 进程内装配，不起真实端口；返回本次调查的命中数组。 */
+async function investigateHits() {
+  const driver = searchThenReportDriver();
+  const app = createApp({
+    settingsStore: stubSettingsStore(),
+    investigationDriverFactory: () => driver,
+  });
+  const response = await request(app)
+    .post("/api/source-audit/investigate")
+    .field("caption", "比上月上涨 0.8%")
+    .attach("image", PNG_HEADER, { filename: "cpi.png", contentType: "image/png" })
+    .expect(200);
+  return response.body.investigation.hits as Array<{ document: { id: string }; paragraph?: { index: number; total: number; text: string } }>;
+}
+
+describe("来源检索的默认模式", () => {
+  const original = process.env.SOURCE_RETRIEVAL;
+  afterEach(() => {
+    // 用例内改过的环境变量必须还原，避免污染同一进程里的其它用例。
+    if (original === undefined) delete process.env.SOURCE_RETRIEVAL;
+    else process.env.SOURCE_RETRIEVAL = original;
+  });
+
+  it("不设 SOURCE_RETRIEVAL 时服务端默认走混合检索，命中带段落定位", async () => {
+    delete process.env.SOURCE_RETRIEVAL;
+    const hits = await investigateHits();
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.some((hit) => hit.document.id === "stats-cpi-2025-12")).toBe(true);
+    // 段落字段只有段落级混合检索才会附加，用它区分默认走的是哪条路径：
+    // 数值依据必须带段落定位；术语解释页是按旧口径补回来的，不参与段落选择，因此可以没有段落字段。
+    const valueHits = hits.filter((hit) => hit.document.id !== "stats-term-yoy-mom");
+    expect(valueHits.length).toBeGreaterThan(0);
+    expect(valueHits.every((hit) => hit.paragraph !== undefined)).toBe(true);
+    expect(hits[0]?.document.id).toBe("stats-cpi-2025-12");
+  });
+
+  it("设 SOURCE_RETRIEVAL=legacy 时回退旧排序，命中不再带段落定位", async () => {
+    process.env.SOURCE_RETRIEVAL = "legacy";
+    const hits = await investigateHits();
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.some((hit) => hit.document.id === "stats-cpi-2025-12")).toBe(true);
+    expect(hits.some((hit) => hit.paragraph !== undefined)).toBe(false);
   });
 });

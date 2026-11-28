@@ -37,7 +37,7 @@ import {
   SOURCE_LIBRARY,
   type SourceDocument,
 } from "../shared/source-library.js";
-import { searchSourceLibraryHybrid } from "../shared/source-retrieval.js";
+import { searchSourceLibraryForAudit, sourceRetrievalMode } from "../shared/source-retrieval.js";
 import {
   AnthropicSourceInvestigationDriver,
   ResponsesSourceInvestigationDriver,
@@ -179,10 +179,10 @@ function sendInvestigationError(error: unknown, response: express.Response): voi
 }
 
 function sourceSearch() {
-  return process.env.SOURCE_RETRIEVAL === "hybrid"
-    ? (query: { metric: string | null; period: string | null; scope: string | null; terms?: string[] }) =>
-        searchSourceLibraryHybrid({ ...query, terms: query.terms ?? [] })
-    : undefined;
+  // 默认已启用段落级混合检索；设 SOURCE_RETRIEVAL=legacy 才回退到旧排序（返回 undefined 用内置检索）。
+  if (sourceRetrievalMode() === "legacy") return undefined;
+  return (query: { metric: string | null; period: string | null; scope: string | null; terms?: string[] }) =>
+    searchSourceLibraryForAudit({ ...query, terms: query.terms ?? [] });
 }
 
 export function createApp(options: AppOptions = {}): Express {

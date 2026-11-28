@@ -28,7 +28,7 @@
 
 > 提升可测。11 道固定题，9 道有答案、2 道应留空，三臂各跑一遍，全程 0 次模型调用。混合检索 Top-1 命中 9 比 9，原方案 6 比 9，关掉检索 0 比 9；引用正确率同样 9、6、0；段落定位 9 比 9 对 0 比 9；4 道口径冲突题只有混合检索全看见；错误确定性原方案 2 次，混合检索 0 次。连跑两次结果字段一致，记录里有一栏提交快照会变，不说整份文件字节相同。
 
-**可以指到**：[三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md)（含 `retrieval-cases.json` 与 `retrieval-comparison.json`，重跑命令 `npx tsx scripts/evaluate-retrieval.ts`）；开关在 `shared/source-retrieval.ts` 的 `sourceRetrievalMode()`，默认 `legacy`，`SOURCE_RETRIEVAL=hybrid` 才切换。
+**可以指到**：[三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md)（含 `retrieval-cases.json` 与 `retrieval-comparison.json`，重跑命令 `npx tsx scripts/evaluate-retrieval.ts`）；开关在 `shared/source-retrieval.ts` 的 `sourceRetrievalMode()`，默认已启用段落级混合检索，设 `SOURCE_RETRIEVAL=legacy` 可回退到旧排序。
 
 ## 5 检索到错误或不适用来源怎么办？
 
@@ -68,7 +68,7 @@
 
 ## 11 你们这个检索是不是向量检索？有什么局限？
 
-> 是词频方案，不是神经 embedding：BM25 关键词分加 TF-IDF 余弦，再按口径适用性重排。局限有三个：样本只有 11 道题，所以默认仍是原方案，环境变量打开才切到混合检索；资料库条目数量有限；错字题上混合检索虽然安全返回空，但那是召回失败，不是理解正确。这三点在 04 号证据里都写着。
+> 是词频方案，不是神经 embedding：BM25 关键词分加 TF-IDF 余弦，再按口径适用性重排。局限有三个：样本只有 11 道题，提升幅度只能在这一固定对照集上讲（默认已切到段落级混合检索，设 `SOURCE_RETRIEVAL=legacy` 可回退）；资料库条目数量有限；错字题上混合检索虽然安全返回空，但那是召回失败，不是理解正确。这三点在 04 号证据里都写着。
 
 **可以指到**：`shared/source-retrieval.ts` 头部注释（BM25 + TF-IDF 余弦 + 口径重排）；[三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md) 的边界一节，含 `typo-cpi-unanswerable` 案例。
 
