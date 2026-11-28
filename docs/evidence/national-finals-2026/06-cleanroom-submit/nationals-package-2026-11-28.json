@@ -252,5 +252,38 @@
     "checkSummary": "13 项全通过：8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 ea4774d8…0241、源码提交与当前 HEAD 一致、formSubmitted false、officialDeadline null、modelRequests 0",
     "ciAfterPush": "提交 c06a8b0 推送后 CI run 46129514983 结论 success（gh run watch --exit-status 退出 0，唯一注解是 Node.js 20 运行时弃用提示）",
     "boundary": "两个生成的说明文件哈希每轮都会变（内容含构建时的提交号），不是稳定资产；评委若只用包内 01/02/03/08 核验，对照的是 03 材料冻结清单，与本轮重建无关。"
+  },
+  "rebuildOnFinalHead": {
+    "recordedAt": "2026-11-28T20:40:48+08:00",
+    "why": "技术报告第 220 行「三条官方材料」改为「五条」后重出 PDF，答辩稿字数重算，HEAD 再次前移；正式上传前在最终提交上重建一次。",
+    "headAtBuild": "63a0d76a99cee6e712f3cc4bf5488b5028925ecd",
+    "worktreeClean": true,
+    "command": "python -X utf8 docs/submission/closeout/create-nationals-package.py --build",
+    "exitCode": 0,
+    "mode": "build",
+    "builtAt": "2026-11-28T20:40:48+08:00",
+    "outputDir": ".cache/nationals-package-2026-11-28/63a0d76a99cee6e712f3cc4bf5488b5028925ecd",
+    "packageName": "图证_国赛作品材料_20261128.zip",
+    "packageBytes": 392830730,
+    "packageSha256": "f88d357abef9344237ebf996d0d1e1da84a24820e21f2abeb5d7a0104c151144",
+    "fileCount": 8,
+    "localTest": false,
+    "readyForCloudUpload": true,
+    "sourceArchive": {
+      "path": "04_图证完整源码.zip",
+      "bytes": 352819185,
+      "sha256": "4862fdbf917dbb19918284fc125121b51cd09ef14dea4edbf0c840538a73b28b",
+      "entries": 1482,
+      "delta": "比上一轮 1478 条多 4 个条目：新增 scripts/verify-defense-script.mjs、两份答辩稿修订与 06-demo-walkthrough 的两份证据"
+    },
+    "unchangedDeliverables": "01_图证作品介绍.pdf、02_图证技术报告.pdf、03_图证演示视频.mp4、08_图证作品说明书.pdf 四份仍取自 03 材料冻结清单，字节与 SHA-256 与前两轮完全相同（1680790 / b9eff99c…、36498045 / 5fdae469…、1047105 / 85e0e653…、775514 / 0d013daf…）；本轮只有源码包与两个生成的说明文件随提交前移而变化。",
+    "generatedDocHashes": {
+      "05_运行与提交说明.md": "89574c3f9c7198114cabcfb4f1882dd3a6bfd9f3462bb9f14f19a8d640b6f41c",
+      "06_评审意见落实说明.md": "a488ccabc51d2e28c42c38b93bf07d719bf841dba20d3e6a4b7962e480a7f004"
+    },
+    "checkCommand": "python -X utf8 docs/submission/closeout/create-nationals-package.py --check .cache/nationals-package-2026-11-28/63a0d76a99cee6e712f3cc4bf5488b5028925ecd",
+    "checkExitCode": 0,
+    "checkSummary": "13 项全通过：8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 f88d357a…1144、源码提交与当前 HEAD 一致、formSubmitted false、officialDeadline null、modelRequests 0",
+    "boundary": "同一张边界说明继续成立：两个生成的说明文件哈希每轮都会变（内容含构建时的提交号），不是稳定资产；包内 01/02/03/08 的对照依据始终是 03 材料冻结清单（docs/evidence/national-finals-2026/03-materials/manifest.json），与本轮重建无关。注意 02_图证技术报告.pdf 取的是注册表 technicalReport.path，指向赛事技术报告（18 页 / 1680790 字节），开发技术报告（25 页 / 1651674 字节 / 725bd669…）不在包内，属既定映射，不是漏打包。"
   }
 }

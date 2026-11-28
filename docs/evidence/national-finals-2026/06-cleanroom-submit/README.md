@@ -138,3 +138,15 @@ CI 抖动修复并推送后，主工作区 `git status --porcelain` 为空、HEA
 - 两个生成的说明文件：`05_运行与提交说明.md` 2880 / `d1fdaaa3…24e6`，`06_评审意见落实说明.md` 2758 / `f773739c…c199b`。这两个哈希每轮都会变（内容含构建时的提交号），不是稳定资产。
 - `--check` 同一目录：退出码 0，13 项全通过（8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 `ea4774d8…0241`、源码提交与当前 HEAD 一致、`formSubmitted: false`、`officialDeadline: null`、`modelRequests: 0`）。
 - 推送后 CI run `46129514983` 结论 success（`gh run watch --exit-status` 退出 0，唯一注解是 Node.js 20 运行时弃用提示）。
+
+### 2026-11-28 20:40 在提交 63a0d76 上的重建（技术报告条数更正与答辩稿重算后）
+
+技术报告第 220 行「三条官方材料」改为「五条」并重出 PDF、两份答辩稿字数重算之后，HEAD 再次前移，正式上传前在最终提交上重建：
+
+- 命令：`python -X utf8 docs/submission/closeout/create-nationals-package.py --build`，退出码 0，模式 `build`，工作区干净，源码提交 `63a0d76a99cee6e712f3cc4bf5488b5028925ecd`。
+- 产物：`.cache/nationals-package-2026-11-28/63a0d76a…/图证_国赛作品材料_20261128.zip`，**392830730 字节 / SHA-256 `f88d357abef9344237ebf996d0d1e1da84a24820e21f2abeb5d7a0104c151144`**，8 个文件，`localTest: false`，`readyForCloudUpload: true`，`builtAt 2026-11-28T20:40:48+08:00`。
+- 源码包 `04_图证完整源码.zip`：**352819185 字节 / `4862fdbf917dbb19918284fc125121b51cd09ef14dea4edbf0c840538a73b28b`**，1482 个条目（比上轮多 4 条：新增的 `scripts/verify-defense-script.mjs`、两份答辩稿与 06-demo-walkthrough 的两份证据）。
+- 四份交付件字节与哈希与前几轮完全一致（仍取自 03 材料冻结清单）：`01_图证作品介绍.pdf` 1047105 / `85e0e653…b8b4`；`02_图证技术报告.pdf` 1680790 / `b9eff99c…a9c4`；`03_图证演示视频.mp4` 36498045 / `5fdae469…1e09`；`08_图证作品说明书.pdf` 775514 / `0d013daf…6f3b`。
+- 两个生成的说明文件：`05_运行与提交说明.md` 2880 / `89574c3f…f41c`，`06_评审意见落实说明.md` 2758 / `a488ccab…f004`。这两个哈希每轮都会变（内容含构建时的提交号），不是稳定资产。
+- `--check` 同一目录：退出码 0，13 项全通过（8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 `f88d357a…1144`、源码提交与当前 HEAD 一致、`formSubmitted: false`、`officialDeadline: null`、`modelRequests: 0`）。
+- **映射口径**：包内 `02_图证技术报告.pdf` 取注册表 `technicalReport.path`，指向**赛事**技术报告（18 页 / 1680790 字节）；25 页的开发技术报告（1651674 / `725bd669…`）不在包内，属既定映射而非漏打包。
