@@ -19,6 +19,11 @@
 | 本机文件与环境配置 | [配置矩阵验收](model-config-env-2026-10-02.md) | 临时目录、假密钥、file/env 与默认/自定义端口；不是付费模型验证 |
 | 来源核验及历史失败分母 | [可靠性整理](../reviews/2026-10-02-source-audit-reliability.md) | 历史原始记录、失败、阻塞和 replay 重统计；不升级为当前修复在线效果 |
 | 冻结输入与正式执行方式 | [受控评测说明](../evaluations/candidate-runbook.md)、[三臂计划](../evaluations/) | 输入冻结、预算、逐请求账本与负责人抽查条件；准备不等于已执行 |
+| 国赛无密钥回放（0 次模型调用） | [02 回放证据](national-finals-2026/02-replay/README.md) | 归档构建的历史回放：固定 `REPLAY_ID`、接口两次逐字节相同、未知 id 报 `REPLAY_NOT_FOUND`；是旧构建记录，不是本次模型调用 |
+| 国赛材料冻结与哈希 | [03 材料证据](national-finals-2026/03-materials/README.md)、[manifest](national-finals-2026/03-materials/manifest.json) | 9 个交付文件的字节与 SHA-256、两份 PDF 逐轮重建记录、36 张截图的口径与结构自检；不证版式与文案对错，不替代逐张目视 |
+| 国赛检索三臂对照 | [04 RAG 证据](national-finals-2026/04-rag/README.md)、[对照数据](national-finals-2026/04-rag/retrieval-comparison.json) | 固定资料库与固定题目上的离线对照（hybrid/legacy/无检索），0 次模型调用；结果只在这个固定对照集上成立，不外推为通用提升 |
+| 国赛读者验证材料 | [05 读者材料包](national-finals-2026/05-agent-reader/README.md) | 协议、任务单、同意要点与记录模板；**真人会话未开始**，目录里没有研究结果 |
+| 国赛演示走查与打包复验 | [06 走查](national-finals-2026/06-demo-walkthrough/README.md)、[干净环境与打包](national-finals-2026/06-cleanroom-submit/README.md) | 三档视口的机器路径计时（不是人讲稿时长）、干净环境门禁复验、国赛包逐轮重建与 `--check` 校验 |
 | 中断探索和旧网关未知请求 | [核账交接](../submission/closeout/accounting-handoff.md)、[原收尾核对](../submission/closeout-2026-10-15.md) | 12 次确认执行与第 13 次送达/用量未知分别保留；不按零费用处理 |
 
 日期目录里的 `before`、`review-*`、`current` 是同一工作项的不同轮次，不相加成独立用户试验。模型替身、团队自制图片和静态首页示例在说明中明确区分。独立审阅、产品路径演示、正式评测和人工签字分别保留各自状态。
