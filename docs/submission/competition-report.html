@@ -61,7 +61,7 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 
 <section class="sheet compact current-delivery">
 <div class="kicker">更新 / 2026-11-28</div><h2>当前交付与验证边界</h2><div class="rule"></div>
-<p>当前界面为暖纸色与靛蓝，覆盖首页、来源核验、图内工作台和模型设置。2026-11 新增结果分享（第17页）；2026-11-28 新增段落级混合检索（第8页），当前候选 490 项单测、source-audit e2e 45/45（15 用例 × 3 视口）。主视频保留此前确认版本，尚未展示分享功能；下文保留原技术方案和注明日期的历史评测，旧界面图用于说明流程。</p>
+<p>当前界面为暖纸色与靛蓝，覆盖首页、来源核验、图内工作台和模型设置。2026-11 新增结果分享（第17页）；2026-11-28 新增段落级混合检索（第8页），当前候选 499 项单测、source-audit e2e 45/45（15 用例 × 3 视口）。主视频保留此前确认版本，尚未展示分享功能；下文保留原技术方案和注明日期的历史评测，旧界面图用于说明流程。</p>
 <figure><img src="../evidence/evidence-room-indigo-2026-10-18/current/home-1440.png" alt="当前图证首页"><figcaption>当前首页静态截图。示例卡明确是预览，不是一次模型运行结果。</figcaption></figure>
 <table><thead><tr><th>交付</th><th>实际结果</th><th>边界</th></tr></thead><tbody>
 <tr><td>新版实机视频</td><td>用户提供 398.233 秒、1080p / 30 fps 有声 MP4；完整解码通过，视频流与原母版一致</td><td>用户确认已完整看听、讲解与混音可作为提交版；确认绑定文件哈希</td></tr>
@@ -391,7 +391,7 @@ npm run dev
 <tr><td>图片排版与降级</td><td>修复超长网址越界，限制异常缩进；超过12000高时明示截断并指向完整文字；图片复制失败提示下载</td></tr>
 <tr><td>可复现的浏览器验证</td><td>320/390/1280三视口15项通过，涵盖实际PNG下载保存、格式切换、键盘操作、复制降级和历史失效</td></tr>
 </tbody></table>
-<p>2026-11-11 本轮单元/API 测试 479 项及构建通过；2026-11-28 当前候选为 490 项，source-audit 浏览器 e2e 45/45（含 3 个轨迹面板新用例）。系统级剪贴板权限、真机社交软件粘贴/压缩、读屏和真实读者收益未验证；浏览器剪贴板检查使用替身，不把它写成真实权限验收。</p>
+<p>2026-11-11 本轮单元/API 测试 479 项及构建通过；2026-11-28 当前候选为 499 项，source-audit 浏览器 e2e 45/45（含 3 个轨迹面板新用例）。系统级剪贴板权限、真机社交软件粘贴/压缩、读屏和真实读者收益未验证；浏览器剪贴板检查使用替身，不把它写成真实权限验收。</p>
 <p class="source">实现：web/source-share.ts、source-share-image.ts、share-image-render.ts、components/SourceShareDialog.vue；验证：tests/source-share*.test.ts、e2e/source-share.spec.ts。截图与原始要求见配套源码 docs/evidence/formal-prep-2026-11-11/；复核报告见 docs/reviews/2026-11-11-formal-submission-prep.md。</p>
 </section>
 

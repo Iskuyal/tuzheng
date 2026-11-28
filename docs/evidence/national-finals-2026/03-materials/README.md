@@ -22,15 +22,15 @@
 | --- | --- | --- |
 | tuzheng-project-introduction.pdf | 1047105 | `85e0e6536c0e77de` |
 | technical-report.html | 80309 | `a74e54c23e6153e5` |
-| competition-report.html | 52595 | `fb147bf350ff47d1` |
+| competition-report.html | 52595 | `2c1b91fb47b0c32c` |
 | web-match-technical-report.pdf | 1651674 | `725bd669f2547180` |
-| web-match-competition-report.pdf | 1680787 | `7cab2b2d4e927c83` |
+| web-match-competition-report.pdf | 1680781 | `22c6f17a61a507c6` |
 | tuzheng-project-manual.pdf | 775514 | `0d013daf91b8977d` |
 | tuzheng-formal-demo-silent-v2.mp4 | 40843731 | `80c4545087a930e3` |
 | materials.json | 9480 | `961c56c839378c5d` |
-| README.md | 10555 | `cbdc208c73565f06` |
+| README.md | 10612 | `c52eb95bd9ce1627` |
 
-> 各行按 2026-11-28 20:56 最后一次重建后的实测值更新（技术报告条数更正、单测计数 488→490）；`README.md` 一行取同目录 `manifest.json` 的当次记录值，与 `stat` + `sha256sum` 实测一致。该文件随本轮修订反复变化，每次改动后都要重算这一行。
+> 各行按 2026-11-28 21:53 最后一次重建后的实测值更新（技术报告条数更正、单测计数 488→490→499）；`README.md` 一行取同目录 `manifest.json` 的当次记录值，与 `stat` + `sha256sum` 实测一致。该文件随本轮修订反复变化，每次改动后都要重算这一行。
 
 ## PDF 重建与页数核对（2026-11-28）
 
@@ -43,7 +43,7 @@
 
 | 文件 | 页数 | 字节 | SHA-256（前 16 位） | 构建时间（Asia/Shanghai） |
 | --- | --- | --- | --- | --- |
-| web-match-competition-report.pdf | 18 | 1680787 | `7cab2b2d4e927c83` | 2026-11-28 20:54（单测计数 488→490 后重出） |
+| web-match-competition-report.pdf | 18 | 1680781 | `22c6f17a61a507c6` | 2026-11-28 21:53（单测计数 490→499 后重出；20:54 那次 1680787 / `7cab2b2d…` 已作废） |
 | web-match-technical-report.pdf | 25 | 1651674 | `725bd669f2547180` | 2026-11-28 20:20（第 220 行三条改五条后重出） |
 
 第二轮重建（同日 03:32）：`docs/submission/assets/source-trace.png` 由 925×506 换成新界面截图 **1850×1614 / 283170 字节 / `a95136c8…`**，图注补充「类别（检索／计算／请求确认／汇总）与状态（已执行／未执行／失败）」；因新图更高，受限工具循环一节在 A4 打印宽度下超出 6px（实测 `section.sheet` 高度 1007 / 可用 1002），加 `figure img[src$="source-trace.png"]{max-height:78mm}` 后该节回到 997px，`build-report.mjs --competition` 退出码 0、18 节 18 页。首次尝试仅改图注未压图，脚本以退出码 1 报 `18 节排成 19 页` 并保留旧 PDF。
@@ -114,7 +114,7 @@
 | 提交链 | `26b5be6` 轨迹面板 → `6d7afb7` 材料冻结 → `8728cbb` 按基线重出 PDF → `fdea5ad` 答辩四件套与读者材料 → `3be404f` → `038d3b4` → `16f2b9d` → `76e2311` → `2b3d7f7` → `1958d34`，均已推送 `origin/main` |
 | `git diff --stat origin/main HEAD` | 空（本地与远端同点） |
 | 九项交付文件复算 | `node crypto` 按 manifest 逐项复算，**checked 9 bad 0** |
-| 两份 PDF | 赛事报告 **18 页 / 1680787 字节 / `7cab2b2d…`**（2026-11-28 20:54 单测计数 488→490 后重出；此前 1680790 / `b9eff99c…` 已作废）；开发技术报告 **25 页 / 1651674 字节 / `725bd669…`**（2026-11-28 20:20 第 220 行三条改五条后重出；此前 1651675 / `90810f1c…` 已作废）；`build-report.mjs --check` 两份 exit 0 |
+| 两份 PDF | 赛事报告 **18 页 / 1680781 字节 / `22c6f17a…`**（2026-11-28 21:53 单测计数 490→499 后重出；此前 1680787 / `7cab2b2d…` 与 1680790 / `b9eff99c…` 均已作废）；开发技术报告 **25 页 / 1651674 字节 / `725bd669…`**（2026-11-28 20:20 第 220 行三条改五条后重出；此前 1651675 / `90810f1c…` 已作废）；`build-report.mjs --check` 两份 exit 0 |
 | `npm run docs:check` | 213 份文档、1119 条本地链接、0 缺失（文档数与链接数随并行新增继续变化，以提交前最后一次输出为准） |
 | `npm run verify:materials` | 157 项通过、0 次模型请求 |
 

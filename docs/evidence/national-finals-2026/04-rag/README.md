@@ -63,7 +63,7 @@ SAME=True
 | `npx tsx scripts/evaluate-retrieval.ts`（跑 2 次） | 成功，stdout 字节一致，见上 |
 | `npm run typecheck` | 通过（web / server / e2e 三套 tsconfig） |
 | `npx vitest run tests/source-retrieval.test.ts tests/source-audit.test.ts` | 2 个文件、**71 项通过**（source-retrieval 7 + source-audit 64） |
-| `npm test` | 32 个文件、**488 项通过**（该次为提交 `8728cbb`；2026-11-28 晚新增 2 项检索默认模式用例后当前为 490 项） |
+| `npm test` | 32 个文件、**488 项通过**（该次为提交 `8728cbb`；2026-11-28 晚先新增 2 项检索默认模式用例到 490 项，再新增 9 项检索边界与跨轮一致性用例，当前为 499 项） |
 | `npm run build` | Vite 63 模块 + server tsc 通过 |
 | `npm run test:e2e -- e2e/source-audit.spec.ts` | **45 项通过**（15 用例 × 320/390/1280 三档，32.0s；轨迹面板改版后复跑） |
 | `npm run docs:check` | 197 份文档、1004 条本地链接、0 缺失 |

@@ -5,67 +5,68 @@
 
  RUN  v5.0.1 D:/tuzheng-main
 
- ✓ tests/anthropic-messages.test.ts (6 tests) 26ms
- ✓ tests/source-audit.test.ts (64 tests) 37ms
- ✓ tests/settings.test.ts (7 tests) 88ms
- ✓ tests/source-share-image.test.ts (13 tests) 129ms
- ✓ tests/source-investigation.test.ts (47 tests) 79ms
- ✓ tests/source-suggestion.test.ts (36 tests) 72ms
- ✓ tests/source-supplement.test.ts (19 tests) 22ms
+ ✓ tests/anthropic-messages.test.ts (6 tests) 28ms
+ ✓ tests/source-audit.test.ts (64 tests) 32ms
+ ✓ tests/settings.test.ts (7 tests) 90ms
+ ✓ tests/source-share-image.test.ts (13 tests) 132ms
+ ✓ tests/source-supplement.test.ts (19 tests) 18ms
+ ✓ tests/source-investigation.test.ts (47 tests) 67ms
+ ✓ tests/source-suggestion.test.ts (36 tests) 75ms
  ✓ tests/samples.test.ts (6 tests) 19ms
- ✓ tests/claim-workspace.test.ts (14 tests) 20ms
- ✓ tests/cross-image.test.ts (14 tests) 16ms
- ✓ tests/audit.test.ts (11 tests) 16ms
+ ✓ tests/cross-image.test.ts (14 tests) 17ms
+ ✓ tests/claim-workspace.test.ts (14 tests) 21ms
+ ✓ tests/audit.test.ts (11 tests) 14ms
  ✓ tests/axis-risk.test.ts (9 tests) 14ms
- ✓ tests/cross-image-view.test.ts (4 tests) 11ms
- ✓ tests/model-presets.test.ts (7 tests) 8ms
- ✓ tests/observation.test.ts (9 tests) 7ms
- ✓ tests/source-audit-evaluation.test.ts (36 tests) 669ms
-   ✓ 任务 04 新增的补证与追问题 (8)
-     ✓ 题面与期望的补证配置成对冻结，缺一侧即报错 346ms
- ✓ tests/source-share.test.ts (10 tests) 8ms
- ✓ tests/holdout-http.test.ts (18 tests) 638ms
- ✓ tests/user-study.test.ts (3 tests) 13ms
- ✓ tests/source-replay.test.ts (2 tests) 32ms
+ ✓ tests/cross-image-view.test.ts (4 tests) 13ms
  ✓ tests/openai-vision.test.ts (3 tests) 5ms
- ✓ tests/source-retrieval.test.ts (9 tests) 60ms
- ✓ tests/model-connection.test.ts (8 tests) 7ms
- ✓ tests/anthropic-vision.test.ts (4 tests) 5ms
- ✓ tests/ports.test.ts (4 tests) 4ms
+ ✓ tests/source-audit-evaluation.test.ts (36 tests) 693ms
+   ✓ 任务 04 新增的补证与追问题 (8)
+     ✓ 题面与期望的补证配置成对冻结，缺一侧即报错 434ms
+ ✓ tests/model-presets.test.ts (7 tests) 9ms
+ ✓ tests/anthropic-vision.test.ts (4 tests) 4ms
+ ✓ tests/observation.test.ts (9 tests) 6ms
+ ✓ tests/holdout-http.test.ts (18 tests) 613ms
+ ✓ tests/source-replay.test.ts (2 tests) 31ms
+ ✓ tests/user-study.test.ts (3 tests) 10ms
+ ✓ tests/model-connection.test.ts (8 tests) 5ms
+ ✓ tests/source-share.test.ts (10 tests) 5ms
+ ✓ tests/source-retrieval.test.ts (18 tests) 106ms
+ ✓ tests/ports.test.ts (4 tests) 3ms
 stderr | tests/api.test.ts > 单图审计 API > 视觉读取 upstream 失败时返回可区分的错误，不附带观察或结论
 视觉模型请求失败。
 
 stderr | tests/api.test.ts > 单图审计 API > 视觉读取 invalid-output 失败时返回可区分的错误，不附带观察或结论
 视觉读取返回格式不符合要求。
 
- ✓ tests/submission-materials.test.ts (11 tests) 1630ms
-   ✓ 提交材料交接 (11)
-     ✓ 工作区预检收录用户提供的有声视频，区分用户确认与人工签字 1174ms
+ ✓ tests/environment-settings.test.ts (34 tests) 393ms
+ ✓ tests/holdout-evaluation.test.ts (11 tests) 1327ms
+   ✓ 独立冻结预留题与三臂 (11)
+     ✓ 修改题面、图片、期望、提示词、来源或添加文件都会被冻结锁拒绝 507ms
 stderr | tests/api.test.ts > CPI 图文来源核验 API > 来源调查 upstream 失败时返回可区分的错误且不附带结论
 来源调查请求失败。
 
 stderr | tests/api.test.ts > CPI 图文来源核验 API > 来源调查 invalid-output 失败时返回可区分的错误且不附带结论
 来源调查返回内容不符合要求。
 
- ✓ tests/environment-settings.test.ts (34 tests) 400ms
- ✓ tests/holdout-evaluation.test.ts (11 tests) 1224ms
-   ✓ 独立冻结预留题与三臂 (11)
-     ✓ 修改题面、图片、期望、提示词、来源或添加文件都会被冻结锁拒绝 744ms
 stderr | tests/api.test.ts > 补证恢复 API > 恢复失败会释放会话锁，下一次补充可继续处理
 来源调查请求失败。
 
- ✓ tests/api.test.ts (53 tests) 500ms
- ✓ tests/fixed-evaluation.test.ts (4 tests) 646ms
- ✓ tests/source-audit-recording.test.ts (7 tests) 1585ms
+ ✓ tests/submission-materials.test.ts (11 tests) 1893ms
+   ✓ 提交材料交接 (11)
+     ✓ 工作区预检收录用户提供的有声视频，区分用户确认与人工签字 1506ms
+ ✓ tests/api.test.ts (53 tests) 606ms
+ ✓ tests/source-audit-recording.test.ts (7 tests) 1643ms
    ✓ 逐次落盘与复核指纹 (4)
-     ✓ 记录实际 SHA、工作区与全部输入指纹，端点认证信息不留档 1211ms
- ✓ tests/candidate-preflight.test.ts (7 tests) 1972ms
+     ✓ 记录实际 SHA、工作区与全部输入指纹，端点认证信息不留档 1117ms
+ ✓ tests/fixed-evaluation.test.ts (4 tests) 793ms
+ ✓ tests/candidate-preflight.test.ts (7 tests) 2196ms
    ✓ 候选冻结预检与执行停止 (7)
-     ✓ 准备及核验不发网络请求，绑定原冻结包、脏工作区及五题计划 811ms
-     ✓ 准备时提供的签字哈希在候选落盘并重新核验后仍可使用 431ms
+     ✓ 准备及核验不发网络请求，绑定原冻结包、脏工作区及五题计划 802ms
+     ✓ 负责人抽查必须覆盖12题并绑定候选锁，模板与重复题不能通过 346ms
+     ✓ 准备时提供的签字哈希在候选落盘并重新核验后仍可使用 523ms
 
  Test Files  32 passed (32)
-      Tests  490 passed (490)
-   Start at  21:42:40
-   Duration  3.02s (tests 44%, import 38%, transform 18%, worker 1%)
+      Tests  499 passed (499)
+   Start at  21:51:34
+   Duration  3.32s (tests 43%, import 35%, transform 21%, worker 1%)
 

@@ -30,7 +30,7 @@ npm run dev
 
 两种方式都拿不到早先的提交记录；完整历史仍在仓库中，需要逐条追溯时再取完整克隆。演示视频与录屏随仓库提供，体积构成与后续处理方案见[仓库体积评审](docs/reviews/2026-11-13-repo-size.md)。
 
-ZIP 快照与单提交克隆都不含完整提交历史，ZIP 里连 `.git` 目录本身也没有。在这样的目录里直接运行 `npm test`，会有 7 项失败，全部来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 这两个需要读取仓库状态的测试，报错为 `fatal: not a git repository`。要让测试全部通过，先在该目录执行 `git init && git add -A && git commit -m "评审快照"`，再运行 `npm test`，实测 490 项通过。这一步只影响测试对仓库状态的依赖，不影响 `npm run dev` 启动，也不影响无密钥回放入口。
+ZIP 快照与单提交克隆都不含完整提交历史，ZIP 里连 `.git` 目录本身也没有。在这样的目录里直接运行 `npm test`，会有 7 项失败，全部来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 这两个需要读取仓库状态的测试，报错为 `fatal: not a git repository`。要让测试全部通过，先在该目录执行 `git init && git add -A && git commit -m "评审快照"`，再运行 `npm test`，实测 499 项通过。这一步只影响测试对仓库状态的依赖，不影响 `npm run dev` 启动，也不影响无密钥回放入口。
 
 ## 可以做什么
 

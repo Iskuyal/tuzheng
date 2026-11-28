@@ -2,9 +2,15 @@ import request from "supertest";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../server/app.js";
 import { DEFAULT_PROVIDER_CONFIGS, type ModelSettings, type ModelSettingsStore } from "../server/model-settings.js";
-import { SOURCE_LIBRARY } from "../shared/source-library.js";
+import { SOURCE_LIBRARY, sourceFingerprint, type SourceDocument } from "../shared/source-library.js";
 import { searchSourceLibrary, type SourceHit } from "../shared/source-audit.js";
-import { paragraphsOf, searchSourceLibraryHybrid, type ParagraphHit } from "../shared/source-retrieval.js";
+import {
+  paragraphsOf,
+  searchSourceLibraryForAudit,
+  searchSourceLibraryHybrid,
+  sourceRetrievalMode,
+  type ParagraphHit,
+} from "../shared/source-retrieval.js";
 
 const CPI_QUERY = {
   metric: "全国居民消费价格",
@@ -216,5 +222,192 @@ describe("来源检索的默认模式", () => {
     expect(hits.length).toBeGreaterThan(0);
     expect(hits.some((hit) => hit.document.id === "stats-cpi-2025-12")).toBe(true);
     expect(hits.some((hit) => hit.paragraph !== undefined)).toBe(false);
+  });
+});
+
+// ── 以下三条用例锁住默认切到混合检索后必须保持的不变式 ──────────────────────────
+
+/** 真实库里同指标只有 2 条发布（含一条不同月份的干扰项），造不出「名额被数值依据占满」的局面，
+ *  因此克隆同一份真实发布：除 id 外字段沿用，指纹按克隆后的内容重算，其它一律不新编。 */
+function cloneCpi(id: string): SourceDocument {
+  const template = SOURCE_LIBRARY.find((document) => document.id === "stats-cpi-2025-12");
+  if (!template) throw new Error("缺少 CPI 模板资料");
+  const clone = { ...template, id };
+  return { ...clone, fingerprint: sourceFingerprint(clone) };
+}
+
+function termDocument(): SourceDocument {
+  const term = SOURCE_LIBRARY.find((document) => document.kind === "term-explanation");
+  if (!term) throw new Error("缺少术语解释页");
+  return term;
+}
+
+describe("审计检索的名额边界", () => {
+  const QUERY = { metric: "全国居民消费价格", period: "2025-12", scope: "全国", terms: ["环比"] };
+
+  it("数值依据占满名额时不追加术语页，返回条数不超过 limit", () => {
+    const library = [1, 2, 3, 4, 5].map((index) => cloneCpi(`fake-cpi-${index}`)).concat(termDocument());
+    const hits = searchSourceLibraryForAudit(QUERY, library, 5);
+
+    // 这是把 legacy 的边界语义原样搬到审计入口：名额上限仍是 limit，数值依据优先占位，
+    // 术语页只用剩余名额。名额为 0 时它就不出现，不是这次切到混合检索引入的新行为。
+    expect(hits.length).toBeLessThanOrEqual(5);
+    expect(hits).toHaveLength(5);
+    expect(hits.every((hit) => hit.document.kind === "data-release")).toBe(true);
+    expect(hits.some((hit) => hit.document.id === "stats-term-yoy-mom")).toBe(false);
+  });
+
+  it("数值依据没占满名额时术语页补在最后，不改动数值依据之间的顺序", () => {
+    const library = [1, 2, 3, 4].map((index) => cloneCpi(`fake-cpi-${index}`)).concat(termDocument());
+    const hits = searchSourceLibraryForAudit(QUERY, library, 5);
+
+    expect(hits).toHaveLength(5);
+    expect(hits[4]?.document.id).toBe("stats-term-yoy-mom");
+    expect(hits.slice(0, 4).map((hit) => hit.document.kind)).toEqual([
+      "data-release",
+      "data-release",
+      "data-release",
+      "data-release",
+    ]);
+    // 数值依据与不带自定义库时的排序一致：同一批克隆资料按 id 稳定排列，术语页不会插到中间。
+    expect(hits.slice(0, 4).map((hit) => hit.document.id)).toEqual([
+      "fake-cpi-1",
+      "fake-cpi-2",
+      "fake-cpi-3",
+      "fake-cpi-4",
+    ]);
+  });
+});
+
+describe("来源检索模式的环境变量解析", () => {
+  const original = process.env.SOURCE_RETRIEVAL;
+  afterEach(() => {
+    if (original === undefined) delete process.env.SOURCE_RETRIEVAL;
+    else process.env.SOURCE_RETRIEVAL = original;
+  });
+
+  it.each(["Hybrid", "LEGACY", "x", "", "  legacy  "])("SOURCE_RETRIEVAL=%j 时仍走 hybrid，拼错不会悄悄退回旧路径", (value) => {
+    process.env.SOURCE_RETRIEVAL = value;
+    expect(sourceRetrievalMode()).toBe("hybrid");
+  });
+
+  it("只有精确的小写 legacy 才回退旧排序", () => {
+    process.env.SOURCE_RETRIEVAL = "legacy";
+    expect(sourceRetrievalMode()).toBe("legacy");
+  });
+});
+
+describe("默认 hybrid 下跨轮命中的段落一致", () => {
+  const CAPTION = "12 月 CPI 上涨 0.8%";
+  const SEARCH_CALL = {
+    id: "s1",
+    name: "search_source_library",
+    input: { metric: "全国居民消费价格", period: "2025-12", scope: "全国", terms: ["同比", "环比"] },
+  };
+  const CLARIFY_CALL = {
+    id: "c1",
+    name: "request_clarification",
+    input: {
+      question: "配文没有写比较方式，0.8% 是同比还是环比？",
+      purpose: "比较方式决定用同比 0.8% 还是环比 0.2% 核对，结论会不同。",
+      field: "basis",
+      claimText: CAPTION,
+    },
+  };
+  const REPORT_CALL = {
+    id: "r1",
+    name: "report_source_finding",
+    input: {
+      claims: [{
+        claimText: CAPTION,
+        metric: "全国居民消费价格",
+        scope: "全国",
+        period: "2025-12",
+        value: 0.8,
+        basis: null,
+        kind: "direct",
+        direction: null,
+        fromImage: false,
+        imageExcerpt: null,
+      }],
+      citations: [{ sourceId: "stats-cpi-2025-12", role: "value-basis", note: null }],
+      noApplicableSourceReason: null,
+      unresolvedItems: ["需要确认比较方式才能继续核对。"],
+      omittedClaims: [],
+    },
+  };
+
+  function reply(calls: Array<{ id: string; name: string; input: unknown }>) {
+    return { model: "stub-source-model", usage: { inputTokens: 120, outputTokens: 40 }, text: null, calls, truncated: false };
+  }
+
+  /** 剧本化驱动器：首轮检索 + 追问 → 汇总；恢复段再检索一次 + 汇总，用来对照两轮的段落定位。 */
+  function crossRoundDriver() {
+    const replies = [reply([SEARCH_CALL, CLARIFY_CALL]), reply([REPORT_CALL])];
+    let index = 0;
+    const next = () => replies[index++] ?? reply([]);
+    return {
+      model: "stub-source-model",
+      replies,
+      async start() { return next(); },
+      async resume() { return next(); },
+      async continue() { return next(); },
+      async finalize() { return next(); },
+    };
+  }
+
+  type Hit = { document: { id: string; kind: string }; paragraph?: { index: number; total: number; text: string } };
+
+  it("恢复轮沿用首轮的段落定位，数值命中都带 paragraph", async () => {
+    const driver = crossRoundDriver();
+    const app = createApp({
+      settingsStore: stubSettingsStore(),
+      investigationDriverFactory: () => driver,
+    });
+
+    const initial = await request(app)
+      .post("/api/source-audit/investigate")
+      .field("caption", CAPTION)
+      .attach("image", PNG_HEADER, { filename: "cpi.png", contentType: "image/png" })
+      .expect(200);
+
+    const firstHits = initial.body.investigation.hits as Hit[];
+    expect(initial.body.investigation.clarification).toMatchObject({ field: "basis" });
+
+    // 恢复段再检索一次同一条件：hitsById（server/source-investigation.ts:203-207、:277-279）
+    // 先到先得，已有的 id 不会被第二次检索覆盖，所以两轮的段落定位必须逐字相同。
+    driver.replies.push(reply([SEARCH_CALL]));
+    driver.replies.push(reply([REPORT_CALL]));
+
+    const resumed = await request(app)
+      .post("/api/source-audit/resume")
+      .field("caption", CAPTION)
+      .field("answer", "同比")
+      .field("investigationId", initial.body.investigation.investigationId)
+      .attach("image", PNG_HEADER, { filename: "cpi.png", contentType: "image/png" })
+      .expect(200);
+
+    const resumedHits = resumed.body.investigation.hits as Hit[];
+    // 恢复段确实又检索了一次，不是靠首轮结果空转。
+    expect(
+      (resumed.body.investigation.trace as Array<{ tool: string }>).filter((event) => event.tool === "search_source_library"),
+    ).toHaveLength(2);
+
+    const resumedById = new Map(resumedHits.map((hit) => [hit.document.id, hit]));
+    const shared = firstHits.filter((hit) => resumedById.has(hit.document.id));
+    expect(shared.length).toBeGreaterThanOrEqual(1);
+
+    for (const hit of shared) {
+      const again = resumedById.get(hit.document.id);
+      expect(again?.paragraph?.index).toBe(hit.paragraph?.index);
+      expect(again?.paragraph?.total).toBe(hit.paragraph?.total);
+      expect(again?.paragraph?.text).toBe(hit.paragraph?.text);
+    }
+
+    // 数值依据必须带段落定位；术语页按旧口径补回，不参与段落选择，可以没有 paragraph。
+    const valueHits = resumedHits.filter((hit) => hit.document.id !== "stats-term-yoy-mom");
+    expect(valueHits.length).toBeGreaterThan(0);
+    expect(valueHits.every((hit) => hit.paragraph !== undefined)).toBe(true);
+    expect(firstHits.some((hit) => hit.document.id === "stats-cpi-2025-12")).toBe(true);
   });
 });
