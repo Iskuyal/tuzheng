@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { DEFAULT_API_PORT, portInUseHint, resolvePort } from "../shared/ports.js";
+import { sourceRetrievalMode } from "../shared/source-retrieval.js";
 import { createApp } from "./app.js";
 
 const resolved = resolvePort(process.env.PORT, DEFAULT_API_PORT, "API 端口（PORT）");
@@ -18,6 +19,9 @@ const server = app.listen(port, "127.0.0.1");
 
 server.on("listening", () => {
   console.log(`图证服务端已启动：http://127.0.0.1:${port}`);
+  // 检索路径默认是段落级混合检索，只有显式设置 SOURCE_RETRIEVAL=legacy 才回退旧排序；
+  // 启动时打印一次，跑起来就能确认这台机器实际走的是哪条路径，不用去翻环境变量。
+  console.log(`来源检索：${sourceRetrievalMode()}`);
 });
 
 server.on("error", (error: NodeJS.ErrnoException) => {

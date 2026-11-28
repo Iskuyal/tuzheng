@@ -16,7 +16,7 @@
 
 > 图内计算是对这张图负责：两个数相减得多少、这一列是不是同一口径，结论只在这张图里成立。真实来源核验要回答的是「这句话出自哪个可核查的原文」，必须落到具体段落，还得能打开原文对照。前者是算术，后者是找依据；混在一起，就会拿模型的话当证据。
 
-**可以指到**：`shared/source-audit.ts` 里 `compareValues` 只做相等与差值（`difference = |left − right|`），不做现实判断；段落级引用字段见 `shared/source-retrieval.ts` 的 `paragraphOf()`，指标对比见 [三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md)。
+**可以指到**：`shared/source-audit.ts` 里 `compareValues` 只做相等与差值（`difference = |left − right|`），不做现实判断；段落级引用字段是 `ParagraphHit.paragraph`（`shared/source-retrieval.ts` 的 `ParagraphHit` 类型），读取用同文件的 `paragraphOf()`，指标对比见 [三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md)。
 
 ## 3 模型怎么决定检索、计算、请求确认？
 
@@ -34,7 +34,7 @@
 
 > 三层护栏。第一层，引用必须来自本次检索返回的命中；模型写了不在命中里的 id，校验直接剔掉，记一条「不作为依据」。第二层，主张与原文重合度低于 0.3，或出现原文里没有的数字，结论就降级成「来源待核对」，不给确定值。第三层，检索没命中就返回不确定。2 道应留空题，混合检索 2 比 2 正确留空，原方案 0 比 2。
 
-**可以指到**：`shared/source-audit.ts` 的 `validateCitations`（引用 id 不在命中内即记入 `rejected`，见该文件 514–546 行的实现）、`traceClaimOrigin`（`shared/source-audit.ts:230` 的 `traceable` 判定：覆盖率 ≥ `CLAIM_TRACE_MIN_COVERAGE` 且无原文外数字才可追溯）、`CLAIM_TRACE_MIN_COVERAGE = 0.3`、`AUDITED_CLAIMS_LIMIT = 3`、`MAX_CLAIMS_PER_REPORT = 6`；留空表现见 [三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md)。
+**可以指到**：`shared/source-audit.ts` 的 `validateCitations`（引用 id 不在命中内即记入 `rejected`，见该文件 514–546 行的实现）、`traceClaimOrigin`（函数在 `shared/source-audit.ts:195`，其中的 `traceable` 判定在 `:230`：覆盖率 ≥ `CLAIM_TRACE_MIN_COVERAGE` 且无原文外数字才可追溯）、`CLAIM_TRACE_MIN_COVERAGE = 0.3`、`AUDITED_CLAIMS_LIMIT = 3`、`MAX_CLAIMS_PER_REPORT = 6`；留空表现见 [三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md)。
 
 ## 6 哪些结论是程序计算、哪些是模型生成？
 
@@ -80,7 +80,7 @@
 
 ## 附：材料里的 36 张截图按什么口径引用
 
-12 道题里没有一道专门问截图，这条口径放在这里备查：36 张界面截图只作渲染与排版证据，其中 **27 张是整页长图**（宽度等于视口宽 320／390／1440，高度是整文档高），**9 张是元素截图**（image-viewer、axis、cross-result 各三档，图片宽高由被截元素决定，小于所在视口）。文件名后缀的 320／390／1440 是截图时的**视口档位**，不是图片像素宽；[manifest.json](../../evidence/national-finals-2026/03-materials/screenshots-current/manifest.json) 的 `width` 字段同样记视口宽，区分两类的是 `clip` 字段（元素截图记选择器，整页记 `null`）。被问到配图尺寸时按这一句回答，不按视口宽度推断图片高度。
+12 道题里没有一道专门问截图，这条口径放在这里备查：36 张界面截图只作渲染与排版证据，其中 **27 张是整页长图**（宽度等于视口宽 320／390／1440，高度是整文档高），**9 张是元素截图**（image-viewer、axis、cross-result 各三档，图片宽高由被截元素决定，小于所在视口）。文件名后缀的 320／390／1440 是截图时的**视口档位**，不是图片像素宽；[manifest.json](../../evidence/national-finals-2026/03-materials/screenshots-current/manifest.json) 的 `width` 字段同样记视口宽，区分两类的是 `clip` 字段（9 张元素截图记选择器；27 张整页里 15 条 `clip` 为 `null`、12 条 settings 记录不带 `clip` 键）。被问到配图尺寸时按这一句回答，不按视口宽度推断图片高度。
 
 ## 附：被问到就必须承认的三件事
 

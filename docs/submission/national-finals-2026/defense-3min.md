@@ -28,7 +28,7 @@
 
 > 一条边界说清楚：这一轮工具轨迹只改前端展示，没动后端。冻结包用哈希锁了 12 个运行文件，改一个，holdout 评测和候选预检就红；我们在服务端加字段试过，24 项测试失败，于是回退。真实读者研究、公网部署、真实模型下的普通话听审都没做，不算成果。
 
-**依据**：冻结包 `samples/holdout-v2/manifest.json` 的 `runtime` 段锁定 12 个运行文件；24 项失败与回退经过见 [任务 05 记录](../../../.scratch/national-finals-2026/issues/05-agent-trace-and-reader-ready.md)。真人研究状态见 `docs/submission/reader-study/README.md`；公网部署状态见 [阶段路线](../../PHASES.md)；45 项与「10 通过 2 跳过」见[任务 05 记录](../../../.scratch/national-finals-2026/issues/05-agent-trace-and-reader-ready.md)与[回放归档说明](../../evidence/national-finals-2026/02-replay/README.md)。
+**依据**：冻结包 `samples/holdout-v2/manifest.json` 的 `runtime` 段锁定 12 个运行文件；24 项失败与回退经过见 [任务 05 记录](../../../.scratch/national-finals-2026/issues/05-agent-trace-and-reader-ready.md)。真人研究状态见 `docs/submission/reader-study/README.md`；公网部署状态见 [阶段路线](../../PHASES.md)。
 
 ## 段 5｜收尾（约 5 秒）
 
