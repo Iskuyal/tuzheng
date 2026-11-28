@@ -109,7 +109,7 @@
 | `git diff --stat origin/main HEAD` | 空（本地与远端同点） |
 | 九项交付文件复算 | `node crypto` 按 manifest 逐项复算，**checked 9 bad 0** |
 | 两份 PDF | 赛事报告 **18 页 / 1680790 字节 / `b9eff99c…`**；开发技术报告 **25 页 / 1651675 字节 / `90810f1c…`**；`build-report.mjs --check` 两份 exit 0 |
-| `npm run docs:check` | 209 份文档、1097 条本地链接、0 缺失（文档数随并行新增继续变化，以提交前最后一次输出为准） |
+| `npm run docs:check` | 209 份文档、1103 条本地链接、0 缺失（文档数随并行新增继续变化，以提交前最后一次输出为准） |
 | `npm run verify:materials` | 157 项通过、0 次模型请求 |
 
 `docs/submission/README.md` 在 `16f2b9d` 更正候选（改 `038d3b4`）、门禁数字（全量 e2e 174 通过 3 跳过、208 文档 1095 链接）、技术报告行（改本轮实测字节与哈希）与仓库可见性口径（实测 **PRIVATE**）后，其字节从 10097 变为 **10385**、SHA-256 从 `128a7273…` 变为 **`293f5eb4374c99949ff18ccc8bf7c39823b8e9e6c587f0f8beb4e84a39573901`**；manifest 与上传清单已同步该值。该文件每次改动都要重算这一行。
