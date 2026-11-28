@@ -10,7 +10,7 @@ Status: 备忘（2026-11-28 建）。目标：军训期间手机能查到全部�
 
 | 要存的 | 仓库内路径 | 字节 | 用途 |
 | --- | --- | --- | --- |
-| 5 分钟答辩稿 | `docs/submission/national-finals-2026/defense-5min.md` | 见文件 | 主陈述，5 段 34／120／91／44／14 秒 |
+| 5 分钟答辩稿 | `docs/submission/national-finals-2026/defense-5min.md` | 见文件 | 主陈述，5 段 34／133／94／44／14 秒 |
 | 3 分钟答辩稿 | `docs/submission/national-finals-2026/defense-3min.md` | 见文件 | 时间被压缩时改讲这一版 |
 | 12 题技术问答 | `docs/submission/national-finals-2026/qa-prep.md` | 见文件 | 评委追问时照着指证据 |
 | 上传清单 | `docs/submission/national-finals-2026/upload-checklist.md` | 见文件 | 九项交付的真实字节与 SHA-256、12 条人工待办 |
@@ -26,7 +26,7 @@ Status: 备忘（2026-11-28 建）。目标：军训期间手机能查到全部�
 | 正式有声视频 | `docs/submission/tuzheng-competition-demo-2026-10-28.mp4` | 36498045 |
 | 无声母版（现场禁音时用） | `docs/submission/tuzheng-formal-demo-silent-v2.mp4` | 40843731 |
 | 赛事技术报告 18 页 | `docs/submission/web-match-competition-report.pdf` | 1680790 |
-| 开发技术报告 25 页 | `docs/submission/web-match-technical-report.pdf` | 1651675 |
+| 开发技术报告 25 页 | `docs/submission/web-match-technical-report.pdf` | 1651674 |
 | 4 页作品介绍 | `docs/submission/tuzheng-project-introduction.pdf` | 1047105 |
 | 10 页作品说明书 | `docs/submission/tuzheng-project-manual.pdf` | 775514 |
 
