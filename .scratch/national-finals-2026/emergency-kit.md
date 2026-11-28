@@ -10,10 +10,12 @@ Status: 备忘（2026-11-28 建）。目标：军训期间手机能查到全部�
 
 | 要存的 | 仓库内路径 | 字节 | 用途 |
 | --- | --- | --- | --- |
-| 5 分钟答辩稿 | `docs/submission/national-finals-2026/defense-5min.md` | 9670 | 主陈述，5 段 34／120／91／44／14 秒 |
-| 3 分钟答辩稿 | `docs/submission/national-finals-2026/defense-3min.md` | 5717 | 时间被压缩时改讲这一版 |
-| 12 题技术问答 | `docs/submission/national-finals-2026/qa-prep.md` | 11444 | 评委追问时照着指证据 |
+| 5 分钟答辩稿 | `docs/submission/national-finals-2026/defense-5min.md` | 见文件 | 主陈述，5 段 34／120／91／44／14 秒 |
+| 3 分钟答辩稿 | `docs/submission/national-finals-2026/defense-3min.md` | 见文件 | 时间被压缩时改讲这一版 |
+| 12 题技术问答 | `docs/submission/national-finals-2026/qa-prep.md` | 见文件 | 评委追问时照着指证据 |
 | 上传清单 | `docs/submission/national-finals-2026/upload-checklist.md` | 见文件 | 九项交付的真实字节与 SHA-256、12 条人工待办 |
+
+> 这四份在本轮仍在修订（2026-11-28 应用核对意见后字节数都变了），所以只写「见文件」，不在应急包里留固定字节数；出发前用 `wc -c` 当场核对一次即可。
 
 四份都是 Markdown，手机用任意 Markdown 阅读器或 GitHub App 都能打开。
 
