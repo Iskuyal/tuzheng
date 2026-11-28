@@ -49,7 +49,7 @@ RUN1=7EE4872127D066C5FEECB606DD58A5FE535D0730984B8081FE4E98ED54D1AEDD
 RUN2=7EE4872127D066C5FEECB606DD58A5FE535D0730984B8081FE4E98ED54D1AEDD
 SAME=True
 ```
-**限定**：这条只说明「同一次工作区状态下连跑两次输出相同」。整份 JSON 与目录内 [retrieval-comparison.json](retrieval-comparison.json) 并不逐字节相等——`code` 字段记录生成时的 `commit`／`dirty`／`status` 快照，工作区一变它就会变（2026-11-28 重跑实测：8 个顶层键中只有 `code` 不同，其余 `summary`／`execution`／`inputs` 等逐字段相同）。对外表述请用「同一提交、同一工作区内重跑，结果字段逐字段一致」，不要写成「与冻结文件字节完全一致」。
+**限定**：这条只说明「同一次工作区状态下连跑两次输出相同」。整份 JSON 与目录内 [retrieval-comparison.json](retrieval-comparison.json) 并不逐字节相等——`code` 字段记录生成时的 `commit`／`dirty`／`status` 快照，工作区一变它就会变。报告共 8 个顶层键：`schema`／`generatedBy`／`modelCalls`／`execution`／`code`／`inputs`／`summary`／`note`。2026-11-28 那次重跑实测只有 `code` 不同，其余 7 个键逐字段相同。同日后 `scripts/evaluate-retrieval.ts` 的 `note` 文案随默认检索切换改成「hybrid 是当前默认检索；legacy 是旧排序，设 `SOURCE_RETRIEVAL=legacy` 可回退」，冻结文件不改，所以现在再重跑会多出 `note` 一处差异：差异共 `code` 与 `note` 两处，`summary`／`execution`／`inputs`／`schema`／`generatedBy`／`modelCalls` 仍逐字段相同。对外表述请用「同一提交、同一工作区内重跑，结果字段逐字段一致」，不要写成「与冻结文件字节完全一致」。
 
 ## 失败与降级案例（必须保留）
 
@@ -75,4 +75,4 @@ SAME=True
 - 2026-11-28 在 `8728cbb` 上用 `npx tsx scripts/evaluate-retrieval.ts` 重跑一次，`summary` 与目录内 `retrieval-comparison.json` **逐字段相同**（脚本比对 `JSON.stringify` 相等），说明该对照可由固定问题集与固定资料库复现；重跑仍为 0 次模型调用。
 - 界面侧「命中 N 条 / 采用与淘汰原因」由 `web/pages/SourceAuditPage.vue` 承担；`e2e/source-audit.spec.ts` 已在 320/390/1280 三档断言“命中段落 i/n”和“本次引用/未采用”，但截图证据仍归 05 任务。
 - “向量”是离线 TF-IDF 余弦，不是神经 embedding；结论仅限本问题集与当前资料库，不外推为“通用检索显著提升”。
-- 默认已启用段落级混合检索；设 `SOURCE_RETRIEVAL=legacy` 可回退到旧排序。默认切换后本目录 [retrieval-comparison.json](retrieval-comparison.json) 里的 `note` 文案已过时（冻结文件不再改动），`summary` 三臂数值仍与本轮重跑逐字段相同。
+- 默认已启用段落级混合检索；设 `SOURCE_RETRIEVAL=legacy` 可回退到旧排序。默认切换后本目录 [retrieval-comparison.json](retrieval-comparison.json) 里的 `note` 文案已过时（冻结文件不再改动），`summary` 三臂数值仍与本轮重跑逐字段相同。也不再需要设 `SOURCE_RETRIEVAL=hybrid`——设成 `hybrid` 与不设等价，只有设成 `legacy` 才改变行为（`shared/source-retrieval.ts` 的 `sourceRetrievalMode()` 只判断取值是否等于 `legacy`，其余取值含不设与拼错都按 hybrid 处理）。

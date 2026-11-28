@@ -12,13 +12,13 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 4 页作品介绍 PDF | [tuzheng-project-introduction.pdf](../tuzheng-project-introduction.pdf) | 1047105 | `85e0e6536c0e77dead1b3afecbeb81e915569905410ac4a6c3a8fdf0d87cb8b4` | 已具备 | 表单第 6 项，单文件 ≤100MB | A |
 | 赛事技术报告 PDF（18 页） | [web-match-competition-report.pdf](../web-match-competition-report.pdf) | 1680790 | `b9eff99c466fd182bd34030dfff41c0899743c08696444ba7027bd37c12ba9c4` | 已具备 | 网盘包内第 02 号，≤30 页 | A |
-| 开发技术报告 PDF（25 页） | [web-match-technical-report.pdf](../web-match-technical-report.pdf) | 1651675 | `90810f1c40bec7e81b0ecede9c2a6b77dd9241c210d70ce477d24b7ad9023fc4` | 已具备 | 网盘包内，开发过程归档 | A |
+| 开发技术报告 PDF（25 页） | [web-match-technical-report.pdf](../web-match-technical-report.pdf) | 1651674 | `725bd669f2547180beea7161a6e3d564da2e047c5c40ce1249d9dde5abb2640e` | 已具备 | 网盘包内，开发过程归档 | A |
 | 赛事报告 HTML 源 | [competition-report.html](../competition-report.html) | 52595 | `86c705a90f19f32f62ba27eab0411ea93b60aab7df1397fd42d8189d6ad35f82` | 已具备 | 源码 ZIP 内，可复查排版来源 | B |
-| 开发报告 HTML 源 | [technical-report.html](../technical-report.html) | 80309 | `dc9ab58f9a7c63dad5e86612b22d09a011f3a973ade73a6fb05b34ffeadf83fc` | 已具备 | 源码 ZIP 内 | B |
+| 开发报告 HTML 源 | [technical-report.html](../technical-report.html) | 80309 | `a74e54c23e6153e5f09613f5b0445c43860643a0c8a220d203014753ec8b34c5` | 已具备 | 源码 ZIP 内 | B |
 | 作品说明书 PDF（10 页） | [tuzheng-project-manual.pdf](../tuzheng-project-manual.pdf) | 775514 | `0d013daf91b8977db6959fe5a0423fb090afbef2920e0d72c2b74c25047e6f3b` | 已具备 | 网盘包内第 08 号补充说明 | A |
 | 无声演示母版 MP4 | [tuzheng-formal-demo-silent-v2.mp4](../tuzheng-formal-demo-silent-v2.mp4) | 40843731 | `80c4545087a930e3737a3eff4cfdc9cb87e0cdf64317d602f8175d2389c97807` | 已具备 | 归档副本，不作提交件 | B |
 | 材料选择清单 | [materials.json](../materials.json) | 9480 | `961c56c839378c5d7f02411dfb40136e33fc263d5d8ea0b11b276cd3d23c656a` | 已具备 | 校验脚本读取入口 | B |
-| 提交材料说明 | [docs/submission/README.md](../README.md) | 10452 | `de77ef3883a147b9b1d88cd46f6b75e213c28e241ba85453697f3b3b5d6f65a4` | 已具备 | 材料索引与人工待办记录；该文件随本轮修订变化，改动后需重算此行的字节与哈希 | A |
+| 提交材料说明 | [docs/submission/README.md](../README.md) | 10555 | `0496636ce9bbbdf8a51bf05a5283524ca37ca81c84b388e5c98c59101c74940a` | 已具备 | 材料索引与人工待办记录；该文件随本轮修订变化，改动后需重算此行的字节与哈希 | A |
 
 ## 2 正式有声视频（不在上述九项内）
 
@@ -34,9 +34,9 @@
 
 | 材料名 | 仓库内路径 | 数量 | 版本哈希 | 状态 | 表单字段／用途 | 负责 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 当前主题四路由与八状态截图 | [screenshots-current/manifest.json](../../evidence/national-finals-2026/03-materials/screenshots-current/manifest.json) | 36 张 PNG | `d33ce9fd89b493cea7f042fcc943702e03ad52702546d2203303b45c41925ff7` | 待办：36 张未逐张目视确认 | 报告配图与答辩备用 | A |
+| 当前主题四路由与八状态截图 | [screenshots-current/manifest.json](../../evidence/national-finals-2026/03-materials/screenshots-current/manifest.json) | 36 张 PNG | `d33ce9fd89b493cea7f042fcc943702e03ad52702546d2203303b45c41925ff7` | 待办：36 张未逐张目视确认（2026-11-28 三次自动化目视尝试受执行环境无图像输入能力阻断，见[存证](../../evidence/national-finals-2026/03-materials/screenshot-review-unavailable-2026-11-28.md)） | 报告配图与答辩备用 | A |
 
-生成方式：`node scripts/verify-ui-theme.mjs --output=docs/evidence/national-finals-2026/03-materials/screenshots-current --states`；视口 320／390／1440 px（这是截图脚本的桌面档 1440；e2e 三档是 320／390／1280，两者不是同一组参数）；4 条路由默认态 12 张 + 8 种状态 24 张 = 36 张。清单记录 `failedScreens: 0`、`pageErrors: []`、`realModelRequests: 0`。
+生成方式：`node scripts/verify-ui-theme.mjs --output=docs/evidence/national-finals-2026/03-materials/screenshots-current --states`；视口 320／390／1440 px（这是截图脚本的桌面档 1440；e2e 三档是 320／390／1280，两者不是同一组参数）；4 条路由默认态 12 张 + 8 种状态 24 张 = 36 张。清单记录 `failedScreens: 0`、`pageErrors: []`、`realModelRequests: 0`。这三项是截图脚本的自动断言，只等于「脚本没报失败」，不等于目视复核；目视状态见第 4 节与[截图目视复核不可用记录](../../evidence/national-finals-2026/03-materials/screenshot-review-unavailable-2026-11-28.md)。文件名后缀的 320／390／1440 是截图时的视口档位，不是图片的像素宽：其中 image-viewer、axis、cross-result 三个状态属元素截图（脚本分别截 `dialog[open]`、`.axis-section`、`.cross-section`），像素尺寸小于所在视口宽，报告配图与答辩引用时按元素尺寸理解，不要按视口宽度推断图片高度。
 
 边界：这组图的设置接口与来源接口由页面路由替身应答（假配置、假测试连接），只证明当前主题的渲染与排版，不证明真实模型链路可用；也不覆盖段落级证据块。
 
@@ -51,7 +51,7 @@
 | 公开视频播放页 | B 站链接已由用户于 2026-11-15 提供，国赛是否沿用未确认，游客全程连贯播放也未复核 | B | 确认国赛表单可用的公开播放地址；用未登录窗口从头播到尾，记录中断点与处理方式 |
 | 真实提交回执 | 尚无任何形式的提交回执 | 提交人 | 表单提交成功页截图或系统回执文件，写明时间；未拿到前仓库不得写「已提交」 |
 | 另一台 Windows 复验 | 用户 2026-10-28 称另一位开发者已验收，但环境、版本与原始报告未提供 | A | 在该机器按 README 执行 `npm ci`、`npm run dev`、无密钥回放，交出命令输出与截图（含 Node／npm／Windows 版本） |
-| 36 张截图逐张目视确认 | 只跑过自动断言，没有人眼逐张核对 | A | 36 张全部看过并记录发现与处理；改图后按任务 05 的顺序重跑截图与两份 PDF |
+| 36 张截图逐张目视确认 | 只跑过自动断言，没有人眼逐张核对；2026-11-28 三次自动化目视尝试（1440 桌面档、320 档、390 档各一次，各 12 张）都在读第一张图时失败，工具报错为 `cannot read "..." as an image: model "deepseek/deepseek-v4.1-flash" does not declare image input; switch to an image-capable model to read images`，三次均当即停止、未产出任何画面判断、未写复核文件，详见[存证](../../evidence/national-finals-2026/03-materials/screenshot-review-unavailable-2026-11-28.md)；本轮只核对了「36 个 PNG 存在且 PNG 文件头可解析」这类文件级事实，不构成目视结论 | A | 36 张全部看过并逐张记录 ok／problem／unclear 与具体问题、处理方式，写明复核时点与所用模型或「人工目视」；改图后按任务 05 的顺序重跑截图与两份 PDF |
 | 有声视频最终听审 | 工具侧普通话听审与混音评审均未执行 | B | 从头看完听完，逐项记录口播与画面是否对应、有无发音／混音问题；有改动则重录并更新哈希 |
 | 表单第 6 项上传 | 文件只在仓库内，尚未提交到表单 | 提交人 | 表单里上传 4 页介绍 PDF，保存成功提示 |
 | 仓库匿名访问复核 | 2026-10-23 的匿名检查对应旧远端 `4d37f74`；该检查对当前状态不成立（2026-11-28 实测仓库为 **PRIVATE**） | B | 未登录窗口打开仓库、README 与两份 PDF，记录 HTTP 状态与**复核当时**的提交 SHA；若最终保持私库，本行改为记录网盘包的匿名下载核对 |
@@ -69,6 +69,7 @@ npm run docs:check
 node docs/submission/build-report.mjs --competition --check
 npm run dev            # 另开一个终端，等 api:3001 / web:5173 就绪
 npm run verify:demo    # 无密钥回放路径 7 步计时，0 次模型调用
+npm run verify:defense # 两份答辩稿的字数—秒数折算（估算，不替代彩排）
 ```
 
 2026-11-28 实测：`verify:materials` 通过 157 项（正式视频 398.233 秒、至少 1080p、1 条音轨、0 次模型请求）；`docs:check` 报告 0 缺失（份数与链接数随并行新增文档变化，以提交前最后一次运行输出为准，本文件不写死份数）。两条命令只证明材料内部一致，不重新解码、不听审、不联网、不代签回执。`verify:demo` 只在**无密钥历史回放的机器路径**上计时（2026-11-28 实测 1.1–1.5 秒，7 步全通过、0 次 `investigate`、0 次外部请求），它**不能**证明台上讲稿能压进 5–8 分钟——那一条仍要靠彩排掐表，本清单不把脚本秒数写成演示时长。

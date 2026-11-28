@@ -21,9 +21,9 @@
 | 文件 | 字节 | SHA-256（前 16 位） |
 | --- | --- | --- |
 | tuzheng-project-introduction.pdf | 1047105 | `85e0e6536c0e77de` |
-| technical-report.html | 80309 | `dc9ab58f9a7c63da` |
+| technical-report.html | 80309 | `a74e54c23e6153e5` |
 | competition-report.html | 52595 | `86c705a90f19f32f` |
-| web-match-technical-report.pdf | 1651675 | `90810f1c40bec7e8` |
+| web-match-technical-report.pdf | 1651674 | `725bd669f2547180` |
 | web-match-competition-report.pdf | 1680790 | `b9eff99c466fd182` |
 | tuzheng-project-manual.pdf | 775514 | `0d013daf91b8977d` |
 | tuzheng-formal-demo-silent-v2.mp4 | 40843731 | `80c4545087a930e3` |
@@ -44,7 +44,7 @@
 | 文件 | 页数 | 字节 | SHA-256（前 16 位） | 构建时间（Asia/Shanghai） |
 | --- | --- | --- | --- | --- |
 | web-match-competition-report.pdf | 18 | 1680790 | `b9eff99c466fd182` | 2026-11-28 03:41:02（基线 6d7afb7） |
-| web-match-technical-report.pdf | 25 | 1651675 | `90810f1c40bec7e8` | 2026-11-28 03:41:12（基线 6d7afb7） |
+| web-match-technical-report.pdf | 25 | 1651674 | `725bd669f2547180` | 2026-11-28 20:20（第 220 行三条改五条后重出） |
 
 第二轮重建（同日 03:32）：`docs/submission/assets/source-trace.png` 由 925×506 换成新界面截图 **1850×1614 / 283170 字节 / `a95136c8…`**，图注补充「类别（检索／计算／请求确认／汇总）与状态（已执行／未执行／失败）」；因新图更高，受限工具循环一节在 A4 打印宽度下超出 6px（实测 `section.sheet` 高度 1007 / 可用 1002），加 `figure img[src$="source-trace.png"]{max-height:78mm}` 后该节回到 997px，`build-report.mjs --competition` 退出码 0、18 节 18 页。首次尝试仅改图注未压图，脚本以退出码 1 报 `18 节排成 19 页` 并保留旧 PDF。
 
@@ -95,9 +95,15 @@
 
 覆盖：`/`、`/audit`、`/source-audit`、`/settings` 四条路由的默认态，以及 `multi-result`、`image-viewer`、`axis`、`cross-result`、`readonly-fixture`、`connection-success-fixture`、`connection-error-fixture`、`clear-pending-fixture` 八种状态。
 
+**截图口径**：36 张里有 **27 张是整页长图**，**9 张是元素截图**，文件名后缀的 `-320`／`-390`／`-1440` 是**截图时的视口宽度档位**，不是图片的像素宽。
+
+- 27 张整页长图走 `page.screenshot({ fullPage: true })`（`scripts/verify-ui-theme.mjs:34`）：图片**宽 = 视口宽**（320／390／1440），**高 = 整文档高**，例如 `home-320.png` 为 **320×2436**、`audit-320.png` 为 **320×3025**。它们的高度由页面内容决定，不构成「一屏」的尺寸。
+- 9 张元素截图走 `page.locator(clip).screenshot()`（`scripts/verify-ui-theme.mjs:33`）：`image-viewer`、`axis`、`cross-result` 三个状态各三档，图片宽高由被截元素决定，与文件名后缀的数字不相等——`image-viewer`（`dialog[open]`）**304×474／374×544／1080×820**，`axis`（`.axis-section`）**238×863／308×768／560×506**，`cross-result`（`.cross-section`）**238×1544／308×1378／560×1047**。
+- [manifest.json](screenshots-current/manifest.json) 每条记录的 `width` 字段记的是**视口宽**，不是图片像素宽；区分口径的是 `clip` 字段——元素截图记元素选择器（`dialog[open]`、`.axis-section`、`.cross-section`），整页截图记 `null`。只看 `width` 会把元素截图误判成视口尺寸。
+
 **这些是当前主题的真实页面截图，但设置与 API 是替身**：画布为暖纸色、主标题为 Noto Serif SC + 靛蓝，均由脚本逐屏断言；`/api/settings` 返回假配置（含 `readonly-fixture` 的 env 只读态），`/api/settings/test-connection` 由假成功/假失败响应满足，非 GET 的 `/api` 请求一律拦截并计数（本轮 0）。因此这组图只证明当前主题的渲染与排版，不证明真实模型链路可用。
 
-**这组截图不证明 04 段落块 UI**：`shared/samples.ts` 的样例不含 `paragraph` 字段（`grep -c paragraph shared/samples.ts` 为 0），`/audit` 页面不会出现段落块。04 段落 UI 的覆盖来自 e2e 的 36 项断言，不是本目录的截图。
+**这组截图不证明 04 段落块 UI**：`shared/samples.ts` 的样例不含 `paragraph` 字段（`grep -c paragraph shared/samples.ts` 为 0），`/audit` 页面不会出现段落块。04 段落 UI 的覆盖来自 e2e 的 45 项断言（15 用例 × 3 视口），不是本目录的截图。
 
 ## 2026-11-28 04:35 提交后复核
 
@@ -109,7 +115,7 @@
 | `git diff --stat origin/main HEAD` | 空（本地与远端同点） |
 | 九项交付文件复算 | `node crypto` 按 manifest 逐项复算，**checked 9 bad 0** |
 | 两份 PDF | 赛事报告 **18 页 / 1680790 字节 / `b9eff99c…`**；开发技术报告 **25 页 / 1651675 字节 / `90810f1c…`**；`build-report.mjs --check` 两份 exit 0 |
-| `npm run docs:check` | 209 份文档、1103 条本地链接、0 缺失（文档数随并行新增继续变化，以提交前最后一次输出为准） |
+| `npm run docs:check` | 213 份文档、1120 条本地链接、0 缺失（文档数随并行新增继续变化，以提交前最后一次输出为准） |
 | `npm run verify:materials` | 157 项通过、0 次模型请求 |
 
 `docs/submission/README.md` 在 `16f2b9d` 更正候选（改 `038d3b4`）、门禁数字（全量 e2e 174 通过 3 跳过、208 文档 1095 链接）、技术报告行（改本轮实测字节与哈希）与仓库可见性口径（实测 **PRIVATE**）后，其字节从 10097 变为 **10385**、SHA-256 从 `128a7273…` 变为 **`293f5eb4374c99949ff18ccc8bf7c39823b8e9e6c587f0f8beb4e84a39573901`**；manifest 与上传清单已同步该值。该文件每次改动都要重算这一行。

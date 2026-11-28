@@ -78,6 +78,10 @@
 
 **可以指到**：`web/pages/SourceAuditPage.vue` 的 `ERROR_GUIDES`（13 个错误码，每个含 `title`／`hint`／`action`）、`TOOL_CATEGORY_BY_TOOL`、`traceStatusLabel`；回放实例可看 `/source-audit?replay=product-live-2026-10-13` 的折叠摘要。
 
+## 附：材料里的 36 张截图按什么口径引用
+
+12 道题里没有一道专门问截图，这条口径放在这里备查：36 张界面截图只作渲染与排版证据，其中 **27 张是整页长图**（宽度等于视口宽 320／390／1440，高度是整文档高），**9 张是元素截图**（image-viewer、axis、cross-result 各三档，图片宽高由被截元素决定，小于所在视口）。文件名后缀的 320／390／1440 是截图时的**视口档位**，不是图片像素宽；[manifest.json](../../evidence/national-finals-2026/03-materials/screenshots-current/manifest.json) 的 `width` 字段同样记视口宽，区分两类的是 `clip` 字段（元素截图记选择器，整页记 `null`）。被问到配图尺寸时按这一句回答，不按视口宽度推断图片高度。
+
 ## 附：被问到就必须承认的三件事
 
 1. **工具轨迹这一轮只改了前端展示层**，后端没有新增字段。原因是冻结包哈希锁，不是没做完；说成后端新增就是造假。

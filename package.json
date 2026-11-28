@@ -30,6 +30,7 @@
     "verify:materials": "tsx scripts/submission-materials.ts",
     "verify:ui": "node scripts/verify-ui-theme.mjs",
     "verify:demo": "node scripts/verify-demo-walkthrough.mjs",
+    "verify:defense": "node scripts/verify-defense-script.mjs",
     "docs:check": "node scripts/check-docs.mjs"
   },
   "dependencies": {

@@ -247,5 +247,42 @@
       "Chromium 打印 PDF 内嵌生成时间，SHA-256 每次重建都变，以交付文件实测值为准",
       "e2e 45 项只覆盖 source-audit 一条路径的三档视口，不是全量浏览器回归"
     ]
+  },
+  "round3": {
+    "generatedAt": "2026-11-28T20:20:00+08:00",
+    "executor": "root 代理（技术报告条数更正后重出）",
+    "scope": "technical-report.html 第 220 行把「构建期固定的三条官方材料」改为「五条」（资料库 2026-10-01 由 3 条扩到 5 条，该处是扩库前残留；同章 177／258／442／509／637 行均为五条）；改后重出技术报告 PDF",
+    "commands": [
+      "node docs/submission/build-report.mjs（不带 --competition）"
+    ],
+    "fixes": [
+      {
+        "file": "docs/submission/technical-report.html",
+        "line": 220,
+        "change": "三条官方材料 → 五条官方材料",
+        "reason": "SOURCE_LIBRARY 实测 5 条（CPI 2 条 + 术语页 1 条 + 社零 2 条）"
+      }
+    ],
+    "finalArtifacts": [
+      {
+        "path": "docs/submission/technical-report.html",
+        "bytes": 80309,
+        "sha256": "a74e54c23e6153e5f09613f5b0445c43860643a0c8a220d203014753ec8b34c5"
+      },
+      {
+        "path": "docs/submission/web-match-technical-report.pdf",
+        "pages": 25,
+        "bytes": 1651674,
+        "sha256": "725bd669f2547180beea7161a6e3d564da2e047c5c40ce1249d9dde5abb2640e"
+      }
+    ],
+    "unchanged": [
+      "docs/submission/competition-report.html（52595 / 86c705a9…）与 web-match-competition-report.pdf（1680790 / b9eff99c…）本轮未动"
+    ],
+    "boundaries": [
+      "只改一个数字，未加「CPI」「数值依据」等限定词（同章 177／442 行已承担分解说明）",
+      "同一 td 内的「这三件事」指存在／口径匹配／摘录未改动，与条数无关，未动",
+      "未改任何代码、未跑真实模型请求"
+    ]
   }
 }

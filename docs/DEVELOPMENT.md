@@ -68,7 +68,7 @@ npm run test:e2e
 
 `npm run verify:ui -- --states --text-200 --output=.cache/ui-check` 生成四路由与状态的界面检查；模型连接使用替身。`npm run verify:sample-renders` 核对 SVG 与同名 PNG 是否同源：字节一致即 PASS；字节不同但像素差异 ≤0.3% 判 WARN（抗锯齿级）；环境指纹与 `samples/render-env.json` 不同且差异中等则 SKIP 并写明「未核对」；同一环境下差异超阈值、或任何环境下差异 ≥25% 判 FAIL。换机器或换 CI 镜像后需重渲染 PNG 再跑一次 `--record` 登记环境；CI 仍把它当作不阻塞的信号。
 
-`npm run verify:demo` 走一遍无密钥历史回放路径并逐步计时（默认写 `docs/evidence/national-finals-2026/06-demo-walkthrough/`，`--output=` 可换目录）；它量到的是机器操作与渲染耗时，不替代上台前掐表彩排。PDF 检查使用 `node docs/submission/build-report.mjs --competition --check`，重建时移除 `--check`。截图脚本 `node e2e/submission-screenshots.mjs` 使用替身，只生成界面说明材料。
+`npm run verify:demo` 走一遍无密钥历史回放路径并逐步计时（默认写 `docs/evidence/national-finals-2026/06-demo-walkthrough/`，`--output=` 可换目录）；它量到的是机器操作与渲染耗时，不替代上台前掐表彩排。`npm run verify:defense` 把 `defense-5min.md` 与 `defense-3min.md` 的念读字数按 3.9 字/秒折成秒数（`--rate=` 改语速、`--count=spoken` 改严格口径），默认写 `docs/evidence/national-finals-2026/06-demo-walkthrough/defense-timing-2026-11-28.json`；它是折算不是实测，台上仍须秒表通读。PDF 检查使用 `node docs/submission/build-report.mjs --competition --check`，重建时移除 `--check`。截图脚本 `node e2e/submission-screenshots.mjs` 使用替身，只生成界面说明材料。
 
 ## 在线评测与 CI
 

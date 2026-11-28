@@ -6,11 +6,12 @@
   "note": "冻结时刻工作区除本清单与同目录证据文件外已全部提交（代码基线 4481142 + 26b5be6 轨迹面板 + 6d7afb7 材料）；PDF 内嵌 __COMMIT__ 为 6d7afb7。",
   "refreshedAt": "2026-11-28T04:30:00+08:00",
   "refreshedNote": "docs/submission/README.md 在 16f2b9d 与 3cb944e 两次文档更正后重算字节与 SHA-256；docs:check 计数按当次实测更新。其余 8 个交付文件字节与哈希未变，已用 node crypto 逐项复算（checked 9 bad 0）。",
-  "pdfRebuiltAt": "2026-11-28T03:41:30+08:00",
+  "pdfRebuiltAt": "2026-11-28T20:20:00+08:00",
+  "pdfRebuildNote": "2026-11-28 20:20 因 technical-report.html 第 220 行「三条官方材料」改为「五条」（资料库 2026-10-01 已由 3 条扩到 5 条，该处是扩库前残留）重出技术报告 PDF；页数仍 25 页，字节 1651674。",
   "pdfRebuildRecord": "docs/evidence/national-finals-2026/03-materials/pdf-rebuild-2026-11-28.json",
   "verifier": {
     "npm run verify:materials": "通过：已核对 157 项；正式视频 398.233 秒、至少 1080p、1 条音轨；0 次模型请求",
-    "npm run docs:check": "2026-11-28 复核通过：209 份文档、1103 条本地链接、0 缺失（说明见 03-materials/README.md；份数随并行新增变化，以提交前最后一次输出为准）"
+    "npm run docs:check": "2026-11-28 20:22 复核通过：213 份文档、1120 条本地链接、0 缺失（说明见 03-materials/README.md；份数随并行新增变化，以提交前最后一次输出为准）"
   },
   "files": [
     {
@@ -21,7 +22,7 @@
     {
       "path": "docs/submission/technical-report.html",
       "bytes": 80309,
-      "sha256": "dc9ab58f9a7c63dad5e86612b22d09a011f3a973ade73a6fb05b34ffeadf83fc"
+      "sha256": "a74e54c23e6153e5f09613f5b0445c43860643a0c8a220d203014753ec8b34c5"
     },
     {
       "path": "docs/submission/competition-report.html",
@@ -30,9 +31,9 @@
     },
     {
       "path": "docs/submission/web-match-technical-report.pdf",
-      "bytes": 1651675,
+      "bytes": 1651674,
       "pages": 25,
-      "sha256": "90810f1c40bec7e81b0ecede9c2a6b77dd9241c210d70ce477d24b7ad9023fc4"
+      "sha256": "725bd669f2547180beea7161a6e3d564da2e047c5c40ce1249d9dde5abb2640e"
     },
     {
       "path": "docs/submission/web-match-competition-report.pdf",
@@ -57,9 +58,9 @@
     },
     {
       "path": "docs/submission/README.md",
-      "bytes": 10452,
-      "sha256": "de77ef3883a147b9b1d88cd46f6b75e213c28e241ba85453697f3b3b5d6f65a4",
-      "rehashedAt": "2026-11-28T10:49:00+08:00",
+      "bytes": 10555,
+      "sha256": "0496636ce9bbbdf8a51bf05a5283524ca37ca81c84b388e5c98c59101c74940a",
+      "rehashedAt": "2026-11-28T20:22:00+08:00",
       "rehashedNote": "该文件在 16f2b9d 更正候选、门禁数字、技术报告哈希与仓库可见性口径，并在 3cb944e 起把文档计数改为不以固定数字断言后重算"
     }
   ],
