@@ -18,7 +18,7 @@
 
 **依据**：
 - 回放归档日期 2026-10-13、归档构建 `8a89374ada8a78ab8088c8fc9ccf09d05faebc07`、模型 `deepseek/deepseek-v4.1-flash`、4 次真实 HTTP／0 失败、结果 SHA `2bfad4f6…`、接口测试逐字段比对归档 JSON 与 `replay.result`：见 [回放归档说明](../../evidence/national-finals-2026/02-replay/README.md)。
-- 折叠摘要「已执行 5 未执行 0 失败 0」与类别文案「检索 2 次 · 计算 2 次 · 汇总 1 次」：同一份说明，源自 `web/pages/SourceAuditPage.vue` 的 `traceCounts`／`traceCategoryText`。
+- 折叠摘要「已执行 5 未执行 0 失败 0」与类别文案「检索 2 次 · 计算 2 次 · 汇总 1 次」：文案由 `web/pages/SourceAuditPage.vue` 的 `traceCounts`／`traceCategoryText` 生成，实测值见[任务 05 记录](../../../.scratch/national-finals-2026/issues/05-agent-trace-and-reader-ready.md)；5 条 trace 的原始数据在 `docs/evidence/product-live-demo-2026-10-13/source-result.json`。
 - 「留空」行为对应 04 号证据里 2 道应留空题的正确返回，见 [三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md)。
 - 回放不读模型配置、未知 id 返回 404 `REPLAY_NOT_FOUND`：同一份回放说明。
 
@@ -38,8 +38,8 @@
 
 **依据**：
 - 488 项单测、157 项材料：2026-11-28 在本会话跑 `npm test` 与 `npm run verify:materials`（后者输出「已核对 157 项…正式视频 398.233 秒、至少 1080p、1 条音轨」）；也见[当前材料与人工待办](../README.md)。
-- 45 项端到端与 10 项回放 + 2 项既有跳过、全量浏览器端到端 174 项通过 / 3 项既有跳过：[阶段路线](../../PHASES.md) 阶段 6 段与阶段表。
-- 文档检查 0 缺失：2026-11-28 跑 `npm run docs:check` 实测；份数与链接数随并行新增文档增长，故不在此写死。
+- 45 项端到端与 10 项回放 + 2 项既有跳过、全量浏览器端到端 174 项通过 / 3 项既有跳过：174 项见[阶段路线](../../PHASES.md) 阶段 6 段与阶段表；45 项与「10 通过 2 跳过」见[任务 05 记录](../../../.scratch/national-finals-2026/issues/05-agent-trace-and-reader-ready.md)与[回放归档说明](../../evidence/national-finals-2026/02-replay/README.md)。
+- 文档检查 0 缺失：2026-11-28 跑 `npm run docs:check` 实测；份数与链接数随并行新增文档增长，故不在此写死，需要报数时以[材料冻结清单](../../evidence/national-finals-2026/03-materials/manifest.json) 的 `verifier` 段当次值为准。
 - 视频 398.233 秒／1920×1080／1 条音轨／0 次模型请求：[视频核验记录](../../evidence/final-video-2026-10-28/video-verification.json)。
 - 「无真实读者研究、8 个槽位空置」：`docs/submission/reader-study/README.md`。
 - 「无公网部署」：[阶段路线](../../PHASES.md) 的阶段 6 记录。

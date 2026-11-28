@@ -16,7 +16,7 @@
 
 > 图内计算是对这张图负责：两个数相减得多少、这一列是不是同一口径，结论只在这张图里成立。真实来源核验要回答的是「这句话出自哪个可核查的原文」，必须落到具体段落，还得能打开原文对照。前者是算术，后者是找依据；混在一起，就会拿模型的话当证据。
 
-**可以指到**：`shared/source-audit.ts` 里 `compareValues` 只做相等与差值（`difference = |left − right|`），不做现实判断；段落级引用字段的结构见 [三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md)。
+**可以指到**：`shared/source-audit.ts` 里 `compareValues` 只做相等与差值（`difference = |left − right|`），不做现实判断；段落级引用字段见 `shared/source-retrieval.ts` 的 `paragraphOf()`，指标对比见 [三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md)。
 
 ## 3 模型怎么决定检索、计算、请求确认？
 
@@ -34,13 +34,13 @@
 
 > 三层护栏。第一层，引用必须来自本次检索返回的命中；模型写了不在命中里的 id，校验直接剔掉，记一条「不作为依据」。第二层，主张与原文重合度低于 0.3，或出现原文里没有的数字，结论就降级成「来源待核对」，不给确定值。第三层，检索没命中就返回不确定。2 道应留空题，混合检索 2 比 2 正确留空，原方案 0 比 2。
 
-**可以指到**：`shared/source-audit.ts` 的 `validateCitations`（引用 id 不在命中内即记入 `rejected`，见该文件 515–542 行附近的实现）、`traceClaimOrigin`（232 行 `coverage >= CLAIM_TRACE_MIN_COVERAGE` 且无原文外数字才算可追溯）、`CLAIM_TRACE_MIN_COVERAGE = 0.3`、`AUDITED_CLAIMS_LIMIT = 3`、`MAX_CLAIMS_PER_REPORT = 6`；留空表现见 [三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md)。
+**可以指到**：`shared/source-audit.ts` 的 `validateCitations`（引用 id 不在命中内即记入 `rejected`，见该文件 514–546 行的实现）、`traceClaimOrigin`（`shared/source-audit.ts:230` 的 `traceable` 判定：覆盖率 ≥ `CLAIM_TRACE_MIN_COVERAGE` 且无原文外数字才可追溯）、`CLAIM_TRACE_MIN_COVERAGE = 0.3`、`AUDITED_CLAIMS_LIMIT = 3`、`MAX_CLAIMS_PER_REPORT = 6`；留空表现见 [三臂对照说明](../../evidence/national-finals-2026/04-rag/README.md)。
 
 ## 6 哪些结论是程序计算、哪些是模型生成？
 
 > 程序做的是：检索打分、段落定位、两个数的差值、文字重合度与可追溯判定、覆盖率检查、工具调用计数。模型做两件事：从图里读出文字和数值，以及决定先查哪个方向、怎么表述。观察值在界面上标「模型提取」，用户确认后才当输入；报告里计算类结论带数值和位置，读取类结论必须追到原文，追不到就降级。
 
-**可以指到**：`shared/source-audit.ts` 的报告结构与 `compareValues` 实现；前端渲染分支见 `web/pages/SourceAuditPage.vue`（工具轨迹按检索／计算／请求确认／汇总四类分组）。
+**可以指到**：`shared/source-audit.ts` 的 `traceClaimOrigin` 覆盖率判定与 `compareValues` 差值实现；前端渲染分支见 `web/pages/SourceAuditPage.vue`（工具轨迹按检索／计算／请求确认／汇总四类分组）。
 
 ## 7 怎么防止模型伪造引用或数字？
 
@@ -64,7 +64,7 @@
 
 > 都没有。真人读者研究只有 8 个待招募槽位，还没有任何真实参与者数据；没有公网部署，全部在本机回环地址跑；真实模型下的普通话听审也没做，视频核验记录里两项评审写的是 not-performed。这三项我们都不算成果——评委问效果，只能给离线对照和回放记录。
 
-**可以指到**：`docs/submission/reader-study/README.md`（8 个槽位待招募）；[阶段路线](../../PHASES.md) 阶段的局限一节；[视频核验记录](../../evidence/final-video-2026-10-28/video-verification.json) 中 `mandarinListeningReview` 与 `mixQualityReview` 均为 `not-performed`，`thirteenItemFinalWalkthrough` 为 `pending`。
+**可以指到**：`docs/submission/reader-study/README.md`（8 个槽位待招募）；[阶段路线](../../PHASES.md)「最近可核查的交付」表的**边界**列，与「下一步与阻塞」段；[视频核验记录](../../evidence/final-video-2026-10-28/video-verification.json) 中 `mandarinListeningReview` 与 `mixQualityReview` 均为 `not-performed`，`thirteenItemFinalWalkthrough` 为 `pending`。
 
 ## 11 你们这个检索是不是向量检索？有什么局限？
 

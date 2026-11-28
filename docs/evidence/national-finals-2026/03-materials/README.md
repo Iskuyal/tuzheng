@@ -28,9 +28,9 @@
 | tuzheng-project-manual.pdf | 775514 | `0d013daf91b8977d` |
 | tuzheng-formal-demo-silent-v2.mp4 | 40843731 | `80c4545087a930e3` |
 | materials.json | 9480 | `961c56c839378c5d` |
-| README.md | 10097 | `128a7273d9c61a99` |
+| README.md | 10396 | `b4b0632e282e8499` |
 
-> 三行已按 2026-11-28 第二轮重建（工具轨迹图换成新界面截图后）更新；`README.md` 一行取 manifest 记录值，本文件随后被改写，本目录 README 的自身字节以 manifest 之外为准。
+> 三行已按 2026-11-28 第二轮重建（工具轨迹图换成新界面截图后）更新；`README.md` 一行取同目录 `manifest.json` 的当次记录值（`rehashedAt` 2026-11-28T04:30:00+08:00，该文件在 `33717dc` 收敛候选句后重算），与 `stat` + `sha256sum` 实测一致。
 
 ## PDF 重建与页数核对（2026-11-28）
 

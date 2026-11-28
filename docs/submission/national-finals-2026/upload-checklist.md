@@ -1,7 +1,7 @@
 # 国赛最终上传清单（图证）
 
 更新：2026-11-28（Asia/Shanghai）。本清单只写仓库内能核对的事实；没有的值一律写「待办：…」，不填示例值。
-代码基线：`b7ba411d39e28c8fe7e84f13e7e73871b1a4e631`（写作本文件时 `git rev-parse HEAD` 实测，父提交 `8728cbb`；此后仓库仍有提交，最新以 `git log -1` 为准）。
+代码基线：写作时 `main`（当时 HEAD 为 `b7ba411`，父提交 `8728cbb`）；此后仓库仍有提交，最新以 `git log -1` 为准。本清单不把任何固定 SHA 断言成「当前 HEAD」。
 死线口径：团队内部死线为 **2026-12-16 完成提交、12-17 只处理上传异常、12-11 功能 Go/No-Go**，见[国赛提交计划](../../../.scratch/national-finals-2026/map.md)。仓库所载赛事文档写报名 2026-12-10 至 12-21、作品截止 **2026-12-27**（见[赛事文档](../../competition/AI-WEB网页开发挑战赛文档.md)），与内部死线冲突，属**待负责人核对项**，不是官方确认的截止时间。
 
 字节数与 SHA-256 取自[材料冻结清单](../../evidence/national-finals-2026/03-materials/manifest.json)，并已在本机用 `sha256sum` 逐项复算一致。哈希只证明文件未被改动，不证明赛事已提交或评委已验收。
@@ -36,7 +36,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 当前主题四路由与八状态截图 | [screenshots-current/manifest.json](../../evidence/national-finals-2026/03-materials/screenshots-current/manifest.json) | 36 张 PNG | `d33ce9fd89b493cea7f042fcc943702e03ad52702546d2203303b45c41925ff7` | 待办：36 张未逐张目视确认 | 报告配图与答辩备用 | A |
 
-生成方式：`node scripts/verify-ui-theme.mjs --output=docs/evidence/national-finals-2026/03-materials/screenshots-current --states`；视口 320／390／1440 px；4 条路由默认态 12 张 + 8 种状态 24 张 = 36 张。清单记录 `failedScreens: 0`、`pageErrors: []`、`realModelRequests: 0`。
+生成方式：`node scripts/verify-ui-theme.mjs --output=docs/evidence/national-finals-2026/03-materials/screenshots-current --states`；视口 320／390／1440 px（这是截图脚本的桌面档 1440；e2e 三档是 320／390／1280，两者不是同一组参数）；4 条路由默认态 12 张 + 8 种状态 24 张 = 36 张。清单记录 `failedScreens: 0`、`pageErrors: []`、`realModelRequests: 0`。
 
 边界：这组图的设置接口与来源接口由页面路由替身应答（假配置、假测试连接），只证明当前主题的渲染与排版，不证明真实模型链路可用；也不覆盖段落级证据块。
 
@@ -54,7 +54,7 @@
 | 36 张截图逐张目视确认 | 只跑过自动断言，没有人眼逐张核对 | A | 36 张全部看过并记录发现与处理；改图后按任务 05 的顺序重跑截图与两份 PDF |
 | 有声视频最终听审 | 工具侧普通话听审与混音评审均未执行 | B | 从头看完听完，逐项记录口播与画面是否对应、有无发音／混音问题；有改动则重录并更新哈希 |
 | 表单第 6 项上传 | 文件只在仓库内，尚未提交到表单 | 提交人 | 表单里上传 4 页介绍 PDF，保存成功提示 |
-| 仓库匿名访问复核 | 2026-10-23 的匿名检查对应旧远端 `4d37f74`，本文件写作时为 `b7ba411`，之后仍有提交 | B | 未登录窗口打开仓库、README 与两份 PDF，记录 HTTP 状态与**复核当时**的提交 SHA |
+| 仓库匿名访问复核 | 2026-10-23 的匿名检查对应旧远端 `4d37f74`；该检查对当前状态不成立（2026-11-28 实测仓库为 **PRIVATE**） | B | 未登录窗口打开仓库、README 与两份 PDF，记录 HTTP 状态与**复核当时**的提交 SHA；若最终保持私库，本行改为记录网盘包的匿名下载核对 |
 | 两人分工填写 | 仓库未推定分工，本清单用 A／B 占位 | 负责人 | 把 A／B 换成实际承担人，并在答辩稿里同步 |
 
 ## 5 包内八个文件与命名
