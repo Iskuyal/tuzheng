@@ -1,7 +1,7 @@
 {
   "kind": "defense-timing-estimate",
-  "measuredAt": "2026-11-28T12:31:23.728Z",
-  "gitHead": "8dd8e1e",
+  "measuredAt": "2026-11-28T12:45:24.869Z",
+  "gitHead": "dd408fb",
   "rate": 3.9,
   "countingRule": {
     "mode": "han",
@@ -42,29 +42,29 @@
         {
           "index": 2,
           "title": "主线演示路径：来源核验全流程",
-          "headingRaw": "段 2｜主线演示路径：来源核验全流程（约 120 秒）",
+          "headingRaw": "段 2｜主线演示路径：来源核验全流程（约 133 秒）",
           "line": 15,
           "hanChars": 519,
           "digitChars": 32,
           "latinChars": 26,
           "spokenChars": 519,
           "seconds": 133.1,
-          "plannedSeconds": 120,
-          "deltaSeconds": 13.1,
+          "plannedSeconds": 133,
+          "deltaSeconds": 0.1,
           "sharePercent": 41.6
         },
         {
           "index": 3,
           "title": "技术实现与边界",
-          "headingRaw": "段 3｜技术实现与边界（约 91 秒）",
+          "headingRaw": "段 3｜技术实现与边界（约 94 秒）",
           "line": 25,
           "hanChars": 367,
           "digitChars": 30,
           "latinChars": 19,
           "spokenChars": 367,
           "seconds": 94.1,
-          "plannedSeconds": 91,
-          "deltaSeconds": 3.1,
+          "plannedSeconds": 94,
+          "deltaSeconds": 0.1,
           "sharePercent": 29.4
         },
         {
@@ -103,16 +103,16 @@
         "seconds": 319.7,
         "hanSeconds": 319.7,
         "spokenSeconds": 344.9,
-        "plannedSeconds": 303
+        "plannedSeconds": 319
       },
       "documentedTotal": {
-        "seconds": 304,
-        "chars": 1185,
-        "raw": "| 合计 | 约 304 秒（1185 字；分段取整后相加为 303 秒） | 待填 |"
+        "seconds": 319.7,
+        "chars": 1247,
+        "raw": "| 合计 | 319.7 秒（1247 字，3.9 字/秒；分段取整后相加为 319 秒） | 待填 |"
       },
       "documentedDelta": {
-        "seconds": 15.7,
-        "chars": 62
+        "seconds": 0,
+        "chars": 0
       },
       "verdict": "pass",
       "strictVerdict": "over",
@@ -144,29 +144,29 @@
         {
           "index": 2,
           "title": "演示主线",
-          "headingRaw": "段 2｜演示主线（约 90 秒）",
+          "headingRaw": "段 2｜演示主线（约 99 秒）",
           "line": 15,
           "hanChars": 386,
           "digitChars": 32,
           "latinChars": 26,
           "spokenChars": 386,
           "seconds": 99,
-          "plannedSeconds": 90,
-          "deltaSeconds": 9,
+          "plannedSeconds": 99,
+          "deltaSeconds": 0,
           "sharePercent": 49.8
         },
         {
           "index": 3,
           "title": "一个技术亮点：三臂离线对照",
-          "headingRaw": "段 3｜一个技术亮点：三臂离线对照（约 38 秒）",
+          "headingRaw": "段 3｜一个技术亮点：三臂离线对照（约 42 秒）",
           "line": 21,
           "hanChars": 165,
           "digitChars": 23,
           "latinChars": 12,
           "spokenChars": 165,
           "seconds": 42.3,
-          "plannedSeconds": 38,
-          "deltaSeconds": 4.3,
+          "plannedSeconds": 42,
+          "deltaSeconds": 0.3,
           "sharePercent": 21.3
         },
         {
@@ -205,16 +205,16 @@
         "seconds": 198.7,
         "hanSeconds": 198.7,
         "spokenSeconds": 213.8,
-        "plannedSeconds": 186
+        "plannedSeconds": 199
       },
       "documentedTotal": {
-        "seconds": 185,
-        "chars": 721,
-        "raw": "| 合计 | 约 185 秒（721 字；分段各自取整后相加为 186 秒） | 待填 |"
+        "seconds": 198.7,
+        "chars": 775,
+        "raw": "| 合计 | 198.7 秒（775 字，3.9 字/秒；分段各自取整后相加为 199 秒） | 待填 |"
       },
       "documentedDelta": {
-        "seconds": 13.7,
-        "chars": 54
+        "seconds": 0,
+        "chars": 0
       },
       "verdict": "pass",
       "strictVerdict": "over",

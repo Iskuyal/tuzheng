@@ -18,7 +18,7 @@
 | 作品说明书 PDF（10 页） | [tuzheng-project-manual.pdf](../tuzheng-project-manual.pdf) | 775514 | `0d013daf91b8977db6959fe5a0423fb090afbef2920e0d72c2b74c25047e6f3b` | 已具备 | 网盘包内第 08 号补充说明 | A |
 | 无声演示母版 MP4 | [tuzheng-formal-demo-silent-v2.mp4](../tuzheng-formal-demo-silent-v2.mp4) | 40843731 | `80c4545087a930e3737a3eff4cfdc9cb87e0cdf64317d602f8175d2389c97807` | 已具备 | 归档副本，不作提交件 | B |
 | 材料选择清单 | [materials.json](../materials.json) | 9480 | `961c56c839378c5d7f02411dfb40136e33fc263d5d8ea0b11b276cd3d23c656a` | 已具备 | 校验脚本读取入口 | B |
-| 提交材料说明 | [docs/submission/README.md](../README.md) | 10555 | `0496636ce9bbbdf8a51bf05a5283524ca37ca81c84b388e5c98c59101c74940a` | 已具备 | 材料索引与人工待办记录；该文件随本轮修订变化，改动后需重算此行的字节与哈希 | A |
+| 提交材料说明 | [docs/submission/README.md](../README.md) | 10555 | `f5f8e5e056dcf32b64fb907ea1bb125614d94b53a614c8d2dccd77c889260c67` | 已具备 | 材料索引与人工待办记录；该文件随本轮修订变化，改动后需重算此行的字节与哈希 | A |
 
 ## 2 正式有声视频（不在上述九项内）
 
@@ -74,7 +74,7 @@ npm run verify:defense # 两份答辩稿的字数—秒数折算（估算，不�
 
 2026-11-28 实测：`verify:materials` 通过 157 项（正式视频 398.233 秒、至少 1080p、1 条音轨、0 次模型请求）；`docs:check` 报告 0 缺失（份数与链接数随并行新增文档变化，以提交前最后一次运行输出为准，本文件不写死份数）。两条命令只证明材料内部一致，不重新解码、不听审、不联网、不代签回执。`verify:demo` 只在**无密钥历史回放的机器路径**上计时（2026-11-28 实测 1.1–1.5 秒，7 步全通过、0 次 `investigate`、0 次外部请求），它**不能**证明台上讲稿能压进 5–8 分钟——那一条仍要靠彩排掐表，本清单不把脚本秒数写成演示时长。
 
-评审侧在 ZIP 快照里跑测试时有一条前提：`git archive` 或 ZIP 导出的目录不含 `.git`，直接 `npm test` 会有 7 项失败，全部来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 这两个要读仓库状态的用例，报错 `fatal: not a git repository`。先执行 `git init && git add -A && git commit -m "评审快照"`，实测 488 项通过；代码未因此改动。这一条同时写在根 `README.md`「评审获取方式」与 `docs/DEVELOPMENT.md`「离线检查」。
+评审侧在 ZIP 快照里跑测试时有一条前提：`git archive` 或 ZIP 导出的目录不含 `.git`，直接 `npm test` 会有 7 项失败，全部来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 这两个要读仓库状态的用例，报错 `fatal: not a git repository`。先执行 `git init && git add -A && git commit -m "评审快照"`，实测 490 项通过；代码未因此改动。这一条同时写在根 `README.md`「评审获取方式」与 `docs/DEVELOPMENT.md`「离线检查」。
 
 ## 7 本清单明确不写的东西
 

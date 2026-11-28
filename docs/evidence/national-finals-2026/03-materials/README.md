@@ -114,7 +114,7 @@
 | 提交链 | `26b5be6` 轨迹面板 → `6d7afb7` 材料冻结 → `8728cbb` 按基线重出 PDF → `fdea5ad` 答辩四件套与读者材料 → `3be404f` → `038d3b4` → `16f2b9d` → `76e2311` → `2b3d7f7` → `1958d34`，均已推送 `origin/main` |
 | `git diff --stat origin/main HEAD` | 空（本地与远端同点） |
 | 九项交付文件复算 | `node crypto` 按 manifest 逐项复算，**checked 9 bad 0** |
-| 两份 PDF | 赛事报告 **18 页 / 1680790 字节 / `b9eff99c…`**；开发技术报告 **25 页 / 1651675 字节 / `90810f1c…`**；`build-report.mjs --check` 两份 exit 0 |
+| 两份 PDF | 赛事报告 **18 页 / 1680790 字节 / `b9eff99c…`**；开发技术报告 **25 页 / 1651674 字节 / `725bd669…`**（2026-11-28 20:20 第 220 行三条改五条后重出；此前 1651675 / `90810f1c…` 已作废）；`build-report.mjs --check` 两份 exit 0 |
 | `npm run docs:check` | 213 份文档、1120 条本地链接、0 缺失（文档数随并行新增继续变化，以提交前最后一次输出为准） |
 | `npm run verify:materials` | 157 项通过、0 次模型请求 |
 

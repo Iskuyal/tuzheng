@@ -59,7 +59,7 @@
     {
       "path": "docs/submission/README.md",
       "bytes": 10555,
-      "sha256": "0496636ce9bbbdf8a51bf05a5283524ca37ca81c84b388e5c98c59101c74940a",
+      "sha256": "f5f8e5e056dcf32b64fb907ea1bb125614d94b53a614c8d2dccd77c889260c67",
       "rehashedAt": "2026-11-28T20:22:00+08:00",
       "rehashedNote": "该文件在 16f2b9d 更正候选、门禁数字、技术报告哈希与仓库可见性口径，并在 3cb944e 起把文档计数改为不以固定数字断言后重算"
     }
