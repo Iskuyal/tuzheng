@@ -285,5 +285,31 @@
     "checkExitCode": 0,
     "checkSummary": "13 项全通过：8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 f88d357a…1144、源码提交与当前 HEAD 一致、formSubmitted false、officialDeadline null、modelRequests 0",
     "boundary": "同一张边界说明继续成立：两个生成的说明文件哈希每轮都会变（内容含构建时的提交号），不是稳定资产；包内 01/02/03/08 的对照依据始终是 03 材料冻结清单（docs/evidence/national-finals-2026/03-materials/manifest.json），与本轮重建无关。注意 02_图证技术报告.pdf 取的是注册表 technicalReport.path，指向赛事技术报告（18 页 / 1680790 字节），开发技术报告（25 页 / 1651674 字节 / 725bd669…）不在包内，属既定映射，不是漏打包。"
+  },
+  "rebuildAfterTestCountFix": {
+    "recordedAt": "2026-11-28T20:57:59+08:00",
+    "reason": "competition-report.html 两处「488 项单测」改为「490 项」并重出 18 页赛事报告后，HEAD 前移到 9c24f02",
+    "headAtBuild": "9c24f02d5df205a0fa6b426f67bdc1c78db3adcc",
+    "outputDir": ".cache/nationals-package-2026-11-28/9c24f02d5df205a0fa6b426f67bdc1c78db3adcc",
+    "packageName": "图证_国赛作品材料_20261128.zip",
+    "packageBytes": 392834904,
+    "packageSha256": "4b0a80b176e16caf31c9b1d3b41ffe914e8b3c43145eaa0e37dd330f6e094111",
+    "fileCount": 8,
+    "localTest": false,
+    "readyForCloudUpload": true,
+    "sourceArchive": {
+      "path": "04_图证完整源码.zip",
+      "bytes": 352823362,
+      "sha256": "c069cb6a6280655b35791435004acfe3951f26e4cbe11f7aa83de3bc5d3da31c",
+      "entries": 1482
+    },
+    "changedDeliverables": "02_图证技术报告.pdf 由 1680790 / b9eff99c… 变为 1680787 / 7cab2b2d…（赛事报告单测计数更正后重出）；01/03/08 三份字节与哈希未变",
+    "generatedDocHashes": {
+      "05_运行与提交说明.md": "c19d4aa624c14a13f42f25c77eb4ac423a5b6b5eaa3316eb5e85f55b9dd73078",
+      "06_评审意见落实说明.md": "b04a90d8df7eedc46c86fea2d489b588c1f0c0b49df3457b74424b52c87b96b9"
+    },
+    "checkExitCode": 0,
+    "checkSummary": "13 项全通过：8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 4b0a80b1…4111、源码提交与当前 HEAD 一致、formSubmitted false、officialDeadline null、modelRequests 0",
+    "boundary": "仍不覆盖真实赛事系统上传、官方截止日期核对、第二台机器复验与真实回执；包只证明八个文件的字节与 SHA-256 与校验清单一致、源码包对应清单记录的提交"
   }
 }
