@@ -1,0 +1,193 @@
+{
+  "kind": "tuzheng-nationals-package-build-evidence",
+  "recordedAt": "2026-11-28T11:10:00+08:00",
+  "environment": {
+    "workdir": "D:\\tuzheng-main",
+    "platform": "Windows + MSYS（本地），Python 3.14.7，Node v26.8.1",
+    "note": "本节所有数值来自本机真实命令输出，未使用估算值。"
+  },
+  "script": {
+    "path": "docs/submission/closeout/create-nationals-package.py",
+    "lines": 633,
+    "bytes": 33944,
+    "modes": [
+      "--build",
+      "--local-test",
+      "--check 目录"
+    ],
+    "inputs": [
+      "docs/submission/materials.json",
+      "docs/evidence/national-finals-2026/03-materials/manifest.json",
+      "docs/evidence/final-video-2026-10-28/video-verification.json"
+    ],
+    "hardcodedHashes": 0,
+    "networkCalls": 0,
+    "modelRequests": 0
+  },
+  "build": {
+    "command": "python -X utf8 docs/submission/closeout/create-nationals-package.py --local-test",
+    "exitCode": 0,
+    "mode": "local-test",
+    "worktreeAtBuild": "不干净（1 项：未跟踪的 create-nationals-package.py）",
+    "sourceSha": "c588e81ae3e2da5362ba252cdb864e27ee6a841e",
+    "builtAt": "2026-11-28T11:09:43+08:00",
+    "outputDir": ".cache/nationals-package-2026-11-28/c588e81ae3e2da5362ba252cdb864e27ee6a841e",
+    "packageName": "图证_国赛作品材料_20261128.zip",
+    "packageBytes": 392749287,
+    "packageSha256": "1ee642b37c7df8f4f5fcd6c32e7990e8aca2ae38fde23896c5e0de281a01f393",
+    "fileCount": 8,
+    "files": [
+      {
+        "path": "01_图证作品介绍.pdf",
+        "bytes": 1047105,
+        "sha256": "85e0e6536c0e77dead1b3afecbeb81e915569905410ac4a6c3a8fdf0d87cb8b4",
+        "sourcePath": "docs/submission/tuzheng-project-introduction.pdf"
+      },
+      {
+        "path": "02_图证技术报告.pdf",
+        "bytes": 1680790,
+        "sha256": "b9eff99c466fd182bd34030dfff41c0899743c08696444ba7027bd37c12ba9c4",
+        "sourcePath": "docs/submission/web-match-competition-report.pdf"
+      },
+      {
+        "path": "03_图证演示视频.mp4",
+        "bytes": 36498045,
+        "sha256": "5fdae469d8fde160b4111da76de8da8d1e3286062530e1fb67c057eb6ff91e09",
+        "sourcePath": "docs/submission/tuzheng-competition-demo-2026-10-28.mp4"
+      },
+      {
+        "path": "04_图证完整源码.zip",
+        "bytes": 352737374,
+        "sha256": "e063527df8bbd59f5ece34c92686c667a48a34d5d21617c270070e72f14e3f67",
+        "sourcePath": "git archive --format=zip HEAD"
+      },
+      {
+        "path": "05_运行与提交说明.md",
+        "bytes": 3024,
+        "sha256": "e061a7792a7340d40d3c1fea171709bfb0478ceb9f34d01bb3dd465c295bed75",
+        "sourcePath": "由脚本生成"
+      },
+      {
+        "path": "06_评审意见落实说明.md",
+        "bytes": 2845,
+        "sha256": "bf7b973214a82f5748b42935954392399ce1c956823b9b0ec016fc4f7677ed1b",
+        "sourcePath": "由脚本生成"
+      },
+      {
+        "path": "07_文件校验.json",
+        "bytes": 3550,
+        "sha256": "未记录（该文件无法自指，校验用文件名集合与 CRC 兜底）",
+        "sourcePath": "由脚本生成"
+      },
+      {
+        "path": "08_图证作品说明书.pdf",
+        "bytes": 775514,
+        "sha256": "0d013daf91b8977db6959fe5a0423fb090afbef2920e0d72c2b74c25047e6f3b",
+        "sourcePath": "docs/submission/tuzheng-project-manual.pdf"
+      }
+    ],
+    "sourceArchive": {
+      "command": "git archive --format=zip HEAD",
+      "entries": 1467,
+      "bytes": 352737374,
+      "sha256": "e063527df8bbd59f5ece34c92686c667a48a34d5d21617c270070e72f14e3f67",
+      "forbiddenPathsHit": 0
+    }
+  },
+  "check": {
+    "command": "python -X utf8 docs/submission/closeout/create-nationals-package.py --check .cache/nationals-package-2026-11-28/c588e81ae3e2da5362ba252cdb864e27ee6a841e",
+    "exitCode": 0,
+    "passed": [
+      "文件名集合：8 项与预期一致",
+      "CRC：全部条目通过",
+      "校验清单条目：7 项与包内实际文件对应",
+      "逐项字节与 SHA-256：01、02、03、04、05、06、08 全部一致",
+      "旁注 ZIP-SHA256.txt：1ee642b37c7df8f4f5fcd6c32e7990e8aca2ae38fde23896c5e0de281a01f393",
+      "源码提交：与当前 HEAD 一致（c588e81ae3e2da5362ba252cdb864e27ee6a841e）",
+      "kind / formSubmitted=false / officialDeadline=null / modelRequests=0"
+    ],
+    "failed": []
+  },
+  "negativeTests": [
+    {
+      "name": "改坏材料副本后构建",
+      "command": "复制 docs/submission/tuzheng-project-manual.pdf 到 .cache/tamper-shadow 后追加 1 字节，再运行 --local-test --label tamper --material-root .cache/tamper-shadow",
+      "exitCode": 1,
+      "message": "错误：复制后文件校验失败：08_图证作品说明书.pdf（期望 775514 字节 / 0d013daf91b8977db6959fe5a0423fb090afbef2920e0d72c2b74c25047e6f3b，实际 775515 字节 / 11b7200a1321f5b53ab22d855f28804476326e8e0e9b65ed38ad60dc7469a656）",
+      "cleanupObserved": "本轮输出目录被删除，未留下半成品包；仓库材料文件未被修改",
+      "firstAttempt": "同一路径的首次尝试在 01_图证作品介绍.pdf 上就以期望 1047105 / 实际 1047106 字节失败，说明校验逐项生效"
+    },
+    {
+      "name": "工作区不干净时用默认 --build",
+      "command": "python -X utf8 docs/submission/closeout/create-nationals-package.py",
+      "exitCode": 1,
+      "message": "错误：工作区不干净，默认模式拒绝构建；请先提交，或改用 --local-test 只做本地自测。?? docs/submission/closeout/create-nationals-package.py"
+    },
+    {
+      "name": "参数非法",
+      "command": "--build --check 同时给；未知参数 --nope；--check 与 --name 同用",
+      "exitCode": 1,
+      "message": "三次均打印中文用法并以 1 退出：参数错误：--build、--check 只能选一个 / 参数错误：unrecognized arguments: --nope / 参数错误：--check 只接受目录参数，不能与 --name/--date/--label/--material-root 同用"
+    },
+    {
+      "name": "源码提交漂移检测",
+      "command": "在主仓库对 worktree 产出的包运行 --check（包 sourceSha=8bf3328…，主仓库 HEAD=c588e81…）",
+      "exitCode": 1,
+      "message": "校验不通过：1 项问题 -> 源码提交与当前 HEAD 不一致；同时打印「[失败] 源码提交：包对应 8bf3328ceca5cc65254a5f3962beed4eca3f8cce，当前 HEAD 为 c588e81ae3e2da5362ba252cdb864e27ee6a841e」",
+      "note": "其余文件名集合、CRC、逐项 SHA-256、旁注哈希仍逐项通过，说明源码漂移被单独检出，不会被其他项掩盖"
+    }
+  ],
+  "syntaxCheck": {
+    "command": "python -X utf8 -m py_compile docs/submission/closeout/create-nationals-package.py",
+    "exitCode": 0,
+    "output": "COMPILE_OK（py_compile 无警告；随后删除 __pycache__）"
+  },
+  "docsCheck": {
+    "command": "npm run docs:check",
+    "exitCode": 0,
+    "output": "209 份文档，1103 条本地链接，0 缺失（不检查网络与锚点）。"
+  },
+  "defectsFoundAndFixed": [
+    {
+      "issue": "首次构建在自检阶段失败：ZIP 内部文件 SHA-256 不符：05_运行与提交说明.md",
+      "cause": "Windows 文本模式把 \\n 写成 CRLF，记录的哈希是 LF 版本，与包内字节不一致",
+      "fix": "05/06/07 与 ZIP-SHA256.txt 一律按字节写入，先算哈希再落盘"
+    },
+    {
+      "issue": "--label 生成的目录名缺少分隔符（nationals-package-2026-11-28tamper）",
+      "cause": "字符串直接拼接日期与标签",
+      "fix": "标签存在时插入连字符，目录变为 nationals-package-2026-11-28-tamper"
+    }
+  ],
+  "notCovered": [
+    "真实赛事系统上传与提交回执",
+    "官方截止日期核对（官方截止日期未经负责人核对，本证据不写具体时间）",
+    "评委验收或评分结论",
+    "公网下载后解压复验"
+  ],
+  "formSubmitted": false,
+  "officialDeadline": null,
+  "officialDeadlineNote": "官方截止日期未经负责人核对，本证据与打包脚本都不写具体时间；以赛事官方最新通知为准。",
+  "modelRequests": 0,
+  "buildModeProof": {
+    "why": "主工作区在构建时含未跟踪的新脚本，默认 --build 会按设计拒绝；为真实跑通干净工作区路径，另建 detached worktree 复现。",
+    "worktree": ".cache/build-proof（git worktree add --detach .cache/build-proof c588e81，提交新脚本后 HEAD 为 8bf3328ceca5cc65254a5f3962beed4eca3f8cce，git status --porcelain 为空）",
+    "command": "python -X utf8 docs/submission/closeout/create-nationals-package.py --build",
+    "exitCode": 0,
+    "mode": "build",
+    "worktreeClean": true,
+    "sourceSha": "8bf3328ceca5cc65254a5f3962beed4eca3f8cce",
+    "builtAt": "2026-11-28T11:11:54+08:00",
+    "packageName": "图证_国赛作品材料_20261128.zip",
+    "packageBytes": 392760112,
+    "packageSha256": "ee82f78392f85f00a6a8982a93b2dd574c7f8f3e73b55ac5904e412e5964a237",
+    "fileCount": 8,
+    "localTest": false,
+    "readyForCloudUpload": true,
+    "checkCommand": "在该 worktree 内运行 --check .cache/nationals-package-2026-11-28/8bf3328ceca5cc65254a5f3962beed4eca3f8cce",
+    "checkExitCode": 0,
+    "checkSummary": "文件名集合、CRC、7 项逐项 SHA-256、旁注哈希、源码提交与 worktree HEAD 全部通过",
+    "sourceArchiveEntries": 1468,
+    "cleanup": "验证后删除该 worktree 与其中的包，仓库主工作区未受影响"
+  }
+}

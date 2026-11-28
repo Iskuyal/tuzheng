@@ -41,6 +41,15 @@ Blocked by: 03、04、05
 - [ ] 军训期间应急包可用：PDF、视频、源码、离线回放、答辩稿、联系人和回执索引。
       → 2026-11-28 已建 [应急包备忘](../../../.scratch/national-finals-2026/emergency-kit.md)：手机要存的四份答辩材料、六份演示备份的实际字节、无网络时的回放路径（`/source-audit?replay=product-live-2026-10-13`，0 次模型调用）、现场三句禁忌表述、回执与联系人口径。仍缺：真实回执文件、应急联系人姓名与电话（由负责人填），以及**仓库当前为 PRIVATE** 导致手机可能打不开仓库这一项处置决定。
 
+## 国赛打包脚本（2026-11-28 落地）
+
+- 脚本：`docs/submission/closeout/create-nationals-package.py`（632 行，Python 3 标准库，不联网、不调用模型）。三模式：默认 `--build`（要求工作区干净）、`--local-test`（允许脏工作区，校验清单写 `localTest: true` 与 `readyForCloudUpload: false`）、`--check <目录>`。
+- 不硬编：材料路径、字节与 SHA-256 全部从 `docs/submission/materials.json`、`03-materials/manifest.json`、`docs/evidence/final-video-2026-10-28/video-verification.json` 现读；脚本内 0 个硬编码哈希、0 个官方截止日期（`officialDeadline: null` 并附「以官方最新通知为准」说明）；不写 UID、手机号、邮箱、网盘链接与提取码。
+- 包内八文件沿用上传清单第 5 节命名（`01_图证作品介绍.pdf` … `08_图证作品说明书.pdf`），`04_图证完整源码.zip` 为 `git archive HEAD`（1467 条目 / 352737374 字节 / `e063527d…f14e3f67`，包内 `.git`、`node_modules`、`dist`、`.cache` 计数均 0）。
+- root 独立实测：`--local-test` 包 392749287 字节 / `1ee642b37c7df8f4f5fcd6c32e7990e8aca2ae38fde23896c5e0de281a01f393`，`--check` 13 项全通过；两次自行篡改（外层 ZIP 加 1 字节、内层成员改字节）均退出码 1 且报出具体不一致项；`py_compile` 0；`npm run docs:check` 0。
+- 修正两个真实缺陷：Windows 文本模式把 05/06/07 写成 CRLF 导致自检哈希不符（改为按字节写）；`--label` 目录名缺分隔符（`…2026-11-28tamper`）。
+- 仍不覆盖：真实赛事系统上传、官方截止日期核对、评委验收、第二台机器复验；包只证明「八个文件的字节与 SHA-256 与校验清单一致，源码包对应清单记录的提交」。
+
 ## 证据与回退
 
 - 证据目录建议：docs/evidence/national-finals-2026/06-cleanroom-submit/。

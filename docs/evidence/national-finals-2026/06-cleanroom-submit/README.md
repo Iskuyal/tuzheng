@@ -60,3 +60,50 @@
 ## 本次未覆盖
 
 真实赛事提交回执、真实参赛 UID 与手机号、网盘分享链接、第二台电脑复验、目视确认截图与重录视频、依赖审计的 11 项 vulnerabilities、以及本轮改动的提交与推送（两个证据文件仅在本地工作区）。
+
+## 国赛打包脚本（create-nationals-package.py）
+
+打包脚本：`docs/submission/closeout/create-nationals-package.py`（633 行，Python 3 标准库，不联网、不调用模型）。
+证据：`nationals-package-2026-11-28.json`（与本节同一目录）。
+
+### 三种运行模式
+
+| 模式 | 命令 | 行为 |
+| --- | --- | --- |
+| 默认构建 | `python -X utf8 docs/submission/closeout/create-nationals-package.py` | 要求 `git status --porcelain` 为空，否则报错退出；产出可上传的完整包 |
+| 本地自测 | `python -X utf8 docs/submission/closeout/create-nationals-package.py --local-test` | 工作区不干净也允许构建，校验清单写 `localTest: true` 与 `readyForCloudUpload: false`，标准输出打印醒目提醒 |
+| 只校验 | `python -X utf8 docs/submission/closeout/create-nationals-package.py --check .cache/nationals-package-YYYY-MM-DD/<提交>` | 校验 ZIP 内文件名集合、CRC、逐项 SHA-256、旁注哈希，以及源码提交是否仍为当前 HEAD；逐项打印结果 |
+
+可选参数：`--name`（ZIP 文件名，默认 `图证_国赛作品材料_YYYYMMDD.zip`）、`--date`、`--label`（同一天多轮构建的目录后缀）、`--material-root`（只与 `--local-test` 同用，用来验证校验会失败）。参数非法时打印中文用法并以 1 退出。
+
+输出目录固定在仓库内被忽略的 `.cache/nationals-package-日期/<提交>/`，包外另写一份 `ZIP-SHA256.txt` 旁注；不写入任何已跟踪路径。
+
+### ZIP 内八个文件的来源
+
+| 包内文件 | 来源 |
+| --- | --- |
+| `01_图证作品介绍.pdf` | `docs/submission/tuzheng-project-introduction.pdf`，字节与哈希取自 03 材料冻结清单 |
+| `02_图证技术报告.pdf` | `docs/submission/materials.json#technicalReport.path`（`web-match-competition-report.pdf`），字节与哈希与冻结清单核对 |
+| `03_图证演示视频.mp4` | `docs/submission/materials.json#formalVideo` + `docs/evidence/final-video-2026-10-28/video-verification.json`（10-28 有声版） |
+| `04_图证完整源码.zip` | `git archive --format=zip HEAD`，不含 `.git`、依赖目录、构建产物与缓存；自身字节与哈希写进校验清单 |
+| `05_运行与提交说明.md` | 脚本生成：提交号、包内文件清单、评审如何运行、边界；不写任何截止日期 |
+| `06_评审意见落实说明.md` | 脚本生成：只复述仓库内既有记录与本包文件，未落实项如实保留 |
+| `07_文件校验.json` | 脚本生成：`kind`、`builtAt`（+08:00）、`sourceSha`、每个文件 path/bytes/sha256/sourcePath、`formSubmitted: false`、`officialDeadline: null` 与说明、`modelRequests: 0`、仓库与提交链接；不含 UID、手机号、邮箱、网盘链接与提取码 |
+| `08_图证作品说明书.pdf` | `docs/submission/tuzheng-project-manual.pdf`，字节与哈希取自 03 材料冻结清单 |
+
+八个文件的命名沿用 `docs/submission/national-finals-2026/upload-checklist.md` 第 5 节；命名是团队整理方式，官方未规定统一格式。
+
+### 本轮实测结果
+
+- `--local-test` 构建：退出码 0，包 `图证_国赛作品材料_20261128.zip`，392749287 字节，SHA-256 `1ee642b3…a01f393`，8 个文件；源码包 1467 个条目、352737374 字节、SHA-256 `e063527d…f14e3f67`。
+- `--check` 同一目录：退出码 0，文件名集合、CRC、7 项逐项 SHA-256、旁注哈希、源码提交与当前 HEAD 全部通过。
+- 故意把 `tuzheng-project-manual.pdf` 复制到 `.cache` 改坏再让脚本读到：退出码 1，报「复制后文件校验失败：08_图证作品说明书.pdf（期望 775514 字节 … 实际 775515 字节 …）」，本轮输出目录被清理。
+- 工作区不干净时用默认 `--build`：退出码 1，提示先提交或改用 `--local-test`。
+- 干净工作区的默认 `--build`：在 detached worktree（HEAD `8bf3328c…`、`git status --porcelain` 为空）实测退出码 0，包 392760112 字节、SHA-256 `ee82f783…64a237`、`localTest: false`、`readyForCloudUpload: true`，同一 worktree 内 `--check` 通过；验证后删除该 worktree。
+- 提交漂移检测：拿 worktree 的包在主仓库跑 `--check`，退出码 1，报「源码提交与当前 HEAD 不一致」，其余项仍逐项通过。
+- `python -X utf8 -m py_compile` 与 `npm run docs:check`（209 份文档、1103 条链接、0 缺失）均通过。
+
+### 这个包证明什么、不证明什么
+
+- 只证明：包内八个文件的字节与 SHA-256 与校验清单一致，源码包对应清单记录的提交。
+- 不证明：作品已提交到赛事系统、评委已验收或给出评分、官方截止日期已核对。官方截止日期未经负责人核对，以赛事官方最新通知为准。
