@@ -109,6 +109,19 @@
 - 提交漂移检测：拿 worktree 的包在主仓库跑 `--check`，退出码 1，报「源码提交与当前 HEAD 不一致」，其余项仍逐项通过。
 - `python -X utf8 -m py_compile` 与 `npm run docs:check`（209 份文档、1103 条链接、0 缺失）均通过。
 
+### 2026-11-28 14:35 在提交 1db3708 上的重建（工作区干净、默认 --build）
+
+CI 抖动修复并推送后，主工作区 `git status --porcelain` 为空、HEAD 为 `1db3708`，直接跑默认模式重建，无需 worktree：
+
+- 命令：`python -X utf8 docs/submission/closeout/create-nationals-package.py --build`，退出码 0，模式 `build`，源码提交 `1db3708a51412b89106747bfbf221ba58c3fbc15`。
+- 产物：`.cache/nationals-package-2026-11-28/1db3708a…/图证_国赛作品材料_20261128.zip`，**392782514 字节 / SHA-256 `c501438d0b6251a58ecf82a0057de2cb540c4be771b3551fc9e04225e1ae23aa`**，8 个文件，`localTest: false`，`readyForCloudUpload: true`，`builtAt 2026-11-28T14:35:38+08:00`。
+- 源码包 `04_图证完整源码.zip`：**352770969 字节 / `28df7012f80ae8dd34a3e177b11b401726b3b4dadb0bf33eb8265ab5d314970b`**，1474 个条目（比上一轮多 1 个，因新增 `e2e/navigation.ts`）。
+- 逐项字节与哈希：`01_图证作品介绍.pdf` 1047105 / `85e0e653…b8b4`；`02_图证技术报告.pdf` 1680790 / `b9eff99c…a9c4`；`03_图证演示视频.mp4` 36498045 / `5fdae469…1e09`；`08_图证作品说明书.pdf` 775514 / `0d013daf…6f3b`；`05_运行与提交说明.md` 2880 / `b2960c45…9766`；`06_评审意见落实说明.md` 2758 / `8eb4e25c…c902`。
+- `--check` 同一目录：退出码 0，13 项全通过（8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 `c501438d…23aa`、源码提交与当前 HEAD 一致、`formSubmitted: false`、`officialDeadline: null`、`modelRequests: 0`）。
+- 说明：包内 PDF 与视频取自 03 材料冻结清单，本轮 CI 修复只动 `e2e/`（含新增 `e2e/navigation.ts`），不改变任何交付件的字节，所以 01/02/03/08 的哈希与上一轮完全相同；只有源码包随提交前移而变化。
+
+仍与上一个包一样只证明包内一致性与源码提交对应，不证明已上传、已验收或官方截止日期已核对。
+
 ### 这个包证明什么、不证明什么
 
 - 只证明：包内八个文件的字节与 SHA-256 与校验清单一致，源码包对应清单记录的提交。

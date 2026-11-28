@@ -189,5 +189,34 @@
     "checkSummary": "文件名集合、CRC、7 项逐项 SHA-256、旁注哈希、源码提交与 worktree HEAD 全部通过",
     "sourceArchiveEntries": 1468,
     "cleanup": "验证后删除该 worktree 与其中的包，仓库主工作区未受影响"
+  },
+  "rebuildOnCleanHead": {
+    "recordedAt": "2026-11-28T14:35:38+08:00",
+    "why": "CI 上一次 e2e 抖动修复（新增 e2e/navigation.ts 并接入 12 处来源核验页入口）提交为 1db3708 后，主工作区干净，直接用默认 --build 重建，不再需要 worktree。",
+    "headAtBuild": "1db3708a51412b89106747bfbf221ba58c3fbc15",
+    "worktreeClean": true,
+    "command": "python -X utf8 docs/submission/closeout/create-nationals-package.py --build",
+    "exitCode": 0,
+    "mode": "build",
+    "builtAt": "2026-11-28T14:35:38+08:00",
+    "outputDir": ".cache/nationals-package-2026-11-28/1db3708a51412b89106747bfbf221ba58c3fbc15",
+    "packageName": "图证_国赛作品材料_20261128.zip",
+    "packageBytes": 392782514,
+    "packageSha256": "c501438d0b6251a58ecf82a0057de2cb540c4be771b3551fc9e04225e1ae23aa",
+    "fileCount": 8,
+    "localTest": false,
+    "readyForCloudUpload": true,
+    "sourceArchive": {
+      "path": "04_图证完整源码.zip",
+      "bytes": 352770969,
+      "sha256": "28df7012f80ae8dd34a3e177b11b401726b3b4dadb0bf33eb8265ab5d314970b",
+      "entries": 1474,
+      "delta": "比上一轮 1467 条多 1 个条目，因新增 e2e/navigation.ts"
+    },
+    "unchangedDeliverables": "01/02/03/08 四份交付件取自 03 材料冻结清单，本轮只改 e2e/，字节与 SHA-256 与上一轮完全相同；只有源码包随提交前移而变化。",
+    "checkCommand": "python -X utf8 docs/submission/closeout/create-nationals-package.py --check .cache/nationals-package-2026-11-28/1db3708a51412b89106747bfbf221ba58c3fbc15",
+    "checkExitCode": 0,
+    "checkSummary": "13 项全通过：8 个文件名集合、CRC、7 项逐项 SHA-256、旁注 c501438d…23aa、源码提交与当前 HEAD 一致、formSubmitted false、officialDeadline null、modelRequests 0",
+    "ciAfterPush": "提交 1db3708 推送后 CI run 46116794964 结论 success，verify 作业 19 步中 18 步通过、1 步 skipped（无失败产物即跳过 trace 上传）"
   }
 }
