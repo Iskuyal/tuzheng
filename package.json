@@ -29,6 +29,7 @@
     "verify:model-config": "tsx scripts/verify-model-config.ts",
     "verify:materials": "tsx scripts/submission-materials.ts",
     "verify:ui": "node scripts/verify-ui-theme.mjs",
+    "verify:screens": "python -X utf8 scripts/verify-screenshots.py",
     "verify:demo": "node scripts/verify-demo-walkthrough.mjs",
     "verify:defense": "node scripts/verify-defense-script.mjs",
     "docs:check": "node scripts/check-docs.mjs"

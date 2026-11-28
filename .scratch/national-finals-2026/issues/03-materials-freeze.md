@@ -42,7 +42,7 @@ Blocked by: 02
       → 2026-11-28 实测 25 页（上限 30），`node docs/submission/build-report.mjs --check` exit 0；逐页章节由 pypdf 文本抽取复核（第 7、8 节边界完整，未被截断）。
 - [x] 视频为 MP4、至少 1080p、5 至 8 分钟、普通话讲解；时长和音轨有检查记录。未重新录制的部分明确标为旧版本。
       → 实测 398.233 秒、≥1080p、1 条音轨（verify:materials）；但当前正式视频为静音版，普通话讲解录制仍属人工待办。
-- [ ] 所有截图来自当前候选，无空态、无本机密钥、无个人手机号或邮箱。（已生成 36 张当前主题截图，failedScreens 0；逐张目视确认仍待人工）
+- [ ] 所有截图来自当前候选，无空态、无本机密钥、无个人手机号或邮箱。（已生成 36 张当前主题截图，failedScreens 0。2026-11-28 新增结构化自检 `npm run verify:screens`：checked 36 / suspicious 0 / dimensionMismatch 0 / sha256Mismatch 0，只排除空白页与尺寸错位；逐张目视确认仍待人工，读图能力缺失的四次尝试见 `docs/evidence/national-finals-2026/03-materials/screenshot-review-unavailable-2026-11-28.md`）
 - [x] materials.json 更新后，verify:materials 与 docs:check 通过。
       → verify:materials 157 项通过；docs:check 提交后实测 209 文档/1097 链接/0 缺失（冻结当时为 197/1004，份数与链接数随并行新增文档变化，以提交前最后一次输出为准）。
 - [x] PDF 重建脚本的 check 通过。

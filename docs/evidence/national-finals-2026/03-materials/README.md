@@ -121,3 +121,26 @@
 `docs/submission/README.md` 在 `16f2b9d` 更正候选（改 `038d3b4`）、门禁数字（全量 e2e 174 通过 3 跳过、208 文档 1095 链接）、技术报告行（改本轮实测字节与哈希）与仓库可见性口径（实测 **PRIVATE**）后，其字节从 10097 变为 **10385**、SHA-256 从 `128a7273…` 变为 **`293f5eb4374c99949ff18ccc8bf7c39823b8e9e6c587f0f8beb4e84a39573901`**；manifest 与上传清单已同步该值。该文件每次改动都要重算这一行。
 
 仓库可见性：2026-11-28 实测 `gh repo view Iskuyal/tuzheng --json isPrivate` 返回 `true`。2026-10-23 的匿名访问证据对应旧远端 `4d37f74`，对当前状态不成立；是否重新公开待负责人决定，本目录不作推定。
+
+## 截图结构检查（2026-11-28）
+
+本目录的截图在本轮只做了**结构化与像素统计**核对，没有做目视复核：当前会话的读图工具不支持图像输入，四次尝试均失败，存证见 [screenshot-review-unavailable-2026-11-28.md](screenshot-review-unavailable-2026-11-28.md)。下列数据是对「能不能用机器便宜地排除空白页与尺寸错位」的回答，不构成「图对」的结论。
+
+| 项 | 值 |
+| --- | --- |
+| 命令 | `python -X utf8 scripts/verify-screenshots.py`（等价 npm 入口 `npm run verify:screens`） |
+| 脚本 | [scripts/verify-screenshots.py](../../../../scripts/verify-screenshots.py)，只用标准库与 Pillow，不联网、不调模型 |
+| 输入 | [screenshots-current/](screenshots-current/) 的 36 张 PNG 与其 [manifest.json](screenshots-current/manifest.json) |
+| 输出 | [screenshot-structure-2026-11-28.json](screenshot-structure-2026-11-28.json)（`--output=<path>` 可改） |
+| 结果 | checked **36**、suspicious **0**、dimensionMismatch **0**、sha256Mismatch **0**、missing **0**、undecodable **0**，退出码 **0** |
+| 退出码 | 0 全部通过或无可疑；1 有尺寸/哈希不一致或可疑空白页；2 环境缺 Pillow 或文件缺失 |
+
+判据是保守的两条，满足任一即记可疑空白页：`distinctColors <= 2`，或接近纯白像素（r、g、b 均 ≥ 250）占比 `>= 0.995`。本轮 36 张的去重颜色数为 4091–18122，接近纯白占比 0.0000–0.2976，离两条阈值都很远，因此没有可疑项。
+
+**它证明什么**：36 个文件都存在且 PNG 能完整解码；像素宽高与清单口径自洽（27 张整页图宽恰为 320／390／1440，9 张元素图宽不超过对应视口宽且清单 `clip` 非空）；36 张的 SHA-256 与清单逐条一致；没有可量化的空白页。
+
+**它不证明什么**：版式、对齐、间距是否正确；文案、数字、状态名是否正确；有无错别字、有无文字被截断或遮挡；颜色对比度是否可读；截图内容是否与其声称的状态相符。这些仍然要人看，机器统计代替不了。
+
+人工复核的优先队列（按非背景像素占比排序，低的一头最可能是「图太空」，高的一头最可能是「图太挤」）一并写进了 JSON 的 `lowestInk` 与 `highestInk`：最低 5 张是 `audit-axis-1440.png`(0.1485)、`audit-axis-390.png`(0.1748)、`audit-axis-320.png`(0.1926)、`audit-cross-result-320.png`(0.3085)、`audit-cross-result-390.png`(0.3350)，最高 5 张是 `audit-image-viewer-390.png`(0.7456)、`audit-image-viewer-320.png`(0.7456)、`audit-image-viewer-1440.png`(0.6990)、`settings-connection-success-fixture-1440.png`(0.6288)、`settings-readonly-fixture-1440.png`(0.6277)。这是复核顺序建议，不是判定。
+
+复现口径：脚本对清单 `records` 逐条比对，不新增也不跳过记录；`records` 无 `height` 字段（已实测），所以宽度按 `clip` 口径比对，高度只对整页图做「不低于视口高」的下限检查。`--dir` 指向别处时默认输出到该目录下的 `screenshot-structure.json`，不会覆盖本目录的正式证据文件。
