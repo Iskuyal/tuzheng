@@ -67,9 +67,11 @@
 npm run verify:materials
 npm run docs:check
 node docs/submission/build-report.mjs --competition --check
+npm run dev            # 另开一个终端，等 api:3001 / web:5173 就绪
+npm run verify:demo    # 无密钥回放路径 7 步计时，0 次模型调用
 ```
 
-2026-11-28 实测：`verify:materials` 通过 157 项（正式视频 398.233 秒、至少 1080p、1 条音轨、0 次模型请求）；`docs:check` 报告 0 缺失（份数与链接数随并行新增文档变化，以提交前最后一次运行输出为准，本文件不写死份数）。两条命令只证明材料内部一致，不重新解码、不听审、不联网、不代签回执。
+2026-11-28 实测：`verify:materials` 通过 157 项（正式视频 398.233 秒、至少 1080p、1 条音轨、0 次模型请求）；`docs:check` 报告 0 缺失（份数与链接数随并行新增文档变化，以提交前最后一次运行输出为准，本文件不写死份数）。两条命令只证明材料内部一致，不重新解码、不听审、不联网、不代签回执。`verify:demo` 只在**无密钥历史回放的机器路径**上计时（2026-11-28 实测 1.1–1.5 秒，7 步全通过、0 次 `investigate`、0 次外部请求），它**不能**证明台上讲稿能压进 5–8 分钟——那一条仍要靠彩排掐表，本清单不把脚本秒数写成演示时长。
 
 评审侧在 ZIP 快照里跑测试时有一条前提：`git archive` 或 ZIP 导出的目录不含 `.git`，直接 `npm test` 会有 7 项失败，全部来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 这两个要读仓库状态的用例，报错 `fatal: not a git repository`。先执行 `git init && git add -A && git commit -m "评审快照"`，实测 488 项通过；代码未因此改动。这一条同时写在根 `README.md`「评审获取方式」与 `docs/DEVELOPMENT.md`「离线检查」。
 
