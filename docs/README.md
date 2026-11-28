@@ -15,7 +15,7 @@
 | 视频延期时接管其他材料 | [非视频接管](submission/closeout/non-video-handoff.md)、[2026-10-23 规则复核](competition/official-rules-verification-2026-10-23.md) |
 | 阅读模型和界面验证证据 | [证据索引](evidence/README.md)、[维护报告](reviews/) |
 | 查产品范围与术语 | [产品蓝图](../PLAN.md)、[术语表](../CONTEXT.md)、[架构决策](adr/) |
-| 接手具体开发任务 | [任务管理约定](agents/issue-tracker.md)、[仓库任务](../.scratch/) |
+| 接手具体开发任务 | [任务管理约定](agents/issue-tracker.md)、[改动评审流程](agents/review-workflow.md)、[仓库任务](../.scratch/) |
 | 复查旧轮次与原始阶段验收 | [历史路线图](history/PHASES-2026-10-18.md)、[阶段一验收](STAGE-1.md) |
 
 ## 文档层次
