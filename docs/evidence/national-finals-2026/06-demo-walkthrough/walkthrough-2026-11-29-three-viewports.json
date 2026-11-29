@@ -1,9 +1,9 @@
 {
   "kind": "demo-walkthrough",
   "scenario": "无密钥历史回放（replay=product-live-2026-10-13），三档视口各走一遍",
-  "startedAt": "2026-11-29T10:09:08.047Z",
+  "startedAt": "2026-11-29T11:19:18.369Z",
   "baseUrl": "http://127.0.0.1:5173",
-  "gitHead": "e3b477f",
+  "gitHead": "64de01c",
   "viewport": {
     "width": 1280,
     "height": 900,
@@ -26,64 +26,64 @@
   "steps": [
     {
       "name": "首页首屏",
-      "startedAtMs": 3437,
-      "durationMs": 498,
+      "startedAtMs": 3233,
+      "durationMs": 506,
       "ok": true,
       "note": "首屏标题「看见数字，也看见依据。」可见"
     },
     {
       "name": "首页进入历史回放入口",
-      "startedAtMs": 3936,
-      "durationMs": 659,
+      "startedAtMs": 3739,
+      "durationMs": 60,
       "ok": true,
       "note": "入口「看一份真实核验记录（历史回放） ↗」→ /source-audit?replay=product-live-2026-10-13"
     },
     {
       "name": "回放结果区渲染完成",
-      "startedAtMs": 4595,
-      "durationMs": 117,
+      "startedAtMs": 3799,
+      "durationMs": 123,
       "ok": true,
       "note": "样例按钮与 #source-process 可见；replay 接口 2 次 200；investigate 0 次"
     },
     {
       "name": "展开工具轨迹",
-      "startedAtMs": 4712,
-      "durationMs": 66,
+      "startedAtMs": 3921,
+      "durationMs": 70,
       "ok": true,
       "note": "5 条工具事件，类别与状态齐全：检索/已执行、检索/已执行、计算/已执行、计算/已执行、汇总/已执行"
     },
     {
       "name": "引用与主张",
-      "startedAtMs": 4779,
-      "durationMs": 13,
+      "startedAtMs": 3991,
+      "durationMs": 14,
       "ok": true,
       "note": "2 条「本次引用」，来源「2025年12月份居民消费价格同比上涨0.8%」带原始链接与发布信息；主张卡片 1 张"
     },
     {
       "name": "打开分享弹层",
-      "startedAtMs": 4791,
-      "durationMs": 38,
+      "startedAtMs": 4006,
+      "durationMs": 40,
       "ok": true,
       "note": "弹层已打开，文字摘要 1612 字"
     },
     {
       "name": "关闭弹层并还焦",
-      "startedAtMs": 4829,
+      "startedAtMs": 4046,
       "durationMs": 11,
       "ok": true,
       "note": "Escape 关闭弹层，焦点回到「分享这次核验」按钮"
     }
   ],
-  "totalMs": 1541,
-  "totalSeconds": 1.54,
+  "totalMs": 961,
+  "totalSeconds": 0.96,
   "totalMsSemantics": {
     "totalMs": "基准档单档耗时，与旧字段同义",
     "viewportsTotalMs": "三档累计（三档串行跑，相加即总墙上时间）",
     "slowestViewportMs": "单档最长耗时，取三档中最大的一档"
   },
-  "viewportsTotalMs": 4450,
-  "slowestViewport": "1280x900",
-  "slowestViewportMs": 1541,
+  "viewportsTotalMs": 3670,
+  "slowestViewport": "320x640",
+  "slowestViewportMs": 1586,
   "targetRangeSeconds": [
     300,
     480
@@ -100,55 +100,55 @@
       "steps": [
         {
           "name": "首页首屏",
-          "startedAtMs": 549,
-          "durationMs": 516,
+          "startedAtMs": 532,
+          "durationMs": 549,
           "ok": true,
           "note": "首屏标题「看见数字，也看见依据。」可见"
         },
         {
           "name": "首页进入历史回放入口",
-          "startedAtMs": 1066,
-          "durationMs": 424,
+          "startedAtMs": 1081,
+          "durationMs": 475,
           "ok": true,
           "note": "入口「看一份真实核验记录（历史回放） ↗」→ /source-audit?replay=product-live-2026-10-13"
         },
         {
           "name": "回放结果区渲染完成",
-          "startedAtMs": 1489,
-          "durationMs": 121,
+          "startedAtMs": 1556,
+          "durationMs": 129,
           "ok": true,
           "note": "样例按钮与 #source-process 可见；replay 接口 2 次 200；investigate 0 次"
         },
         {
           "name": "展开工具轨迹",
-          "startedAtMs": 1610,
-          "durationMs": 161,
+          "startedAtMs": 1685,
+          "durationMs": 175,
           "ok": true,
           "note": "5 条工具事件，类别与状态齐全：检索/已执行、检索/已执行、计算/已执行、计算/已执行、汇总/已执行"
         },
         {
           "name": "引用与主张",
-          "startedAtMs": 1771,
-          "durationMs": 14,
+          "startedAtMs": 1860,
+          "durationMs": 18,
           "ok": true,
           "note": "2 条「本次引用」，来源「2025年12月份居民消费价格同比上涨0.8%」带原始链接与发布信息；主张卡片 1 张"
         },
         {
           "name": "打开分享弹层",
-          "startedAtMs": 1785,
+          "startedAtMs": 1878,
           "durationMs": 48,
           "ok": true,
           "note": "弹层已打开，文字摘要 1612 字"
         },
         {
           "name": "关闭弹层并还焦",
-          "startedAtMs": 1833,
-          "durationMs": 13,
+          "startedAtMs": 1926,
+          "durationMs": 15,
           "ok": true,
           "note": "Escape 关闭弹层，焦点回到「分享这次核验」按钮"
         }
       ],
-      "totalMs": 1484,
+      "totalMs": 1586,
       "allPassed": true,
       "failures": []
     },
@@ -160,55 +160,55 @@
       "steps": [
         {
           "name": "首页首屏",
-          "startedAtMs": 1992,
-          "durationMs": 497,
+          "startedAtMs": 2109,
+          "durationMs": 507,
           "ok": true,
           "note": "首屏标题「看见数字，也看见依据。」可见"
         },
         {
           "name": "首页进入历史回放入口",
-          "startedAtMs": 2489,
-          "durationMs": 358,
+          "startedAtMs": 2615,
+          "durationMs": 67,
           "ok": true,
           "note": "入口「看一份真实核验记录（历史回放） ↗」→ /source-audit?replay=product-live-2026-10-13"
         },
         {
           "name": "回放结果区渲染完成",
-          "startedAtMs": 2847,
-          "durationMs": 128,
+          "startedAtMs": 2683,
+          "durationMs": 126,
           "ok": true,
           "note": "样例按钮与 #source-process 可见；replay 接口 2 次 200；investigate 0 次"
         },
         {
           "name": "展开工具轨迹",
-          "startedAtMs": 2975,
-          "durationMs": 240,
+          "startedAtMs": 2809,
+          "durationMs": 75,
           "ok": true,
           "note": "5 条工具事件，类别与状态齐全：检索/已执行、检索/已执行、计算/已执行、计算/已执行、汇总/已执行"
         },
         {
           "name": "引用与主张",
-          "startedAtMs": 3215,
-          "durationMs": 15,
+          "startedAtMs": 2884,
+          "durationMs": 14,
           "ok": true,
           "note": "2 条「本次引用」，来源「2025年12月份居民消费价格同比上涨0.8%」带原始链接与发布信息；主张卡片 1 张"
         },
         {
           "name": "打开分享弹层",
-          "startedAtMs": 3230,
-          "durationMs": 45,
+          "startedAtMs": 2898,
+          "durationMs": 174,
           "ok": true,
           "note": "弹层已打开，文字摘要 1612 字"
         },
         {
           "name": "关闭弹层并还焦",
-          "startedAtMs": 3275,
-          "durationMs": 11,
+          "startedAtMs": 3072,
+          "durationMs": 10,
           "ok": true,
           "note": "Escape 关闭弹层，焦点回到「分享这次核验」按钮"
         }
       ],
-      "totalMs": 1425,
+      "totalMs": 1123,
       "allPassed": true,
       "failures": []
     },
@@ -220,55 +220,55 @@
       "steps": [
         {
           "name": "首页首屏",
-          "startedAtMs": 3437,
-          "durationMs": 498,
+          "startedAtMs": 3233,
+          "durationMs": 506,
           "ok": true,
           "note": "首屏标题「看见数字，也看见依据。」可见"
         },
         {
           "name": "首页进入历史回放入口",
-          "startedAtMs": 3936,
-          "durationMs": 659,
+          "startedAtMs": 3739,
+          "durationMs": 60,
           "ok": true,
           "note": "入口「看一份真实核验记录（历史回放） ↗」→ /source-audit?replay=product-live-2026-10-13"
         },
         {
           "name": "回放结果区渲染完成",
-          "startedAtMs": 4595,
-          "durationMs": 117,
+          "startedAtMs": 3799,
+          "durationMs": 123,
           "ok": true,
           "note": "样例按钮与 #source-process 可见；replay 接口 2 次 200；investigate 0 次"
         },
         {
           "name": "展开工具轨迹",
-          "startedAtMs": 4712,
-          "durationMs": 66,
+          "startedAtMs": 3921,
+          "durationMs": 70,
           "ok": true,
           "note": "5 条工具事件，类别与状态齐全：检索/已执行、检索/已执行、计算/已执行、计算/已执行、汇总/已执行"
         },
         {
           "name": "引用与主张",
-          "startedAtMs": 4779,
-          "durationMs": 13,
+          "startedAtMs": 3991,
+          "durationMs": 14,
           "ok": true,
           "note": "2 条「本次引用」，来源「2025年12月份居民消费价格同比上涨0.8%」带原始链接与发布信息；主张卡片 1 张"
         },
         {
           "name": "打开分享弹层",
-          "startedAtMs": 4791,
-          "durationMs": 38,
+          "startedAtMs": 4006,
+          "durationMs": 40,
           "ok": true,
           "note": "弹层已打开，文字摘要 1612 字"
         },
         {
           "name": "关闭弹层并还焦",
-          "startedAtMs": 4829,
+          "startedAtMs": 4046,
           "durationMs": 11,
           "ok": true,
           "note": "Escape 关闭弹层，焦点回到「分享这次核验」按钮"
         }
       ],
-      "totalMs": 1541,
+      "totalMs": 961,
       "allPassed": true,
       "failures": []
     }
