@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { useRoute } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import AuditRecordList from "../components/AuditRecordList.vue";
@@ -35,6 +35,8 @@ import {
   type ClaimWorkspaceEdit,
   type ClaimWorkspaceEntry,
 } from "../../shared/claim-workspace.js";
+import type { AnchorObservation, AnchorObservationInput, EdgeOcrToken } from "../edge-ocr/types.js";
+import type { EdgeCapability } from "../edge-ocr/engine.js";
 
 interface SampleSummary {
   id: string;
@@ -131,6 +133,196 @@ let objectUrl: string | null = null;
 let auditStepFrame: number | undefined;
 let referenceRequest: AbortController | null = null;
 const route = useRoute();
+
+// ---------------------------------------------------------------------------
+// 端侧 OCR 交叉校对（可选、默认关闭）
+//
+// 设计取舍：
+// 1. 组件与 edge-ocr 模块都用动态 import，首屏不下载任何识别相关代码；
+// 2. 本环境没有注入 loader，runEdgeOcrOnImage 会立即返回 unavailable，界面据此给出降级条，
+//    人工框选与文字摘录这条底线路径完全不受影响；
+// 3. 「使用内置样例坐标演示」的 token 是本文件内的常量，只用来展示锚定与放大效果，绝不联网。
+// ---------------------------------------------------------------------------
+const AnchoredCanvas = defineAsyncComponent(() => import("../components/AnchoredImageCanvas.vue"));
+
+type EdgeAnchorModules = {
+  cross: typeof import("../edge-ocr/cross-check.js");
+  engine: typeof import("../edge-ocr/engine.js");
+};
+
+/** 按「增长说法对不上」样例图（960 × 640）标注的演示坐标，归一化到 0..1。 */
+const EDGE_DEMO_TOKENS: EdgeOcrToken[] = [
+  { text: "年营业收入增长 40%", bbox: { x: 0.056, y: 0.14, width: 0.57, height: 0.055 }, confidence: 0.94 },
+  { text: "80", bbox: { x: 0.349, y: 0.55, width: 0.052, height: 0.045 }, confidence: 0.9 },
+  // 这条故意读错：它紧贴在「80」右侧，用来演示「端侧读数和记录不一致」时界面怎么提示。
+  { text: "88", bbox: { x: 0.405, y: 0.55, width: 0.052, height: 0.045 }, confidence: 0.66 },
+  { text: "100", bbox: { x: 0.647, y: 0.506, width: 0.0625, height: 0.045 }, confidence: 0.88 },
+];
+
+const edgeModules = shallowRef<EdgeAnchorModules | null>(null);
+const edgeAnchorEnabled = ref(false);
+const edgeAnchorBusy = ref(false);
+const edgeAnchorCapabilities = ref<EdgeCapability | null>(null);
+const edgeAnchorNotice = ref("");
+const edgeAnchorStatus = ref<"" | "ready" | "unavailable" | "aborted" | "failed">("");
+const edgeAnchorTokens = ref<EdgeOcrToken[]>([]);
+const edgeDemoMode = ref(false);
+const edgeActiveId = ref<string | null>(null);
+const edgeAnchorImageSize = ref({ width: 0, height: 0 });
+
+const claimedGrowthInput = ref<HTMLInputElement | null>(null);
+const olderValueInput = ref<HTMLInputElement | null>(null);
+const newerValueInput = ref<HTMLInputElement | null>(null);
+const titleOriginalInput = ref<HTMLTextAreaElement | null>(null);
+
+/** 把当前主张字段摊成端侧校对输入；id 直接用字段路径，方便回跳聚焦。 */
+function buildAnchorInputs(): AnchorObservationInput[] {
+  const current = observation.value;
+  if (!current) return [];
+  const inputs: AnchorObservationInput[] = [];
+  const push = (id: string, label: string, values: Array<string | null>): void => {
+    const cleaned = values
+      .map((value) => (value === null || value === undefined ? "" : String(value).trim()))
+      .filter((value) => value.length > 0);
+    if (cleaned.length > 0) inputs.push({ id, label, values: cleaned });
+  };
+  const percent = current.claimedGrowthPercent;
+  push("titleOriginal", "图表标题原文", [current.titleOriginal]);
+  push("claimedGrowthPercent", "标题声称增长", [
+    percent === null ? null : `${percent}%`,
+    percent === null ? null : String(percent),
+  ]);
+  push("older.period", "较早年份 / 类别", [current.older.period]);
+  push("older.value", "较早数值", [
+    current.older.value === null ? null : String(current.older.value),
+    current.older.evidenceText,
+  ]);
+  push("newer.period", "较晚年份 / 类别", [current.newer.period]);
+  push("newer.value", "较晚数值", [
+    current.newer.value === null ? null : String(current.newer.value),
+    current.newer.evidenceText,
+  ]);
+  return inputs;
+}
+
+const edgeAnchorObservations = computed<AnchorObservation[]>(() => {
+  const modules = edgeModules.value;
+  if (!edgeAnchorEnabled.value || !modules) return [];
+  const inputs = buildAnchorInputs();
+  if (inputs.length === 0) return [];
+  const tokens = edgeDemoMode.value ? EDGE_DEMO_TOKENS : edgeAnchorTokens.value;
+  return modules.cross.crossCheckObservations(inputs, tokens);
+});
+
+const edgeAnchorSummary = computed(() => {
+  const modules = edgeModules.value;
+  const empty = { matched: 0, conflict: 0, unanchored: 0, total: 0 };
+  if (!modules) return empty;
+  return modules.cross.summarizeObservations(edgeAnchorObservations.value);
+});
+
+function syncAnchorImageSize(): void {
+  const image = previewImage.value;
+  const width = image?.naturalWidth ?? 0;
+  const height = image?.naturalHeight ?? 0;
+  edgeAnchorImageSize.value = { width, height };
+}
+
+/** 端侧识别结果只保存在内存里，与图片一起失效。 */
+function resetEdgeAnchor(): void {
+  edgeAnchorEnabled.value = false;
+  edgeAnchorBusy.value = false;
+  edgeAnchorCapabilities.value = null;
+  edgeAnchorNotice.value = "";
+  edgeAnchorStatus.value = "";
+  edgeAnchorTokens.value = [];
+  edgeDemoMode.value = false;
+  edgeActiveId.value = null;
+  edgeAnchorImageSize.value = { width: 0, height: 0 };
+}
+
+async function toggleEdgeAnchor(): Promise<void> {
+  if (edgeAnchorEnabled.value) {
+    edgeAnchorEnabled.value = false;
+    edgeDemoMode.value = false;
+    edgeActiveId.value = null;
+    return;
+  }
+  if (!observation.value) {
+    edgeAnchorNotice.value = "这张图有多条主张，请先在下方选一条主张，再回来做端侧校对。";
+    edgeAnchorStatus.value = "failed";
+    edgeAnchorEnabled.value = true;
+    return;
+  }
+  edgeAnchorBusy.value = true;
+  edgeAnchorNotice.value = "";
+  edgeAnchorStatus.value = "";
+  try {
+    if (!edgeModules.value) {
+      const [cross, engine] = await Promise.all([
+        import("../edge-ocr/cross-check.js"),
+        import("../edge-ocr/engine.js"),
+      ]);
+      edgeModules.value = { cross, engine };
+    }
+    const { engine } = edgeModules.value;
+    edgeAnchorCapabilities.value = engine.detectEdgeCapabilities();
+    syncAnchorImageSize();
+    const image = previewImage.value;
+    const outcome = await engine.runEdgeOcrOnImage({
+      url: imageUrl.value,
+      width: image?.naturalWidth ?? 0,
+      height: image?.naturalHeight ?? 0,
+    });
+    if (outcome.ok) {
+      edgeAnchorTokens.value = outcome.result.tokens;
+      edgeAnchorStatus.value = "ready";
+      edgeAnchorNotice.value = `端侧 OCR 已识别 ${outcome.result.tokens.length} 处文字（${outcome.result.engine}）。`;
+    } else {
+      edgeAnchorTokens.value = [];
+      edgeAnchorStatus.value = outcome.status;
+      edgeAnchorNotice.value = outcome.message;
+    }
+    edgeAnchorEnabled.value = true;
+    const first = edgeAnchorObservations.value.find((item) => item.kind === "conflict");
+    edgeActiveId.value = first?.id ?? null;
+  } finally {
+    edgeAnchorBusy.value = false;
+  }
+}
+
+function toggleEdgeDemo(event: Event): void {
+  const checked = (event.target as HTMLInputElement).checked;
+  edgeDemoMode.value = checked;
+  syncAnchorImageSize();
+  if (checked) {
+    const conflict = edgeAnchorObservations.value.find((item) => item.kind === "conflict");
+    edgeActiveId.value = conflict?.id ?? edgeActiveId.value;
+  } else {
+    edgeActiveId.value = null;
+  }
+}
+
+/** 点条目后用页面已有的输入框承接焦点，沿用原有 @input 编辑链路。 */
+function focusAnchorField(id: string): void {
+  const targets: Record<string, HTMLElement | null> = {
+    titleOriginal: titleOriginalInput.value,
+    claimedGrowthPercent: claimedGrowthInput.value,
+    "older.value": olderValueInput.value,
+    "newer.value": newerValueInput.value,
+  };
+  const target = targets[id];
+  if (target) target.focus();
+}
+
+function selectAnchorItem(id: string): void {
+  edgeActiveId.value = id;
+  focusAnchorField(id);
+}
+
+watch(imageUrl, () => {
+  resetEdgeAnchor();
+});
 
 const activeSample = computed(
   () => samples.value.find(({ id }) => id === activeSampleId.value)
@@ -1457,6 +1649,72 @@ onBeforeUnmount(() => {
           <p class="privacy-note">
             预置示例使用本地观察值。上传图片仅在点击读取时发送给你在设置页配置的模型服务；可先框选需要检查的区域。
           </p>
+
+          <!-- 端侧 OCR 交叉校对：默认关闭，点开后才按需加载组件与识别模块，不影响上面的原图与框选流程。 -->
+          <section class="edge-anchor" data-testid="edge-anchor" aria-labelledby="edge-anchor-title">
+            <div class="edge-anchor-head">
+              <div class="edge-anchor-heading">
+                <h2 id="edge-anchor-title">端侧 OCR 交叉校对</h2>
+                <p>在你自己的设备上读一遍图上数字，和下面的记录逐条对照，并指回原图位置。</p>
+              </div>
+              <button
+                type="button"
+                class="edge-anchor-toggle"
+                data-testid="edge-anchor-toggle"
+                :aria-pressed="edgeAnchorEnabled"
+                :disabled="edgeAnchorBusy"
+                @click="toggleEdgeAnchor"
+              >
+                {{ edgeAnchorEnabled ? "收起端侧校对" : "端侧 OCR 交叉校对与坐标定位" }}
+              </button>
+            </div>
+
+            <p v-if="edgeAnchorCapabilities" class="edge-anchor-caps" data-testid="edge-anchor-caps">
+              <span>端侧能力</span>
+              <span :class="{ on: edgeAnchorCapabilities.webgpu }">WebGPU {{ edgeAnchorCapabilities.webgpu ? "可用" : "不可用" }}</span>
+              <span :class="{ on: edgeAnchorCapabilities.wasm }">WASM {{ edgeAnchorCapabilities.wasm ? "可用" : "不可用" }}</span>
+              <span :class="{ on: edgeAnchorCapabilities.worker }">Worker {{ edgeAnchorCapabilities.worker ? "可用" : "不可用" }}</span>
+            </p>
+
+            <p
+              v-if="edgeAnchorNotice"
+              class="edge-anchor-notice"
+              :class="{ warn: edgeAnchorStatus !== 'ready', busy: edgeAnchorBusy }"
+              data-testid="edge-anchor-notice"
+              role="status"
+            >
+              {{ edgeAnchorBusy ? "正在检查端侧识别能力…" : edgeAnchorNotice }}
+            </p>
+
+            <div v-if="edgeAnchorEnabled && edgeModules" class="edge-anchor-body">
+              <div class="edge-anchor-summary" data-testid="edge-anchor-summary">
+                <span class="edge-anchor-summary-total" data-testid="edge-anchor-total">共 {{ edgeAnchorSummary.total }} 项</span>
+                <span class="edge-anchor-chip is-matched" data-testid="edge-anchor-matched">端云一致 {{ edgeAnchorSummary.matched }} 项</span>
+                <span class="edge-anchor-chip is-conflict" data-testid="edge-anchor-conflict">分歧 {{ edgeAnchorSummary.conflict }} 项</span>
+                <span class="edge-anchor-chip is-unanchored" data-testid="edge-anchor-unanchored">未锚定 {{ edgeAnchorSummary.unanchored }} 项</span>
+              </div>
+
+              <label class="edge-anchor-demo">
+                <input type="checkbox" data-testid="edge-anchor-demo-toggle" :checked="edgeDemoMode" @change="toggleEdgeDemo" />
+                <span>使用内置样例坐标演示</span>
+                <small>坐标写在本页里，只用来演示锚定与放大效果，不联网、不读取你的图片。</small>
+              </label>
+
+              <AnchoredCanvas
+                :image-url="imageUrl"
+                :natural-width="edgeAnchorImageSize.width"
+                :natural-height="edgeAnchorImageSize.height"
+                :observations="edgeAnchorObservations"
+                :active-id="edgeActiveId"
+                :show-demo-hint="edgeDemoMode"
+                @select="selectAnchorItem"
+              />
+
+              <p v-if="!edgeDemoMode && edgeAnchorStatus !== 'ready'" class="edge-anchor-fallback">
+                端侧识别为空时，条目会全部落在「未锚定」，原图位置仍需你自己框选；打开上面的演示开关可以看到完整的锚定与放大效果。
+              </p>
+            </div>
+          </section>
         </section>
 
         <section id="audit-review" class="review-column" aria-labelledby="observation-title">
@@ -1617,6 +1875,8 @@ onBeforeUnmount(() => {
             <label class="field-block title-field">
               <span class="field-label">图表标题 · 原图摘录 · 只读</span>
               <textarea
+                ref="titleOriginalInput"
+                data-testid="field-titleOriginal"
                 :value="observation.titleOriginal ?? ''"
                 rows="2"
                 maxlength="240"
@@ -1629,6 +1889,8 @@ onBeforeUnmount(() => {
               <span class="field-label">标题声称增长</span>
               <span class="input-with-suffix">
                 <input
+                  ref="claimedGrowthInput"
+                  data-testid="field-claimedGrowthPercent"
                   :value="observation.claimedGrowthPercent ?? ''"
                   type="number"
                   step="any"
@@ -1657,6 +1919,8 @@ onBeforeUnmount(() => {
                 <label class="field-block number-field">
                     <span class="field-label">数值 · 可核对</span>
                   <input
+                    ref="olderValueInput"
+                    data-testid="field-older-value"
                     :value="observation.older.value ?? ''"
                     type="number"
                     step="any"
@@ -1705,6 +1969,8 @@ onBeforeUnmount(() => {
                 <label class="field-block number-field">
                     <span class="field-label">数值 · 可核对</span>
                   <input
+                    ref="newerValueInput"
+                    data-testid="field-newer-value"
                     :value="observation.newer.value ?? ''"
                     type="number"
                     step="any"
@@ -2077,3 +2343,296 @@ onBeforeUnmount(() => {
     </main>
   </div>
 </template>
+
+<style scoped>
+/* 端侧 OCR 交叉校对：只作用于本页新增区块，沿用站点既有配色变量。 */
+.edge-anchor {
+  margin-top: 20px;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--line, #b9cdd1);
+  border-radius: 14px;
+  background: #fbfcf7;
+}
+
+.edge-anchor-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.edge-anchor-heading {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.edge-anchor-heading h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink, #142b41);
+}
+
+.edge-anchor-heading p {
+  margin: 0;
+  max-width: 46em;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted, #566b78);
+}
+
+.edge-anchor-toggle {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1px solid #2f6f60;
+  border-radius: 10px;
+  background: #f2f8f5;
+  color: #1e5145;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.edge-anchor-toggle:hover:not(:disabled) {
+  background: #e4f2ec;
+  border-color: #24594c;
+}
+
+.edge-anchor-toggle:focus-visible {
+  outline: 3px solid #365be6;
+  outline-offset: 2px;
+}
+
+.edge-anchor-toggle[aria-pressed="true"] {
+  background: #1e5145;
+  border-color: #1e5145;
+  color: #f7f8f2;
+}
+
+.edge-anchor-toggle:disabled {
+  cursor: progress;
+  opacity: 0.68;
+}
+
+.edge-anchor-caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--quiet, #586d74);
+}
+
+.edge-anchor-caps > span:first-child {
+  font-weight: 600;
+  color: var(--ink, #142b41);
+}
+
+.edge-anchor-caps .on {
+  color: #1e5145;
+}
+
+.edge-anchor-notice {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border: 1px solid #b9cdd1;
+  border-left: 3px solid #2f6f60;
+  border-radius: 8px;
+  background: #f2f8f5;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #1e5145;
+}
+
+.edge-anchor-notice.warn {
+  border-left-color: var(--amber, #a76a12);
+  background: var(--amber-pale, #fff1d2);
+  color: #6d4408;
+}
+
+.edge-anchor-notice.busy {
+  border-left-color: #365be6;
+  background: #eef1fd;
+  color: #22387f;
+}
+
+.edge-anchor-body {
+  margin-top: 14px;
+}
+
+.edge-anchor-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.edge-anchor-summary-total {
+  font-weight: 600;
+  color: var(--ink, #142b41);
+}
+
+.edge-anchor-chip {
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.edge-anchor-chip.is-matched {
+  border-color: #2b7a68;
+  background: #e8f4ef;
+  color: #1e5145;
+}
+
+.edge-anchor-chip.is-conflict {
+  border-color: #a76a12;
+  background: #fff1d2;
+  color: #6d4408;
+}
+
+.edge-anchor-chip.is-unanchored {
+  border-color: #b9cdd1;
+  background: #f2f4f1;
+  color: #4b5f68;
+}
+
+.edge-anchor-demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink, #142b41);
+  cursor: pointer;
+}
+
+.edge-anchor-demo input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #2f6f60;
+  cursor: pointer;
+}
+
+.edge-anchor-demo input:focus-visible {
+  outline: 3px solid #365be6;
+  outline-offset: 2px;
+}
+
+.edge-anchor-demo small {
+  flex: 1 1 100%;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--quiet, #586d74);
+}
+
+.edge-anchor-fallback {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--quiet, #586d74);
+}
+
+@media (max-width: 520px) {
+  .edge-anchor {
+    padding: 14px 13px 16px;
+    border-radius: 12px;
+  }
+
+  .edge-anchor-toggle {
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .edge-anchor {
+    border-color: #3c5158;
+    background: #162125;
+  }
+
+  .edge-anchor-heading h2,
+  .edge-anchor-summary-total,
+  .edge-anchor-demo {
+    color: #e8f1ee;
+  }
+
+  .edge-anchor-heading p,
+  .edge-anchor-caps,
+  .edge-anchor-demo small,
+  .edge-anchor-fallback {
+    color: #a8bcc2;
+  }
+
+  .edge-anchor-caps > span:first-child {
+    color: #dcebe6;
+  }
+
+  .edge-anchor-caps .on {
+    color: #7fd3bd;
+  }
+
+  .edge-anchor-toggle {
+    border-color: #7fd3bd;
+    background: #1d2f2b;
+    color: #cdeee4;
+  }
+
+  .edge-anchor-toggle:hover:not(:disabled) {
+    background: #243b35;
+  }
+
+  .edge-anchor-toggle[aria-pressed="true"] {
+    background: #7fd3bd;
+    border-color: #7fd3bd;
+    color: #10201c;
+  }
+
+  .edge-anchor-notice {
+    border-color: #3c5158;
+    border-left-color: #7fd3bd;
+    background: #1d2f2b;
+    color: #cdeee4;
+  }
+
+  .edge-anchor-notice.warn {
+    border-left-color: #f0b663;
+    background: #2f2415;
+    color: #f6d9a6;
+  }
+
+  .edge-anchor-notice.busy {
+    border-left-color: #93a6f5;
+    background: #1b2340;
+    color: #c9d3fb;
+  }
+
+  .edge-anchor-chip.is-matched {
+    border-color: #7fd3bd;
+    background: #1b2f2a;
+    color: #cdeee4;
+  }
+
+  .edge-anchor-chip.is-conflict {
+    border-color: #f0b663;
+    background: #2f2415;
+    color: #f6d9a6;
+  }
+
+  .edge-anchor-chip.is-unanchored {
+    border-color: #3c5158;
+    background: #1c282c;
+    color: #a8bcc2;
+  }
+}
+</style>
