@@ -3,7 +3,7 @@ import { gotoLanding, gotoSourceAudit } from "./navigation.js";
 
 test("证据阅读室：自己的图文从首页进入来源工作台，不自动发送模型", async ({ page }) => {
   let requests = 0;
-  await page.route("**/api/source-audit/investigate", async (route) => { requests += 1; await route.abort(); });
+  await page.route("**/api/source-audit/investigate**", async (route) => { requests += 1; await route.abort(); });
   await gotoLanding(page);
   await page.locator("#landing-source-upload").setInputFiles("web/public/samples/consistent.png", { timeout: 2500 });
   await expect(page).toHaveURL(/\/source-audit$/);
@@ -28,7 +28,7 @@ test("证据阅读室：模型设置返回后保留图像和编辑中的配文",
 
 test("证据阅读室：回到首页再次选择 CPI 样例，替换旧材料且不发模型请求", async ({ page }) => {
   let requests = 0;
-  await page.route("**/api/source-audit/investigate", async (route) => { requests += 1; await route.abort(); });
+  await page.route("**/api/source-audit/investigate**", async (route) => { requests += 1; await route.abort(); });
   await gotoSourceAudit(page);
   await page.getByLabel("选择图表图片", { exact: true }).setInputFiles("web/public/samples/consistent.png");
   await page.locator("#source-audit-caption").fill("旧配文");
@@ -57,7 +57,7 @@ test("证据阅读室：原图可键盘放大，Escape 关闭并返回触发按�
 
 test("证据阅读室：取消新图片选择后，预览和核验仍使用已选材料", async ({ page }) => {
   let requests = 0;
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     requests += 1;
     expect(route.request().postDataBuffer()?.includes(Buffer.from("consistent.png"))).toBe(true);
     await route.fulfill({ status: 503, json: { error: { message: "离线恢复测试，不调用模型" } } });

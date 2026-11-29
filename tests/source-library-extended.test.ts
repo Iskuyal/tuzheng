@@ -3,6 +3,7 @@ import {
   EXTENDED_ONLY_DOCUMENTS,
   EXTENDED_SOURCE_LIBRARY,
   searchExtendedLibraryForAudit,
+  searchExtendedLibraryWithConflictVisibility,
 } from "../shared/source-library-extended.js";
 import {
   SOURCE_LIBRARY,
@@ -75,6 +76,33 @@ describe("扩展资料库结构与规模", () => {
       searchSourceLibraryForAudit(query, EXTENDED_SOURCE_LIBRARY),
     );
     expect(searchExtendedLibraryForAudit(query)[0]?.document.id).toBe("stats-cpi-2026-04");
+  });
+
+  it("冲突可见性保护把同值不同期干扰项与术语页从密集月度序列里捞回来", () => {
+    const query = { metric: "全国居民消费价格", period: "2025-12", scope: "全国", terms: ["同比", "环比", "上涨"] };
+    const frozen = searchExtendedLibraryForAudit(query);
+    // 冻结等价入口在 34 条库上退化：Top-5 全是相邻月份，同值干扰项与术语页都落榜。
+    const frozenIds = frozen.map((hit) => hit.document.id);
+    expect(frozenIds).not.toContain("stats-cpi-2026-08");
+    expect(frozenIds).not.toContain("stats-term-yoy-mom");
+
+    const guarded = searchExtendedLibraryWithConflictVisibility(query);
+    const guardedIds = guarded.map((hit) => hit.document.id);
+    expect(guardedIds).toContain("stats-cpi-2025-12");
+    expect(guardedIds).toContain("stats-cpi-2026-08");
+    expect(guardedIds).toContain("stats-term-yoy-mom");
+    expect(guarded.length).toBeLessThanOrEqual(5);
+    // 保住的必须是「同值不同期」那条：2026-08 同比同为 0.8%，环比 0.4%。
+    const conflict = guarded.find((hit) => hit.document.id === "stats-cpi-2026-08");
+    expect(conflict?.applicability.applicableForValue).toBe(false);
+    expect(conflict?.applicability.mismatchFields).toContain("period");
+  });
+
+  it("命中不足 limit 时不做可见性保护，原样返回", () => {
+    const query = { metric: "国内生产总值", period: "2026-03", scope: "全国", terms: [] };
+    expect(searchExtendedLibraryWithConflictVisibility(query, 5)).toEqual(
+      searchExtendedLibraryForAudit(query, 5),
+    );
   });
 });
 

@@ -38,6 +38,8 @@ import {
   type SourceDocument,
 } from "../shared/source-library.js";
 import { searchSourceLibraryForAudit, sourceRetrievalMode } from "../shared/source-retrieval.js";
+import { searchExtendedLibraryWithConflictVisibility } from "../shared/source-library-extended.js";
+import { registerSourceStreamRoute } from "./source-stream.js";
 import {
   AnthropicSourceInvestigationDriver,
   ResponsesSourceInvestigationDriver,
@@ -178,11 +180,23 @@ function sendInvestigationError(error: unknown, response: express.Response): voi
   });
 }
 
+/**
+ * 资料库选择：默认（或显式设为 extended）走扩展库，设 `SOURCE_LIBRARY_MODE=baseline`
+ * 回退 5 条冻结库。两种模式都不改冻结文件本身，只换传给检索的库。
+ * 扩展库走带冲突可见性保护的入口：库变大后不能让同值不同期的干扰项与术语页被挤掉。
+ */
+export function sourceLibraryMode(): "extended" | "baseline" {
+  return (process.env.SOURCE_LIBRARY_MODE ?? "").trim().toLowerCase() === "baseline" ? "baseline" : "extended";
+}
+
 function sourceSearch() {
   // 默认已启用段落级混合检索；设 SOURCE_RETRIEVAL=legacy 才回退到旧排序（返回 undefined 用内置检索）。
   if (sourceRetrievalMode() === "legacy") return undefined;
+  const extended = sourceLibraryMode() === "extended";
   return (query: { metric: string | null; period: string | null; scope: string | null; terms?: string[] }) =>
-    searchSourceLibraryForAudit({ ...query, terms: query.terms ?? [] });
+    extended
+      ? searchExtendedLibraryWithConflictVisibility({ ...query, terms: query.terms ?? [] })
+      : searchSourceLibraryForAudit({ ...query, terms: query.terms ?? [] });
 }
 
 export function createApp(options: AppOptions = {}): Express {
@@ -205,6 +219,18 @@ export function createApp(options: AppOptions = {}): Express {
       : new OpenAIResponsesVisionAdapter(config);
   });
   const connectionTester = options.connectionTester ?? testModelConnection;
+  /** 初查、补证与流式初查共用同一条驱动器构造路径：注入替身时三处行为一致。 */
+  const createInvestigationDriver = (
+    settings: ModelSettings,
+    image: UploadedChartImage,
+    caption: string,
+  ): SourceInvestigationDriver => {
+    if (options.investigationDriverFactory) return options.investigationDriverFactory(settings, image, caption);
+    const { provider, config } = activeProviderConfig(settings);
+    return provider === "anthropic"
+      ? new AnthropicSourceInvestigationDriver(config, image, caption, SOURCE_INVESTIGATION_PROMPT)
+      : new ResponsesSourceInvestigationDriver(config, image, caption, SOURCE_INVESTIGATION_PROMPT);
+  };
   const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: 5 * 1024 * 1024, files: 1 },
@@ -468,11 +494,7 @@ export function createApp(options: AppOptions = {}): Express {
       return;
     }
 
-    const driver: SourceInvestigationDriver = options.investigationDriverFactory
-      ? options.investigationDriverFactory(settings, image, caption)
-      : provider === "anthropic"
-        ? new AnthropicSourceInvestigationDriver(config, image, caption, SOURCE_INVESTIGATION_PROMPT)
-        : new ResponsesSourceInvestigationDriver(config, image, caption, SOURCE_INVESTIGATION_PROMPT);
+    const driver: SourceInvestigationDriver = createInvestigationDriver(settings, image, caption);
 
     try {
       const investigation: SourceInvestigationResult = await runSourceInvestigation(driver, {
@@ -488,6 +510,19 @@ export function createApp(options: AppOptions = {}): Express {
     } catch (error) {
       sendInvestigationError(error, response);
     }
+  });
+
+  // 流式初查：与上面的 JSON 初查同输入、同校验、同编排，只是把每一步用 SSE 推给前端。
+  registerSourceStreamRoute(app, {
+    sessionStore,
+    createDriver: async ({ image, caption }) => {
+      const settings = await settingsStore.read();
+      if (!activeProviderConfig(settings).config.apiKey.trim()) {
+        throw new SourceInvestigationError("upstream");
+      }
+      return createInvestigationDriver(settings, image, caption);
+    },
+    search: sourceSearch(),
   });
 
   app.post("/api/source-audit/resume", upload.single("image"), async (request, response) => {

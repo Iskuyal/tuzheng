@@ -730,6 +730,60 @@ describe("CPI 图文来源核验 API", () => {
   });
 
   it("引用错月份材料时保持来源待核对，并列出排除原因", async () => {
+    // 这条断言锁定 5 条冻结库的排除清单：显式回退 baseline，扩展库的额外干扰项不参与比较。
+    const previousMode = process.env.SOURCE_LIBRARY_MODE;
+    process.env.SOURCE_LIBRARY_MODE = "baseline";
+    try {
+      const driver = scriptedSourceDriver([
+        sourceReply({
+          calls: [{
+            id: "s1",
+            name: "search_source_library",
+            input: { metric: "全国居民消费价格", period: "2025-12", scope: "全国", terms: ["环比"] },
+          }],
+        }),
+        sourceReply({
+          calls: [{
+            id: "r1",
+            name: "report_source_finding",
+            input: {
+              claims: [captionedClaim],
+              citations: [{ sourceId: "stats-cpi-2026-08", role: "value-basis", note: "看起来同为 0.8%" }],
+              noApplicableSourceReason: null,
+              unresolvedItems: [],
+            },
+          }],
+        }),
+      ]);
+      const app = createApp({
+        settingsStore: memorySettingsStore("anthropic", { apiKey: "sk-test" }),
+        investigationDriverFactory: () => driver,
+      });
+
+      const response = await request(app)
+        .post("/api/source-audit/investigate")
+        .field("caption", "比上月上涨 0.8%")
+        .attach("image", PNG_HEADER, { filename: "cpi.png", contentType: "image/png" })
+        .expect(200);
+
+      const investigation = response.body.investigation;
+      expect(investigation.conclusions[0].status).toBe("source-pending");
+      expect(investigation.citationsRejected).toHaveLength(1);
+      expect(investigation.citationsRejected[0].reason).toContain("口径不一致");
+      expect(investigation.excludedSources.map((entry: { sourceId: string }) => entry.sourceId)).toEqual([
+        "stats-cpi-2026-08",
+        "stats-term-yoy-mom",
+      ]);
+      expect(investigation.excludedSources[0].reason).toContain("月份");
+      // 措辞不得越界成造假或动机判断。
+      expect(JSON.stringify(investigation)).not.toMatch(/造假|动机|已核实/);
+    } finally {
+      if (previousMode === undefined) delete process.env.SOURCE_LIBRARY_MODE;
+      else process.env.SOURCE_LIBRARY_MODE = previousMode;
+    }
+  });
+
+  it("默认走扩展资料库时仍看得见跨口径干扰项与术语页", async () => {
     const driver = scriptedSourceDriver([
       sourceReply({
         calls: [{
@@ -763,16 +817,12 @@ describe("CPI 图文来源核验 API", () => {
       .expect(200);
 
     const investigation = response.body.investigation;
-    expect(investigation.conclusions[0].status).toBe("source-pending");
-    expect(investigation.citationsRejected).toHaveLength(1);
+    const hitIds = investigation.hits.map((hit: { document: { id: string } }) => hit.document.id);
+    // 扩展库同指标月度序列更密，这两类材料必须仍在本次命中里，否则冲突就看不见了。
+    expect(hitIds).toContain("stats-cpi-2026-08");
+    expect(hitIds).toContain("stats-term-yoy-mom");
+    expect(investigation.hits.length).toBeLessThanOrEqual(5);
     expect(investigation.citationsRejected[0].reason).toContain("口径不一致");
-    expect(investigation.excludedSources.map((entry: { sourceId: string }) => entry.sourceId)).toEqual([
-      "stats-cpi-2026-08",
-      "stats-term-yoy-mom",
-    ]);
-    expect(investigation.excludedSources[0].reason).toContain("月份");
-    // 措辞不得越界成造假或动机判断。
-    expect(JSON.stringify(investigation)).not.toMatch(/造假|动机|已核实/);
   });
 
   it("配文只写月份时按图上标注补全年份，并把补全说明写进结论", async () => {

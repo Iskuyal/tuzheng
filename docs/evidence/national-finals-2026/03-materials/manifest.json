@@ -1,13 +1,13 @@
 {
   "generatedAt": "2026-11-28T03:36:00+08:00",
   "generatedBy": "lead（root 代理，人工核对）",
-  "candidateCommit": "08a18899319560d53ccbbd98b790854e65de2966",
+  "candidateCommit": null,
   "branch": "main",
   "note": "冻结时刻工作区除本清单与同目录证据文件外已全部提交（代码基线 4481142 + 26b5be6 轨迹面板 + 6d7afb7 材料）；PDF 内嵌 __COMMIT__ 为 6d7afb7。",
   "refreshedAt": "2026-11-28T04:30:00+08:00",
   "refreshedNote": "docs/submission/README.md 在 16f2b9d 与 3cb944e 两次文档更正后重算字节与 SHA-256；docs:check 计数按当次实测更新。其余 8 个交付文件字节与哈希未变，已用 node crypto 逐项复算（checked 9 bad 0）。",
-  "pdfRebuiltAt": "2026-11-28T21:53:00+08:00",
-  "pdfRebuildNote": "2026-11-28 20:20 因 technical-report.html 第 220 行「三条官方材料」改为「五条」（资料库 2026-10-01 已由 3 条扩到 5 条，该处是扩库前残留）重出技术报告 PDF，页数仍 25 页、字节 1651674；21:53 又因 competition-report.html 两处单测计数 490 改 499 重出赛事报告 PDF，页数仍 18 页、字节 1680781。",
+  "pdfRebuiltAt": "2026-11-29T18:15:00+08:00",
+  "pdfRebuildNote": "2026-11-29 W3-G 收口：赛事报告补入实测对比、AI 选型理由、竞品对比与商业模式，压回 19 页（上限 30）；技术报告未改页数。清单按新产物重算字节与哈希。",
   "pdfRebuildRecord": "docs/evidence/national-finals-2026/03-materials/pdf-rebuild-2026-11-28.json",
   "verifier": {
     "npm run verify:materials": "通过：已核对 157 项；正式视频 398.233 秒、至少 1080p、1 条音轨；0 次模型请求",
@@ -16,18 +16,18 @@
   "files": [
     {
       "path": "docs/submission/tuzheng-project-introduction.pdf",
-      "bytes": 1047105,
-      "sha256": "85e0e6536c0e77dead1b3afecbeb81e915569905410ac4a6c3a8fdf0d87cb8b4"
+      "bytes": 1049831,
+      "sha256": "3178578438bc84920039776af7182b067e71e0a150b43945963f6923bf64d94a"
     },
     {
       "path": "docs/submission/technical-report.html",
-      "bytes": 80309,
-      "sha256": "a74e54c23e6153e5f09613f5b0445c43860643a0c8a220d203014753ec8b34c5"
+      "bytes": 81053,
+      "sha256": "d903c0b3926498905d4504c85658f8494494de00d41168caeab9fe674e672a56"
     },
     {
       "path": "docs/submission/competition-report.html",
-      "bytes": 52595,
-      "sha256": "2c1b91fb47b0c32cefabe0690d226b98d4b3ad58ad8a2b2f60108a97ff931952"
+      "bytes": 55586,
+      "sha256": "e0f1ce5dfc896b57554ff17e5df80a6e0b7b346d9e7ce7a03dc249bde961bb13"
     },
     {
       "path": "docs/submission/web-match-technical-report.pdf",
@@ -37,9 +37,9 @@
     },
     {
       "path": "docs/submission/web-match-competition-report.pdf",
-      "bytes": 1680781,
-      "pages": 18,
-      "sha256": "22c6f17a61a507c688397c22b0fe5e20bcc50fea7af0d287f4de960b29e89a52"
+      "bytes": 1710434,
+      "pages": 19,
+      "sha256": "da170cbe7cbd72ad0db53e19119ed450eb6752311e66b8dbcc2e5f3dde1d23e3"
     },
     {
       "path": "docs/submission/tuzheng-project-manual.pdf",
@@ -58,8 +58,8 @@
     },
     {
       "path": "docs/submission/README.md",
-      "bytes": 10612,
-      "sha256": "c52eb95bd9ce1627ca8fbb7aa1abf960b392e8d86e81b6a25fc72438296b4a07",
+      "bytes": 10392,
+      "sha256": "62d47cb9bc1010548856fd547f21313dcc47b7e578407bc25136a82fd38ee9af",
       "rehashedAt": "2026-11-28T21:55:00+08:00",
       "rehashedNote": "该文件在 16f2b9d 更正候选、门禁数字、技术报告哈希与仓库可见性口径，在 3cb944e 起把文档计数改为不以固定数字断言，本轮再把单测计数 490 改 499 与赛事报告 PDF 新哈希同步后重算"
     }

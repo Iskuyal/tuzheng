@@ -6,6 +6,10 @@ import OriginalImageViewer from "../components/OriginalImageViewer.vue";
 import { takeLandingUpload, takeLandingSourceSampleRequest } from "../upload-transfer.js";
 import SourceClaimCard from "../components/SourceClaimCard.vue";
 import SourceShareDialog from "../components/SourceShareDialog.vue";
+import InvestigationTimeline from "../components/InvestigationTimeline.vue";
+import EvidenceFlowGraph from "../components/EvidenceFlowGraph.vue";
+import SpeechReadoutButton from "../components/SpeechReadoutButton.vue";
+import { installClipboardPaste, PASTE_MAX_BYTES } from "../clipboard-paste.js";
 import { buildShareSummary } from "../source-share.js";
 import {
   CAPTION_CHANGE_LABELS,
@@ -231,6 +235,32 @@ onMounted(async () => {
   } finally {
     sampleLoading.value = false;
   }
+});
+
+/** 全局 Ctrl+V 贴图：剪贴板里有图片才接管，纯文本粘贴保持浏览器默认行为。 */
+let uninstallPaste: (() => void) | null = null;
+onMounted(() => {
+  uninstallPaste = installClipboardPaste(
+    document,
+    (file) => {
+      if (replayMeta.value) {
+        replayMeta.value = null;
+        history.value = [];
+      }
+      errorMessage.value = "";
+      errorCode.value = "";
+      adoptedNotice.value = "";
+      invalidateCurrentResult("已粘贴新图片，结论已失效");
+      setPendingImage(file, file.name || "剪贴板图片.png");
+      inputNotice.value = "已从剪贴板贴入图片，请核对配文后点击「运行来源核验」。";
+    },
+    (message) => { errorMessage.value = message; },
+  );
+});
+
+onBeforeUnmount(() => {
+  uninstallPaste?.();
+  uninstallPaste = null;
 });
 
 const claimsWithConclusions = computed<ClaimRow[]>(() => {
@@ -601,15 +631,154 @@ type PostOutcome =
   | { kind: "aborted"; message: string }
   | { kind: "stale" };
 
+/** 实时流式轨迹：SSE 事件累积成的时间线内容，仅用于展示调查过程。 */
+const liveEvents = ref<ToolTraceEvent[]>([]);
+const liveStage = ref<string | null>(null);
+/** 服务端未挂载流式路由时为真：本页此后固定走 JSON 初查，不再重复探测。 */
+const streamUnavailable = ref(false);
+
+function resetLiveTrace(): void {
+  liveEvents.value = [];
+  liveStage.value = null;
+}
+
+/**
+ * 流式初查：与 JSON 初查同一套输入与校验，但边跑边把步骤推上来。
+ * 服务端没有该路由（404）时返回 null，由调用方无缝回退到 JSON 初查。
+ */
+async function postInvestigationStream(form: FormData, seq: number, signal: AbortSignal): Promise<PostOutcome | null> {
+  const response = await fetch("/api/source-audit/investigate/stream", {
+    method: "POST",
+    body: form,
+    signal,
+  });
+  // 只有服务端真的没挂这个路由才算「不支持」；其它非 2xx 一律按本次调查的真实失败上报，
+  // 否则错误码会被悄悄吞掉、页面停在「没有结论也没有原因」的状态。
+  if (response.status === 404 || response.status === 405) {
+    streamUnavailable.value = true;
+    return null;
+  }
+  // 端点存在但返回的不是事件流（代理、stub、旧服务端）时按 JSON 契约解析：
+  // 两个端点共用同一份输入与错误码，这里只需要判断「谁来解析响应体」。
+  if (!(response.headers.get("content-type") ?? "").includes("text/event-stream")) {
+    const body = await response.json().catch(() => null) as
+      | { investigation?: SourceInvestigationResult; error?: { code?: string; message?: string } }
+      | null;
+    if (!response.ok || !body?.investigation) {
+      return {
+        kind: "error",
+        code: body?.error?.code ?? "",
+        message: body?.error?.message ?? "来源核验没有完成，请稍后重试。",
+      };
+    }
+    return { kind: "ok", investigation: body.investigation };
+  }
+  if (!response.ok || !response.body) {
+    const body = await response.json().catch(() => null) as { error?: { code?: string; message?: string } } | null;
+    return {
+      kind: "error",
+      code: body?.error?.code ?? "",
+      message: body?.error?.message ?? "来源核验没有完成，请稍后重试。",
+    };
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  // 用可变容器的属性而非 let 变量：闭包里赋值时 TS 不会把类型窄化成 never。
+  const collected: { final: SourceInvestigationResult | null; failure: { code: string; message: string } | null } = {
+    final: null,
+    failure: null,
+  };
+
+  // SSE 按 \n\n 分帧；一帧里 event: 行给事件名，data: 行给 JSON。
+  const handleFrame = (frame: string): void => {
+    const dataLine = frame.split("\n").find((line) => line.startsWith("data:"));
+    if (!dataLine) return;
+    let payload: {
+      event?: string;
+      stage?: string;
+      tool?: string;
+      status?: ToolTraceEvent["status"];
+      detail?: string;
+      inputSummary?: string;
+      resultSummary?: string;
+      investigation?: SourceInvestigationResult;
+      code?: string;
+      message?: string;
+    };
+    try {
+      payload = JSON.parse(dataLine.slice(5).trim());
+    } catch {
+      return;
+    }
+    if (payload.event === "stage" && payload.stage) {
+      liveStage.value = payload.stage;
+      return;
+    }
+    if (payload.event === "tool-result" && payload.tool) {
+      liveEvents.value.push({
+        round: liveEvents.value.at(-1)?.round ?? 1,
+        order: liveEvents.value.length + 1,
+        detail: payload.detail ?? "模型调用工具。",
+        status: payload.status ?? "ok",
+        tool: payload.tool,
+        inputSummary: payload.inputSummary ?? "",
+        resultSummary: payload.resultSummary ?? "",
+        durationMs: 0,
+      });
+      return;
+    }
+    if (payload.event === "final" && payload.investigation) collected.final = payload.investigation;
+    if (payload.event === "error") {
+      collected.failure = {
+        code: payload.code ?? "",
+        message: payload.message ?? "来源核验没有完成，请稍后重试。",
+      };
+    }
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let split = buffer.indexOf("\n\n");
+    while (split >= 0) {
+      handleFrame(buffer.slice(0, split));
+      buffer = buffer.slice(split + 2);
+      split = buffer.indexOf("\n\n");
+    }
+    if (seq !== requestSeq) {
+      await reader.cancel();
+      return { kind: "stale" };
+    }
+  }
+  if (buffer.trim()) handleFrame(buffer);
+
+  if (seq !== requestSeq) return { kind: "stale" };
+  if (collected.failure) {
+    return { kind: "error", code: collected.failure.code, message: collected.failure.message };
+  }
+  if (!collected.final) return { kind: "error", code: "", message: "服务端返回内容无法识别，请重试。" };
+  return { kind: "ok", investigation: collected.final };
+}
+
 /**
  * 初查与补证恢复共用的提交：请求序号令牌 + AbortController 实现在途隔离——
  * 输入改动或取消会递增令牌，迟到响应即使到达也被丢弃，不写回旧结论。
  */
-async function postInvestigation(path: string, form: FormData, cancelMessage: string): Promise<PostOutcome> {
-  const seq = ++requestSeq;
+async function postInvestigation(
+  path: string,
+  form: FormData,
+  cancelMessage: string,
+  reusedSeq?: number,
+): Promise<PostOutcome> {
+  // 由流式路径回退过来时沿用它的序号与在途控制器：不再新开一次请求身份，
+  // 否则刚建好的序号会被自己判成过期，错误永远写不回页面。
+  const seq = reusedSeq ?? ++requestSeq;
   busy.value = true;
   startTimer();
-  controller = new AbortController();
+  controller ??= new AbortController();
   try {
     const response = await fetch(path, { method: "POST", body: form, signal: controller.signal });
     const body = await response.json().catch(() => null) as
@@ -687,7 +856,31 @@ async function runInvestigation(): Promise<void> {
     return;
   }
 
-  const outcome = await postInvestigation("/api/source-audit/investigate", buildAuditForm(), "已取消这次来源核验。");
+  const form = buildAuditForm();
+  const seq = ++requestSeq;
+  busy.value = true;
+  startTimer();
+  resetLiveTrace();
+  controller = new AbortController();
+  let outcome: PostOutcome | null = null;
+  try {
+    // 优先走流式：评委能实时看到规划 → 检索 → 比对 → 校验。端点不存在或返回非事件流时回退 JSON 初查。
+    outcome = streamUnavailable.value ? null : await postInvestigationStream(form, seq, controller.signal);
+  } catch (error) {
+    if (seq !== requestSeq) return;
+    outcome = error instanceof Error && error.name === "AbortError"
+      ? { kind: "aborted", message: "已取消这次来源核验。" }
+      : null;
+  }
+  if (outcome === null) {
+    // 回退时沿用同一序号与同一在途控制器：这一次调查仍只有一份身份。
+    outcome = await postInvestigation("/api/source-audit/investigate", form, "已取消这次来源核验。", seq);
+  }
+  if (seq === requestSeq) {
+    busy.value = false;
+    stopTimer();
+    controller = null;
+  }
   if (!applyOutcome(outcome) || outcome.kind !== "ok") return;
   result.value = outcome.investigation;
   await nextTick();
@@ -722,7 +915,6 @@ async function submitClarification(): Promise<void> {
   await nextTick();
   document.getElementById("source-result-title")?.focus();
 }
-
 /**
  * 采用修改建议：只把建议文本写进配文输入框，不自动替换。
  * 输入一改，旧结论与旧建议随即撤回并转入历史；采用记录留在历史里，提示重新核验。
@@ -902,6 +1094,7 @@ function adoptSuggestion(): void {
           <button type="button" class="room-button secondary" data-testid="open-share" @click="openShare">分享这次核验</button>
           <span>可用文字或图片分享；内容含结论、引用来源与使用边界。</span>
         </div>
+        <SpeechReadoutButton :result="result" :caption="caption" />
         <div class="source-overview" data-testid="source-overview">
           <p class="room-primary-finding">{{ primaryFinding }}</p>
           <p v-for="line in resultOverview" :key="line">{{ line }}</p>
@@ -1002,6 +1195,7 @@ function adoptSuggestion(): void {
             </div>
           </div>
           <p v-if="!captionClaims.length" class="source-section-note">模型没有从配文中拆出可核查主张。</p>
+          <EvidenceFlowGraph v-if="result.hits.length" :result="result" />
           <SourceClaimCard
             v-for="row in captionClaims"
             :key="`cap-${row.index}`"
@@ -1207,6 +1401,15 @@ function adoptSuggestion(): void {
         </div>
 
 
+
+        <InvestigationTimeline
+          :result="result"
+          :live-stage="liveStage"
+          :live-events="liveEvents"
+          :budget="6"
+          :replay="!!replayMeta"
+          :busy="busy"
+        />
 
         <details id="source-process" class="source-section source-tool-details">
           <summary class="source-tool-summary">
