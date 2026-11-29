@@ -28,7 +28,9 @@ npx tsx scripts/ingest-sources.ts --verify-extended
 npx tsx scripts/evaluate-retrieval-v2.ts
 ```
 
-脚本把完整 JSON 写到 stdout；本目录的 [retrieval-comparison-v2.json](retrieval-comparison-v2.json) 是该次 stdout 的原样保存。
+`--verify-extended` 跑完三护栏后会顺带落盘 [ingest-guard-report.json](ingest-guard-report.json)（UTF-8，`JSON.stringify(…, null, 2)` 加一个换行）：三护栏的 id／名称／规则、资料库规模、候选与拦截计数。当前实测四个关键数字：**扩展库合计 37 条**（冻结基线 5 条 + 本轮核验 32 条）、**扩展条目 32 条**、**原文快照 75 份**、**被拦截 0 条**（`candidates.verified` 32 / `candidates.blocked` 0，`blockedIds` 为空数组）。这份产物只含每次运行都稳定的事实，不含时间戳、commit、dirty 状态或绝对路径。
+
+两个脚本都是**主动落盘**，不是把 stdout 重定向成文件；而且落盘对象剔除了 `code` 字段（该字段记录生成时的 `commit`／`dirty`／`status` 快照，留在产物里会让每次重跑都产生差异）。因此本目录的 [retrieval-comparison-v2.json](retrieval-comparison-v2.json) 是脚本同次运行写出的产物文件，与 stdout **并不完全相同**——stdout 保留 `code` 用于排查「这份结果是在什么工作区状态下跑出来的」，产物文件不带它。
 
 ## 实测汇总（`summary` 字段）
 

@@ -9,10 +9,11 @@
  * 本脚本离线运行：只读 docs/evidence/national-finals-2026/04-rag-v2/snapshots/text/ 下的纯文本，
  * 不联网、不调用模型。
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  SOURCE_LIBRARY,
   sourceFingerprint,
   type SourceDocument,
   type SourceMeasure,
@@ -25,6 +26,27 @@ import {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "..");
 const TEXT_DIR = join(REPO_ROOT, "docs/evidence/national-finals-2026/04-rag-v2/snapshots/text");
+const REPORT_RELATIVE = "docs/evidence/national-finals-2026/04-rag-v2/ingest-guard-report.json";
+const REPORT_PATH = join(REPO_ROOT, REPORT_RELATIVE);
+
+/** 三护栏的机器可读名目，与 verifyIngestedCandidate 的三段检查一一对应。 */
+const GUARDS = [
+  {
+    id: "verbatim",
+    label: "原文逐字命中",
+    rule: "资料摘录与数值摘录（去空白后）必须是对应发布页原文的逐字子串。",
+  },
+  {
+    id: "value-anchor",
+    label: "数值锚定",
+    rule: "measure.value 必须在该 measure.excerpt 里带方向地出现，涨跌方向不得相反。",
+  },
+  {
+    id: "source-safety",
+    label: "来源安全",
+    rule: "链接须在国家统计局正式页白名单内、发布日期为 YYYY-MM-DD、指纹与内容一致、数据发布登记了数值、修订声明与修订日期合法。",
+  },
+] as const;
 
 /** 资料来源白名单：只认国家统计局正式发布页。 */
 const SOURCE_ORIGIN = "https://www.stats.gov.cn/";
@@ -181,6 +203,33 @@ function readTextSnapshots(): Map<string, string> {
   return snapshots;
 }
 
+/**
+ * 落盘对象只保留每次都稳定的事实：库规模、快照数、三护栏结论与被拦截条目 id。
+ * 不写时间戳、commit、dirty 状态或绝对路径，同一提交同一工作区重跑逐字节一致。
+ */
+function writeIngestGuardReport(report: IngestReport, snapshotCount: number): void {
+  const artifact = {
+    schema: "tuzheng.ingest-guard.v1",
+    generatedBy: "scripts/ingest-sources.ts",
+    modelCalls: 0,
+    execution: "offline: local article text + structured candidate samples; no network, no model",
+    guards: GUARDS.map((guard) => ({ id: guard.id, label: guard.label, rule: guard.rule })),
+    library: {
+      documents: EXTENDED_SOURCE_LIBRARY.length,
+      baseDocuments: SOURCE_LIBRARY.length,
+      extendedOnlyDocuments: EXTENDED_ONLY_DOCUMENTS.length,
+      snapshots: snapshotCount,
+    },
+    candidates: {
+      total: EXTENDED_ONLY_DOCUMENTS.length,
+      verified: report.verified,
+      blocked: report.blocked.length,
+    },
+    blockedIds: report.blocked.map((item) => item.id),
+  };
+  writeFileSync(REPORT_PATH, JSON.stringify(artifact, null, 2) + "\n", "utf8");
+}
+
 function main(): void {
   const args = process.argv.slice(2);
   const snapshots = readTextSnapshots();
@@ -207,6 +256,11 @@ function main(): void {
     );
     if (report.blocked.length > 0) process.exitCode = 1;
     return;
+  }
+
+  if (args.includes("--verify-extended")) {
+    writeIngestGuardReport(report, snapshots.size);
+    whisper(`写入：${REPORT_RELATIVE}`);
   }
 
   whisper(`扩展条目：${EXTENDED_ONLY_DOCUMENTS.length} 条；通过三护栏：${report.verified} 条。`);

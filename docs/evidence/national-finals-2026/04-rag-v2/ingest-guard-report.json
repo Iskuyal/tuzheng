@@ -1,0 +1,35 @@
+{
+  "schema": "tuzheng.ingest-guard.v1",
+  "generatedBy": "scripts/ingest-sources.ts",
+  "modelCalls": 0,
+  "execution": "offline: local article text + structured candidate samples; no network, no model",
+  "guards": [
+    {
+      "id": "verbatim",
+      "label": "原文逐字命中",
+      "rule": "资料摘录与数值摘录（去空白后）必须是对应发布页原文的逐字子串。"
+    },
+    {
+      "id": "value-anchor",
+      "label": "数值锚定",
+      "rule": "measure.value 必须在该 measure.excerpt 里带方向地出现，涨跌方向不得相反。"
+    },
+    {
+      "id": "source-safety",
+      "label": "来源安全",
+      "rule": "链接须在国家统计局正式页白名单内、发布日期为 YYYY-MM-DD、指纹与内容一致、数据发布登记了数值、修订声明与修订日期合法。"
+    }
+  ],
+  "library": {
+    "documents": 37,
+    "baseDocuments": 5,
+    "extendedOnlyDocuments": 32,
+    "snapshots": 75
+  },
+  "candidates": {
+    "total": 32,
+    "verified": 32,
+    "blocked": 0
+  },
+  "blockedIds": []
+}
