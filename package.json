@@ -23,7 +23,9 @@
     "eval:holdout": "tsx scripts/evaluate-holdout.ts",
     "eval:preflight": "tsx scripts/candidate-preflight.ts",
     "eval:holdout:http": "tsx scripts/run-holdout-http.ts",
+    "eval:retrieval": "tsx scripts/evaluate-retrieval.ts",
     "eval:rag-v2": "tsx scripts/evaluate-retrieval-v2.ts",
+    "ingest:sources": "tsx scripts/ingest-sources.ts",
     "mcp:start": "tsx mcp/server.ts",
     "start:prod": "node dist/server/server/serve-prod.js",
     "eval:demo:http": "tsx scripts/run-demo-http.ts",
@@ -35,6 +37,7 @@
     "verify:screens": "python -X utf8 scripts/verify-screenshots.py",
     "verify:demo": "node scripts/verify-demo-walkthrough.mjs",
     "verify:defense": "node scripts/verify-defense-script.mjs",
+    "lint": "node scripts/lint-style.mjs",
     "docs:check": "node scripts/check-docs.mjs"
   },
   "dependencies": {

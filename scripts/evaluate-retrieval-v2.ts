@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { searchSourceLibrary, type SourceHit, type SourceQuery } from "../shared/source-audit.js";
@@ -216,6 +216,8 @@ function sha256(value: string): string {
 
 const root = process.cwd();
 const casePath = "docs/evidence/national-finals-2026/04-rag-v2/cases-v2.json";
+const COMPARISON_PATH = "docs/evidence/national-finals-2026/04-rag-v2/retrieval-comparison-v2.json";
+const TABLE_PATH = "docs/evidence/national-finals-2026/04-rag-v2/retrieval-table-v2.md";
 const raw = await readFile(join(root, casePath), "utf8");
 const file = JSON.parse(raw) as CaseFile;
 if (file.cases.length < 25) throw new Error("RAG 2.0 固定对照集至少需要 25 条");
@@ -242,7 +244,55 @@ const report = {
     caseCount: file.cases.length,
   },
   summary: { noRetrieval: arms[0], legacy: arms[1], hybrid: arms[2] },
-  note: "no-retrieval 臂不返回任何材料；hybrid 是当前默认检索；legacy 是旧排序，设 SOURCE_RETRIEVAL=legacy 可回退。三臂共用同一套固定查询与扩展资料库；数值一致性按资料原文 measure 复算。",
+  note: "no-retrieval 臂不返回任何材料；hybrid 是当前默认检索；legacy 是旧排序，设 SOURCE_RETRIEVAL=legacy 可回退。三臂共用同一套固定查询与扩展资料库；数值一致性按资料原文 measure 复算。产物文件不含 code 字段，同一提交同一工作区重跑逐字节一致。",
 };
 
+/**
+ * 落盘对象 = 报告去掉 code 字段。
+ * code 记录生成那一刻的 commit / dirty / 工作区状态，只用于排查「这份结果是在什么状态下跑出来的」，
+ * 放进产物就会让每次重跑都产生差异。所以 stdout 保留 code（诊断用），产物文件不带它。
+ */
+const artifact: Record<string, unknown> = { ...report };
+delete artifact.code;
+
+await writeFile(join(root, COMPARISON_PATH), JSON.stringify(artifact, null, 2) + "\n", "utf8");
+
+const unanswerableSplit = (arm: ArmReport): { blank: number; noise: number; total: number } => {
+  const unanswerable = arm.cases.filter((result) => result.verdict === "unanswerable");
+  const blank = unanswerable.filter((result) => result.hits.length === 0).length;
+  return { blank, noise: unanswerable.length - blank, total: unanswerable.length };
+};
+
+const tableRows: { label: string; cell: (arm: ArmReport) => string }[] = [
+  { label: "可回答题数", cell: (arm) => String(arm.answerableCases) },
+  { label: "Top-1 命中", cell: (arm) => `${arm.top1}/${arm.answerableCases}` },
+  { label: "引用口径正确", cell: (arm) => `${arm.citationCorrect}/${arm.answerableCases}` },
+  { label: "整篇级证据", cell: (arm) => `${arm.documentEvidence}/${arm.answerableCases}` },
+  { label: "段落级证据", cell: (arm) => `${arm.paragraphEvidence}/${arm.answerableCases}` },
+  { label: "段落定位对齐", cell: (arm) => `${arm.paragraphAligned}/${arm.answerableCases}` },
+  { label: "口径冲突可见", cell: (arm) => `${arm.contradictionsVisible}/${arm.contradictionCases}` },
+  { label: "负例正确留空", cell: (arm) => { const split = unanswerableSplit(arm); return `${split.blank}/${split.total}`; } },
+  { label: "负例召回到噪声材料", cell: (arm) => { const split = unanswerableSplit(arm); return `${split.noise}/${split.total}`; } },
+  { label: "错误确定性结论", cell: (arm) => String(arm.falseCertainty) },
+];
+
+const table = [
+  "# 扩展资料库三臂消融（自动生成，勿手改）",
+  "",
+  `数据来源：\`scripts/evaluate-retrieval-v2.ts\` 同次运行的 \`summary\` 字段，由脚本逐行生成；三臂共用同一份扩展资料库（\${EXTENDED_SOURCE_LIBRARY.length} 条）与同一套固定问题集（\${file.cases.length} 条）。`,
+  "",
+  "| 指标 | no-retrieval | legacy | hybrid |",
+  "| --- | --- | --- | --- |",
+  ...tableRows.map(
+    (row) => `| ${row.label} | ${row.cell(arms[0])} | ${row.cell(arms[1])} | ${row.cell(arms[2])} |`,
+  ),
+  "",
+  `说明：\`负例正确留空\` 是 \${arms[2].unanswerableCases} 条应留空题中检索层一条材料都没返回的条数，\`负例召回到噪声材料\` 是其反面；两者分开统计，不合并。`,
+  "",
+].join("\n");
+
+await writeFile(join(root, TABLE_PATH), table, "utf8");
+
 process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+process.stdout.write(`写入：${COMPARISON_PATH}\n`);
+process.stdout.write(`写入：${TABLE_PATH}\n`);
