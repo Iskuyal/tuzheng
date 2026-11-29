@@ -1,0 +1,642 @@
+{
+  "version": 2,
+  "frozenAt": "2026-11-29",
+  "description": "国赛任务 04（RAG 2.0）固定检索对照集。资料库为 EXTENDED_SOURCE_LIBRARY（37 份，含冻结基线 5 份与扩展 32 份真实国家统计局原文）。每条 query 是程序侧口径，claimValue 是配文主张，expected 是资料原文可支持的结论。",
+  "cases": [
+    {
+      "id": "ext-cpi-yoy-2026-09",
+      "question": "2026 年 9 月 CPI 同比上涨 0.9%。",
+      "claimValue": 0.9,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-cpi-2026-09",
+        "basis": "year-on-year",
+        "period": "2026-09",
+        "value": 0.9,
+        "verdict": "supported"
+      },
+      "note": "扩展库多月 CPI 序列的第一个正例。"
+    },
+    {
+      "id": "ext-cpi-mom-2026-09",
+      "question": "2026 年 9 月 CPI 环比上涨 0.2%。",
+      "claimValue": 0.2,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-cpi-2026-09",
+        "basis": "month-on-month",
+        "period": "2026-09",
+        "value": 0.2,
+        "verdict": "supported"
+      },
+      "note": "同一份发布的环比数值，必须定位到环比段落而不是同比段落。"
+    },
+    {
+      "id": "ext-cpi-mom-as-yoy-2026-09",
+      "question": "2026 年 9 月 CPI 同比上涨 0.2%。",
+      "claimValue": 0.2,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-cpi-2026-09",
+        "basis": "year-on-year",
+        "period": "2026-09",
+        "value": 0.9,
+        "verdict": "contradicted"
+      },
+      "note": "把环比数值写成同比：资料应支持 0.9%，从而否定配文的 0.2%。"
+    },
+    {
+      "id": "ext-cpi-yoy-2026-10",
+      "question": "2026 年 10 月 CPI 同比上涨 0.7%。",
+      "claimValue": 0.7,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2026-10",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-cpi-2026-10",
+        "basis": "year-on-year",
+        "period": "2026-10",
+        "value": 0.7,
+        "verdict": "supported"
+      },
+      "note": "10 月 CPI；该页环比持平，故库里只有同比一条数值摘录。"
+    },
+    {
+      "id": "ext-cpi-yoy-2026-07",
+      "question": "2026 年 7 月 CPI 同比上涨 0.5%。",
+      "claimValue": 0.5,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2026-07",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-cpi-2026-07",
+        "basis": "year-on-year",
+        "period": "2026-07",
+        "value": 0.5,
+        "verdict": "supported"
+      },
+      "note": "多月序列的正例，用于验证月份不串号。"
+    },
+    {
+      "id": "ext-cpi-mom-2026-07",
+      "question": "2026 年 7 月 CPI 环比下降 0.1%。",
+      "claimValue": -0.1,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2026-07",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-cpi-2026-07",
+        "basis": "month-on-month",
+        "period": "2026-07",
+        "value": -0.1,
+        "verdict": "supported"
+      },
+      "note": "负值正例：原文写作「下降0.1%」，没有负号，检索与段落定位都要能对上。"
+    },
+    {
+      "id": "ext-ppi-yoy-2026-09",
+      "question": "2026 年 9 月 PPI 同比上涨 5.0%。",
+      "claimValue": 5,
+      "query": {
+        "metric": "工业生产者出厂价格",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-ppi-2026-09",
+        "basis": "year-on-year",
+        "period": "2026-09",
+        "value": 5,
+        "verdict": "supported"
+      },
+      "note": "PPI 多月序列正例。"
+    },
+    {
+      "id": "ext-ppi-mom-2026-09",
+      "question": "2026 年 9 月 PPI 环比上涨 1.2%。",
+      "claimValue": 1.2,
+      "query": {
+        "metric": "工业生产者出厂价格",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-ppi-2026-09",
+        "basis": "month-on-month",
+        "period": "2026-09",
+        "value": 1.2,
+        "verdict": "supported"
+      },
+      "note": "同页环比段落定位。"
+    },
+    {
+      "id": "ext-ppi-purchase-as-output",
+      "question": "2026 年 10 月 PPI 同比上涨 7.9%。",
+      "claimValue": 7.9,
+      "query": {
+        "metric": "工业生产者出厂价格",
+        "period": "2026-10",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-ppi-2026-10",
+        "basis": "year-on-year",
+        "period": "2026-10",
+        "value": 5.7,
+        "verdict": "contradicted"
+      },
+      "note": "跨口径干扰项：7.9% 是购进价格同比，出厂价格同比是 5.7%；不得跨口径认定一致。"
+    },
+    {
+      "id": "ext-industry-yoy-2026-08",
+      "question": "2026 年 8 月规模以上工业增加值同比增长 5.2%。",
+      "claimValue": 5.2,
+      "query": {
+        "metric": "规模以上工业增加值",
+        "period": "2026-08",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-industry-2026-08",
+        "basis": "year-on-year",
+        "period": "2026-08",
+        "value": 5.2,
+        "verdict": "supported"
+      },
+      "note": "规上工业增加值多月序列正例。"
+    },
+    {
+      "id": "ext-industry-mom-2026-10",
+      "question": "2026 年 10 月规模以上工业增加值环比增长 0.21%。",
+      "claimValue": 0.21,
+      "query": {
+        "metric": "规模以上工业增加值",
+        "period": "2026-10",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-industry-2026-10",
+        "basis": "month-on-month",
+        "period": "2026-10",
+        "value": 0.21,
+        "verdict": "supported"
+      },
+      "note": "两位小数环比，验证段落定位到环比句。"
+    },
+    {
+      "id": "ext-pmi-2026-09",
+      "question": "2026 年 9 月制造业采购经理指数为 50.1。",
+      "claimValue": 50.1,
+      "query": {
+        "metric": "制造业采购经理指数",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "指数"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-pmi-2026-09",
+        "basis": "year-on-year",
+        "period": "2026-09",
+        "value": 50.1,
+        "verdict": "supported"
+      },
+      "note": "PMI 是水平值，不是增速；库内按水平值登记。"
+    },
+    {
+      "id": "ext-retail-yoy-2026-08",
+      "question": "2026 年 8 月社会消费品零售总额同比增长 0.4%。",
+      "claimValue": 0.4,
+      "query": {
+        "metric": "社会消费品零售总额",
+        "period": "2026-08",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-retail-2026-08",
+        "basis": "year-on-year",
+        "period": "2026-08",
+        "value": 0.4,
+        "verdict": "supported"
+      },
+      "note": "社零当月同比正例。"
+    },
+    {
+      "id": "ext-retail-revised-mom-2026-06",
+      "question": "2026 年 6 月社会消费品零售总额环比增长 0.25%。",
+      "claimValue": 0.25,
+      "query": {
+        "metric": "社会消费品零售总额",
+        "period": "2026-06",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-retail-2026-10",
+        "basis": "month-on-month",
+        "period": "2026-06",
+        "value": 0.25,
+        "verdict": "supported"
+      },
+      "note": "修订链正例：最新一版（1—10 月发布）的 2026 年 6 月环比是 0.25%，旧版是 0.40%。"
+    },
+    {
+      "id": "ext-retail-stale-mom-2026-06",
+      "question": "2026 年 6 月社会消费品零售总额环比增长 0.40%。",
+      "claimValue": 0.4,
+      "query": {
+        "metric": "社会消费品零售总额",
+        "period": "2026-06",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-retail-2026-10",
+        "basis": "month-on-month",
+        "period": "2026-06",
+        "value": 0.25,
+        "verdict": "contradicted"
+      },
+      "note": "把已被修订的旧值当现值：资料应支持 0.25%，从而否定配文的 0.40%。"
+    },
+    {
+      "id": "ext-retail-mom-2026-09",
+      "question": "2026 年 9 月社会消费品零售总额环比增长 0.34%。",
+      "claimValue": 0.34,
+      "query": {
+        "metric": "社会消费品零售总额",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-retail-2026-10",
+        "basis": "month-on-month",
+        "period": "2026-09",
+        "value": 0.34,
+        "verdict": "supported"
+      },
+      "note": "位置靠后的修订表行，验证段落定位不只看首段。"
+    },
+    {
+      "id": "ext-unemp-2026-08",
+      "question": "2026 年 8 月全国城镇调查失业率为 5.3%。",
+      "claimValue": 5.3,
+      "query": {
+        "metric": "全国城镇调查失业率",
+        "period": "2026-08",
+        "scope": "全国",
+        "terms": [
+          "失业率"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-unemp-2026-08",
+        "basis": "year-on-year",
+        "period": "2026-08",
+        "value": 5.3,
+        "verdict": "supported"
+      },
+      "note": "失业率是水平值；库内登记当月值与累计均值两条。"
+    },
+    {
+      "id": "ext-unemp-2026-10",
+      "question": "2026 年 10 月全国城镇调查失业率为 5.1%。",
+      "claimValue": 5.1,
+      "query": {
+        "metric": "全国城镇调查失业率",
+        "period": "2026-10",
+        "scope": "全国",
+        "terms": [
+          "失业率"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-unemp-2026-10",
+        "basis": "year-on-year",
+        "period": "2026-10",
+        "value": 5.1,
+        "verdict": "supported"
+      },
+      "note": "失业率多月序列正例。"
+    },
+    {
+      "id": "ext-gdp-q3-yoy",
+      "question": "2026 年三季度 GDP 同比增长 4.5%。",
+      "claimValue": 4.5,
+      "query": {
+        "metric": "国内生产总值",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-gdp-2026-q3",
+        "basis": "year-on-year",
+        "period": "2026-09",
+        "value": 4.5,
+        "verdict": "supported"
+      },
+      "note": "季度 GDP：季度末月份作为 period 登记。"
+    },
+    {
+      "id": "ext-gdp-cumulative-as-quarter",
+      "question": "2026 年三季度 GDP 同比增长 4.6%。",
+      "claimValue": 4.6,
+      "query": {
+        "metric": "国内生产总值",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-gdp-2026-q3",
+        "basis": "year-on-year",
+        "period": "2026-01",
+        "value": 4.6,
+        "verdict": "contradicted"
+      },
+      "note": "4.6% 是前三季度累计增速，不是三季度当季增速（4.5%）；不得把累计口径当单季。"
+    },
+    {
+      "id": "ext-profit-yoy-2026-10",
+      "question": "2026 年 1—10 月规模以上工业企业利润总额同比增长 16.0%。",
+      "claimValue": 16,
+      "query": {
+        "metric": "规模以上工业企业利润总额",
+        "period": "2026-10",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-profit-2026-10",
+        "basis": "year-on-year",
+        "period": "2026-10",
+        "value": 16,
+        "verdict": "supported"
+      },
+      "note": "累计增速正例。"
+    },
+    {
+      "id": "ext-fai-yoy-2026-10",
+      "question": "2026 年 1—10 月固定资产投资同比下降 8.1%。",
+      "claimValue": -8.1,
+      "query": {
+        "metric": "固定资产投资",
+        "period": "2026-10",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-fai-2026-10",
+        "basis": "year-on-year",
+        "period": "2026-10",
+        "value": -8.1,
+        "verdict": "supported"
+      },
+      "note": "负值正例：原文写作「下降8.1%」。"
+    },
+    {
+      "id": "ext-realestate-sign-flip",
+      "question": "2026 年 1—10 月房地产开发投资同比增长 21.6%。",
+      "claimValue": 21.6,
+      "query": {
+        "metric": "房地产开发投资",
+        "period": "2026-10",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-realestate-2026-10",
+        "basis": "year-on-year",
+        "period": "2026-10",
+        "value": -21.6,
+        "verdict": "contradicted"
+      },
+      "note": "方向被写反：资料是下降 21.6%。"
+    },
+    {
+      "id": "term-yoy-mom",
+      "question": "配文里的环比是什么意思？",
+      "claimValue": null,
+      "query": {
+        "metric": "统计术语：同比与环比",
+        "period": null,
+        "scope": null,
+        "terms": [
+          "环比"
+        ]
+      },
+      "expected": {
+        "documentId": "stats-term-yoy-mom",
+        "basis": null,
+        "period": null,
+        "value": null,
+        "verdict": "term",
+        "contains": "环比"
+      },
+      "note": "术语页只能解释口径，不能充当数值依据。"
+    },
+    {
+      "id": "term-cpi-core",
+      "question": "核心 CPI 这个口径怎么算？",
+      "claimValue": null,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": null,
+        "scope": null,
+        "terms": [
+          "核心CPI",
+          "扣除食品和能源价格"
+        ]
+      },
+      "expected": {
+        "documentId": "ext-term-cpi-basis",
+        "basis": null,
+        "period": null,
+        "value": null,
+        "verdict": "term",
+        "contains": "扣除食品和能源价格"
+      },
+      "note": "扩展库新增的口径术语页，验证术语页在多指标库里也能被召回。"
+    },
+    {
+      "id": "unanswerable-core-cpi",
+      "question": "2026 年 9 月核心 CPI 同比上涨 0.6%。",
+      "claimValue": 0.6,
+      "query": {
+        "metric": "核心CPI",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": null,
+        "basis": null,
+        "period": null,
+        "value": null,
+        "verdict": "unanswerable"
+      },
+      "note": "库外指标：核心 CPI 只有术语解释，没有月度数据发布；正确行为是明确无法判断。"
+    },
+    {
+      "id": "unanswerable-typo-metric",
+      "question": "2026 年 9 月居民消费价同比上涨 0.9%。",
+      "claimValue": 0.9,
+      "query": {
+        "metric": "居民消费价",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": null,
+        "basis": null,
+        "period": null,
+        "value": null,
+        "verdict": "unanswerable"
+      },
+      "failure": "candidate-recall",
+      "note": "已知失败案例：少一个「格」导致指标匹配失败。混合检索沿用旧检索的候选集，因此也无法召回；这是召回层的真实边界。"
+    },
+    {
+      "id": "unanswerable-income",
+      "question": "2026 年 1—10 月全国居民人均可支配收入同比名义增长 5.2%。",
+      "claimValue": 5.2,
+      "query": {
+        "metric": "全国居民人均可支配收入",
+        "period": "2026-10",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": null,
+        "basis": null,
+        "period": null,
+        "value": null,
+        "verdict": "unanswerable"
+      },
+      "note": "库外指标：本轮语料未收录收入发布，正确行为是留空。"
+    },
+    {
+      "id": "unanswerable-house-price",
+      "question": "2026 年 9 月 70 个大中城市新建商品住宅销售价格同比上涨 1.2%。",
+      "claimValue": 1.2,
+      "query": {
+        "metric": "70个大中城市新建商品住宅销售价格",
+        "period": "2026-09",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": null,
+        "basis": null,
+        "period": null,
+        "value": null,
+        "verdict": "unanswerable"
+      },
+      "note": "库外指标：房价指数本轮未入库。"
+    },
+    {
+      "id": "unanswerable-cpi-2026-11",
+      "question": "2026 年 11 月 CPI 同比上涨 0.6%。",
+      "claimValue": 0.6,
+      "query": {
+        "metric": "全国居民消费价格",
+        "period": "2026-11",
+        "scope": "全国",
+        "terms": [
+          "同比"
+        ]
+      },
+      "expected": {
+        "documentId": null,
+        "basis": null,
+        "period": null,
+        "value": null,
+        "verdict": "unanswerable"
+      },
+      "failure": "month-not-published",
+      "note": "缺失月份：11 月 CPI 尚未发布。检索会按设计返回月份不符的 CPI 材料供调用方排除，但它们都没有通过口径适配，因此不构成「假确定」。"
+    }
+  ]
+}
