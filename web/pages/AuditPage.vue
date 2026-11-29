@@ -144,6 +144,29 @@ const route = useRoute();
 // 3. 「使用内置样例坐标演示」的 token 是本文件内的常量，只用来展示锚定与放大效果，绝不联网。
 // ---------------------------------------------------------------------------
 const AnchoredCanvas = defineAsyncComponent(() => import("../components/AnchoredImageCanvas.vue"));
+// 像素级柱高标尺：同样懒加载，默认不测量；只有用户点「量一量柱高」才会下载并跑本地像素计算。
+const PixelRulerPanel = defineAsyncComponent(() => import("../components/PixelRulerPanel.vue"));
+
+/** 把本次会话的柱高结论留在页面上，随重置一起清空。 */
+const pixelRulerConclusion = ref("");
+
+/**
+ * 柱高标尺要对照的两个数值：只有两根数据点都有数字、且单位一致时才传下去，
+ * 否则传 null，让面板只报柱高、不判倍数——避免把「万元」和「%」硬比出个倍数来。
+ */
+const pixelRulerValues = computed<{ older: number | null; newer: number | null }>(() => {
+  const current = observation.value;
+  const older = current?.older;
+  const newer = current?.newer;
+  const olderNumber = typeof older?.value === "number" && Number.isFinite(older.value) ? older.value : null;
+  const newerNumber = typeof newer?.value === "number" && Number.isFinite(newer.value) ? newer.value : null;
+  const olderUnit = typeof older?.unit === "string" && older.unit.trim().length > 0 ? older.unit.trim() : null;
+  const newerUnit = typeof newer?.unit === "string" && newer.unit.trim().length > 0 ? newer.unit.trim() : null;
+  if (olderNumber === null || newerNumber === null || olderUnit === null || olderUnit !== newerUnit) {
+    return { older: null, newer: null };
+  }
+  return { older: olderNumber, newer: newerNumber };
+});
 
 type EdgeAnchorModules = {
   cross: typeof import("../edge-ocr/cross-check.js");
@@ -1632,6 +1655,20 @@ onBeforeUnmount(() => {
               <span>没有对应的真实业务数据</span>
             </figcaption>
           </figure>
+
+          <!-- 像素级柱高标尺：懒加载组件，默认不跑测量；点按钮才读像素、给确定性判定，不调用模型。 -->
+          <PixelRulerPanel
+            v-if="imageUrl"
+            :image-url="imageUrl"
+            :caption="activeSample ? '团队自制样例：纵轴刻度以图上标注为准' : undefined"
+            :older-value="pixelRulerValues.older"
+            :newer-value="pixelRulerValues.newer"
+            @apply="pixelRulerConclusion = $event"
+          />
+          <p v-if="pixelRulerConclusion" class="pixel-ruler-conclusion" data-testid="pixel-ruler-conclusion" role="status">
+            <span>本次核验说明</span>
+            {{ pixelRulerConclusion }}
+          </p>
 
           <dialog
             ref="imageViewer"
