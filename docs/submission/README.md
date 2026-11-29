@@ -1,6 +1,6 @@
 # 当前提交材料与收尾事项
 
-更新：2026-11-28。省赛历史材料以[11月16日指南](formal-submit-guide-2026-11-16.md)保留记录；11月11日旧包不含后续技术PDF重建和提交。用户报告预参赛81分，随后报告省赛82分、二等奖并晋级国赛；原始成绩和正式提交回执尚未提供。国赛内部死线为2026-12-17，计划12月16日完成提交；仓库所载赛事文档写12月27日，最新通知与提交入口待负责人核对。
+更新：2026-11-30。省赛历史材料以[11月16日指南](formal-submit-guide-2026-11-16.md)保留记录；11月11日旧包不含后续技术PDF重建和提交。用户报告预参赛得分与评语，随后报告省赛获奖并晋级国赛；原始成绩和正式提交回执尚未提供，本页不记录具体分数。国赛内部死线为2026-12-17，计划12月16日完成提交；仓库所载赛事文档写12月27日，最新通知与提交入口待负责人核对。
 
 国赛阶段的任务板、死线和不一致记录见[国赛提交计划](../../.scratch/national-finals-2026/map.md)。2026-11-28 代码候选为 `8728cbb`（`038d3b4` 起为纯文档提交，最新以 `git log -1` 为准）：32 文件 499 项单测、生产构建、全量浏览器 e2e 174 项通过 3 项跳过（320/390/1280 三档，其中 source-audit 45/45）、文档检查 0 缺失（份数与链接数随并行新增变化，以当次输出为准）、157 项材料核对通过；0 次模型调用。未部署公网、未做赛事提交。
 
@@ -13,12 +13,13 @@
 | 正式七项及反馈落实 | [上传指南](formal-submit-guide-2026-11-15.md)、[落实说明](reviewer-feedback-2026-11-15.md)、[本轮报告](../reviews/2026-11-15-pre-upload-recheck.md) | 新表单SltUAlpn；截止11月18日15:00；B站播放页已提供；网盘实际链接及正式回执待提供 |
 | 项目说明与运行 | [README](../../README.md)、[开发指南](../DEVELOPMENT.md) | 已写入岭南凤翔团队、梁钦健/梁智量、岭南职业技术学院（清远校区）和 C组；个人电话邮箱未提供 |
 | 作品说明书 | [10页PDF](tuzheng-project-manual.pdf)、[Word源稿](tuzheng-project-manual.docx)、[draw.io图源](tuzheng-project-manual.drawio) | 11月16日新增；移除匿名字样及说明，补回团队成员学校；新包08号文件，表单第6项仍用4页介绍 |
-| 正式作品介绍 | [4页PDF](tuzheng-project-introduction.pdf)、[HTML源](pre-guidance-introduction.html) | 2026-11-11按正式表单七项修订，含分享截图、81分的预参赛性质及原创说明 |
-| 赛事技术报告 | [PDF](web-match-competition-report.pdf)、[HTML 源](competition-report.html)、[重建记录](../evidence/national-finals-2026/03-materials/pdf-rebuild-2026-11-28.json) | **18 页 / 1,680,781 字节 / `22c6f17a…`**（2026-11-28 21:53 单测计数 490→499 后重出，`build-report.mjs --competition --check` exit 0；此前 1,680,787 字节 / `7cab2b2d…` 作废）；开发技术报告 25 页 / 1,651,674 字节 / `725bd669…`（2026-11-28 20:20 把第 220 行「三条官方材料」改为「五条」后重出，页数未变）。11-13 版 1,539,022 字节 / `9185b3c4…` 已作废，仅存档 |
+| 正式作品介绍 | [4页PDF](tuzheng-project-introduction.pdf)、[HTML源](pre-guidance-introduction.html) | 2026-11-11按正式表单七项修订，含分享截图、预参赛反馈性质及原创说明 |
+| 赛事技术报告 | [PDF](web-match-competition-report.pdf)、[HTML 源](competition-report.html)、[重建记录](../evidence/national-finals-2026/03-materials/pdf-rebuild-2026-11-30.json) | **18 页 / 1,678,305 字节 / `fea7d1cd…`**（2026-11-30 对外材料去审计口吻、视频状态改为已录制后重出，`build-report.mjs --competition` exit 0；因正文与源码链接内嵌 git 短提交，提交 `a32fa50` 后又重出这一轮，提交前那轮 `291f96f9…` 作废；更早 1,680,781 字节 / `22c6f17a…` 亦作废）；开发技术报告 25 页 / 1,652,430 字节 / `ccb854cb…`（同日同步重出，页数未变）。11-13 版 1,539,022 字节 / `9185b3c4…` 已作废，仅存档 |
 | 正式提交核对表 | [今天七项对应](formal-submit-guide-2026-11-15.md)、[13日历史核对](formal-checklist-2026-11-13.md) | 团队/学校/PDF已具备，B站链接已提供；UID、手机号由本人填写，网盘链接及回执待提供 |
 | 当前有声演示视频 | [MP4](tuzheng-competition-demo-2026-10-28.mp4)、[技术检查](../evidence/final-video-2026-10-28/README.md) | 398.233 秒、1920×1080/30 fps、一条 AAC 音轨，完整解码通过；画面与原母版一致，用户已完整看听并确认可作为提交版，确认绑定文件哈希 |
 | 公开视频播放页 | [图证B站视频](https://www.bilibili.com/video/BV1iKxF6bE3o/)、[元数据检查](../evidence/pre-upload-2026-11-15/bilibili-read.json) | 用户11月15日提供；未登录页面HTTP200、399秒、源分辨率1920×1080；约61秒弹登录窗，正常关闭后可续播至70秒，未证明全片连续观看；不与本地MP4作字节相同声明 |
-| 配音资料 | [九段时间轴与完整讲稿](demo-2026-10-18/voiceover.md)、[章节 SRT](demo-2026-10-18/chapters.srt) | 已按最终成片对齐 |
+| 配音资料 | [九段时间轴与完整讲稿](demo-2026-10-18/voiceover.md)、[章节 SRT](demo-2026-10-18/chapters.srt) | 已按最终成片对齐；这是当前成片的对应稿 |
+| 国赛重录稿 | [11 段配音稿 v2](demo-2026-10-18/voiceover-v2.md)、[章节 SRT v2](demo-2026-10-18/chapters-v2.srt)、[拍摄执行单](national-finals-2026/video-script-2026-11-30.md) | 2026-11-30 按当前能力重写，合计 1666 汉字 / 427 秒（7 分 07 秒），SRT 22 条末条对齐 00:07:07,000；**对应的是待重录的新版本，不是现有成片**，现有成片仍以上一行 v1 为准 |
 | 实录工程与证明 | [工程及原片](demo-2026-10-18/README.md)、[视频检查](../evidence/formal-demo-2026-10-18/video-verification.json) | 当次官方模型 7 次实际 HTTP；当前图文路径演示，非独立评测 |
 | 版本交付与人工回执 | [固定交付工具](closeout/README.md)、[非视频接管](closeout/non-video-handoff.md)、[空白回执](closeout/acceptance-receipt.json) | 基线固定包已重新验证；新提交的包以其 manifest 为准，模板不是人工验收结果 |
 | 代码访问 | [GitHub 仓库](https://github.com/Iskuyal/tuzheng)、[匿名访问证据](../evidence/non-video-closeout-2026-10-23/anonymous-access.json) | 2026-10-23 曾设为 PUBLIC 并做过匿名访问核对（当时远端 `4d37f74`）；**2026-11-28 实测当前为 PRIVATE**，匿名访问不再成立，是否重新公开待负责人决定 |
@@ -48,9 +49,9 @@ PDF 重建使用 `node docs/submission/build-report.mjs --competition`；无声�
 
 | 事项 | 当前状态 | 下一步与完成依据 |
 | --- | --- | --- |
-| 预参赛记录 | 用户于2026-11-11报告81分及评语，未收录原始回执 | 仅作预参赛反馈；不沿用旧表单再提交，不当作正式回执 |
+| 预参赛记录 | 用户于2026-11-11报告预参赛得分及评语，未收录原始回执 | 仅作预参赛反馈；不沿用旧表单再提交，不当作正式回执 |
 | 负责人确认与最终冻结 | h09修订及v2代理复核完成，尚无人工签字 | 实际候选、负责人认可和最终文件分别记录；不把AI代理审阅称作人工盲审，不把未授权付费评测当作填表前置 |
-| 正式省赛提交 | 用户报告省赛 82 分、二等奖并晋级国赛；原始成绩回执与正式提交回执尚未提供 | 不再按省赛表单重交；国赛按最新官方通知和[国赛计划](../../.scratch/national-finals-2026/map.md)准备，真实回执由负责人补录 |
+| 正式省赛提交 | 用户报告省赛获奖并晋级国赛；原始成绩回执与正式提交回执尚未提供 | 不再按省赛表单重交；国赛按最新官方通知和[国赛计划](../../.scratch/national-finals-2026/map.md)准备，真实回执由负责人补录 |
 
 正式三臂盲审和真实读者收益声明分别需要完整评测及[真实读者记录](reader-study/README.md)。没有这些证据时，按已有能力与演示范围准备作品；实验的失败、阻塞与未知用量继续保留。
 
@@ -63,7 +64,7 @@ PDF 重建使用 `node docs/submission/build-report.mjs --competition`；无声�
 | [2026-10-18 无声母版](tuzheng-competition-demo-2026-10-18-silent.mp4) | 原始画面和配音工程参考；当前主材料为上方有声文件，旧哈希保留 |
 | [2026-10-16 正式实录 v2](formal-demo/README.md) | 旧界面的 7 分 29 秒画面版、旧讲稿与当次 15 次模型请求 |
 | [2026-10-13 90 秒实录](code-demo/README.md) | 历史短片，不满足正式 5–8 分钟时长 |
-| [旧演示方案](demo-video-script.md) | 冻结题与录制备选，不是新版成片时间轴 |
+| [旧演示方案](demo-video-script.md) | 冻结题与录制备选，不是新版成片时间轴；2026-11-30 起国赛重录以[配音稿 v2](demo-2026-10-18/voiceover-v2.md) 与[拍摄执行单](national-finals-2026/video-script-2026-11-30.md)为准，本文件仅存档 |
 | [开发技术报告](web-match-technical-report.pdf) | 开发过程归档，当前赛事阅读版使用上方独立 PDF |
 | [2026-10-15 收尾记录](closeout-2026-10-15.md)、[2026-10-07 接管记录](final-handoff-2026-10-07.md) | 保留原基线、失败与当时待办，当前选择以本页为准 |
 

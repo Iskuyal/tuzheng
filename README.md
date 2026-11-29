@@ -30,7 +30,7 @@ npm run dev
 
 两种方式都拿不到早先的提交记录；完整历史仍在仓库中，需要逐条追溯时再取完整克隆。演示视频与录屏随仓库提供，体积构成与后续处理方案见[仓库体积评审](docs/reviews/2026-11-13-repo-size.md)。
 
-ZIP 快照与单提交克隆都不含完整提交历史，ZIP 里连 `.git` 目录本身也没有。在这样的目录里直接运行 `npm test`，会有 7 项失败，全部来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 这两个需要读取仓库状态的测试，报错为 `fatal: not a git repository`。要让测试全部通过，先在该目录执行 `git init && git add -A && git commit -m "评审快照"`，再运行 `npm test`，实测 499 项通过。这一步只影响测试对仓库状态的依赖，不影响 `npm run dev` 启动，也不影响无密钥回放入口。
+ZIP 快照与单提交克隆都不含完整提交历史，ZIP 里连 `.git` 目录本身也没有。在这样的目录里直接运行 `npm test`，会有 7 项失败，全部来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 这两个需要读取仓库状态的测试，报错为 `fatal: not a git repository`。要让测试全部通过，先在该目录执行 `git init && git add -A && git commit -m "评审快照"`，再运行 `npm test`，实测 685 项通过。这一步只影响测试对仓库状态的依赖，不影响 `npm run dev` 启动，也不影响无密钥回放入口。
 
 ## 可以做什么
 
@@ -50,8 +50,8 @@ ZIP 快照与单提交克隆都不含完整提交历史，ZIP 里连 `.git` 目�
 | 材料 | 当前入口 |
 | --- | --- |
 | 新版实机视频 | [6 分 38 秒有声 MP4](docs/submission/tuzheng-competition-demo-2026-10-28.mp4)，1080p / 30 fps；[技术检查](docs/evidence/final-video-2026-10-28/README.md)通过，用户已完整看听并确认可作为提交版 |
-| 配音 | [九段时间轴与完整讲稿](docs/submission/demo-2026-10-18/voiceover.md)、[章节 SRT](docs/submission/demo-2026-10-18/chapters.srt) |
-| 赛事技术文档 | [18 页 PDF](docs/submission/web-match-competition-report.pdf)、[HTML 源](docs/submission/competition-report.html)，2026-11-13按当前主题截图重建，11月15日复核 |
+| 配音 | [九段时间轴与完整讲稿](docs/submission/demo-2026-10-18/voiceover.md)、[章节 SRT](docs/submission/demo-2026-10-18/chapters.srt)；国赛重录用 [11 段配音稿 v2](docs/submission/demo-2026-10-18/voiceover-v2.md)、[章节 SRT v2](docs/submission/demo-2026-10-18/chapters-v2.srt)、[拍摄执行单](docs/submission/national-finals-2026/video-script-2026-11-30.md)（待重录） |
+| 赛事技术文档 | [18 页 PDF](docs/submission/web-match-competition-report.pdf)、[HTML 源](docs/submission/competition-report.html)，2026-11-30 按当前界面与能力重出，页数仍 18 |
 | 当前材料和人工待办 | [提交材料索引](docs/submission/README.md)、[交付包与第二环境回执](docs/submission/closeout/README.md) |
 | 正式省赛提交 | [4页作品介绍](docs/submission/tuzheng-project-introduction.pdf)、[11月16日提交指南](docs/submission/formal-submit-guide-2026-11-16.md)；正式表单截止11月18日15:00，每队仅提交一次 |
 | 公开视频 | [B站播放页](https://www.bilibili.com/video/BV1iKxF6bE3o/)，用户提供；页面标注6分39秒、1920×1080；不将平台转码文件当作本地MP4字节完全相同 |

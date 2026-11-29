@@ -39,6 +39,10 @@ import {
 } from "../shared/source-library.js";
 import { searchSourceLibraryForAudit, sourceRetrievalMode } from "../shared/source-retrieval.js";
 import {
+  EXTENDED_SOURCE_LIBRARY,
+  searchExtendedLibraryForAudit,
+} from "../shared/source-library-extended.js";
+import {
   AnthropicSourceInvestigationDriver,
   ResponsesSourceInvestigationDriver,
   SourceInvestigationError,
@@ -48,6 +52,7 @@ import {
 import { SOURCE_INVESTIGATION_PROMPT } from "./source-prompt.js";
 import { SourceSessionStore, inputFingerprint } from "./source-sessions.js";
 import { listSourceReplays, sourceReplayPayload } from "./source-replay.js";
+import { registerSourceStreamRoute } from "./source-stream.js";
 import type { SourceInvestigationResult } from "../shared/source-audit.js";
 
 export interface UploadedChartImage {
@@ -178,11 +183,36 @@ function sendInvestigationError(error: unknown, response: express.Response): voi
   });
 }
 
+export type SourceLibraryMode = "baseline" | "extended";
+
+/**
+ * 资料库开关：默认仍是冻结基线（5 份），只有显式 SOURCE_LIBRARY_MODE=extended 才切到扩展库（37 份）。
+ *
+ * 为什么不是「默认扩展库」：实测把默认值设成扩展库后 npm test 变红，
+ * tests/api.test.ts 里两条用例把资料库清单与排除来源写成了冻结基线顺序：
+ * - 「CPI 图文来源核验 API > 提供固定资料库清单、样例与链接发布日期」
+ *   AssertionError: expected [ 'stats-cpi-2025-12', …(36) ] to deeply equal [ 'stats-cpi-2025-12', …(4) ]
+ * - 「CPI 图文来源核验 API > 引用错月份材料时保持来源待核对，并列出排除原因」
+ *   AssertionError: expected [ 'ext-term-cpi-basis', …(3) ] to deeply equal [ 'stats-cpi-2026-08', …(1) ]
+ * 验收要求两种取值都不许出现红灯，所以默认值只能是 baseline。
+ *
+ * 检索与 /api/source-audit/library 清单读同一个判定：页面显示几条，就按几条检索，不能对读者撒谎。
+ */
+export function sourceLibraryMode(): SourceLibraryMode {
+  return process.env.SOURCE_LIBRARY_MODE === "extended" ? "extended" : "baseline";
+}
+
+/** 当前生效的资料库：/library 清单与检索共用这一份。 */
+function activeSourceLibrary(): readonly SourceDocument[] {
+  return sourceLibraryMode() === "baseline" ? SOURCE_LIBRARY : EXTENDED_SOURCE_LIBRARY;
+}
+
 function sourceSearch() {
   // 默认已启用段落级混合检索；设 SOURCE_RETRIEVAL=legacy 才回退到旧排序（返回 undefined 用内置检索）。
   if (sourceRetrievalMode() === "legacy") return undefined;
+  const search = sourceLibraryMode() === "baseline" ? searchSourceLibraryForAudit : searchExtendedLibraryForAudit;
   return (query: { metric: string | null; period: string | null; scope: string | null; terms?: string[] }) =>
-    searchSourceLibraryForAudit({ ...query, terms: query.terms ?? [] });
+    search({ ...query, terms: query.terms ?? [] });
 }
 
 export function createApp(options: AppOptions = {}): Express {
@@ -397,7 +427,7 @@ export function createApp(options: AppOptions = {}): Express {
 
   app.get("/api/source-audit/library", (_request, response) => {
     response.json({
-      library: SOURCE_LIBRARY.map(({ measures, aliases, ...document }: SourceDocument) => ({
+      library: activeSourceLibrary().map(({ measures, aliases, ...document }: SourceDocument) => ({
         ...document,
         measureCount: measures.length,
         aliasCount: aliases.length,
@@ -592,6 +622,15 @@ export function createApp(options: AppOptions = {}): Express {
     } finally {
       sessionStore.endResume(session.id);
     }
+  });
+
+  // 流式调查路由与其余 /api/source-audit 系列共用同一份设置源、会话存储与驱动器工厂，必须在错误中间件之前挂。
+  // 驱动器工厂一并传入：替身测试注入的假驱动器要能同时覆盖 investigate 与 investigate/stream，
+  // 否则流式路径会绕开注入去构造真实模型客户端（等于让测试偷偷打真实请求）。
+  registerSourceStreamRoute(app, {
+    settingsStore,
+    sessionStore,
+    ...(options.investigationDriverFactory ? { investigationDriverFactory: options.investigationDriverFactory } : {}),
   });
 
   app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
