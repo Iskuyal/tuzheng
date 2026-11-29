@@ -90,6 +90,6 @@
 | `W1-B` | 待填 | 待填 | 待填 | |
 | `W1-C` | 待填 | 待填 | 待填 | |
 | `W1-D` | 待填 | 待填 | 待填 | |
-| `W2-E` | 待填 | 待填 | 待填 | |
+| `W2-E` | 2026-11-29 | `feat/nf-edge-ocr-anchor` / `f1de212` | `vue-tsc` 0；`npm test` 33 文件 524 项通过；`vitest tests/edge-ocr-cross-check.test.ts` 23 项通过；`build` 通过（engine/cross-check/AnchoredImageCanvas 各自独立 chunk，主包未膨胀）；`e2e edge-ocr-anchor + reader-workbench + evidence-room` 81 通过（含 320/390/1280 三视口）；`docs:check` 0 缺失；0 次模型调用 | 7 文件 +2267/−1；冻结锁文件与 package/ app.ts/LandingPage 零改动 |
 | `W2-F` | 待填 | 待填 | 待填 | |
 | `W3-G` | 待填 | 待填 | 待填 | 含仓库转 Public 与最终提交回执 |
