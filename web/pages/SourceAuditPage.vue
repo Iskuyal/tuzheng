@@ -21,6 +21,19 @@ import {
 } from "../../shared/source-audit.js";
 import type { SourceReplayMeta, SourceReplayRecord } from "../../shared/source-replay.js";
 import type { ParagraphHit } from "../../shared/source-retrieval.js";
+import InvestigationTimeline from "../components/InvestigationTimeline.vue";
+import EvidenceFlowGraph from "../components/EvidenceFlowGraph.vue";
+import SpeechReadoutButton from "../components/SpeechReadoutButton.vue";
+import {
+  DEFAULT_TOOL_BUDGET,
+  createTimelineState,
+  parseSseBuffer,
+  reduceTimeline,
+  type StreamEvent,
+  type TimelineState,
+} from "../investigation-events.js";
+import { createPasteHandler, attachPasteListener } from "../clipboard-paste.js";
+import { buildPlainLanguageScript } from "../speech-readout.js";
 
 interface SourceAuditSample {
   id: string;
@@ -106,6 +119,31 @@ const replayLoading = ref(false);
 const applyingReplay = ref(false);
 const clarificationAnswer = ref("");
 const libraryOpen = ref(false);
+/** 实时流式核验的时间线：流式端点可用时由 SSE 事件推进，断线或未接线时只作占位。 */
+const timelineState = ref<TimelineState>(createTimelineState());
+/** 真的拿到了 text/event-stream 才显示实时时间线；回退到一次性接口时收起，避免空时间线晃眼。 */
+const streaming = ref(false);
+/** 剪贴板贴图后的提示；纯文字粘贴永远不会写它。 */
+const pasteNotice = ref("");
+/** 窄屏结果态把图片区折起来，只留一行「修改输入」。 */
+const inputsCollapsed = ref(false);
+/** 演播：把归档结果的工具轨迹逐条放出来。 */
+const replayTimeline = ref<TimelineState>(createTimelineState());
+const replayProgress = ref(0);
+const replayPlaying = ref(false);
+const replayFinished = ref(false);
+/** 流向图点节点后的一次性高亮。 */
+const focusedClaimIndex = ref<number | null>(null);
+let replayTimer: number | null = null;
+let focusFlashTimer: number | null = null;
+let pasteNoticeTimer: number | null = null;
+let detachPaste: (() => void) | null = null;
+/** 一秒都不演播会不会更好？遵守系统「减少动态效果」：不自动演播，只留「开始演播」。 */
+const prefersReducedMotion = typeof window !== "undefined"
+  && typeof window.matchMedia === "function"
+  && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** 演播节奏：一步 0.6 秒，够慢到看清每一步，又不至于让人等。 */
+const REPLAY_STEP_MS = 600;
 watch(() => route.hash, (hash) => {
   if (route.name === "source-audit" && hash === "#source-library") libraryOpen.value = true;
 }, { immediate: true });
@@ -151,6 +189,7 @@ function changeBefore(
 function retireCurrentResult(reason: string, adopted = false): void {
   // 历史回放不是本页产生的结论：输入一改就退出回放，不能混进“历史结论”。
   if (replayMeta.value) {
+    stopReplay();
     replayMeta.value = null;
     result.value = null;
     history.value = [];
@@ -171,6 +210,11 @@ function retireCurrentResult(reason: string, adopted = false): void {
  * 在途请求也必须作废，否则迟到响应会把旧输入的结论写回来。
  */
 function invalidateCurrentResult(reason: string): void {
+  // 演播依赖的那份结果一旦作废，演播本身也没有意义了。
+  if (replayTimer !== null) pauseReplay();
+  // 过程记录跟着这次结果走：结果作废后留着旧时间线，读者会以为还在核验。
+  timelineState.value = createTimelineState();
+  streaming.value = false;
   requestSeq += 1;
   controller?.abort();
   controller = null;
@@ -199,6 +243,11 @@ onBeforeUnmount(() => {
   controller?.abort();
   sampleController.abort();
   if (previewUrl.value.startsWith("blob:")) URL.revokeObjectURL(previewUrl.value);
+  pauseReplay();
+  if (focusFlashTimer !== null) window.clearTimeout(focusFlashTimer);
+  if (pasteNoticeTimer !== null) window.clearTimeout(pasteNoticeTimer);
+  detachPaste?.();
+  detachPaste = null;
 });
 
 // 配文一改动（含月份、范围、比较方式这些写在配文里的口径），旧结论立即失效。
@@ -208,7 +257,19 @@ watch(caption, () => {
   invalidateCurrentResult("配文已改动，结论已失效");
 });
 
+/** 窄屏结果一出来就把输入区收成一行：读者先看结论，要改的时候再展开。 */
+function isNarrowScreen(): boolean {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(max-width: 768px)").matches
+    : false;
+}
+watch(result, (current) => {
+  inputsCollapsed.value = Boolean(current) && isNarrowScreen();
+});
+
 onMounted(async () => {
+  // 全局 Ctrl+V：截图后不必先找上传按钮；纯文字粘贴原样交给浏览器，我们不插一手。
+  detachPaste = attachPasteListener(document, handlePaste);
   try {
     const response = await fetch("/api/source-audit/library");
     if (response.ok) {
@@ -556,6 +617,9 @@ async function loadReplay(id: string): Promise<void> {
     inputNotice.value = "";
     clarificationAnswer.value = "";
     clarificationDeferred.value = false;
+    inputsCollapsed.value = false;
+    // 结果全貌立刻在位：演播只是把过程逐条放出来，任何既有区块都不会被延迟。
+    startReplay(replay.result);
     await nextTick();
     document.getElementById("source-result-title")?.focus();
   } catch {
@@ -572,6 +636,7 @@ async function loadReplay(id: string): Promise<void> {
 
 /** 退出回放：清掉归档结果与图片，回到需要重新上传/载入样例的初始状态。 */
 function exitReplay(): void {
+  stopReplay();
   replayMeta.value = null;
   result.value = null;
   history.value = [];
@@ -590,6 +655,8 @@ function cancelRun(): void {
   controller?.abort();
   controller = null;
   busy.value = false;
+  streaming.value = false;
+  timelineState.value = createTimelineState();
   stopTimer();
   errorMessage.value = "已取消这次来源核验。";
   void nextTick(() => document.querySelector<HTMLButtonElement>('[data-testid="run-source-audit"]')?.focus());
@@ -665,6 +732,274 @@ function buildAuditForm(): FormData {
   return form;
 }
 
+/** 流式核验端点：本分支服务端尚未接线时会返回 404／非事件流，据此回退到一次性接口。 */
+const STREAM_PATH = "/api/source-audit/investigate/stream";
+const FALLBACK_PATH = "/api/source-audit/investigate";
+
+type StreamOutcome = PostOutcome | { kind: "fallback" };
+
+/**
+ * 先试流式：真的拿到 text/event-stream 才认为这条路可用。
+ * 判定与回退都收在这里——HTTP 404、content-type 不含 text/event-stream、或一帧事件都没读到，
+ * 一律回退，页面上不出现任何错误提示，读者感觉不到换过通道。
+ */
+async function streamInvestigation(form: FormData, cancelMessage: string): Promise<StreamOutcome> {
+  const seq = ++requestSeq;
+  busy.value = true;
+  startTimer();
+  timelineState.value = createTimelineState();
+  // 先不摆面板：确认拿到事件流后才显示，回退路径上不会闪一下又收起。
+  streaming.value = false;
+  controller = new AbortController();
+  let sawEvent = false;
+  let keepBusy = false;
+  try {
+    const response = await fetch(STREAM_PATH, {
+      method: "POST",
+      body: form,
+      signal: controller.signal,
+      headers: { Accept: "text/event-stream" },
+    });
+    if (seq !== requestSeq) return { kind: "stale" };
+    const contentType = response.headers.get("content-type") ?? "";
+    if (response.status === 404 || !contentType.includes("text/event-stream") || !response.body || !response.ok) {
+      keepBusy = true;
+      return { kind: "fallback" };
+    }
+
+    streaming.value = true;
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let streamed: SourceInvestigationResult | null = null;
+    let failure: { code: string; message: string } | null = null;
+
+    while (streamed === null && failure === null) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
+      const parsed = parseSseBuffer(buffer);
+      buffer = parsed.rest;
+      for (const event of parsed.events) {
+        if (seq !== requestSeq) {
+          void reader.cancel().catch(() => undefined);
+          return { kind: "stale" };
+        }
+        sawEvent = true;
+        timelineState.value = reduceTimeline(timelineState.value, event);
+        if (event.type === "final") streamed = event.investigation;
+        if (event.type === "error") failure = { code: event.code, message: event.message };
+      }
+    }
+    if (seq !== requestSeq) return { kind: "stale" };
+    if (failure) return { kind: "error", code: failure.code, message: failure.message };
+    // 读到的是事件流，但一帧可用事件都没有：按未接线处理，静默回退。
+    if (!sawEvent || !streamed) {
+      timelineState.value = createTimelineState();
+      streaming.value = false;
+      keepBusy = true;
+      return { kind: "fallback" };
+    }
+    return { kind: "ok", investigation: streamed };
+  } catch (error) {
+    if (seq !== requestSeq) return { kind: "stale" };
+    if (error instanceof Error && error.name === "AbortError") {
+      return { kind: "aborted", message: cancelMessage };
+    }
+    // 连不上流式端点时也静默回退，不让读者看到一次本可以避免的失败。
+    if (!sawEvent) {
+      timelineState.value = createTimelineState();
+      streaming.value = false;
+      keepBusy = true;
+      return { kind: "fallback" };
+    }
+    return { kind: "error", code: "", message: "无法连接本机服务端，请确认开发服务正在运行。" };
+  } finally {
+    if (seq === requestSeq && !keepBusy) {
+      busy.value = false;
+      stopTimer();
+      controller = null;
+      streaming.value = false;
+    }
+  }
+}
+
+/** 时间线自带的「取消这次核验」：用户主动收手不是错误，界面直接回到可再试状态。 */
+function cancelInvestigation(): void {
+  requestSeq += 1;
+  controller?.abort();
+  controller = null;
+  busy.value = false;
+  streaming.value = false;
+  stopTimer();
+  timelineState.value = createTimelineState();
+  errorMessage.value = "";
+  errorCode.value = "";
+  void nextTick(() => document.querySelector<HTMLButtonElement>('[data-testid="run-source-audit"]')?.focus());
+}
+
+/** 是否展示核验过程：真的有流、或者已经读到了事件就不再收起。 */
+const showTimeline = computed(
+  () => streaming.value || timelineState.value.steps.length > 0 || timelineState.value.final !== null,
+);
+/** 过程摘要条：一行讲清这次花了多久、几轮、用了几次工具、留下几条结论。 */
+const processSummary = computed(() => {
+  const current = result.value;
+  if (!current) return "";
+  const seconds = Math.max(0, Math.round(current.latencyMs / 100) / 10);
+  return `用时 ${seconds} 秒 · ${current.rounds} 轮 · 工具调用 ${current.toolCallsUsed}/${DEFAULT_TOOL_BUDGET} · 结论 ${current.conclusions.length} 条`;
+});
+/** 白话稿走既有构造函数，页面不另写一份措辞。 */
+const plainScript = computed(() => buildPlainLanguageScript(result.value, caption.value));
+
+/** 归档结果按工具轨迹折成时间线，供演播逐条放出。 */
+function buildReplayTimeline(investigation: SourceInvestigationResult): TimelineState {
+  let state = createTimelineState(DEFAULT_TOOL_BUDGET);
+  let clock = 0;
+  state = reduceTimeline(state, { type: "stage", at: clock, stage: "planning", label: "规划中" });
+  clock += REPLAY_STEP_MS;
+  state = reduceTimeline(state, { type: "stage", at: clock, stage: "searching", label: "检索资料" });
+  let used = 0;
+  for (const event of investigation.trace) {
+    clock += REPLAY_STEP_MS;
+    state = reduceTimeline(state, {
+      type: "tool-call",
+      at: clock,
+      round: event.round,
+      tool: event.tool,
+      label: TOOL_LABELS[event.tool] ?? event.tool,
+      inputSummary: event.inputSummary,
+      detail: event.detail,
+      used: ++used,
+      budget: DEFAULT_TOOL_BUDGET,
+    });
+    clock += REPLAY_STEP_MS;
+    state = reduceTimeline(state, {
+      type: "tool-result",
+      at: clock,
+      round: event.round,
+      tool: event.tool,
+      ok: event.status === "ok",
+      resultSummary: event.resultSummary ?? "",
+      used,
+      budget: DEFAULT_TOOL_BUDGET,
+    });
+  }
+  clock += REPLAY_STEP_MS;
+  state = reduceTimeline(state, { type: "stage", at: clock, stage: "verifying", label: "核对证据" });
+  clock += REPLAY_STEP_MS;
+  state = reduceTimeline(state, { type: "final", at: clock, investigation });
+  return state;
+}
+
+/** 演播只看得到前 progress 步，预算跟着可见调用数走。 */
+const replayVisibleState = computed<TimelineState>(() => {
+  const full = replayTimeline.value;
+  const steps = full.steps.slice(0, replayProgress.value);
+  const used = steps.filter((step) => step.kind === "tool-call").length;
+  return { ...full, steps, budget: { ...full.budget, used } };
+});
+const replayTotal = computed(() => replayTimeline.value.steps.length);
+const replayDone = computed(() => replayTotal.value > 0 && replayProgress.value >= replayTotal.value);
+
+function pauseReplay(): void {
+  replayPlaying.value = false;
+  if (replayTimer !== null) {
+    window.clearInterval(replayTimer);
+    replayTimer = null;
+  }
+}
+function tickReplay(): void {
+  if (replayProgress.value >= replayTotal.value) {
+    pauseReplay();
+    replayFinished.value = true;
+    return;
+  }
+  replayProgress.value += 1;
+  if (replayProgress.value >= replayTotal.value) {
+    pauseReplay();
+    replayFinished.value = true;
+  }
+}
+function playReplay(): void {
+  if (!replayTotal.value) return;
+  if (replayProgress.value >= replayTotal.value) replayProgress.value = 0;
+  replayFinished.value = false;
+  replayPlaying.value = true;
+  if (replayTimer === null) replayTimer = window.setInterval(tickReplay, REPLAY_STEP_MS);
+}
+function skipReplay(): void {
+  pauseReplay();
+  replayProgress.value = replayTotal.value;
+  replayFinished.value = true;
+}
+function startReplay(investigation: SourceInvestigationResult): void {
+  pauseReplay();
+  replayTimeline.value = buildReplayTimeline(investigation);
+  replayProgress.value = 0;
+  replayFinished.value = false;
+  // 系统里关掉了动效的读者，不自动播放，只留「开始演播」。
+  if (prefersReducedMotion) {
+    replayPlaying.value = false;
+    return;
+  }
+  playReplay();
+}
+function stopReplay(): void {
+  pauseReplay();
+  replayTimeline.value = createTimelineState(DEFAULT_TOOL_BUDGET);
+  replayProgress.value = 0;
+  replayFinished.value = false;
+}
+
+/** 图上的点按一下就落到对应主张卡片；找不到精确匹配时按索引兜底。 */
+function focusEvidence(id: string): void {
+  const index = /^claim-(\d+)$/.exec(id);
+  const claimText = index ? result.value?.claims[Number(index[1])]?.claimText ?? "" : "";
+  const cards = Array.from(document.querySelectorAll<HTMLElement>(".source-claim-card"));
+  const target = (claimText ? cards.find((card) => card.textContent?.includes(claimText)) : null)
+    ?? (index ? cards[Number(index[1])] : null)
+    ?? null;
+  if (!target) return;
+  target.scrollIntoView({ block: "center", behavior: prefersReducedMotion ? "auto" : "smooth" });
+  target.classList.add("is-flow-focus");
+  if (focusFlashTimer !== null) window.clearTimeout(focusFlashTimer);
+  focusFlashTimer = window.setTimeout(() => {
+    target.classList.remove("is-flow-focus");
+    focusFlashTimer = null;
+  }, 1600);
+}
+
+function notePaste(message: string): void {
+  pasteNotice.value = message;
+  if (pasteNoticeTimer !== null) window.clearTimeout(pasteNoticeTimer);
+  pasteNoticeTimer = window.setTimeout(() => {
+    pasteNotice.value = "";
+    pasteNoticeTimer = null;
+  }, 6000);
+}
+
+/** 剪贴板贴图：拿到图片才接管，纯文字粘贴原样交给浏览器。 */
+const handlePaste = createPasteHandler({
+  onImage(image) {
+    const file = image.file as unknown as File;
+    errorMessage.value = "";
+    errorCode.value = "";
+    adoptedNotice.value = "";
+    invalidateCurrentResult("已从剪贴板换图，旧结论已失效");
+    setPendingImage(file, file.name || "剪贴板图片.png");
+    notePaste("已从剪贴板读取图片");
+    void nextTick(() => {
+      const input = document.getElementById("source-audit-caption");
+      input?.scrollIntoView({ block: "center", behavior: prefersReducedMotion ? "auto" : "smooth" });
+      input?.focus({ preventScroll: true });
+    });
+  },
+  onRejected(reason, message) {
+    if (reason === "too-large") errorMessage.value = `${message}（上限 5 MB）`;
+  },
+});
+
 async function runInvestigation(): Promise<void> {
   if (replayMeta.value) {
     exitReplay();
@@ -687,8 +1022,18 @@ async function runInvestigation(): Promise<void> {
     return;
   }
 
-  const outcome = await postInvestigation("/api/source-audit/investigate", buildAuditForm(), "已取消这次来源核验。");
+  // 先走实时流：服务端接线后读者能看着过程走；没接线时静默回退，行为与以前完全一致。
+  const form = buildAuditForm();
+  const streamed = await streamInvestigation(form, "已取消这次来源核验。");
+  let outcome: PostOutcome;
+  if (streamed.kind === "fallback") {
+    timelineState.value = createTimelineState();
+    outcome = await postInvestigation(FALLBACK_PATH, form, "已取消这次来源核验。");
+  } else {
+    outcome = streamed;
+  }
   if (!applyOutcome(outcome) || outcome.kind !== "ok") return;
+  streaming.value = false;
   result.value = outcome.investigation;
   await nextTick();
   document.getElementById("source-result-title")?.focus();
@@ -763,7 +1108,22 @@ function adoptSuggestion(): void {
       </details>
 
       <div class="room-source-layout">
-      <section id="source-materials" class="source-input-grid" aria-label="核验输入">
+      <section id="source-materials" class="source-input-grid" :class="{ 'is-inputs-collapsed': result && inputsCollapsed }" aria-label="核验输入">
+        <div v-if="result" class="source-live-compact-bar">
+          <p class="source-live-compact-note">
+            <span class="source-live-compact-label">本次结果已出</span>
+            <span class="source-live-compact-file">{{ selectedFileName || "尚未选择图片" }}</span>
+          </p>
+          <button
+            type="button"
+            class="source-live-compact-toggle"
+            :aria-expanded="!inputsCollapsed"
+            aria-controls="source-materials"
+            @click="inputsCollapsed = !inputsCollapsed"
+          >
+            {{ inputsCollapsed ? "修改输入" : "收起输入" }}
+          </button>
+        </div>
         <div class="source-panel">
           <div class="section-heading">
             <div>
@@ -851,6 +1211,15 @@ function adoptSuggestion(): void {
           </p>
           <div v-if="errorMessage" class="room-recovery"><button type="button" class="room-inline-button" @click="focusMaterials">返回材料，继续编辑</button><span>材料已保留；可修改后再运行。</span></div>
           <div v-if="adoptedNotice" class="source-adopted-notice" role="status" data-testid="adopted-notice"><strong>当前结果已失效</strong><p>{{ adoptedNotice }}</p><p>当前配文：{{ caption }}</p><a href="#source-history" @click.prevent="navigateSection('source-history')">查看上次结果（历史） ↓</a></div>
+          <InvestigationTimeline
+            v-if="showTimeline"
+            class="source-live-timeline"
+            :state="timelineState"
+            :busy="busy"
+            collapsible
+            @cancel="cancelInvestigation"
+          />
+          <p v-if="pasteNotice" class="source-live-paste-notice" role="status">{{ pasteNotice }}</p>
           <div class="source-run-row">
             <button
               type="button"
@@ -906,6 +1275,54 @@ function adoptSuggestion(): void {
           <p class="room-primary-finding">{{ primaryFinding }}</p>
           <p v-for="line in resultOverview" :key="line">{{ line }}</p>
         </div>
+        <p class="source-live-summary" :aria-label="'本次过程摘要：' + processSummary">{{ processSummary }}</p>
+        <EvidenceFlowGraph
+          v-if="result.claims.length"
+          class="source-flow-graph"
+          data-testid="evidence-flow"
+          :result="result"
+          @focus="focusEvidence"
+        />
+        <div v-if="replayMeta && replayTotal > 0" class="source-live-replay-bar" aria-label="过程演播">
+          <p class="source-live-replay-status" role="status" data-testid="replay-status">
+            {{ replayPlaying ? "正在演播过程…" : replayFinished ? "演播完成" : replayProgress > 0 ? "演播已暂停" : "结果已全部显示" }}
+            <span class="source-live-replay-count">{{ replayProgress }} / {{ replayTotal }} 步</span>
+          </p>
+          <div class="source-live-replay-actions">
+            <button
+              v-if="replayProgress === 0 && !replayPlaying"
+              type="button"
+              class="room-button secondary source-live-replay-button"
+              data-testid="replay-start"
+              @click="playReplay"
+            >开始演播</button>
+            <button
+              v-else-if="!replayFinished"
+              type="button"
+              class="room-button secondary source-live-replay-button"
+              data-testid="replay-toggle"
+              @click="replayPlaying ? pauseReplay() : playReplay()"
+            >{{ replayPlaying ? "暂停演播" : "继续演播" }}</button>
+            <button
+              type="button"
+              class="room-button secondary source-live-replay-button"
+              data-testid="replay-skip"
+              :disabled="replayFinished"
+              @click="skipReplay"
+            >跳过演播</button>
+            <button
+              type="button"
+              class="room-button secondary source-live-replay-button"
+              data-testid="replay-again"
+              @click="playReplay"
+            >重播</button>
+          </div>
+        </div>
+        <InvestigationTimeline
+          v-if="replayMeta && replayTotal > 0"
+          class="source-live-replay-timeline"
+          :state="replayVisibleState"
+        />
         <details class="source-run-details">
           <summary>查看模型与运行统计</summary>
           <div class="source-run-summary">
@@ -1268,6 +1685,20 @@ function adoptSuggestion(): void {
           <p v-if="result.noApplicableSourceReason" class="source-section-note">
             没有适用来源的原因：{{ result.noApplicableSourceReason }}
           </p>
+        </div>
+
+        <div class="source-section source-live-plain" aria-labelledby="source-live-plain-title" data-testid="plain-script">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">听懂这一条</p>
+              <h2 id="source-live-plain-title">白话稿</h2>
+            </div>
+          </div>
+          <p class="source-section-note">
+            把上面的结论改写成一句一句的日常说法；只引用这次真正采用的来源，不补充任何数字。
+          </p>
+          <p class="source-live-plain-text">{{ plainScript }}</p>
+          <SpeechReadoutButton :script="plainScript" />
         </div>
       </section>
 

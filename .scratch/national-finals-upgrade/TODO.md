@@ -35,7 +35,7 @@
 | **Wave 0** | `W0` | **优先修复 3 个实测 Bug**（TF-IDF 余弦分母 Bug + 评委 ZIP 无 `.git` 测试全绿 + 多回放清单与动态文件名） | 止损 + 工程 4% + RAG 准确性 | `completed` | 无 | `main` | [W0 提示词](./prompts/W0-bugfixes.md) |
 | **Wave 1** | `W1-A` | **金点子 3：图证 MCP Server**（stdio JSON-RPC 3 工具 + 1 清单资源，适配 Cherry Studio / Cursor / Inspector） | **MCP 4% + 商业潜力 5%** | `ready-for-agent` | `W0` | `feat/nf-mcp-server` | [W1-A 提示词](./prompts/W1-A-mcp-server.md) |
 | **Wave 1** | `W1-B` | **金点子 4：RAG 2.0**（AI 入库防幻觉校验流水线 + 30–50 份扩展统计局语料 + 4 组 Prompt 注入攻防测试） | **RAG 6% + AI 安全 4% + 方案创新 8%** | `ready-for-agent` | `W0` | `feat/nf-rag-v2-security` | [W1-B 提示词](./prompts/W1-B-rag-v2-security.md) |
-| **Wave 1** | `W1-C` | **金点子 2 + 6：活的调查现场 & 零摩擦交互**（SSE 实时流式轨迹 + 回放逐步演播 + SVG 证据流向图 + `Ctrl+V` 贴图 + 长辈普通话语音播报 + 移动端折叠） | **AI 交互 3% + 交互创新 7% + 多模态 5% + 社会价值 5%** | `ready-for-agent` | `W0` | `feat/nf-live-ux` | [W1-C 提示词](./prompts/W1-C-live-ux-sse.md) |
+| **Wave 1** | `W1-C` | **金点子 2 + 6：活的调查现场 & 零摩擦交互**（SSE 实时流式轨迹 + 回放逐步演播 + SVG 证据流向图 + `Ctrl+V` 贴图 + 长辈普通话语音播报 + 移动端折叠） | **AI 交互 3% + 交互创新 7% + 多模态 5% + 社会价值 5%** | `completed` | `W0` | `feat/nf-live-ux` | [W1-C 提示词](./prompts/W1-C-live-ux-sse.md) |
 | **Wave 1** | `W1-D` | **金点子 5：公网在线演示托管与自降级保护**（IP 限流 + 每日额度用尽自动退回回放 + 静态长缓存 + SPA 回退 + `/api/health`） | **官网唯一加分项 + 实用性 10%** | `ready-for-agent` | `W0` | `feat/nf-public-deploy` | [W1-D 提示词](./prompts/W1-D-public-deploy.md) |
 | **Wave 1/2** | `W2-E` | **金点子 1：端云双脑交叉印证**（浏览器端侧 OCR 懒加载 + 端云读数分歧告警 + 点击主张高亮放大原图坐标框） | **多模态 5% + 端侧智能加分 + 交互创新 7%** | `ready-for-agent` | `W0` | `feat/nf-edge-ocr-anchor` | [W2-E 提示词](./prompts/W2-E-edge-ocr-anchor.md) |
 | **Wave 2** | `W2-F` | **金点子 7：真人读者前后测 + 多模型对比 + 工程质检**（`npm run study:readers` 10–15 人实测、2–3 模型对比表、Lighthouse 90+、ESLint/Prettier） | **答辩 30% + 大模型 8% + 工程 10% + 社会价值 5%** | `ready-for-human` | 无（数据收集可随时启动） | 独立数据与质检 | 见下方第 4 节执行细则 |
@@ -88,7 +88,7 @@
 | `W0` | 2026-11-28 | `main`（本轮 W0 修复提交） | `typecheck` 0；`npm test` 32 文件 501 项通过；`evaluate-retrieval.ts` hybrid 9/9/9/4/0/2；`build` 通过；`source-replay` + `source-audit` e2e 55 通过 2 既有跳过；`docs:check` 0 缺失；0 次模型调用 | 同步修复 BM25 `queryFrequency` 权重使 `term-yoy` 段落命中恢复 9/9；已解锁 W1-A/B/C/D 与 W2-E |
 | `W1-A` | 待填 | 待填 | 待填 | |
 | `W1-B` | 待填 | 待填 | 待填 | |
-| `W1-C` | 待填 | 待填 | 待填 | |
+| `W1-C` | 2026-11-29 | `feat/nf-live-ux` / `96fad83` | `typecheck` 0；`npm test` 36 文件 566 项通过（含新增跨层契约 6 例）；`vitest source-stream + investigation-events + clipboard-paste + speech-readout` 65 项通过；`build` 通过（SourceAuditPage 114.87 kB / gzip 39.49 kB）；`e2e source-audit + source-replay + live-ux` 70 通过 2 既有跳过（320/390/1280 三视口）；`docs:check` 221 份文档 0 缺失；0 次模型调用 | 14 文件 +5362/−2；`server/app.ts` 未接线（留 W3-G 一行 registerSourceStreamRoute）；冻结锁文件与 package/LandingPage/AuditPage 零改动 |
 | `W1-D` | 待填 | 待填 | 待填 | |
 | `W2-E` | 待填 | 待填 | 待填 | |
 | `W2-F` | 待填 | 待填 | 待填 | |
