@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "图证 · 右键核验",
+  "version": "0.1.0",
+  "description": "在网页图片上右键，用本地图证服务端读回图内读数与图内文字依据，并给出图证工作台入口。",
+  "permissions": [
+    "contextMenus",
+    "scripting",
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:5173/*",
+    "http://127.0.0.1:3001/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "图证 · 右键核验"
+  }
+}
