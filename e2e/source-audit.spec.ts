@@ -378,7 +378,7 @@ test.beforeAll(async ({ request }) => {
 });
 
 test("建议说明引用了当前配文没有的文字时，保留原记录并提示未对齐", async ({ page }) => {
-  await page.route("**/api/source-audit/investigate", (route) => route.fulfill({ json: { investigation: FULL_INVESTIGATION } }));
+  await page.route("**/api/source-audit/investigate**", (route) => route.fulfill({ json: { investigation: FULL_INVESTIGATION } }));
   await gotoSourceAudit(page, "/source-audit?sample=cpi-2025-12");
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await page.getByTestId("run-source-audit").click();
@@ -393,7 +393,7 @@ test("建议说明引用了当前配文没有的文字时，保留原记录并�
 test("来源结论、依据展开、补证及采用建议可用键盘完成并恢复焦点", async ({ page }, testInfo) => {
   let initial = 0;
   let resumes = 0;
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     initial += 1;
     await route.fulfill({ json: { investigation: { ...FULL_INVESTIGATION, investigationId: "keyboard-stub", clarification: {
       question: "请确认比较方式是同比还是环比？", purpose: "仅用于确定口径，不是官方来源。", field: "basis", claimText: CAPTION_CLAIM.claimText,
@@ -449,7 +449,7 @@ test("来源结论、依据展开、补证及采用建议可用键盘完成并�
 });
 
 test("从自制图与配文走到带引用与工具轨迹的来源结论", async ({ page }) => {
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     await route.fulfill({ status: 200, json: { investigation: FULL_INVESTIGATION } });
   });
 
@@ -530,7 +530,7 @@ test("从自制图与配文走到带引用与工具轨迹的来源结论", async
 });
 
 test("修改建议逐处给出原句、理由与引用；采用后写入配文并转入历史", async ({ page }) => {
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     await route.fulfill({ status: 200, json: { investigation: FULL_INVESTIGATION } });
   });
 
@@ -576,7 +576,7 @@ test("修改建议逐处给出原句、理由与引用；采用后写入配文�
 });
 
 test("版本复查：结论卡展示修订前后值、官方声明原句与两份发布链接", async ({ page }) => {
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     await route.fulfill({ status: 200, json: { investigation: REVISION_INVESTIGATION } });
   });
 
@@ -692,7 +692,7 @@ test("推断依据不足、观点与未展开内容逐条展示，主张卡可�
     captionCoverageNote: "配文还有 1 处内容没有核验：「7 月 CPI 同比涨幅高于 8 月。」。缩小配文范围后可以重新核验。",
   };
 
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     await route.fulfill({ status: 200, json: { investigation } });
   });
 
@@ -760,7 +760,7 @@ test("引用错月份材料时降级为来源待核对并列出被拒绝的引�
     ],
     noApplicableSourceReason: null,
   };
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     await route.fulfill({ status: 200, json: { investigation: mismatched } });
   });
 
@@ -785,7 +785,7 @@ test("上游失败或超时时只显示失败原因，不展示任何结论", as
   await openSourceAuditWithSample(page);
   await expect(page.locator(".source-image-stage img")).toBeVisible();
 
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     await route.fulfill({
       status: 502,
       json: { error: { code: "SOURCE_INVESTIGATION_FAILED", message: "暂时无法完成来源调查，请稍后重试。" } },
@@ -797,8 +797,8 @@ test("上游失败或超时时只显示失败原因，不展示任何结论", as
   await expect(page.getByTestId("tool-trace")).toHaveCount(0);
   await expect(page.getByTestId("stop-reason")).toHaveCount(0);
 
-  await page.unroute("**/api/source-audit/investigate");
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.unroute("**/api/source-audit/investigate**");
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     await route.fulfill({
       status: 504,
       json: { error: { code: "SOURCE_INVESTIGATION_TIMEOUT", message: "来源调查超时。请稍后重试或换用更小的图片。" } },
@@ -812,7 +812,7 @@ test("上游失败或超时时只显示失败原因，不展示任何结论", as
 });
 
 test("没有模型密钥时给出可操作提示，并列出固定资料库", async ({ page }) => {
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     await route.fulfill({
       status: 503,
       json: { error: { code: "MODEL_NOT_CONFIGURED", message: "来源核验需要调用模型选择工具。请前往模型设置页填写地址、模型名和 API Key。" } },
@@ -914,7 +914,7 @@ test("追问 → 提交补充 → 沿同一记录恢复出新结论，旧结论�
     ],
   };
 
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     await route.fulfill({ status: 200, json: { investigation: CLARIFICATION_INVESTIGATION } });
   });
   await page.route("**/api/source-audit/resume", async (route) => {
@@ -974,7 +974,7 @@ test("现场改配文后旧结论立即失效转为历史，迟到响应不复�
   let started = 0;
   let settled = 0;
   let responseNumber = 0;
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     const number = ++responseNumber;
     started += 1;
     // 第 2 次请求挂起：制造「输入改动时响应仍在途」的窗口。
@@ -1020,7 +1020,7 @@ test("现场改配文后旧结论立即失效转为历史，迟到响应不复�
 test("重新核验后取消，旧结论不复活且只作历史展示", async ({ page }) => {
   const releases: Array<() => void> = [];
   let started = 0;
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     const number = (started += 1);
     if (number === 2) {
       await new Promise<void>((resolve) => { releases.push(resolve); });
@@ -1054,7 +1054,7 @@ test("重新核验后取消，旧结论不复活且只作历史展示", async ({
 // ── 类别标签、未执行原因、失败态错误码：本轮新增的呈现契约 ───────────────────────────
 
 test("工具轨迹按类别标注，折叠时即可看出有没有被拒绝的调用", async ({ page }) => {
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     await route.fulfill({ status: 200, json: { investigation: FULL_INVESTIGATION } });
   });
 
@@ -1116,7 +1116,7 @@ test("未知工具回退未识别，失败条目给出失败原因而不是未�
       },
     ],
   };
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     await route.fulfill({ status: 200, json: { investigation: UNKNOWN_TOOL_INVESTIGATION } });
   });
 
@@ -1192,8 +1192,8 @@ test("失败态按错误码给出各自说明，且不伪造任何工具轨迹",
   await expect(page.locator(".source-image-stage img")).toBeVisible();
 
   for (const item of cases) {
-    await page.unroute("**/api/source-audit/investigate");
-    await page.route("**/api/source-audit/investigate", async (route) => {
+    await page.unroute("**/api/source-audit/investigate**");
+    await page.route("**/api/source-audit/investigate**", async (route) => {
       await route.fulfill({
         status: item.status,
         json: { error: { code: item.code, message: item.message } },

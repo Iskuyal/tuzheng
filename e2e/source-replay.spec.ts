@@ -6,7 +6,7 @@ import { gotoLanding, gotoSourceAudit } from "./navigation.js";
 
 test("从首页打开无密钥历史回放，完整结果不触发模型请求", async ({ page }) => {
   let investigateCalls = 0;
-  await page.route("**/api/source-audit/investigate", (route) => {
+  await page.route("**/api/source-audit/investigate**", (route) => {
     investigateCalls += 1;
     return route.abort();
   });
@@ -45,7 +45,7 @@ test("从首页打开无密钥历史回放，完整结果不触发模型请求",
 });
 test("非法回放 id 明确失败，不触发模型请求", async ({ page }) => {
   let investigateCalls = 0;
-  await page.route("**/api/source-audit/investigate", (route) => {
+  await page.route("**/api/source-audit/investigate**", (route) => {
     investigateCalls += 1;
     return route.abort();
   });
@@ -72,7 +72,7 @@ test("回放载入超时后明确失败，不残留回放结果", async ({ page 
 
 test("改动配文或切换样例立即退出回放，不残留旧结论", async ({ page }) => {
   let investigateCalls = 0;
-  await page.route("**/api/source-audit/investigate", (route) => {
+  await page.route("**/api/source-audit/investigate**", (route) => {
     investigateCalls += 1;
     return route.abort();
   });

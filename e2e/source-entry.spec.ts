@@ -31,7 +31,7 @@ test("来源输入、原生文件选择、技术展开与取消可用键盘完�
   let requests = 0;
   let finish: () => void = () => {};
   const pending = new Promise<void>((resolve) => { finish = resolve; });
-  await page.route("**/api/source-audit/investigate", async (route) => {
+  await page.route("**/api/source-audit/investigate**", async (route) => {
     requests += 1;
     await pending;
     await route.fulfill({ status: 503, json: { error: { message: "替身响应" } } }).catch(() => {});
@@ -72,7 +72,7 @@ test("来源输入、原生文件选择、技术展开与取消可用键盘完�
 test("CPI 深链载入失败有反馈，手动上传可恢复且无模型请求", async ({ page }) => {
   let attempts = 0;
   await page.route("**/api/source-audit/sample", (route) => route.fulfill({ status: 503, json: {} }));
-  await page.route("**/api/source-audit/investigate", async (route) => { attempts += 1; await route.abort(); });
+  await page.route("**/api/source-audit/investigate**", async (route) => { attempts += 1; await route.abort(); });
   await gotoSourceAudit(page, "/source-audit?sample=cpi-2025-12");
   await expect(page.getByRole("alert")).toContainText("手动上传");
   await page.getByLabel("选择图表图片", { exact: true }).setInputFiles("web/public/samples/cpi-2025-12.png");

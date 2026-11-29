@@ -646,15 +646,32 @@ function resetLiveTrace(): void {
  * 流式初查：与 JSON 初查同一套输入与校验，但边跑边把步骤推上来。
  * 服务端没有该路由（404）时返回 null，由调用方无缝回退到 JSON 初查。
  */
-async function postInvestigationStream(form: FormData, seq: number): Promise<PostOutcome | null> {
+async function postInvestigationStream(form: FormData, seq: number, signal: AbortSignal): Promise<PostOutcome | null> {
   const response = await fetch("/api/source-audit/investigate/stream", {
     method: "POST",
     body: form,
-    signal: controller?.signal,
+    signal,
   });
+  // 只有服务端真的没挂这个路由才算「不支持」；其它非 2xx 一律按本次调查的真实失败上报，
+  // 否则错误码会被悄悄吞掉、页面停在「没有结论也没有原因」的状态。
   if (response.status === 404 || response.status === 405) {
     streamUnavailable.value = true;
     return null;
+  }
+  // 端点存在但返回的不是事件流（代理、stub、旧服务端）时按 JSON 契约解析：
+  // 两个端点共用同一份输入与错误码，这里只需要判断「谁来解析响应体」。
+  if (!(response.headers.get("content-type") ?? "").includes("text/event-stream")) {
+    const body = await response.json().catch(() => null) as
+      | { investigation?: SourceInvestigationResult; error?: { code?: string; message?: string } }
+      | null;
+    if (!response.ok || !body?.investigation) {
+      return {
+        kind: "error",
+        code: body?.error?.code ?? "",
+        message: body?.error?.message ?? "来源核验没有完成，请稍后重试。",
+      };
+    }
+    return { kind: "ok", investigation: body.investigation };
   }
   if (!response.ok || !response.body) {
     const body = await response.json().catch(() => null) as { error?: { code?: string; message?: string } } | null;
@@ -750,11 +767,18 @@ async function postInvestigationStream(form: FormData, seq: number): Promise<Pos
  * 初查与补证恢复共用的提交：请求序号令牌 + AbortController 实现在途隔离——
  * 输入改动或取消会递增令牌，迟到响应即使到达也被丢弃，不写回旧结论。
  */
-async function postInvestigation(path: string, form: FormData, cancelMessage: string): Promise<PostOutcome> {
-  const seq = ++requestSeq;
+async function postInvestigation(
+  path: string,
+  form: FormData,
+  cancelMessage: string,
+  reusedSeq?: number,
+): Promise<PostOutcome> {
+  // 由流式路径回退过来时沿用它的序号与在途控制器：不再新开一次请求身份，
+  // 否则刚建好的序号会被自己判成过期，错误永远写不回页面。
+  const seq = reusedSeq ?? ++requestSeq;
   busy.value = true;
   startTimer();
-  controller = new AbortController();
+  controller ??= new AbortController();
   try {
     const response = await fetch(path, { method: "POST", body: form, signal: controller.signal });
     const body = await response.json().catch(() => null) as
@@ -840,22 +864,22 @@ async function runInvestigation(): Promise<void> {
   controller = new AbortController();
   let outcome: PostOutcome | null = null;
   try {
-    // 优先走流式：评委能实时看到规划 → 检索 → 比对 → 校验。路由缺失时回退 JSON 初查。
-    outcome = streamUnavailable.value ? null : await postInvestigationStream(form, seq);
+    // 优先走流式：评委能实时看到规划 → 检索 → 比对 → 校验。端点不存在或返回非事件流时回退 JSON 初查。
+    outcome = streamUnavailable.value ? null : await postInvestigationStream(form, seq, controller.signal);
   } catch (error) {
-    if (error instanceof Error && error.name !== "AbortError") outcome = null;
-    else if (error instanceof Error) {
-      outcome = { kind: "aborted", message: "已取消这次来源核验。" };
-    }
-  } finally {
-    if (seq === requestSeq) {
-      busy.value = false;
-      stopTimer();
-      controller = null;
-    }
+    if (seq !== requestSeq) return;
+    outcome = error instanceof Error && error.name === "AbortError"
+      ? { kind: "aborted", message: "已取消这次来源核验。" }
+      : null;
   }
-  if (!outcome) {
-    outcome = await postInvestigation("/api/source-audit/investigate", form, "已取消这次来源核验。");
+  if (outcome === null) {
+    // 回退时沿用同一序号与同一在途控制器：这一次调查仍只有一份身份。
+    outcome = await postInvestigation("/api/source-audit/investigate", form, "已取消这次来源核验。", seq);
+  }
+  if (seq === requestSeq) {
+    busy.value = false;
+    stopTimer();
+    controller = null;
   }
   if (!applyOutcome(outcome) || outcome.kind !== "ok") return;
   result.value = outcome.investigation;

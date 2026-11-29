@@ -16,8 +16,8 @@
   "files": [
     {
       "path": "docs/submission/tuzheng-project-introduction.pdf",
-      "bytes": 1047105,
-      "sha256": "85e0e6536c0e77dead1b3afecbeb81e915569905410ac4a6c3a8fdf0d87cb8b4"
+      "bytes": 1049831,
+      "sha256": "3178578438bc84920039776af7182b067e71e0a150b43945963f6923bf64d94a"
     },
     {
       "path": "docs/submission/technical-report.html",
@@ -58,8 +58,8 @@
     },
     {
       "path": "docs/submission/README.md",
-      "bytes": 10612,
-      "sha256": "c52eb95bd9ce1627ca8fbb7aa1abf960b392e8d86e81b6a25fc72438296b4a07",
+      "bytes": 10392,
+      "sha256": "62d47cb9bc1010548856fd547f21313dcc47b7e578407bc25136a82fd38ee9af",
       "rehashedAt": "2026-11-28T21:55:00+08:00",
       "rehashedNote": "该文件在 16f2b9d 更正候选、门禁数字、技术报告哈希与仓库可见性口径，在 3cb944e 起把文档计数改为不以固定数字断言，本轮再把单测计数 490 改 499 与赛事报告 PDF 新哈希同步后重算"
     }
