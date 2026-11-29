@@ -1,29 +1,51 @@
 {
   "generatedAt": "2026-11-30T01:29:00+08:00",
   "generatedBy": "lead（root 代理，人工核对）",
-  "candidateCommit": "e87b755",
   "branch": "chore/nf-merge-and-polish",
-  "scope": "对外材料去审计口吻（删分数自述、删「视频待人工录制」旧口径、统一确定性响应器表述）后重建两份提交 PDF；未提交、未上传、未跑真实模型请求",
-  "artifacts": [
+  "scope": "对外材料去审计口吻（删分数自述、删「视频待人工录制」旧口径、统一确定性响应器表述）后重建两份提交 PDF；未上传、未跑真实模型请求",
+  "note": "共两轮构建：第一轮在设计定稿、代码尚未提交时构建（内嵌 e87b755），第二轮在 W3-G 代码与文档提交 a32fa50 之后重出（内嵌 a32fa50），交付使用第二轮。build-report.mjs:34 用 git rev-parse --short HEAD 取短提交，故提交后必须重出，否则 PDF 内嵌提交号与实际交付不一致。",
+  "rounds": [
     {
-      "path": "docs/submission/web-match-competition-report.pdf",
-      "source": "docs/submission/competition-report.html",
-      "bytes": 1678305,
-      "sha256": "291f96f9dbf7c9af816a6c2f5cb0d9fb33d62fce108be6f2a9955f9a3c768b4b",
-      "pages": 18,
-      "pageLimit": 30,
+      "round": 1,
+      "candidateCommit": "e87b755",
       "builtAt": "2026-11-30T01:29:00+08:00",
-      "output": "页数：18 / 上限 30；已写入"
+      "artifacts": [
+        {
+          "path": "docs/submission/web-match-competition-report.pdf",
+          "bytes": 1678305,
+          "sha256": "291f96f9dbf7c9af816a6c2f5cb0d9fb33d62fce108be6f2a9955f9a3c768b4b",
+          "pages": 18
+        },
+        {
+          "path": "docs/submission/web-match-technical-report.pdf",
+          "bytes": 1652434,
+          "sha256": "e3659c53ddd4611d1df739cd31b57b9242d7a6a0ee81fbb07cbdd91fdf3310f9",
+          "pages": 25
+        }
+      ],
+      "status": "superseded"
     },
     {
-      "path": "docs/submission/web-match-technical-report.pdf",
-      "source": "docs/submission/technical-report.html",
-      "bytes": 1652434,
-      "sha256": "e3659c53ddd4611d1df739cd31b57b9242d7a6a0ee81fbb07cbdd91fdf3310f9",
-      "pages": 25,
-      "pageLimit": 30,
-      "builtAt": "2026-11-30T01:29:00+08:00",
-      "output": "页数：25 / 上限 30；已写入"
+      "round": 2,
+      "candidateCommit": "a32fa50",
+      "builtAt": "2026-11-30T02:05:00+08:00",
+      "artifacts": [
+        {
+          "path": "docs/submission/web-match-competition-report.pdf",
+          "bytes": 1678305,
+          "sha256": "fea7d1cd8ad3e34a1b70172dd86cfd7cc1f4d45bded1fbe44afba9eea55d8e45",
+          "pages": 18,
+          "output": "页数：18 / 上限 30；已写入"
+        },
+        {
+          "path": "docs/submission/web-match-technical-report.pdf",
+          "bytes": 1652430,
+          "sha256": "ccb854cb87f86513b5434b87a47457a676f9110a1d444c678b2028c5122ec3dd",
+          "pages": 25,
+          "output": "页数：25 / 上限 30；已写入"
+        }
+      ],
+      "status": "delivered"
     }
   ],
   "sourceFiles": [
@@ -42,12 +64,36 @@
     {
       "command": "node docs/submission/build-report.mjs --competition",
       "exitCode": 0,
-      "stdout": "页数：18 / 上限 30\n已写入 docs/submission/web-match-competition-report.pdf"
+      "stdout": "页数：18 / 上限 30\n已写入 docs/submission/web-match-competition-report.pdf",
+      "round": 2
     },
     {
       "command": "node docs/submission/build-report.mjs",
       "exitCode": 0,
-      "stdout": "页数：25 / 上限 30\n已写入 docs/submission/web-match-technical-report.pdf"
+      "stdout": "页数：25 / 上限 30\n已写入 docs/submission/web-match-technical-report.pdf",
+      "round": 2
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "note": "vue-tsc web + tsc server + tsc e2e 三份"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "stdout": "Test Files 44 passed (44) / Tests 685 passed (685)",
+      "note": "含新增 tests/w3g-wiring.test.ts 4 例"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "stdout": "✓ built in 1.05s"
+    },
+    {
+      "command": "npx playwright test --config config/playwright.config.ts（E2E_BASE_URL=http://127.0.0.1:5174）",
+      "exitCode": 0,
+      "stdout": "255 passed, 3 skipped (3.2m)",
+      "note": "三视口 320/390/1280；含新增 e2e/landing-upgrade.spec.ts 18 项"
     },
     {
       "command": "npm run verify:materials",
@@ -55,35 +101,16 @@
       "stdout": "已核对 157 项当前交付材料；正式视频 398.233 秒、至少 1080p、1 条音轨，字节与归档指纹一致。"
     },
     {
-      "command": "npm run typecheck",
-      "exitCode": 0
-    },
-    {
-      "command": "npm test",
+      "command": "npm run docs:check",
       "exitCode": 0,
-      "stdout": "Test Files 44 passed (44) / Tests 685 passed (685)"
-    },
-    {
-      "command": "npm run build",
-      "exitCode": 0,
-      "stdout": "✓ built in 1.18s"
+      "stdout": "232 份文档，1173 条本地链接，0 缺失（不检查网络与锚点）。"
     }
   ],
   "priorArtifacts": {
-    "competitionReportPdf": {
-      "bytes": 1680781,
-      "sha256": "22c6f17a61a507c688397c22b0fe5e20bcc50fea7af0d287f4de960b29e89a52",
-      "pages": 18
-    },
-    "technicalReportPdf": {
-      "bytes": 1651674,
-      "sha256": "725bd669f2547180beea7161a6e3d564da2e047c5c40ce1249d9dde5abb2640e",
-      "pages": 25
-    },
-    "note": "见 pdf-rebuild-2026-11-28.json；本轮重出后上述哈希作废。"
+    "note": "2026-11-28 21:53 版本作废：赛事 1680781 / 22c6f17a…（18 页）、技术 1651674 / 725bd669…（25 页），见 pdf-rebuild-2026-11-28.json。"
   },
   "notes": [
-    "PDF 内嵌 __COMMIT__ 由 build-report.mjs 在渲染时用 git rev-parse --short HEAD 替换；本文件头记录的是构建时 HEAD e87b755，正式提交前若再有代码提交需重出。",
+    "PDF 内嵌 __COMMIT__ 由 build-report.mjs 在渲染时替换为 git rev-parse --short HEAD；本记录第 2 轮即提交 a32fa50 之后构建，交付使用该轮产物。",
     "PDF 内指向 GitHub 的源码链接同样按该短提交生成；仓库转 PUBLIC 前这些链接对匿名评审不可访问，属人工事项。"
   ]
 }

@@ -46,6 +46,8 @@
 | `PUBLIC_DEMO_DAILY_QUOTA` | 否 | `120` | 每日高成本请求额度，默认 120。`0` = 纯静态演示，高成本接口一律 429 并引导看回放。 |
 | `TRUST_PROXY` | 强烈建议 | `true` | 只有 `true` 时才按 `X-Forwarded-For` **首段**限流。走反代必须开，否则所有请求都被算成 `127.0.0.1` 一个桶，第 13 个人就被全站限流。不走反代时保持未设置。 |
 | `PUBLIC_DEMO_STATIC_DIR` | 否 | `<仓库>/dist/client` | 静态目录，默认按启动工作目录解析 `dist/client`。 |
+| `SOURCE_LIBRARY_MODE` | 否 | `extended` | 资料库档位。未设置或 `baseline` = 冻结基线 5 份；`extended` = 37 份扩展库。`/api/source-audit/library` 清单与检索读同一个判定，页面显示几条就按几条检索。默认 `baseline` 的原因写在 `server/app.ts` 的 `sourceLibraryMode()` 上方注释：两条既有 API 用例把清单与排除来源写死成基线顺序。 |
+| `SOURCE_RETRIEVAL` | 否 | `hybrid` | 检索方式。未设置或任何非 `legacy` 取值都走段落级混合检索（拼错不会静默回退）；只有显式 `legacy` 才回退整篇级旧排序。回退后命中不再带段落定位。 |
 
 > 密钥铁律：`MODEL_API_KEY` 出现在任何日志、响应或 `/api/health` 里都算事故。启动日志只打印端口、额度与配置来源。
 

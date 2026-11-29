@@ -30,7 +30,7 @@ npm run dev
 
 之后打开 `http://127.0.0.1:5187`。结束该次自定义运行后，在同一终端移除这两个进程变量，或另开终端恢复默认端口。查看占用可用 `netstat -ano | findstr :3001`；先识别对应进程，保留其他项目服务。
 
-`npm run build` 生成 `dist/client/` 和 `dist/server/`，包含类型检查。开发使用 `npm run dev`；正式部署另见计划文档，生产构建成功不表示已有可公网访问的部署。
+`npm run build` 生成 `dist/client/` 和 `dist/server/`，包含类型检查。开发使用 `npm run dev`；构建后用 `npm run start:prod` 起单端口托管（静态页面 + API，端口仍由 `PORT` 决定），正式部署与限流额度见[公网演示部署](DEPLOY-PUBLIC-DEMO.md)。生产构建成功不表示已有可公网访问的部署。
 
 ## 配置模型
 
@@ -56,9 +56,12 @@ npm run test:recording
 npm run eval:samples
 npm run eval:holdout -- --verify
 npm run eval:source-audit -- --check-only
+npm run eval:rag-v2
 npm run build
 npm run test:e2e
 ```
+
+`eval:rag-v2` 是扩展资料库（37 条）的三臂离线对照，与 `eval:holdout` 一样不联网、不调用模型，输出写到 stdout，结果解读见[三臂对照说明](evidence/national-finals-2026/04-rag-v2/README.md)。`npm run mcp:start` 起图证 MCP Server（stdio JSON-RPC），`npm run start:prod` 用生产构建产物单端口托管静态页面与 API，两者都不在离线检查列表内：前者是常驻进程，后者需要先 `npm run build`。
 
 浏览器测试覆盖 320/390/1280 三个视口，模型相关路径使用替身，既有开发服务可被复用。没有系统 Edge 时，需先安装 Playwright Chromium 并调整 `config/playwright.config.ts` 的浏览器通道。
 
