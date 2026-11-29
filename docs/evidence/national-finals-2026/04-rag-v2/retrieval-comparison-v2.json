@@ -1,0 +1,3260 @@
+{
+  "schema": "tuzheng.retrieval-comparison.v2",
+  "generatedBy": "scripts/evaluate-retrieval-v2.ts",
+  "modelCalls": 0,
+  "execution": "offline: extended library (37 documents) + fixed queries; no network, no model",
+  "code": {
+    "commit": "6cbbdb68d96396ff07d247192de3ec1ffef52f71",
+    "dirty": true,
+    "status": "?? .scratch/national-finals-upgrade/_part2.ts\n?? .scratch/national-finals-upgrade/_part3.ts\n?? .scratch/national-finals-upgrade/_part4.ts\n?? .scratch/national-finals-upgrade/_probe.txt\n?? .scratch/national-finals-upgrade/_write_probe.txt\n?? .scratch/national-finals-upgrade/assemble.py\n?? .scratch/national-finals-upgrade/check-verify.ts\n?? .scratch/national-finals-upgrade/digest.json\n?? .scratch/national-finals-upgrade/digest.py\n?? .scratch/national-finals-upgrade/dump.ts\n?? .scratch/national-finals-upgrade/dump2.ts\n?? .scratch/national-finals-upgrade/dump3.ts\n?? .scratch/national-finals-upgrade/fetch_all.py\n?? .scratch/national-finals-upgrade/idx.py\n?? .scratch/national-finals-upgrade/idx.txt\n?? .scratch/national-finals-upgrade/keys.py\n?? .scratch/national-finals-upgrade/keys.txt\n?? .scratch/national-finals-upgrade/keys10.py\n?? .scratch/national-finals-upgrade/keys10.txt\n?? .scratch/national-finals-upgrade/keys11.py\n?? .scratch/national-finals-upgrade/keys11.txt\n?? .scratch/national-finals-upgrade/keys2.py\n?? .scratch/national-finals-upgrade/keys2.txt\n?? .scratch/national-finals-upgrade/keys3.py\n?? .scratch/national-finals-upgrade/keys3.txt\n?? .scratch/national-finals-upgrade/keys4.py\n?? .scratch/national-finals-upgrade/keys4.txt\n?? .scratch/national-finals-upgrade/keys5.py\n?? .scratch/national-finals-upgrade/keys5.txt\n?? .scratch/national-finals-upgrade/keys6.py\n?? .scratch/national-finals-upgrade/keys6.txt\n?? .scratch/national-finals-upgrade/keys7.py\n?? .scratch/national-finals-upgrade/keys7.txt\n?? .scratch/national-finals-upgrade/keys8.py\n?? .scratch/national-finals-upgrade/keys8.txt\n?? .scratch/national-finals-upgrade/keys9.py\n?? .scratch/national-finals-upgrade/keys9.txt\n?? .scratch/national-finals-upgrade/leads.py\n?? .scratch/national-finals-upgrade/leads.txt\n?? .scratch/national-finals-upgrade/listparse.py\n?? .scratch/national-finals-upgrade/out/\n?? .scratch/national-finals-upgrade/peek.py\n?? .scratch/national-finals-upgrade/peek2.out\n?? .scratch/national-finals-upgrade/peek2.py\n?? .scratch/national-finals-upgrade/peek2.txt\n?? .scratch/national-finals-upgrade/probe_retail.py\n?? .scratch/national-finals-upgrade/probe_retail.txt\n?? .scratch/national-finals-upgrade/probe_retail2.py\n?? .scratch/national-finals-upgrade/probe_retail2.txt\n?? .scratch/national-finals-upgrade/probe_retail3.py\n?? .scratch/national-finals-upgrade/probe_retail3.txt\n?? .scratch/national-finals-upgrade/scan.py\n?? .scratch/national-finals-upgrade/tables.py\n?? .scratch/national-finals-upgrade/tables.txt\n?? docs/evidence/national-finals-2026/04-rag-v2/\n?? scripts/evaluate-retrieval-v2.ts\n?? scripts/ingest-sources.ts\n?? shared/source-library-extended.ts"
+  },
+  "inputs": {
+    "casesFile": "docs/evidence/national-finals-2026/04-rag-v2/cases-v2.json",
+    "casesSha256": "c28263cb4c160a4623c7cac7f6a259d5529267378b1e55d5cab31794180fdb8d",
+    "librarySha256": "0e58dcb550237f35f712fcc9dbb78ccf819445e8bbc2a760107f9de8ca3ec744",
+    "libraryDocuments": 37,
+    "caseCount": 30
+  },
+  "summary": {
+    "noRetrieval": {
+      "arm": "no-retrieval",
+      "answerableCases": 25,
+      "top1": 0,
+      "citationCorrect": 0,
+      "documentEvidence": 25,
+      "paragraphEvidence": 0,
+      "paragraphAligned": 0,
+      "contradictionsVisible": 0,
+      "contradictionCases": 5,
+      "falseCertainty": 0,
+      "unanswerableCases": 5,
+      "cases": [
+        {
+          "id": "ext-cpi-yoy-2026-09",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-cpi-mom-2026-09",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-cpi-mom-as-yoy-2026-09",
+          "verdict": "contradicted",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-cpi-yoy-2026-10",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-cpi-yoy-2026-07",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-cpi-mom-2026-07",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-ppi-yoy-2026-09",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-ppi-mom-2026-09",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-ppi-purchase-as-output",
+          "verdict": "contradicted",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-industry-yoy-2026-08",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-industry-mom-2026-10",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-pmi-2026-09",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-retail-yoy-2026-08",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-retail-revised-mom-2026-06",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-retail-stale-mom-2026-06",
+          "verdict": "contradicted",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-retail-mom-2026-09",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-unemp-2026-08",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-unemp-2026-10",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-gdp-q3-yoy",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-gdp-cumulative-as-quarter",
+          "verdict": "contradicted",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-profit-yoy-2026-10",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-fai-yoy-2026-10",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ext-realestate-sign-flip",
+          "verdict": "contradicted",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "term-yoy-mom",
+          "verdict": "term",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "term-cpi-core",
+          "verdict": "term",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "unanswerable-core-cpi",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "unanswerable-typo-metric",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "unanswerable-income",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "unanswerable-house-price",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "unanswerable-cpi-2026-11",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        }
+      ]
+    },
+    "legacy": {
+      "arm": "legacy",
+      "answerableCases": 25,
+      "top1": 22,
+      "citationCorrect": 22,
+      "documentEvidence": 25,
+      "paragraphEvidence": 0,
+      "paragraphAligned": 0,
+      "contradictionsVisible": 0,
+      "contradictionCases": 5,
+      "falseCertainty": 2,
+      "unanswerableCases": 5,
+      "cases": [
+        {
+          "id": "ext-cpi-yoy-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 7.75,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-cpi-mom-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 7.75,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 6,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-cpi-mom-as-yoy-2026-09",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 7.75,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-cpi-yoy-2026-10",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 7.75,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-cpi-yoy-2026-07",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 7.75,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-cpi-mom-2026-07",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 7.75,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 6,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-ppi-yoy-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-ppi-2026-09",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-ppi-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-ppi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-ppi-2026-10",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-ppi-mom-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-ppi-2026-09",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-ppi-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-ppi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-ppi-2026-10",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-ppi-purchase-as-output",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "ext-ppi-2026-10",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-ppi-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-ppi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-ppi-2026-09",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-industry-yoy-2026-08",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-industry-2026-08",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-industry-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-industry-2026-09",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-industry-2026-10",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-industry-mom-2026-10",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-industry-2026-10",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-industry-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-industry-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-industry-2026-09",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-pmi-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-pmi-2026-09",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-pmi-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-pmi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-pmi-2026-10",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-retail-yoy-2026-08",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-retail-2026-08",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-retail-2026-09",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-retail-2026-10",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 7.75,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-retail-revised-mom-2026-06",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "stats-retail-2026-07",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-retail-2026-07",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-retail-2026-08",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-retail-2026-09",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "top1 应为 ext-retail-2026-10，实际 stats-retail-2026-07"
+        },
+        {
+          "id": "ext-retail-stale-mom-2026-06",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "stats-retail-2026-07",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-retail-2026-07",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-retail-2026-08",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-retail-2026-09",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "top1 应为 ext-retail-2026-10，实际 stats-retail-2026-07"
+        },
+        {
+          "id": "ext-retail-mom-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-retail-2026-09",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-retail-2026-10",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 7.75,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "stats-retail-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "top1 应为 ext-retail-2026-10，实际 ext-retail-2026-09"
+        },
+        {
+          "id": "ext-unemp-2026-08",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-unemp-2026-08",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-unemp-2026-06",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-unemp-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-unemp-2026-09",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-unemp-2026-10",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-unemp-2026-10",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-unemp-2026-10",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-unemp-2026-06",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-unemp-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-unemp-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-unemp-2026-09",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-gdp-q3-yoy",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-gdp-2026-q3",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-gdp-2026-q2",
+              "score": 6,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-gdp-cumulative-as-quarter",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "ext-gdp-2026-q3",
+              "score": 9.5,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-gdp-2026-q2",
+              "score": 6,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-profit-yoy-2026-10",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-profit-2026-10",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-fai-yoy-2026-10",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-fai-2026-10",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ext-realestate-sign-flip",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "ext-realestate-2026-10",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "term-yoy-mom",
+          "verdict": "term",
+          "hits": [
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 6.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "term-cpi-core",
+          "verdict": "term",
+          "hits": [
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 7,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 4,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 4,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 4,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 4,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "unanswerable-core-cpi",
+          "verdict": "unanswerable",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": true,
+          "reason": "unexpected-hits"
+        },
+        {
+          "id": "unanswerable-typo-metric",
+          "verdict": "unanswerable",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 7.75,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": true,
+          "reason": "unexpected-hits"
+        },
+        {
+          "id": "unanswerable-income",
+          "verdict": "unanswerable",
+          "hits": [
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "unexpected-hits"
+        },
+        {
+          "id": "unanswerable-house-price",
+          "verdict": "unanswerable",
+          "hits": [
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "unexpected-hits"
+        },
+        {
+          "id": "unanswerable-cpi-2026-11",
+          "verdict": "unanswerable",
+          "hits": [
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 7.75,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "unexpected-hits"
+        }
+      ]
+    },
+    "hybrid": {
+      "arm": "hybrid",
+      "answerableCases": 25,
+      "top1": 22,
+      "citationCorrect": 22,
+      "documentEvidence": 25,
+      "paragraphEvidence": 16,
+      "paragraphAligned": 9,
+      "contradictionsVisible": 3,
+      "contradictionCases": 5,
+      "falseCertainty": 0,
+      "unanswerableCases": 5,
+      "cases": [
+        {
+          "id": "ext-cpi-yoy-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 7.24,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年9月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 3.6,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "1—10月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 3.1,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年7月份，全国居民消费价格同比上涨0.5%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 3.08,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 5,
+                "text": "2026年10月份，全国居民消费价格同比上涨0.7%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 3.06,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "2026年8月份，全国居民消费价格同比上涨0.8%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-cpi-mom-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 6.79,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 6,
+                "total": 6,
+                "text": "9月份，全国居民消费价格环比上涨0.2%。其中，城市上涨0.2%，农村上涨0.4%；食品价格上涨0.4%，非食品价格上涨0.2%；消费品价格上涨0.5%，服务价格下降0.2%。"
+              }
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 3.73,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "1—10月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 3.01,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "8月份，全国居民消费价格环比上涨0.4%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 2.99,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "12月份，全国居民消费价格环比上涨0.2%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 2.63,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年7月份，全国居民消费价格同比上涨0.5%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-cpi-mom-as-yoy-2026-09",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 7.24,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年9月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 3.6,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "1—10月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 3.1,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年7月份，全国居民消费价格同比上涨0.5%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 3.08,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 5,
+                "text": "2026年10月份，全国居民消费价格同比上涨0.7%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 3.06,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "2026年8月份，全国居民消费价格同比上涨0.8%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": false,
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-cpi-yoy-2026-10",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 7.26,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 5,
+                "text": "2026年10月份，全国居民消费价格同比上涨0.7%。"
+              }
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 3.6,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "1—10月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 3.1,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年7月份，全国居民消费价格同比上涨0.5%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 3.06,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年9月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 3.06,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "2026年8月份，全国居民消费价格同比上涨0.8%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-cpi-yoy-2026-07",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 7.27,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年7月份，全国居民消费价格同比上涨0.5%。"
+              }
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 3.6,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "1—10月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 3.08,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 5,
+                "text": "2026年10月份，全国居民消费价格同比上涨0.7%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 3.06,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年9月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 3.06,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "2026年8月份，全国居民消费价格同比上涨0.8%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-cpi-mom-2026-07",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 6.8,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年7月份，全国居民消费价格同比上涨0.5%。"
+              }
+            },
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 3.73,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "1—10月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 3.01,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "8月份，全国居民消费价格环比上涨0.4%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 2.99,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "12月份，全国居民消费价格环比上涨0.2%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 2.62,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 5,
+                "text": "2026年10月份，全国居民消费价格同比上涨0.7%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "命中了错误段落"
+        },
+        {
+          "id": "ext-ppi-yoy-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-ppi-2026-09",
+              "score": 7.28,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 3,
+                "text": "2026年9月份，全国工业生产者出厂价格同比上涨5.0%，环比上涨1.2%。"
+              }
+            },
+            {
+              "documentId": "ext-ppi-2026-07",
+              "score": 3.09,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 3,
+                "text": "2026年7月份，全国工业生产者出厂价格同比上涨3.5%，环比下降0.7%。"
+              }
+            },
+            {
+              "documentId": "ext-ppi-2026-10",
+              "score": 3.08,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 4,
+                "text": "2026年10月份，全国工业生产者出厂价格同比上涨5.7%，环比上涨0.7%。"
+              }
+            },
+            {
+              "documentId": "ext-ppi-2026-08",
+              "score": 3.04,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 3,
+                "text": "2026年8月份，全国工业生产者出厂价格同比上涨3.8%，环比上涨0.4%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-ppi-mom-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-ppi-2026-09",
+              "score": 7.25,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 3,
+                "text": "2026年9月份，全国工业生产者出厂价格同比上涨5.0%，环比上涨1.2%。"
+              }
+            },
+            {
+              "documentId": "ext-ppi-2026-07",
+              "score": 3.06,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 3,
+                "text": "2026年7月份，全国工业生产者出厂价格同比上涨3.5%，环比下降0.7%。"
+              }
+            },
+            {
+              "documentId": "ext-ppi-2026-10",
+              "score": 3.05,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 4,
+                "text": "2026年10月份，全国工业生产者出厂价格同比上涨5.7%，环比上涨0.7%。"
+              }
+            },
+            {
+              "documentId": "ext-ppi-2026-08",
+              "score": 3.01,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 3,
+                "text": "2026年8月份，全国工业生产者出厂价格同比上涨3.8%，环比上涨0.4%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-ppi-purchase-as-output",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "ext-ppi-2026-10",
+              "score": 7.26,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 4,
+                "text": "2026年10月份，全国工业生产者出厂价格同比上涨5.7%，环比上涨0.7%。"
+              }
+            },
+            {
+              "documentId": "ext-ppi-2026-09",
+              "score": 3.1,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 3,
+                "text": "2026年9月份，全国工业生产者出厂价格同比上涨5.0%，环比上涨1.2%。"
+              }
+            },
+            {
+              "documentId": "ext-ppi-2026-07",
+              "score": 3.09,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 3,
+                "text": "2026年7月份，全国工业生产者出厂价格同比上涨3.5%，环比下降0.7%。"
+              }
+            },
+            {
+              "documentId": "ext-ppi-2026-08",
+              "score": 3.04,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 3,
+                "text": "2026年8月份，全国工业生产者出厂价格同比上涨3.8%，环比上涨0.4%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": false,
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-industry-yoy-2026-08",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-industry-2026-08",
+              "score": 7.05,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 3,
+                "text": "1—8月份，规模以上工业增加值同比增长5.3%。"
+              }
+            },
+            {
+              "documentId": "ext-industry-2026-07",
+              "score": 2.87,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 3,
+                "text": "1—7月份，规模以上工业增加值同比增长5.3%。"
+              }
+            },
+            {
+              "documentId": "ext-industry-2026-10",
+              "score": 2.87,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 3,
+                "text": "1—10月份，规模以上工业增加值同比增长5.3%。"
+              }
+            },
+            {
+              "documentId": "ext-industry-2026-09",
+              "score": 2.86,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 3,
+                "text": "1—9月份，规模以上工业增加值同比增长5.3%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "命中了错误段落"
+        },
+        {
+          "id": "ext-industry-mom-2026-10",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-industry-2026-10",
+              "score": 7.02,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 3,
+                "text": "从环比看，10月份，规模以上工业增加值比上月增长0.21%。"
+              }
+            },
+            {
+              "documentId": "ext-industry-2026-07",
+              "score": 2.85,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 3,
+                "text": "从环比看，7月份，规模以上工业增加值比上月增长0.11%。"
+              }
+            },
+            {
+              "documentId": "ext-industry-2026-08",
+              "score": 2.85,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 3,
+                "text": "从环比看，8月份，规模以上工业增加值比上月增长0.54%。"
+              }
+            },
+            {
+              "documentId": "ext-industry-2026-09",
+              "score": 2.84,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 3,
+                "text": "从环比看，9月份，规模以上工业增加值比上月增长0.61%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-pmi-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-pmi-2026-09",
+              "score": 7.12,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 1,
+                "text": "9月份，制造业采购经理指数（PMI）为50.1%，比上月上升0.3个百分点，升至扩张区间。"
+              }
+            },
+            {
+              "documentId": "ext-pmi-2026-10",
+              "score": 2.96,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 1,
+                "text": "10月份，制造业采购经理指数（PMI）为49.3%，比上月下降0.8个百分点，制造业景气水平有所回落。"
+              }
+            },
+            {
+              "documentId": "ext-pmi-2026-08",
+              "score": 2.94,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 1,
+                "text": "8月份，制造业采购经理指数（PMI）为49.8%，比上月上升0.6个百分点，景气水平回升。"
+              }
+            },
+            {
+              "documentId": "ext-pmi-2026-07",
+              "score": 2.93,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 1,
+                "text": "7月份，制造业采购经理指数（PMI）为49.2%，比上月下降1.1个百分点，景气水平有所回落。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-retail-yoy-2026-08",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-retail-2026-10",
+              "score": 7.57,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 16,
+                "total": 18,
+                "text": "8月\n-0.21"
+              }
+            },
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 7.25,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 15,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2026年 8月 环比增速（%）-0.13。"
+              }
+            },
+            {
+              "documentId": "ext-retail-2026-08",
+              "score": 6.88,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 18,
+                "text": "8月份，社会消费品零售总额39824亿元，同比增长0.4%。"
+              }
+            },
+            {
+              "documentId": "ext-retail-2026-09",
+              "score": 5.31,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 17,
+                "total": 18,
+                "text": "8月\n-0.16"
+              }
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 3.01,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 1,
+                "total": 1,
+                "text": "社会消费品零售总额：是指企业（单位、个体户）通过交易售给个人、社会集团非生产、非经营用的实物商品金额，以及提供餐饮服务所取得的收入金额。"
+              }
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "top1 应为 ext-retail-2026-08，实际 ext-retail-2026-10"
+        },
+        {
+          "id": "ext-retail-revised-mom-2026-06",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 7.62,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 13,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2026年 6月 环比增速（%）0.4。"
+              }
+            },
+            {
+              "documentId": "ext-retail-2026-10",
+              "score": 7.26,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 14,
+                "total": 18,
+                "text": "6月\n0.25"
+              }
+            },
+            {
+              "documentId": "ext-retail-2026-07",
+              "score": 6.51,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 17,
+                "total": 18,
+                "text": "6月\n0.35"
+              }
+            },
+            {
+              "documentId": "ext-retail-2026-08",
+              "score": 6.51,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 16,
+                "total": 18,
+                "text": "6月\n0.40"
+              }
+            },
+            {
+              "documentId": "stats-retail-2026-07",
+              "score": 5.37,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 14,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2026年 6月 环比增速（%）0.35。"
+              }
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "top1 应为 ext-retail-2026-10，实际 stats-retail-2026-08"
+        },
+        {
+          "id": "ext-retail-stale-mom-2026-06",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 7.62,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 13,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2026年 6月 环比增速（%）0.4。"
+              }
+            },
+            {
+              "documentId": "ext-retail-2026-10",
+              "score": 7.26,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 14,
+                "total": 18,
+                "text": "6月\n0.25"
+              }
+            },
+            {
+              "documentId": "ext-retail-2026-07",
+              "score": 6.51,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 17,
+                "total": 18,
+                "text": "6月\n0.35"
+              }
+            },
+            {
+              "documentId": "ext-retail-2026-08",
+              "score": 6.51,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 16,
+                "total": 18,
+                "text": "6月\n0.40"
+              }
+            },
+            {
+              "documentId": "stats-retail-2026-07",
+              "score": 5.37,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 14,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2026年 6月 环比增速（%）0.35。"
+              }
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "top1 应为 ext-retail-2026-10，实际 stats-retail-2026-08"
+        },
+        {
+          "id": "ext-retail-mom-2026-09",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-retail-2026-10",
+              "score": 7.26,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 17,
+                "total": 18,
+                "text": "9月\n0.34"
+              }
+            },
+            {
+              "documentId": "ext-retail-2026-09",
+              "score": 5.02,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 18,
+                "text": "9月份，社会消费品零售总额42433亿元，同比增长1.1%。"
+              }
+            },
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 3.45,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 14,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2026年 7月 环比增速（%）0.01。"
+              }
+            },
+            {
+              "documentId": "ext-term-retail-scope",
+              "score": 3.06,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 1,
+                "total": 1,
+                "text": "社会消费品零售总额：是指企业（单位、个体户）通过交易售给个人、社会集团非生产、非经营用的实物商品金额，以及提供餐饮服务所取得的收入金额。"
+              }
+            },
+            {
+              "documentId": "ext-retail-2026-07",
+              "score": 2.35,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 18,
+                "text": "7月份，社会消费品零售总额39022亿元，同比增长0.6%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-unemp-2026-08",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-unemp-2026-08",
+              "score": 7.3,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 6,
+                "text": "8月份，全国城镇调查失业率为5.3%，比上月上升0.1个百分点。"
+              }
+            },
+            {
+              "documentId": "ext-unemp-2026-06",
+              "score": 3.15,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "上半年，全国城镇调查失业率平均值为5.2%。"
+              }
+            },
+            {
+              "documentId": "ext-unemp-2026-07",
+              "score": 3.13,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 6,
+                "text": "本地户籍劳动力调查失业率为5.2%；"
+              }
+            },
+            {
+              "documentId": "ext-unemp-2026-09",
+              "score": 3.13,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 6,
+                "text": "9月份，全国城镇调查失业率为5.2%，比上月下降0.1个百分点。"
+              }
+            },
+            {
+              "documentId": "ext-unemp-2026-10",
+              "score": 3.13,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 6,
+                "text": "本地户籍劳动力调查失业率为5.2%；"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-unemp-2026-10",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-unemp-2026-10",
+              "score": 7.3,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 6,
+                "text": "本地户籍劳动力调查失业率为5.2%；"
+              }
+            },
+            {
+              "documentId": "ext-unemp-2026-06",
+              "score": 3.15,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "上半年，全国城镇调查失业率平均值为5.2%。"
+              }
+            },
+            {
+              "documentId": "ext-unemp-2026-07",
+              "score": 3.13,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 6,
+                "text": "本地户籍劳动力调查失业率为5.2%；"
+              }
+            },
+            {
+              "documentId": "ext-unemp-2026-08",
+              "score": 3.13,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 6,
+                "text": "8月份，全国城镇调查失业率为5.3%，比上月上升0.1个百分点。"
+              }
+            },
+            {
+              "documentId": "ext-unemp-2026-09",
+              "score": 3.13,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 6,
+                "text": "9月份，全国城镇调查失业率为5.2%，比上月下降0.1个百分点。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "命中了错误段落"
+        },
+        {
+          "id": "ext-gdp-q3-yoy",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-gdp-2026-q3",
+              "score": 6.78,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "根据有关基础资料和国内生产总值（GDP）核算方法，经初步核算，我国2026年三季度GDP核算结果如下。"
+              }
+            },
+            {
+              "documentId": "ext-gdp-2026-q2",
+              "score": 2.64,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "GDP\n361511\n695704\n4.3\n4.7"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "命中了错误段落"
+        },
+        {
+          "id": "ext-gdp-cumulative-as-quarter",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "ext-gdp-2026-q3",
+              "score": 6.78,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "根据有关基础资料和国内生产总值（GDP）核算方法，经初步核算，我国2026年三季度GDP核算结果如下。"
+              }
+            },
+            {
+              "documentId": "ext-gdp-2026-q2",
+              "score": 2.64,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "GDP\n361511\n695704\n4.3\n4.7"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "命中了错误段落"
+        },
+        {
+          "id": "ext-profit-yoy-2026-10",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-profit-2026-10",
+              "score": 7.39,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 1,
+                "text": "1—10月份，全国规模以上工业企业实现利润总额67373.6亿元，同比增长16.0%（按可比口径计算，详见附注二）。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ext-fai-yoy-2026-10",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "ext-fai-2026-10",
+              "score": 7.33,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "其中，知识产权产品投资同比增长9.2%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "命中了错误段落"
+        },
+        {
+          "id": "ext-realestate-sign-flip",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "ext-realestate-2026-10",
+              "score": 7.33,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 3,
+                "text": "1—10月份，全国房地产开发投资57215亿元，同比下降21.6%（按可比口径计算，详见附注5）；"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": false,
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "term-yoy-mom",
+          "verdict": "term",
+          "hits": [
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 3.88,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "环比是与上一个相邻统计周期相比较，表明统计指标逐期的发展变化，可以理解为第n月与第n－1月的比较。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "term-cpi-core",
+          "verdict": "term",
+          "hits": [
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 3.85,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "扣除食品和能源价格后的核心CPI同比上涨0.8%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 1.36,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 6,
+                "text": "食品价格下降1.5%，非食品价格上涨0.9%；"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 1.36,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 6,
+                "text": "食品价格下降1.7%，非食品价格上涨1.5%；"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 1.36,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 3,
+                "total": 5,
+                "text": "食品价格下降2.9%，非食品价格上涨1.5%；"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 1.22,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "12月份，全国居民消费价格环比上涨0.2%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraphAligned": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "unanswerable-core-cpi",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "unanswerable-typo-metric",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "unanswerable-income",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "unanswerable-house-price",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "unanswerable-cpi-2026-11",
+          "verdict": "unanswerable",
+          "hits": [
+            {
+              "documentId": "ext-term-cpi-basis",
+              "score": 3.6,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "1—10月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-07",
+              "score": 3.1,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年7月份，全国居民消费价格同比上涨0.5%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-10",
+              "score": 3.08,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 5,
+                "text": "2026年10月份，全国居民消费价格同比上涨0.7%。"
+              }
+            },
+            {
+              "documentId": "ext-cpi-2026-09",
+              "score": 3.06,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 6,
+                "text": "2026年9月份，全国居民消费价格同比上涨0.9%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 3.06,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "2026年8月份，全国居民消费价格同比上涨0.8%。"
+              }
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraphAligned": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "unexpected-hits"
+        }
+      ]
+    }
+  },
+  "note": "no-retrieval 臂不返回任何材料；hybrid 是当前默认检索；legacy 是旧排序，设 SOURCE_RETRIEVAL=legacy 可回退。三臂共用同一套固定查询与扩展资料库；数值一致性按资料原文 measure 复算。"
+}
