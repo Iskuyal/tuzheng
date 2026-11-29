@@ -273,8 +273,9 @@ export function measureBarsFromSvg(svgText: string, options: MeasureBarsOptions 
     const y = parseNumberAttribute(rect, "y") ?? 0;
     maxRight = Math.max(maxRight, x + width);
     maxBottom = Math.max(maxBottom, y + height);
-    // 带描边的矩形是卡片／面板边框，不是柱子。
-    if (/\bstroke\s*=/.test(rect)) continue;
+    // 带描边的矩形是卡片／面板边框，不是柱子；带 opacity 的是批注块（例如 axis-unknown-start.svg
+    // 里标「刻度已模糊」的淡色方块），也不是柱子的高度，一并排掉。
+    if (/\bstroke\s*=/.test(rect) || /\bopacity\s*=/.test(rect)) continue;
     measured.push({ index: 0, x, width, top: y, bottom: y + height, height });
   }
 

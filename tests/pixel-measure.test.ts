@@ -237,6 +237,14 @@ describe("measureBarsFromSvg：canvas 失败时的降级路径", () => {
     expect(onlyBar.height).toBeGreaterThanOrEqual(MIN_BAR_HEIGHT);
   });
 
+  it("axis-unknown-start.svg：带 opacity 的「刻度已模糊」批注块不被当成第三根柱", () => {
+    const bars = measureBarsFromSvg(readSample("axis-unknown-start.svg"));
+    expect(bars).toHaveLength(2);
+    expect(bars.map((bar) => bar.x)).toEqual([296, 582]);
+    const comparison = compareBars(bars[0], bars[1], 80, 100);
+    expect(comparison.verdict).toBe("faithful");
+  });
+
   it("空串、没有 rect、rect 高宽为 0 的输入安全返回空数组", () => {
     expect(measureBarsFromSvg("")).toEqual([]);
     expect(measureBarsFromSvg('<svg viewBox="0 0 100 100"></svg>')).toEqual([]);

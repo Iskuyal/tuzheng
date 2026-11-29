@@ -93,7 +93,10 @@ test("像素标尺：把结论带进核验说明后页面上能看到这句话",
 
   const apply = page.getByTestId("pixel-ruler-apply");
   await expect(apply).toBeVisible();
-  await apply.click();
+  // 键盘可达：原生 <button> 聚焦后按 Enter 就该带上结论。
+  await apply.focus();
+  await expect(apply).toBeFocused();
+  await page.keyboard.press("Enter");
 
   const conclusion = page.getByTestId("pixel-ruler-conclusion");
   await expect(conclusion).toBeVisible();
