@@ -3,14 +3,9 @@
   "generatedBy": "scripts/evaluate-retrieval-v2.ts",
   "modelCalls": 0,
   "execution": "offline: extended library (37 documents) + fixed queries; no network, no model",
-  "code": {
-    "commit": "6cbbdb68d96396ff07d247192de3ec1ffef52f71",
-    "dirty": true,
-    "status": "?? .scratch/national-finals-upgrade/_part2.ts\n?? .scratch/national-finals-upgrade/_part3.ts\n?? .scratch/national-finals-upgrade/_part4.ts\n?? .scratch/national-finals-upgrade/_probe.txt\n?? .scratch/national-finals-upgrade/_write_probe.txt\n?? .scratch/national-finals-upgrade/assemble.py\n?? .scratch/national-finals-upgrade/check-verify.ts\n?? .scratch/national-finals-upgrade/digest.json\n?? .scratch/national-finals-upgrade/digest.py\n?? .scratch/national-finals-upgrade/dump.ts\n?? .scratch/national-finals-upgrade/dump2.ts\n?? .scratch/national-finals-upgrade/dump3.ts\n?? .scratch/national-finals-upgrade/fetch_all.py\n?? .scratch/national-finals-upgrade/idx.py\n?? .scratch/national-finals-upgrade/idx.txt\n?? .scratch/national-finals-upgrade/keys.py\n?? .scratch/national-finals-upgrade/keys.txt\n?? .scratch/national-finals-upgrade/keys10.py\n?? .scratch/national-finals-upgrade/keys10.txt\n?? .scratch/national-finals-upgrade/keys11.py\n?? .scratch/national-finals-upgrade/keys11.txt\n?? .scratch/national-finals-upgrade/keys2.py\n?? .scratch/national-finals-upgrade/keys2.txt\n?? .scratch/national-finals-upgrade/keys3.py\n?? .scratch/national-finals-upgrade/keys3.txt\n?? .scratch/national-finals-upgrade/keys4.py\n?? .scratch/national-finals-upgrade/keys4.txt\n?? .scratch/national-finals-upgrade/keys5.py\n?? .scratch/national-finals-upgrade/keys5.txt\n?? .scratch/national-finals-upgrade/keys6.py\n?? .scratch/national-finals-upgrade/keys6.txt\n?? .scratch/national-finals-upgrade/keys7.py\n?? .scratch/national-finals-upgrade/keys7.txt\n?? .scratch/national-finals-upgrade/keys8.py\n?? .scratch/national-finals-upgrade/keys8.txt\n?? .scratch/national-finals-upgrade/keys9.py\n?? .scratch/national-finals-upgrade/keys9.txt\n?? .scratch/national-finals-upgrade/leads.py\n?? .scratch/national-finals-upgrade/leads.txt\n?? .scratch/national-finals-upgrade/listparse.py\n?? .scratch/national-finals-upgrade/out/\n?? .scratch/national-finals-upgrade/peek.py\n?? .scratch/national-finals-upgrade/peek2.out\n?? .scratch/national-finals-upgrade/peek2.py\n?? .scratch/national-finals-upgrade/peek2.txt\n?? .scratch/national-finals-upgrade/probe_retail.py\n?? .scratch/national-finals-upgrade/probe_retail.txt\n?? .scratch/national-finals-upgrade/probe_retail2.py\n?? .scratch/national-finals-upgrade/probe_retail2.txt\n?? .scratch/national-finals-upgrade/probe_retail3.py\n?? .scratch/national-finals-upgrade/probe_retail3.txt\n?? .scratch/national-finals-upgrade/scan.py\n?? .scratch/national-finals-upgrade/tables.py\n?? .scratch/national-finals-upgrade/tables.txt\n?? docs/evidence/national-finals-2026/04-rag-v2/\n?? scripts/evaluate-retrieval-v2.ts\n?? scripts/ingest-sources.ts\n?? shared/source-library-extended.ts"
-  },
   "inputs": {
     "casesFile": "docs/evidence/national-finals-2026/04-rag-v2/cases-v2.json",
-    "casesSha256": "c28263cb4c160a4623c7cac7f6a259d5529267378b1e55d5cab31794180fdb8d",
+    "casesSha256": "7d619e2d4739cfa3fcb674d4bbc28bd16a8f8393811b0cb515a1a08037ed3193",
     "librarySha256": "0e58dcb550237f35f712fcc9dbb78ccf819445e8bbc2a760107f9de8ca3ec744",
     "libraryDocuments": 37,
     "caseCount": 30
@@ -3256,5 +3251,5 @@
       ]
     }
   },
-  "note": "no-retrieval 臂不返回任何材料；hybrid 是当前默认检索；legacy 是旧排序，设 SOURCE_RETRIEVAL=legacy 可回退。三臂共用同一套固定查询与扩展资料库；数值一致性按资料原文 measure 复算。"
+  "note": "no-retrieval 臂不返回任何材料；hybrid 是当前默认检索；legacy 是旧排序，设 SOURCE_RETRIEVAL=legacy 可回退。三臂共用同一套固定查询与扩展资料库；数值一致性按资料原文 measure 复算。产物文件不含 code 字段，同一提交同一工作区重跑逐字节一致。"
 }

@@ -279,7 +279,7 @@ const tableRows: { label: string; cell: (arm: ArmReport) => string }[] = [
 const table = [
   "# 扩展资料库三臂消融（自动生成，勿手改）",
   "",
-  `数据来源：\`scripts/evaluate-retrieval-v2.ts\` 同次运行的 \`summary\` 字段，由脚本逐行生成；三臂共用同一份扩展资料库（\${EXTENDED_SOURCE_LIBRARY.length} 条）与同一套固定问题集（\${file.cases.length} 条）。`,
+  `数据来源：\`scripts/evaluate-retrieval-v2.ts\` 同次运行的 \`summary\` 字段，由脚本逐行生成；三臂共用同一份扩展资料库（${EXTENDED_SOURCE_LIBRARY.length} 条）与同一套固定问题集（${file.cases.length} 条）。`,
   "",
   "| 指标 | no-retrieval | legacy | hybrid |",
   "| --- | --- | --- | --- |",
@@ -287,7 +287,7 @@ const table = [
     (row) => `| ${row.label} | ${row.cell(arms[0])} | ${row.cell(arms[1])} | ${row.cell(arms[2])} |`,
   ),
   "",
-  `说明：\`负例正确留空\` 是 \${arms[2].unanswerableCases} 条应留空题中检索层一条材料都没返回的条数，\`负例召回到噪声材料\` 是其反面；两者分开统计，不合并。`,
+  `说明：\`负例正确留空\` 是 ${arms[2].unanswerableCases} 条应留空题中检索层一条材料都没返回的条数，\`负例召回到噪声材料\` 是其反面；两者分开统计，不合并。`,
   "",
 ].join("\n");
 
