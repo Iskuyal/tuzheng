@@ -450,7 +450,13 @@ export const SOURCE_REPLAY: SourceReplayRecord = {
   result: RESULT,
 };
 
+export const SOURCE_REPLAYS: readonly SourceReplayRecord[] = [SOURCE_REPLAY];
+
+export function listSourceReplays(): SourceReplayMeta[] {
+  return SOURCE_REPLAYS.map((record) => record.meta);
+}
+
 export function sourceReplayPayload(id?: string): SourceReplayRecord | null {
-  if (id && id !== REPLAY_ID) return null;
-  return SOURCE_REPLAY;
+  if (!id) return SOURCE_REPLAY;
+  return SOURCE_REPLAYS.find((record) => record.meta.id === id) ?? null;
 }

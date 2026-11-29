@@ -139,8 +139,13 @@ export function searchSourceLibraryHybrid(
   const legacy = searchSourceLibrary(query, metricCandidates, metricCandidates.length);
   if (legacy.length === 0) return [];
 
+  const paragraphsByDoc = new Map<string, RetrievalParagraph[]>();
+  for (const hit of legacy) {
+    paragraphsByDoc.set(hit.document.id, paragraphsOf(hit.document));
+  }
+
   const allParagraphs = legacy.flatMap((hit) =>
-    paragraphsOf(hit.document).map((paragraph) => ({
+    (paragraphsByDoc.get(hit.document.id) ?? []).map((paragraph) => ({
       document: hit.document,
       paragraph,
       searchText: [
@@ -181,19 +186,21 @@ export function searchSourceLibraryHybrid(
     const frequencies = termFrequency(tokens);
     let keywordScore = 0;
     for (const [token, frequency] of frequencies) {
-      if (!queryFrequency.has(token)) continue;
+      const qFreq = queryFrequency.get(token);
+      if (!qFreq) continue;
       const denominator = frequency + k1 * (1 - b + (b * tokens.length) / averageLength);
-      keywordScore += inverseDocumentFrequency(token) * ((frequency * (k1 + 1)) / denominator);
+      keywordScore += qFreq * inverseDocumentFrequency(token) * ((frequency * (k1 + 1)) / denominator);
     }
 
-    const documentVector = new Map<string, number>();
-    for (const [token, frequency] of frequencies) {
-      if (!queryVector.has(token)) continue;
-      documentVector.set(token, frequency * inverseDocumentFrequency(token));
-    }
-    const documentNorm = Math.sqrt([...documentVector.values()].reduce((sum, value) => sum + value * value, 0));
+    let docNormSquared = 0;
     let dot = 0;
-    for (const [token, value] of documentVector) dot += value * (queryVector.get(token) ?? 0);
+    for (const [token, frequency] of frequencies) {
+      const weight = frequency * inverseDocumentFrequency(token);
+      docNormSquared += weight * weight;
+      const queryWeight = queryVector.get(token);
+      if (queryWeight !== undefined) dot += weight * queryWeight;
+    }
+    const documentNorm = Math.sqrt(docNormSquared);
     const vectorScore = queryNorm === 0 || documentNorm === 0 ? 0 : dot / (queryNorm * documentNorm);
 
     return {
@@ -243,11 +250,12 @@ export function searchSourceLibraryHybrid(
     const reasons = [...hit.matchReasons];
     if (supersededBy) reasons.push(`该发布已被 ${supersededBy.id} 修订替代，排序时降权`);
     if (paragraph) {
+      const totalParagraphs = paragraphsByDoc.get(hit.document.id)?.length || 1;
       const label = paragraph.source === "measure" && paragraph.measure?.period
         ? `逐月数值段落（${paragraph.measure.period}）`
         : "摘录段落";
       reasons.push(
-        `段落 ${paragraph.index}/${paragraphsOf(hit.document).length || 1}（${label}）：「${paragraph.text}」`,
+        `段落 ${paragraph.index}/${totalParagraphs}（${label}）：「${paragraph.text}」`,
       );
       reasons.push(
         `混合检索：关键词 ${(best?.keywordScore ?? 0).toFixed(2)}／语义 ${(best?.vectorScore ?? 0).toFixed(2)}`,
@@ -262,7 +270,7 @@ export function searchSourceLibraryHybrid(
         ? {
             paragraph: {
               index: paragraph.index,
-              total: paragraphsOf(hit.document).length || 1,
+              total: paragraphsByDoc.get(hit.document.id)?.length || 1,
               text: paragraph.text,
               keywordScore: Number((best?.keywordScore ?? 0).toFixed(4)),
               vectorScore: Number((best?.vectorScore ?? 0).toFixed(4)),

@@ -550,7 +550,8 @@ async function loadReplay(id: string): Promise<void> {
     history.value = [];
     caption.value = replay.caption;
     previewUrl.value = replay.meta.imageUrl;
-    selectedFileName.value = "cpi-2025-12.png（历史归档）";
+    const archiveFileName = replay.meta.imageUrl.split("/").pop() || "archive.png";
+    selectedFileName.value = `${archiveFileName}（历史归档）`;
     pendingFile.value = null;
     inputNotice.value = "";
     clarificationAnswer.value = "";

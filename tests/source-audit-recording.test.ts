@@ -1,15 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { existsSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
   emptyRunRecord, expectationsCatalog, questionsCatalog, readEvaluationSnapshot,
   reliabilityCounts, runPairedEvaluation, summarizeEvaluation, type EvaluationReport,
 } from "../scripts/evaluate-source-audit.js";
 import { captureProvenance, createEvaluationWriter } from "../scripts/source-audit-recording.js";
 import { SourceInvestigationError, type SourceInvestigationDriver, type ToolLoopReply } from "../server/source-investigation.js";
+
+const hasGitRepo = existsSync(resolve(process.cwd(), ".git"));
 
 const dirs: string[] = [];
 afterEach(async () => { await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true }))); });
@@ -116,7 +119,7 @@ describe("逐次落盘与复核指纹", () => {
     expect(JSON.stringify(provenance)).not.toContain("secret");
   });
 
-  it("开跑前保存计划，每次结束先保存再走下一题；中断保留结果及未执行分母", async () => {
+  it.skipIf(!hasGitRepo)("开跑前保存计划，每次结束先保存再走下一题；中断保留结果及未执行分母", async () => {
     const dir = await temp(); const path = join(dir, "eval.json");
     const writer = await createEvaluationWriter([path], await captureProvenance(questionsCatalog));
     const factory = vi.fn(driver);
@@ -143,7 +146,7 @@ describe("逐次落盘与复核指纹", () => {
     expect(() => readEvaluationSnapshot('{"broken":\n' + journal, true)).toThrow();
   });
 
-  it("已有原始文件拒绝覆盖，也不留下半创建的另一路输出", async () => {
+  it.skipIf(!hasGitRepo)("已有原始文件拒绝覆盖，也不留下半创建的另一路输出", async () => {
     const dir = await temp(); const history = join(dir, "history.json"); const fresh = join(dir, "fresh.json");
     await writeFile(history, "历史原始数据");
     await expect(createEvaluationWriter([fresh, history], await captureProvenance(questionsCatalog))).rejects.toThrow();

@@ -107,6 +107,41 @@ describe("段落级混合检索", () => {
     expect(core).toEqual([]);
     expect(typo).toEqual([]);
   });
+
+  it("完整段落向量模长会惩罚无关长噪音段落，不让长文本蹭词虚高", () => {
+    const template = SOURCE_LIBRARY.find((document) => document.id === "stats-cpi-2025-12");
+    if (!template) throw new Error("缺少 CPI 模板资料");
+
+    const conciseDocRaw = {
+      ...template,
+      id: "concise-cpi",
+      excerpt: "2025年12月份，全国居民消费价格同比上涨0.8%。",
+      measures: [{ ...template.measures[0], excerpt: "2025年12月份，全国居民消费价格同比上涨0.8%。" }],
+    };
+    const noisyDocRaw = {
+      ...template,
+      id: "noisy-cpi",
+      excerpt:
+        "2025年12月份，全国居民消费价格同比上涨0.8%，同时涵盖机械制造冶金化工能源物流建筑纺织印刷包装农业林木畜牧渔业水电燃气交通通信餐饮住宿文化娱乐教育体育卫生社保等大量无关扩展词条记录。",
+      measures: [
+        {
+          ...template.measures[0],
+          excerpt:
+            "2025年12月份，全国居民消费价格同比上涨0.8%，同时涵盖机械制造冶金化工能源物流建筑纺织印刷包装农业林木畜牧渔业水电燃气交通通信餐饮住宿文化娱乐教育体育卫生社保等大量无关扩展词条记录。",
+        },
+      ],
+    };
+
+    const library: SourceDocument[] = [
+      { ...conciseDocRaw, fingerprint: sourceFingerprint(conciseDocRaw) },
+      { ...noisyDocRaw, fingerprint: sourceFingerprint(noisyDocRaw) },
+    ];
+
+    const hits = searchSourceLibraryHybrid(CPI_QUERY, library, 5);
+    const conciseHit = hitById(hits, "concise-cpi") as ParagraphHit;
+    const noisyHit = hitById(hits, "noisy-cpi") as ParagraphHit;
+    expect(conciseHit.paragraph?.vectorScore).toBeGreaterThan(noisyHit.paragraph?.vectorScore ?? 1);
+  });
 });
 
 const PNG_HEADER = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

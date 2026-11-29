@@ -47,7 +47,7 @@ import {
 } from "./source-investigation.js";
 import { SOURCE_INVESTIGATION_PROMPT } from "./source-prompt.js";
 import { SourceSessionStore, inputFingerprint } from "./source-sessions.js";
-import { sourceReplayPayload } from "./source-replay.js";
+import { listSourceReplays, sourceReplayPayload } from "./source-replay.js";
 import type { SourceInvestigationResult } from "../shared/source-audit.js";
 
 export interface UploadedChartImage {
@@ -410,6 +410,10 @@ export function createApp(options: AppOptions = {}): Express {
   });
 
   // 历史回放只返回内置归档，不读取模型配置，也不会触发模型请求。
+  app.get("/api/source-audit/replays", (_request, response) => {
+    response.json({ replays: listSourceReplays() });
+  });
+
   app.get("/api/source-audit/replay", (request, response) => {
     const id = typeof request.query.id === "string" ? request.query.id : undefined;
     const replay = sourceReplayPayload(id);

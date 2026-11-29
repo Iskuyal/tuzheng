@@ -1,15 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
+import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { prepareCandidate, verifyCandidate, verifyReview, writeNewJson } from "../scripts/candidate-preflight.js";
 import { loadBundle, buildInput, sha256 } from "../scripts/holdout-evaluation.js";
 import { fixtureOutput } from "../scripts/holdout-fixtures.js";
 import { parseLiveArgs, runHttpEvaluation, createRunWriter } from "../scripts/run-holdout-http.js";
 import { parseDemoArgs, runDemoHttp } from "../scripts/run-demo-http.js";
 
+const hasGitRepo = existsSync(resolve(process.cwd(), ".git"));
+
 describe("候选冻结预检与执行停止", () => {
-  it("准备及核验不发网络请求，绑定原冻结包、脏工作区及五题计划", async () => {
+  it.skipIf(!hasGitRepo)("准备及核验不发网络请求，绑定原冻结包、脏工作区及五题计划", async () => {
     const fetchImpl = vi.spyOn(globalThis, "fetch");
     try {
       const candidate = await prepareCandidate(); await verifyCandidate(candidate);
@@ -27,7 +30,7 @@ describe("候选冻结预检与执行停止", () => {
     expect(parseLiveArgs(["--execute", "--lock", "l", "--review", "r", "--max-requests", "1", "--output", "o"]).maxRequests).toBe(1);
   });
 
-  it("负责人抽查必须覆盖12题并绑定候选锁，模板与重复题不能通过", async () => {
+  it.skipIf(!hasGitRepo)("负责人抽查必须覆盖12题并绑定候选锁，模板与重复题不能通过", async () => {
     const candidate = await prepareCandidate(); const bundle = await loadBundle();
     const ids = bundle.questions.map(q => q.id);
     const review = { candidateHash: sha256(JSON.stringify(candidate)), reviewer: "负责人测试替身", reviewedAt: "2026-10-07",
@@ -38,7 +41,7 @@ describe("候选冻结预检与执行停止", () => {
     review.questions[0].id = ids[1]; expect(() => verifyReview(review, candidate, ids)).toThrow("12题");
   });
 
-  it("准备时提供的签字哈希在候选落盘并重新核验后仍可使用", async () => {
+  it.skipIf(!hasGitRepo)("准备时提供的签字哈希在候选落盘并重新核验后仍可使用", async () => {
     const directory = await mkdtemp(join(tmpdir(), "tuzheng-candidate-review-"));
     try {
       const candidate = await prepareCandidate();
@@ -52,7 +55,7 @@ describe("候选冻结预检与执行停止", () => {
     } finally { await rm(directory, { recursive: true, force: true }); }
   });
 
-  it("到HTTP上限立即停止，126阶段预分配保留未执行planned，脱敏日志可独立核对", async () => {
+  it.skipIf(!hasGitRepo)("到HTTP上限立即停止，126阶段预分配保留未执行planned，脱敏日志可独立核对", async () => {
     const directory = await mkdtemp(join(tmpdir(), "web-match-http-eval-"));
     try {
       const candidate = await prepareCandidate(); const bundle = await loadBundle(); const input = await buildInput(bundle, bundle.questions[0], "A-direct");
@@ -79,7 +82,7 @@ describe("候选冻结预检与执行停止", () => {
     finally { await rm(directory, { recursive: true, force: true }); }
   });
 
-  it("五题共享传输与原评分器，停止保留18阶段，默认参数不执行", async () => {
+  it.skipIf(!hasGitRepo)("五题共享传输与原评分器，停止保留18阶段，默认参数不执行", async () => {
     expect(() => parseDemoArgs([])).toThrow("显式");
     const directory = await mkdtemp(join(tmpdir(), "web-match-demo-http-"));
     try {

@@ -55,4 +55,27 @@ describe("来源核验历史回放", () => {
     expect(response.body.error.code).toBe("REPLAY_NOT_FOUND");
     expect(settingsReads).toBe(0);
   });
+
+  it("回放清单接口返回全部归档元数据，不读取模型配置", async () => {
+    let settingsReads = 0;
+    const app = createApp({
+      settingsStore: {
+        read: async () => {
+          settingsReads += 1;
+          throw new Error("历史回放清单不应读取模型配置");
+        },
+        write: async () => {},
+      },
+    });
+
+    const response = await request(app).get("/api/source-audit/replays").expect(200);
+    expect(settingsReads).toBe(0);
+    expect(Array.isArray(response.body.replays)).toBe(true);
+    expect(response.body.replays).toHaveLength(1);
+    expect(response.body.replays[0]).toMatchObject({
+      id: "product-live-2026-10-13",
+      imageUrl: "/samples/cpi-2025-12.png",
+      resultSha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
+  });
 });
