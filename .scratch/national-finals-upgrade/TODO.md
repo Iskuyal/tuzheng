@@ -34,12 +34,14 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Wave 0** | `W0` | **优先修复 3 个实测 Bug**（TF-IDF 余弦分母 Bug + 评委 ZIP 无 `.git` 测试全绿 + 多回放清单与动态文件名） | 止损 + 工程 4% + RAG 准确性 | `completed` | 无 | `main` | [W0 提示词](./prompts/W0-bugfixes.md) |
 | **Wave 1** | `W1-A` | **金点子 3：图证 MCP Server**（stdio JSON-RPC 3 工具 + 1 清单资源，适配 Cherry Studio / Cursor / Inspector） | **MCP 4% + 商业潜力 5%** | `ready-for-agent` | `W0` | `feat/nf-mcp-server` | [W1-A 提示词](./prompts/W1-A-mcp-server.md) |
-| **Wave 1** | `W1-B` | **金点子 4：RAG 2.0**（AI 入库防幻觉校验流水线 + 30–50 份扩展统计局语料 + 4 组 Prompt 注入攻防测试） | **RAG 6% + AI 安全 4% + 方案创新 8%** | `ready-for-agent` | `W0` | `feat/nf-rag-v2-security` | [W1-B 提示词](./prompts/W1-B-rag-v2-security.md) |
+| **Wave 1** | `W1-B` | **金点子 4：RAG 2.0**（AI 入库防幻觉校验流水线 + 30–50 份扩展统计局语料 + 4 组 Prompt 注入攻防测试） | **RAG 6% + AI 安全 4% + 方案创新 8%** | `completed` | `W0` | `feat/nf-rag-v2-security` | [W1-B 提示词](./prompts/W1-B-rag-v2-security.md)（实测校正版：[verified](./prompts/W1-B-rag-v2-security-verified.md)） |
 | **Wave 1** | `W1-C` | **金点子 2 + 6：活的调查现场 & 零摩擦交互**（SSE 实时流式轨迹 + 回放逐步演播 + SVG 证据流向图 + `Ctrl+V` 贴图 + 长辈普通话语音播报 + 移动端折叠） | **AI 交互 3% + 交互创新 7% + 多模态 5% + 社会价值 5%** | `completed` | `W0` | `feat/nf-live-ux` | [W1-C 提示词](./prompts/W1-C-live-ux-sse.md) |
 | **Wave 1** | `W1-D` | **金点子 5：公网在线演示托管与自降级保护**（IP 限流 + 每日额度用尽自动退回回放 + 静态长缓存 + SPA 回退 + `/api/health`） | **官网唯一加分项 + 实用性 10%** | `ready-for-agent` | `W0` | `feat/nf-public-deploy` | [W1-D 提示词](./prompts/W1-D-public-deploy.md) |
 | **Wave 1/2** | `W2-E` | **金点子 1：端云双脑交叉印证**（浏览器端侧 OCR 懒加载 + 端云读数分歧告警 + 点击主张高亮放大原图坐标框） | **多模态 5% + 端侧智能加分 + 交互创新 7%** | `completed` | `W0` | `feat/nf-edge-ocr-anchor` | [W2-E 提示词](./prompts/W2-E-edge-ocr-anchor.md) |
+| **Wave 3** | `W3-P` | **金点子 3 前半：免 Key 评委 3 分钟体验条**（首页与来源核验页四张一键卡片，踩在纯确定性路由上，评委不填密钥就能看到完整核验） | **公网演示加分 + 用户体验 10% + 实用性 10%** | `completed` | 无 | `feat/nf-judge-demo` | [W3-P 提示词](./prompts/W3-P-judge-demo.md) |
+| **Wave 3** | `W3-X` | **金点子 4：浏览器右键「用图证核验」扩展原型**（MV3 + contextMenus + shadow DOM 结果卡，读新闻时右键任意图表直接核验） | **创新性 25% + 实用性 10% + 商业潜力 10%** | `completed` | 无 | `feat/nf-browser-extension` | [W3-X 提示词](./prompts/W3-X-browser-extension.md) |
 | **Wave 2** | `W2-F` | **金点子 7：真人读者前后测 + 多模型对比 + 工程质检**（`npm run study:readers` 10–15 人实测、2–3 模型对比表、Lighthouse 90+、ESLint/Prettier） | **答辩 30% + 大模型 8% + 工程 10% + 社会价值 5%** | `ready-for-human` | 无（数据收集可随时启动） | 独立数据与质检 | 见下方第 4 节执行细则 |
-| **Wave 3** | `W3-G` | **总合流、对外材料去审计口吻、视频重录、仓库转 Public 与最终提交** | **全部维度第一印象 + 30% 答辩 + 合规** | `pending` | `W1-A`, `W1-B`, `W1-C`, `W1-D` | `chore/nf-merge-and-polish` | [W3-G 提示词](./prompts/W3-G-merge-and-polish.md) |
+| **Wave 3** | `W3-G` | **总合流、对外材料去审计口吻、视频重录、仓库转 Public 与最终提交** | **全部维度第一印象 + 30% 答辩 + 合规** | `pending` | `W1-A`, `W1-D`（W1-B/W1-C/W2-E/W3-P/W3-X 已合入 `main`） | `chore/nf-merge-and-polish` | [W3-G 提示词](./prompts/W3-G-merge-and-polish.md) |
 
 ---
 
