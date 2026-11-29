@@ -93,3 +93,4 @@
 | `W2-E` | 2026-11-29 | `feat/nf-edge-ocr-anchor` / `f1de212` | `vue-tsc` 0；`npm test` 33 文件 524 项通过；`vitest tests/edge-ocr-cross-check.test.ts` 23 项通过；`build` 通过（engine/cross-check/AnchoredImageCanvas 各自独立 chunk，主包未膨胀）；`e2e edge-ocr-anchor + reader-workbench + evidence-room` 81 通过（含 320/390/1280 三视口）；`docs:check` 0 缺失；0 次模型调用 | 7 文件 +2267/−1；冻结锁文件与 package/ app.ts/LandingPage 零改动 |
 | `W2-F` | 待填 | 待填 | 待填 | |
 | `W3-G` | 待填 | 待填 | 待填 | 含仓库转 Public 与最终提交回执 |
+| `W3-X` | 2026-11-29 | `feat/nf-browser-extension` / `e3f87a3` | `node -e` 清单探针 → `3 background.js contextMenus,scripting,activeTab,storage`；`vitest extension-contract` 16 项通过；`typecheck` 0；`npm test` 38 文件 605 项通过；`build` 通过（81 modules / 1.47s）；`docs:check` 224 份文档 1145 条链接 0 缺失；0 次模型调用 | 5 文件 +1089/−0；`extension/` 全新目录、零 npm 依赖；服务端默认端口按 `shared/ports.ts` 实测取 3001（草案 8787 已弃）；冻结锁文件与 package/server/web/shared/config/e2e 零改动 |
