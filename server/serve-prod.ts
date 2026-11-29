@@ -10,7 +10,6 @@ import { DEFAULT_API_PORT, portInUseHint, resolvePort } from "../shared/ports.js
 import { createModelSettingsStore, settingsSource, type ModelSettingsStore } from "./model-settings.js";
 import { createDemoAppHandle } from "./public-demo.js";
 import { SourceSessionStore } from "./source-sessions.js";
-import { registerSourceStreamRoute } from "./source-stream.js";
 
 const DEFAULT_PUBLIC_HOST = "0.0.0.0";
 const STATIC_DIR_NAME = "dist/client";
@@ -61,14 +60,11 @@ const trustProxy = process.env.TRUST_PROXY?.trim().toLowerCase() === "true";
 const settingsStore = resolveSettingsStore();
 const sessionStore = new SourceSessionStore();
 
+// 流式调查路由已由 createApp() 自己挂载（server/app.ts）；这里再挂一次会让同一路由注册两次。
 const handle = createDemoAppHandle({
   appOptions: { settingsStore, sessionStore },
   trustProxy,
   staticDir,
-  registerRoutes: (app) => {
-    // 流式调查路由不在 app.ts 里，这里补挂；与 app.ts 共用同一份设置源与会话存储。
-    registerSourceStreamRoute(app, { settingsStore, sessionStore });
-  },
 });
 
 // 不要把启动日志写进 app.listen 的回调：Express 5 会把回调注册成 error 处理器，

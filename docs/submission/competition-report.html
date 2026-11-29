@@ -66,7 +66,7 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <table><thead><tr><th>交付</th><th>实际结果</th><th>边界</th></tr></thead><tbody>
 <tr><td>新版实机视频</td><td>用户提供 398.233 秒、1080p / 30 fps 有声 MP4；完整解码通过，视频流与原母版一致</td><td>用户确认已完整看听、讲解与混音可作为提交版；确认绑定文件哈希</td></tr>
 <tr><td>本批真实模型</td><td>DeepSeek 官方 deepseek-flash，7 次模型 HTTP；输入 9,190 / 输出 2,649 tokens</td><td>是产品路径演示，不是独立盲审或稳定性结果；余额差额不作为逐笔收费</td></tr>
-<tr><td>主线离线交付</td><td>2026-10-18 归档：445 项单元/API、140 项浏览器通过/1 项不适用跳过、四组配置端口通过</td><td>假密钥/替身不当作真实模型或另一台 Windows 验收</td></tr>
+<tr><td>主线离线交付</td><td>2026-10-18 归档：445 项单元/API、140 项浏览器通过/1 项不适用跳过、四组配置端口通过</td><td>假密钥/确定性响应器不当作真实模型或另一台 Windows 验收</td></tr>
 <tr><td>独立预留包</td><td>12 题及三臂执行、候选锁、预算与逐请求记录机制已实现</td><td>正式完整运行及负责人抽查尚未完成；历史探索失败、未知用量及待办保留</td></tr>
 </tbody></table>
 <p>实录展示 80→100 的 25% 计算、更正为 96 后的 20%、CPI 环比 0.8% 与所引发布 0.2% 的不一致、引用、工具轨迹及采用建议后旧结果失效。缺口径案例本次没有触发追问或执行恢复，保留待核对；格式恢复只到合法图片输入。</p>
@@ -154,7 +154,7 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <table><thead><tr><th>选择</th><th>理由与集成方式</th><th>验证边界</th></tr></thead><tbody>
 <tr><td>云端多模态模型</td><td>读取截图中的文字、数值与主张，同时理解配文，避免另建 OCR 与语言分析两条分离路径</td><td>模糊标签仍需人工确认；不是像素级自动测量工具</td></tr>
 <tr><td>Anthropic Messages</td><td>使用 image + text 输入、tool_use / tool_result 对话，来源调查实测采用 deepseek-flash 兼容端点</td><td>既有来源调查的整组在线证据对应此协议与模型</td></tr>
-<tr><td>OpenAI Responses</td><td>视觉读取用 JSON Schema；来源调查用 function calling，统一映射到共享驱动器接口</td><td>视觉路径有历史在线记录；工具调查仅有本地替身证据</td></tr>
+<tr><td>OpenAI Responses</td><td>视觉读取用 JSON Schema；来源调查用 function calling，统一映射到共享驱动器接口</td><td>视觉路径有历史在线记录；工具调查仅有本地确定性响应器证据</td></tr>
 <tr><td>可配置提供方</td><td>协议、地址、型号和密钥分别保存，预设区分在线实测与文档依据</td><td>预设存在或连接成功，不证明图片与完整工具循环可用</td></tr>
 </tbody></table>
 <h3>提示词与输出约束</h3>
@@ -184,7 +184,7 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 </tbody></table>
 <div class="grid three"><div class="box"><strong>3 次 / 轮</strong><p class="small">检索、比较、追问<br>总计最多 6 次</p></div><div class="box"><strong>4 个工具轮</strong><p class="small">强制汇总与结构修复<br>可能增加模型轮次</p></div><div class="box"><strong>150 秒检查阈值</strong><p class="small">循环边界检查<br>单个模型请求超时 60 秒</p></div></div>
 <p class="small">上述工具预算不包含汇总调用，也不等于最多六次模型 HTTP 请求。150 秒是循环停止检查阈值，不能当作所有在途请求的严格总耗时上限。</p>
-<figure><img src="assets/source-trace.png" alt="工具轨迹"><figcaption>图 2 · 每次调用标注类别（检索／计算／请求确认／汇总）与状态（已执行／未执行／失败），并给出行理由、输入输出摘要与耗时。替身响应界面截图；真实调用轨迹见逐次 JSON。[E3]</figcaption></figure>
+<figure><img src="assets/source-trace.png" alt="工具轨迹"><figcaption>图 2 · 每次调用标注类别（检索／计算／请求确认／汇总）与状态（已执行／未执行／失败），并给出行理由、输入输出摘要与耗时。确定性响应器输出界面截图；真实调用轨迹见逐次 JSON。[E3]</figcaption></figure>
 <p>未知工具、超预算调用与“工具结果还未返回就汇总”会被拒绝并记录。补证恢复继承既有调用数与工具轮预算，不通过恢复重新获得额度。</p>
 <p class="source">server/source-investigation.ts、server/source-tools.ts、shared/source-audit.ts；tests/source-investigation.test.ts 覆盖预算、无检索、恢复与非法汇总。[E1]</p>
 </section>
@@ -224,14 +224,14 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <tr><td>2026-08 同比 0.8% 的命中</td><td>与当前主张月份不一致</td><td>排除原因，不用作当前数值依据</td></tr>
 <tr><td>配文明确写 2026-08 环比</td><td>按配文自己的月份重新匹配</td><td>与该月环比 0.4% 核对，不沿用图上的月份</td></tr>
 </tbody></table>
-<figure><img src="assets/source-claims.png" alt="分主张结论卡"><figcaption>图 5 · 主张逐条展示结论、原文与依据。替身响应界面截图；真实案例 q04 / q05 的逐次结果见 [E3]、[E4]。</figcaption></figure>
+<figure><img src="assets/source-claims.png" alt="分主张结论卡"><figcaption>图 5 · 主张逐条展示结论、原文与依据。确定性响应器输出界面截图；真实案例 q04 / q05 的逐次结果见 [E3]、[E4]。</figcaption></figure>
 <p class="source">案例 q04 / q05；samples/source-audit-questions.json、samples/source-audit-expectations.json。最新整组记录 q05 三次均按 2026-08 得到配文不一致。[E3]</p>
 </section>
 
 <section class="sheet compact collaboration">
 <div class="kicker">05 / 核心案例 · 必要补证与修改建议</div><h2>让用户补口径，让证据约束改写</h2><div class="rule"></div>
 <p>配文仅写“12 月 CPI 上涨 0.8%”时，同值不足以确定同比还是环比。先检索资料，再询问缺少的比较方式；回答以“用户提供”进入当前主张。</p>
-<figure><img src="assets/source-clarify.png" alt="必要补证问题"><figcaption>图 6 · 问题说明答案影响哪条主张。替身响应界面截图。</figcaption></figure>
+<figure><img src="assets/source-clarify.png" alt="必要补证问题"><figcaption>图 6 · 问题说明答案影响哪条主张。确定性响应器输出界面截图。</figcaption></figure>
 <p>补证沿同一个调查 ID 和模型对话恢复，继承既有检索命中与预算。回答不能覆盖图文已明确写出的口径；冲突或无法解析时保留待核对。</p>
 <h3>每处修改都有依据</h3>
 <table><thead><tr><th>原结论</th><th>建议处理</th><th>校验依据</th></tr></thead><tbody>
@@ -239,7 +239,7 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <tr><td>与来源不一致</td><td>替换为适用来源中的正确值 / 方向</td><td>数值、月份、范围与当前引用</td></tr>
 <tr><td>待核对 / 推断依据不足</td><td>保留限定或建议删除</td><td>不把未解决项写成已证实</td></tr>
 </tbody></table>
-<figure><img src="assets/source-suggestion.png" alt="逐处修改建议"><figcaption>图 7 · 原句、建议、理由与引用并列，用户显式采用。替身响应界面截图。</figcaption></figure>
+<figure><img src="assets/source-suggestion.png" alt="逐处修改建议"><figcaption>图 7 · 原句、建议、理由与引用并列，用户显式采用。确定性响应器输出界面截图。</figcaption></figure>
 <p>模型提出建议后，程序逐处验证；未通过的提议保留拒绝原因，并改用程序的备用结果。用户采用后才写入配文，旧结论转入历史；更换输入或重新调查会使旧建议失效。</p>
 <p class="source">实现：shared/source-audit.ts、server/source-sessions.ts；q18 / q20 在线记录 [E3][E4][E6]，页面测试 [E1]。</p>
 </section>
@@ -256,7 +256,7 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <p>仅有数值差异、没有官方修订声明时，不能使用这条规则。现有能力覆盖官方声明明确的替代关系；“同口径来源存在分歧”尚无实现与验收证据。</p>
 <h3>输入改变时怎样阻止旧结论复活</h3>
 <div class="flow"><div>当前输入 A<br>得到结论 A</div><div>修改图 / 配文<br>请求序号失效</div><div>旧结果转历史<br>迟到响应丢弃</div><div>重新核验 B<br>建立新依据</div></div>
-<figure><img src="assets/source-history.png" alt="历史结论"><figcaption>图 8 · 历史结论注明失效原因，仅作复查。替身响应界面截图。</figcaption></figure>
+<figure><img src="assets/source-history.png" alt="历史结论"><figcaption>图 8 · 历史结论注明失效原因，仅作复查。确定性响应器输出界面截图。</figcaption></figure>
 <p>服务端恢复时检查图片字节与配文指纹，拒绝过期、错输入和并发恢复；前端 AbortController 与请求序号一起阻止迟到结果覆盖新输入。浏览器取消不等于已发送的上游调用立即停止计费。</p>
 <p class="source">资料 [S4]-[S5]；版本复查记录 [E3]，本地引用贯通验证 [E1]。本地修复之后尚未重新在线验证。[E7]</p>
 </section>
@@ -270,14 +270,14 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <h3>面向复查的层级</h3><p>先展示当前状态，再展开主张原文、依据、排除资料和调用轨迹；超出核验上限的原文单独列出，避免读者以为全文都已核查。</p>
 <h3>加载与错误反馈</h3><p>显示等待时间、取消入口与分类错误，提供配置、重试、缩图和框选路径。当前轨迹在调查返回后展示，尚未实现 SSE 流式工具事件。</p>
 </div>
-<figure class="narrow"><img src="assets/source-mobile-claims.png" alt="移动视口主张卡"><figcaption>图 9 · 390px 视口的主张卡。替身响应界面截图。</figcaption></figure>
+<figure class="narrow"><img src="assets/source-mobile-claims.png" alt="移动视口主张卡"><figcaption>图 9 · 390px 视口的主张卡。确定性响应器输出界面截图。</figcaption></figure>
 </div>
 <table><thead><tr><th>工程证据</th><th>本次结果</th><th>证明范围</th></tr></thead><tbody>
 <tr><td>三视口端到端</td><td>30 用例 ×3 视口 = 90/90</td><td>320、390、1280px 的路径、竞态与溢出检查</td></tr>
 <tr><td>类型检查与构建</td><td>Vue、服务端、e2e 配置均通过</td><td>本地类型与打包成功</td></tr>
 <tr><td>前端构建产物</td><td>主 JS gzip 37.43 kB；样式 gzip 13.23 kB</td><td>资源体积；不等于首屏速度或 Core Web Vitals</td></tr>
 </tbody></table>
-<div class="box warn">界面路径自动化采用预置数据和替身响应。它证明交互与状态处理，不能代替真实模型体验、辅助技术测试或陌生用户可用性研究。</div>
+<div class="box warn">界面路径自动化采用预置数据和确定性响应器输出。它证明交互与状态处理，不能代替真实模型体验、辅助技术测试或陌生用户可用性研究。</div>
 <p class="source">web/router.ts、web/pages/、web/components/；三视口测试 [E1]。本次构建记录与评估见 [E7]。</p>
 </section>
 
@@ -334,7 +334,7 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <h3>归档本地验证（2026-10-01）</h3>
 <table><thead><tr><th>检查</th><th>结果</th><th>证明范围</th></tr></thead><tbody>
 <tr><td>npm test</td><td>361/361，21 个文件</td><td>行为、API、结构与边界回归；不调用真实模型</td></tr>
-<tr><td>npm run test:e2e</td><td>90/90，30 用例 ×3 视口</td><td>替身 / 预置数据下的浏览器路径</td></tr>
+<tr><td>npm run test:e2e</td><td>90/90，30 用例 ×3 视口</td><td>确定性响应器 / 预置数据下的浏览器路径</td></tr>
 <tr><td>npm run build</td><td>通过</td><td>Web、服务端与 e2e 类型检查及产物构建</td></tr>
 <tr><td>npm run eval:samples</td><td>23/23</td><td>18 张固定图与五组跨图的独立期望</td></tr>
 <tr><td>npm run verify:sample-renders</td><td>18/18</td><td>本机 Edge 下 SVG 与 PNG 字节同源</td></tr>
@@ -380,9 +380,9 @@ npm run dev
 </section>
 
 <section class="sheet compact current-delivery">
-<div class="kicker">10 / 预参赛反馈落实 · 2026-11-11</div><h2>把核验结果连同依据分享</h2><div class="rule"></div>
-<p>用户提供预参赛得分81分，并转述评委建议增加核查结果分享。图证现可把当前核验生成文字摘要或图片，让接收者查看判断依据和仍不能确认的部分。81分为用户转述的预参赛结果，不作正式省赛成绩或获奖证明。</p>
-<figure><img src="../evidence/formal-prep-2026-11-11/share-dialog-1280.png" alt="核验结果分享弹层"><figcaption>真实页面截图，核验响应为离线替身；本轮没有新增真实模型调用。已有主视频不含这一新增功能。</figcaption></figure>
+<div class="kicker">10 / 核验结果可分享 · 2026-11-11</div><h2>把核验结果连同依据分享</h2><div class="rule"></div>
+<p>图证可把当前核验生成文字摘要或图片，让接收者直接查看判断依据，以及仍不能确认的部分。</p>
+<figure><img src="../evidence/formal-prep-2026-11-11/share-dialog-1280.png" alt="核验结果分享弹层"><figcaption>真实页面截图，核验响应为确定性响应器；本轮没有新增真实模型调用。已有主视频不含这一新增功能。</figcaption></figure>
 <h3>从当前结果到可转发产物</h3>
 <p>当前核验结果 →「分享这次核验」→ 选择文字或图片。文字可以复制；图片在浏览器中生成1080宽PNG长图，可下载或复制。输入改动后结果转入历史，历史结果没有分享入口；不生成公开短链或上传第三方。</p>
 <table><thead><tr><th>核对点</th><th>本轮实际处理</th></tr></thead><tbody>
@@ -391,13 +391,13 @@ npm run dev
 <tr><td>图片排版与降级</td><td>修复超长网址越界，限制异常缩进；超过12000高时明示截断并指向完整文字；图片复制失败提示下载</td></tr>
 <tr><td>可复现的浏览器验证</td><td>320/390/1280三视口15项通过，涵盖实际PNG下载保存、格式切换、键盘操作、复制降级和历史失效</td></tr>
 </tbody></table>
-<p>2026-11-11 本轮单元/API 测试 479 项及构建通过；2026-11-28 当前候选为 499 项，source-audit 浏览器 e2e 45/45（含 3 个轨迹面板新用例）。系统级剪贴板权限、真机社交软件粘贴/压缩、读屏和真实读者收益未验证；浏览器剪贴板检查使用替身，不把它写成真实权限验收。</p>
+<p>2026-11-11 本轮单元/API 测试 479 项及构建通过；2026-11-28 当前候选为 499 项，source-audit 浏览器 e2e 45/45（含 3 个轨迹面板新用例）。系统级剪贴板权限、真机社交软件粘贴/压缩、读屏和真实读者收益未验证；浏览器剪贴板检查使用确定性响应器，不把它写成真实权限验收。</p>
 <p class="source">实现：web/source-share.ts、source-share-image.ts、share-image-render.ts、components/SourceShareDialog.vue；验证：tests/source-share*.test.ts、e2e/source-share.spec.ts。截图与原始要求见配套源码 docs/evidence/formal-prep-2026-11-11/；复核报告见 docs/reviews/2026-11-11-formal-submission-prep.md。</p>
 </section>
 
 <section class="sheet compact">
 <div class="kicker">附录 / 证据与复现索引</div><h2>每个数字都有出处</h2><div class="rule"></div>
-<p class="small">在线数据采用仓库原始记录，指标口径按评测实现说明；本次材料核查不新增模型请求。截图用于展示界面，图注区分预置、替身与资料库展示。</p>
+<p class="small">在线数据采用仓库原始记录，指标口径按评测实现说明；本次材料核查不新增模型请求。截图用于展示界面，图注区分预置、确定性响应器与资料库展示。</p>
 <table><thead><tr><th style="width:12%">编号</th><th style="width:38%">材料 / 入口</th><th>对应内容</th></tr></thead><tbody>
 <tr><td>E1</td><td><a href="../../package.json">npm 脚本</a>、<a href="../../tests/">tests/</a>、<a href="../../e2e/">e2e/</a></td><td>本地行为、API 与三视口浏览器验证</td></tr>
 <tr><td>E2</td><td><a href="../evidence/anthropic-provider-2026-09-28.md">模型协议在线记录</a></td><td>连接、图片读取、结构漂移与超时的历史证据</td></tr>

@@ -38,7 +38,7 @@
 
 生成方式：`node scripts/verify-ui-theme.mjs --output=docs/evidence/national-finals-2026/03-materials/screenshots-current --states`；视口 320／390／1440 px（这是截图脚本的桌面档 1440；e2e 三档是 320／390／1280，两者不是同一组参数）；4 条路由默认态 12 张 + 8 种状态 24 张 = 36 张。清单记录 `failedScreens: 0`、`pageErrors: []`、`realModelRequests: 0`。这三项是截图脚本的自动断言，只等于「脚本没报失败」，不等于目视复核；目视状态见第 4 节与[截图目视复核不可用记录](../../evidence/national-finals-2026/03-materials/screenshot-review-unavailable-2026-11-28.md)。文件名后缀的 320／390／1440 是截图时的视口档位，不是图片的像素宽：其中 image-viewer、axis、cross-result 三个状态属元素截图（脚本分别截 `dialog[open]`、`.axis-section`、`.cross-section`），像素尺寸小于所在视口宽，报告配图与答辩引用时按元素尺寸理解，不要按视口宽度推断图片高度。
 
-边界：这组图的设置接口与来源接口由页面路由替身应答（假配置、假测试连接），只证明当前主题的渲染与排版，不证明真实模型链路可用；也不覆盖段落级证据块。
+边界：这组图的设置接口与来源接口由页面路由确定性响应器应答（假配置、假测试连接），只证明当前主题的渲染与排版，不证明真实模型链路可用；也不覆盖段落级证据块。
 
 ## 4 人工待办（谁做、拿到什么算完成）
 

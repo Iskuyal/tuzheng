@@ -380,3 +380,46 @@
 @media (prefers-reduced-motion:reduce) {
   .judge-demo-card { transition:none; }
 }
+
+/* 首屏「本轮新增能力」证据条：四张可点卡片 + 一条贴图引导。
+   沿用暖纸色谱系变量，不新造调色板；≤768px 收成单列，320px 不横向溢出。 */
+.landing-upgrade { margin:14px 0 0; padding:18px 20px; border:1px solid var(--line); border-radius:4px; background:var(--surface-tint); min-width:0; }
+.landing-upgrade-head { min-width:0; }
+.landing-upgrade-kicker { margin:0 0 8px; color:var(--amber); font-size:12px; letter-spacing:.14em; }
+.landing-upgrade-title { margin:0 0 10px; color:var(--ink); font:500 20px/1.5 "Noto Serif SC",SimSun,serif; }
+.landing-upgrade-lead { margin:0; color:var(--muted); font-size:13px; line-height:1.75; text-wrap:pretty; }
+.landing-capability-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0 0; padding:0; list-style:none; }
+.landing-capability-item { min-width:0; }
+.landing-capability { display:flex; flex-direction:column; gap:8px; width:100%; height:100%; min-height:100%; padding:15px 16px; border:1px solid var(--line-strong); border-radius:4px; background:var(--paper); color:var(--ink); text-align:left; text-decoration:none; min-width:0; transition:border-color .15s ease, background .15s ease; }
+.landing-capability:hover { border-color:#ae4634; background:var(--canvas); }
+.landing-capability:focus-visible { outline:3px solid #ae4634; outline-offset:3px; }
+.landing-capability-title { font-size:15px; font-weight:500; line-height:1.5; text-wrap:balance; }
+.landing-capability-what { color:#343c4e; font-size:13px; line-height:1.75; overflow-wrap:anywhere; text-wrap:balance; }
+.landing-capability-note { color:var(--muted); font-size:12px; line-height:1.7; overflow-wrap:anywhere; text-wrap:balance; }
+.landing-capability-tag { align-self:flex-start; margin-top:auto; padding:3px 9px; border:1px solid var(--teal); border-radius:3px; background:var(--teal-pale); color:var(--ink); font-size:12px; line-height:1.6; }
+.landing-capability-tag.is-key { border-color:var(--amber); background:var(--amber-pale); color:var(--amber); }
+.landing-paste { margin:14px 0 0; padding:11px 14px; border-left:3px solid var(--teal); border-radius:3px; background:var(--teal-pale); color:var(--ink); font-size:13px; line-height:1.8; text-wrap:pretty; }
+.landing-paste-keys { display:inline-block; white-space:nowrap; margin:0 3px; }
+.landing-paste-keys .landing-key + span { margin:0 2px; }
+.landing-paste-limit { display:block; margin-top:3px; color:var(--muted); font-size:12px; line-height:1.7; text-wrap:pretty; }
+.landing-paste strong { font-weight:600; }
+.landing-key { display:inline-flex; align-items:center; min-height:24px; padding:2px 8px; border:1px solid var(--line-strong); border-radius:3px; background:var(--paper); color:var(--ink); font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace; }
+
+@media (min-width:900px) {
+  .landing-capability-title { font-size:16px; }
+  .landing-capability-what { font-size:13.5px; }
+  .landing-capability-note { font-size:12.5px; }
+}
+
+@media (max-width:768px) {
+  .landing-upgrade { padding:16px 15px; }
+  .landing-upgrade-title { font-size:18px; }
+  .landing-capability-grid { grid-template-columns:minmax(0,1fr); }
+  .landing-capability-what { font-size:14px; }
+  .landing-paste { font-size:14px; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .landing-capability { transition:none; }
+}
+

@@ -6,12 +6,12 @@
   "note": "冻结时刻工作区除本清单与同目录证据文件外已全部提交（代码基线 4481142 + 26b5be6 轨迹面板 + 6d7afb7 材料）；PDF 内嵌 __COMMIT__ 为 6d7afb7。",
   "refreshedAt": "2026-11-28T04:30:00+08:00",
   "refreshedNote": "docs/submission/README.md 在 16f2b9d 与 3cb944e 两次文档更正后重算字节与 SHA-256；docs:check 计数按当次实测更新。其余 8 个交付文件字节与哈希未变，已用 node crypto 逐项复算（checked 9 bad 0）。",
-  "pdfRebuiltAt": "2026-11-28T21:53:00+08:00",
-  "pdfRebuildNote": "2026-11-28 20:20 因 technical-report.html 第 220 行「三条官方材料」改为「五条」（资料库 2026-10-01 已由 3 条扩到 5 条，该处是扩库前残留）重出技术报告 PDF，页数仍 25 页、字节 1651674；21:53 又因 competition-report.html 两处单测计数 490 改 499 重出赛事报告 PDF，页数仍 18 页、字节 1680781。",
-  "pdfRebuildRecord": "docs/evidence/national-finals-2026/03-materials/pdf-rebuild-2026-11-28.json",
+  "pdfRebuiltAt": "2026-11-30T01:29:00+08:00",
+  "pdfRebuildNote": "2026-11-30 对外材料去审计口吻（competition-report.html 删预参赛分数自述、technical-report.html 把「视频录制与仓库公开待人工」改为「视频已录制」并指向实际 MP4 与全片解码校验记录）后重出两份 PDF：赛事报告仍 18 页 / 1678305 字节 / 291f96f9…，技术报告仍 25 页 / 1652434 字节 / e3659c53…。此前 2026-11-28 21:53 版本（22c6f17a… / 725bd669…）作废。",
+  "pdfRebuildRecord": "docs/evidence/national-finals-2026/03-materials/pdf-rebuild-2026-11-30.json",
   "verifier": {
     "npm run verify:materials": "通过：已核对 157 项；正式视频 398.233 秒、至少 1080p、1 条音轨；0 次模型请求",
-    "npm run docs:check": "2026-11-28 22:16 复核通过：213 份文档、1124 条本地链接、0 缺失（说明见 03-materials/README.md；份数与链接数随并行新增变化，以提交前最后一次输出为准）"
+    "npm run docs:check": "2026-11-30 复核通过（见提交前最后一次输出，份数与链接数随并行新增变化）"
   },
   "files": [
     {
@@ -21,25 +21,25 @@
     },
     {
       "path": "docs/submission/technical-report.html",
-      "bytes": 80309,
-      "sha256": "a74e54c23e6153e5f09613f5b0445c43860643a0c8a220d203014753ec8b34c5"
+      "bytes": 81602,
+      "sha256": "e303db704defe6734ee2c334542de906bac7d509b3a3e888171e670d5e42bad0"
     },
     {
       "path": "docs/submission/competition-report.html",
-      "bytes": 52595,
-      "sha256": "2c1b91fb47b0c32cefabe0690d226b98d4b3ad58ad8a2b2f60108a97ff931952"
+      "bytes": 53014,
+      "sha256": "ee8ddc621aeffc6c331e43abfe8a04267c49b901341475e46bc60030c78f84fe"
     },
     {
       "path": "docs/submission/web-match-technical-report.pdf",
-      "bytes": 1651674,
+      "bytes": 1652434,
       "pages": 25,
-      "sha256": "725bd669f2547180beea7161a6e3d564da2e047c5c40ce1249d9dde5abb2640e"
+      "sha256": "e3659c53ddd4611d1df739cd31b57b9242d7a6a0ee81fbb07cbdd91fdf3310f9"
     },
     {
       "path": "docs/submission/web-match-competition-report.pdf",
-      "bytes": 1680781,
+      "bytes": 1678305,
       "pages": 18,
-      "sha256": "22c6f17a61a507c688397c22b0fe5e20bcc50fea7af0d287f4de960b29e89a52"
+      "sha256": "291f96f9dbf7c9af816a6c2f5cb0d9fb33d62fce108be6f2a9955f9a3c768b4b"
     },
     {
       "path": "docs/submission/tuzheng-project-manual.pdf",
@@ -58,15 +58,14 @@
     },
     {
       "path": "docs/submission/README.md",
-      "bytes": 10612,
-      "sha256": "c52eb95bd9ce1627ca8fbb7aa1abf960b392e8d86e81b6a25fc72438296b4a07",
-      "rehashedAt": "2026-11-28T21:55:00+08:00",
-      "rehashedNote": "该文件在 16f2b9d 更正候选、门禁数字、技术报告哈希与仓库可见性口径，在 3cb944e 起把文档计数改为不以固定数字断言，本轮再把单测计数 490 改 499 与赛事报告 PDF 新哈希同步后重算"
+      "bytes": 11235,
+      "sha256": "0d6d6b1ef9f3acc577cc9b7de808b0dc5eef041460639dc92120a3b6ab7648ed",
+      "rehashedAt": "2026-11-30T01:35:00+08:00",
+      "rehashedNote": "本轮重写报告行哈希、删除预参赛分数自述、更新实测单测计数后重算"
     }
   ],
   "notIncluded": [
-    "docs/submission/tuzheng-formal-demo-silent.mp4 与 -v2 字节相同但为历史副本，未计入",
-    "docs/submission/assets/*.png 中仅 source-trace.png 本轮按新界面重拍（1850×1614 / 283170 字节 / sha256 a95136c8…），其余截图沿用 2026-11-13 版本，未逐张重生成",
-    "docs/submission/demo-2026-10-18/、code-demo/、closeout/ 为过程资料，不计入交付包"
+    "docs/submission/tuzheng-formal-demo-silent.mp4（与 -v2 字节相同的重复导出，仅归档）",
+    "docs/evidence/national-finals-2026/03-materials/screenshots-current/**（截图批次按需重跑，不进材料白名单）"
   ]
 }

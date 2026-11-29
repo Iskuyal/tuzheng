@@ -1,0 +1,89 @@
+{
+  "generatedAt": "2026-11-30T01:29:00+08:00",
+  "generatedBy": "lead（root 代理，人工核对）",
+  "candidateCommit": "e87b755",
+  "branch": "chore/nf-merge-and-polish",
+  "scope": "对外材料去审计口吻（删分数自述、删「视频待人工录制」旧口径、统一确定性响应器表述）后重建两份提交 PDF；未提交、未上传、未跑真实模型请求",
+  "artifacts": [
+    {
+      "path": "docs/submission/web-match-competition-report.pdf",
+      "source": "docs/submission/competition-report.html",
+      "bytes": 1678305,
+      "sha256": "291f96f9dbf7c9af816a6c2f5cb0d9fb33d62fce108be6f2a9955f9a3c768b4b",
+      "pages": 18,
+      "pageLimit": 30,
+      "builtAt": "2026-11-30T01:29:00+08:00",
+      "output": "页数：18 / 上限 30；已写入"
+    },
+    {
+      "path": "docs/submission/web-match-technical-report.pdf",
+      "source": "docs/submission/technical-report.html",
+      "bytes": 1652434,
+      "sha256": "e3659c53ddd4611d1df739cd31b57b9242d7a6a0ee81fbb07cbdd91fdf3310f9",
+      "pages": 25,
+      "pageLimit": 30,
+      "builtAt": "2026-11-30T01:29:00+08:00",
+      "output": "页数：25 / 上限 30；已写入"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "docs/submission/competition-report.html",
+      "bytes": 53014,
+      "sha256": "ee8ddc621aeffc6c331e43abfe8a04267c49b901341475e46bc60030c78f84fe"
+    },
+    {
+      "path": "docs/submission/technical-report.html",
+      "bytes": 81602,
+      "sha256": "e303db704defe6734ee2c334542de906bac7d509b3a3e888171e670d5e42bad0"
+    }
+  ],
+  "commands": [
+    {
+      "command": "node docs/submission/build-report.mjs --competition",
+      "exitCode": 0,
+      "stdout": "页数：18 / 上限 30\n已写入 docs/submission/web-match-competition-report.pdf"
+    },
+    {
+      "command": "node docs/submission/build-report.mjs",
+      "exitCode": 0,
+      "stdout": "页数：25 / 上限 30\n已写入 docs/submission/web-match-technical-report.pdf"
+    },
+    {
+      "command": "npm run verify:materials",
+      "exitCode": 0,
+      "stdout": "已核对 157 项当前交付材料；正式视频 398.233 秒、至少 1080p、1 条音轨，字节与归档指纹一致。"
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "stdout": "Test Files 44 passed (44) / Tests 685 passed (685)"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "stdout": "✓ built in 1.18s"
+    }
+  ],
+  "priorArtifacts": {
+    "competitionReportPdf": {
+      "bytes": 1680781,
+      "sha256": "22c6f17a61a507c688397c22b0fe5e20bcc50fea7af0d287f4de960b29e89a52",
+      "pages": 18
+    },
+    "technicalReportPdf": {
+      "bytes": 1651674,
+      "sha256": "725bd669f2547180beea7161a6e3d564da2e047c5c40ce1249d9dde5abb2640e",
+      "pages": 25
+    },
+    "note": "见 pdf-rebuild-2026-11-28.json；本轮重出后上述哈希作废。"
+  },
+  "notes": [
+    "PDF 内嵌 __COMMIT__ 由 build-report.mjs 在渲染时用 git rev-parse --short HEAD 替换；本文件头记录的是构建时 HEAD e87b755，正式提交前若再有代码提交需重出。",
+    "PDF 内指向 GitHub 的源码链接同样按该短提交生成；仓库转 PUBLIC 前这些链接对匿名评审不可访问，属人工事项。"
+  ]
+}

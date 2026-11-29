@@ -101,7 +101,7 @@
   </div>
   <div class="callout warn" style="margin-top: 20mm;">
     <strong>验证范围说明。</strong>本报告分别标注「本地测试通过」「真实模型在线验证」「尚未验证」。所有在线数字都引用仓库内
-    <span class="path">docs/evidence/</span> 的逐次运行记录，并写明重复次数、波动区间与失败运行数；报告中的界面截图由替身响应渲染（脚本
+    <span class="path">docs/evidence/</span> 的逐次运行记录，并写明重复次数、波动区间与失败运行数；报告中的界面截图由确定性响应器渲染（脚本
     <span class="path">e2e/submission-screenshots.mjs</span>，不调用真实模型），真实模型输出以证据记录为准。
   </div>
 </section>
@@ -122,7 +122,7 @@
       <li><span class="n">八</span><span class="t">创新点</span><span class="d">技术创新的五处与对应的证据</span><span class="p" data-toc="八、创新点"></span></li>
       <li><span class="n">九</span><span class="t">总结与展望</span><span class="d">已做到的、做不到的、下一步</span><span class="p" data-toc="九、总结与展望"></span></li>
       <li><span class="n">附 A</span><span class="t">证据索引</span><span class="d">每个数字的命令或文件出处</span><span class="p" data-toc="附录A　证据索引"></span></li>
-      <li><span class="n">附 B</span><span class="t">材料纪律与敏感信息声明</span><span class="d">真实／替身／预置分开计数</span><span class="p" data-toc="附录B　材料纪律与敏感信息声明"></span></li>
+      <li><span class="n">附 B</span><span class="t">材料纪律与敏感信息声明</span><span class="d">真实／确定性响应器／预置分开计数</span><span class="p" data-toc="附录B　材料纪律与敏感信息声明"></span></li>
     </ol>
   </div>
 
@@ -177,7 +177,7 @@
       <li><strong>开放网络检索／通用 RAG／任意网页抓取</strong>——运行时只查构建期写死的五条材料（CPI 三条＋社会消费品零售总额两条），不访问开放网络。</li>
       <li><strong>用户登录、协作、数据库、默认公网部署</strong>——本作品是 Windows 本机应用；公网演示为可选加分项，本报告记录决定与所需条件（见 6.4），本次不提供。</li>
       <li><strong>CSV／手填来源、MCP 协议集成</strong>——未实现。</li>
-      <li><strong>Responses 协议下的工具循环在线验证</strong>——只有替身测试；在线验证使用 Anthropic Messages 协议。</li>
+      <li><strong>Responses 协议下的工具循环在线验证</strong>——只有确定性响应器测试；在线验证使用 Anthropic Messages 协议。</li>
     </ul>
   </div>
 
@@ -198,18 +198,18 @@
   <h2>二、需求分析</h2>
 
   <h3>2.1 用户故事到能力的映射</h3>
-  <p>下表按各阶段的用户故事列出实现的能力和验收状态。<span class="tag local">本地</span>＝有自动化测试；<span class="tag live">在线</span>＝有真实模型运行记录；<span class="tag none">未验证</span>＝只有计划或替身。</p>
+  <p>下表按各阶段的用户故事列出实现的能力和验收状态。<span class="tag local">本地</span>＝有自动化测试；<span class="tag live">在线</span>＝有真实模型运行记录；<span class="tag none">未验证</span>＝只有计划或确定性响应器。</p>
   <table>
     <thead><tr><th style="width:26%">用户需求（引项目任务书）</th><th style="width:38%">实现方式</th><th style="width:20%">验收方式</th><th style="width:16%">状态</th></tr></thead>
     <tbody>
       <tr><td>读者想在保存错误的模型接口地址时立即看懂哪里填错</td><td>保存时拒绝完整端点路径（<code>/responses</code>、<code>/chat/completions</code> 等），提示填写根地址，且不改动原设置</td><td>API 行为测试 + 三种视口浏览器走查</td><td><span class="tag local">本地</span></td></tr>
-      <tr><td>读者想在模型不可用或输出无效时看到真实错误和下一步操作</td><td>未配置／连接失败／超时／结构不符／格式不支持分类提示；失败不展示任何结论</td><td>API 替身测试 + e2e「上游失败或超时只显示失败原因」</td><td><span class="tag local">本地</span><span class="tag live">在线</span>（阶段四评测中出现过真实失败与降级）</td></tr>
+      <tr><td>读者想在模型不可用或输出无效时看到真实错误和下一步操作</td><td>未配置／连接失败／超时／结构不符／格式不支持分类提示；失败不展示任何结论</td><td>API 确定性响应器测试 + e2e「上游失败或超时只显示失败原因」</td><td><span class="tag local">本地</span><span class="tag live">在线</span>（阶段四评测中出现过真实失败与降级）</td></tr>
       <tr><td>读者想在缺数字、缺证据或跨图口径不合时看到待确认</td><td>图内检查在数值、单位、时间顺序、文字依据不全时降级「需要确认」；跨图四要素（指标／时间／单位／范围）任一不齐只能「待核对」</td><td>共享规则单测 + 固定样例离线评测 23/23</td><td><span class="tag local">本地</span></td></tr>
       <tr><td>评审想看见图片输入、模型观察、人工确认、确定性计算和证据如何接续</td><td>每条观察标出来源（模型读取／预置示例／用户更正／暂不可读）；确认后由程序计算并给出公式</td><td>e2e 三视口断言 + 独立 UI 评审 9/10</td><td><span class="tag local">本地</span><span class="tag live">在线</span>（阶段一三张自制 PNG 真实读取）</td></tr>
       <tr><td>读者想核对配文与公开来源是否一致，并知道依据</td><td>固定资料库 + 四个受限工具的多轮调查；引用逐条校验角色与口径，结论给到分部位状态</td><td>20 题 ×2 臂 ×3 次真实模型配对评测</td><td><span class="tag live">在线</span></td></tr>
       <tr><td>读者想在被指出问题后拿到可用的修改建议</td><td>逐处改动关联原句、建议、理由与当前有效引用；模型提议逐条过校验；采用与否由用户决定</td><td>整组评测中的建议规则 + e2e 采用/撤回用例</td><td><span class="tag live">在线</span>（生成与校验）<span class="tag local">本地</span>（页面采用与撤回）</td></tr>
       <tr><td>团队成员想在新 Windows 环境按 README 安装并启动</td><td>根目录 <code>npm install</code> + <code>npm run dev</code>；无数据库、Docker、WSL 依赖</td><td>README 安装步骤 + CI（windows-latest，Node 24）</td><td><span class="tag local">本地</span><span class="tag none">第二台机器验收待任务 05 执行</span></td></tr>
-      <tr><td>评审想获得可访问的仓库、技术 PDF 与演示视频</td><td>README 材料索引、本报告、演示脚本与走查清单</td><td>本报告第六章与访问检查记录</td><td><span class="tag local">材料就绪</span><span class="tag none">视频录制与仓库公开待人工</span></td></tr>
+      <tr><td>评审想获得可访问的仓库、技术 PDF 与演示视频</td><td>README 材料索引、本报告、演示脚本与走查清单</td><td>本报告第六章与访问检查记录</td><td><span class="tag local">材料就绪</span><span class="tag local">视频已录制</span><span class="tag none">仓库公开待人工</span></td></tr>
     </tbody>
   </table>
 
@@ -225,7 +225,7 @@
   </table>
 
   <h3>2.3 验收口径</h3>
-  <p>项目自始至终使用同一条纪律：<strong>计划、实现、验收是三种状态</strong>。任务书里未勾选的项不得写进能力声明；真实模型结果、替身测试与预置样例分别计数；失败运行单列、不进分母、不删题。这条纪律本身也是作品的一部分（见第八章第 4 条创新点）。</p>
+  <p>项目自始至终使用同一条纪律：<strong>计划、实现、验收是三种状态</strong>。任务书里未勾选的项不得写进能力声明；真实模型结果、确定性响应器测试与预置样例分别计数；失败运行单列、不进分母、不删题。这条纪律本身也是作品的一部分（见第八章第 4 条创新点）。</p>
 
   <div class="callout"><strong>本章证据出处：</strong><span class="path">.scratch/stage-5-stability-submission/spec.md</span> 的用户故事与实现决定；<span class="path">docs/PHASES.md</span> 的阶段完成定义与逐条验收记录。</div>
 </section>
@@ -317,7 +317,7 @@
 
   <figure>
     <img src="assets/source-trace.png" alt="工具轨迹" />
-    <figcaption>图 1　工具轨迹（替身响应渲染）。每条记录轮次、工具、执行状态、耗时、模型给出的第一句行动理由与输入／结果摘要。第三条是<strong>被拒绝的调用</strong>：同一轮超过 3 次上限，程序不执行并留档原因。</figcaption>
+    <figcaption>图 1　工具轨迹（确定性响应器渲染）。每条记录轮次、工具、执行状态、耗时、模型给出的第一句行动理由与输入／结果摘要。第三条是<strong>被拒绝的调用</strong>：同一轮超过 3 次上限，程序不执行并留档原因。</figcaption>
   </figure>
 
   <h3>4.3 程序把关之一：引用与结论不由模型说了算</h3>
@@ -333,7 +333,7 @@
 
   <figure>
     <img src="assets/source-citations.png" alt="引用与检索命中" />
-    <figcaption>图 2　引用与检索命中（替身响应渲染）。命中材料带原始链接、发布机构、发布日期、摘录与内容指纹；用作数值依据的一份显示「用作数值依据」，干扰项与术语页列在「本次排除的材料及原因」中，逐条给出排除理由。</figcaption>
+    <figcaption>图 2　引用与检索命中（确定性响应器渲染）。命中材料带原始链接、发布机构、发布日期、摘录与内容指纹；用作数值依据的一份显示「用作数值依据」，干扰项与术语页列在「本次排除的材料及原因」中，逐条给出排除理由。</figcaption>
   </figure>
 
   <h3>4.4 程序把关之二：修改建议由程序逐处生成与校验</h3>
@@ -355,14 +355,14 @@
 
   <figure>
     <img src="assets/source-suggestion.png" alt="修改建议" />
-    <figcaption>图 3　修改建议（替身响应渲染）。每处改动给出原句、建议、理由、处理方式、主张状态与当前有效引用，并标明「模型提议（已通过程序校验）」还是「程序按结论生成」；虚线框里是模型提议中被拒的一条及拒绝原因。底部按钮明确「采用这条建议（写入配文输入框）」，采用后旧结论与旧建议转入历史并要求重新核验。</figcaption>
+    <figcaption>图 3　修改建议（确定性响应器渲染）。每处改动给出原句、建议、理由、处理方式、主张状态与当前有效引用，并标明「模型提议（已通过程序校验）」还是「程序按结论生成」；虚线框里是模型提议中被拒的一条及拒绝原因。底部按钮明确「采用这条建议（写入配文输入框）」，采用后旧结论与旧建议转入历史并要求重新核验。</figcaption>
   </figure>
 
   <h3>4.5 优化策略</h3>
   <table>
     <thead><tr><th style="width:24%">问题（实测发现）</th><th style="width:38%">优化</th><th>效果</th></tr></thead>
     <tbody>
-      <tr><td>模型把图上的数值补一个图上没写的比较方式</td><td>图内主张必须带图上抄录，比较方式必须写在抄录里</td><td>该规则由单测与 API 替身测试守护；真实运行中该题的漂移仍如实记录（见 7.3）</td></tr>
+      <tr><td>模型把图上的数值补一个图上没写的比较方式</td><td>图内主张必须带图上抄录，比较方式必须写在抄录里</td><td>该规则由单测与 API 确定性响应器测试守护；真实运行中该题的漂移仍如实记录（见 7.3）</td></tr>
       <tr><td>模型把检索到的官方原句当成一条配文主张</td><td>配文主张必须能在配文原文里找到（重合度下限＋数字必须出现在配文或图上）</td><td>修复后三轮评测未再出现该类错误</td></tr>
       <tr><td>配文只写「12 月」，模型不去图上取年份</td><td>程序按图上标注的月份补全年份；图上没有或出现多个年份时不猜、保留原样并说明</td><td>修复后相关三题在后三轮的有检索臂 18/18 通过</td></tr>
       <tr><td>模型纯文本回复导致对话里出现空 content，被上游 400 拒绝</td><td>保留文本本身；为空时不再写入空消息</td><td>整段对话不再被协议拒绝</td></tr>
@@ -403,14 +403,14 @@
   <p>上传图表截图（或载入团队自制样例）并填写配文。模型把配文拆成三类主张：<strong>直接陈述</strong>（原文直接写出的事实或数值）、<strong>可检查推断</strong>（由原文推出、原文没有直接写的结论）、<strong>观点</strong>（对原因、动机、价值或未来走势的判断）。观点标为「不支持核验」，系统不对它做真假结论。</p>
   <figure>
     <img src="assets/source-input.png" alt="来源核验输入区" />
-    <figcaption>图 5　来源核验的输入区（替身响应渲染）。左侧是待核验图片（团队自制示意图，图上明确标注「不是国家统计局原图」），右侧是配文与运行按钮；页面顶部说明资料库在构建期固定、运行时不访问开放网络。</figcaption>
+    <figcaption>图 5　来源核验的输入区（确定性响应器渲染）。左侧是待核验图片（团队自制示意图，图上明确标注「不是国家统计局原图」），右侧是配文与运行按钮；页面顶部说明资料库在构建期固定、运行时不访问开放网络。</figcaption>
   </figure>
 
   <h4>（2）工具检索与逐条结论</h4>
   <p>模型在四个受限工具中自行选择：检索固定资料库、比较数值、请求用户确认、汇报结论。程序校验工具名与参数，按轮次与总量计预算，被拒绝的调用同样留在轨迹里。结论分部位给出，并逐条关联依据：</p>
   <figure>
     <img src="assets/source-claims.png" alt="配文主张结论卡" />
-    <figcaption>图 6　配文主张的结论卡（替身响应渲染）。展开后可见：模型拆出的指标／范围／月份／数值／比较方式、原文核对（这条主张能在配文原文里找到）、结论与依据原句、以及所引材料的角色。</figcaption>
+    <figcaption>图 6　配文主张的结论卡（确定性响应器渲染）。展开后可见：模型拆出的指标／范围／月份／数值／比较方式、原文核对（这条主张能在配文原文里找到）、结论与依据原句、以及所引材料的角色。</figcaption>
   </figure>
   <p>
     <strong>版本复查：</strong>当所引发布的值已被同系列后续发布按<strong>官方修订声明</strong>改写时，程序改用修订后的值对照，并在结论卡上给出修订前后值、声明原句与两份发布的标题／日期／原始链接；有效数值与建议引用指向修订发布，旧发布保留在版本复查记录；只命中旧发布时，程序依据官方声明追加新发布并标明追加原因。修订关系由资料里的声明字段判定，不由模型判断（同一条规则的代码与数据见 <span class="path">shared/source-library.ts</span> 与 <span class="path">shared/source-audit.ts</span> 的 <span class="mono">applyRevision</span>）。
@@ -424,25 +424,25 @@
   </p>
   <figure>
     <img src="assets/source-clarify.png" alt="模型请求确认" />
-    <figcaption>图 7　模型请求确认（替身响应渲染）。问题指明它影响哪条主张与哪项口径，并声明回答只用于确定口径、不是官方来源。</figcaption>
+    <figcaption>图 7　模型请求确认（确定性响应器渲染）。问题指明它影响哪条主张与哪项口径，并声明回答只用于确定口径、不是官方来源。</figcaption>
   </figure>
   <figure>
     <img src="assets/source-conclusion-changes.png" alt="结论变化" />
-    <figcaption>图 8　补证前后的结论对照（替身响应渲染）。沿同一条调查记录续跑，给出每条主张 before → after 与原因；配不上对的主张也单列，不静默丢弃。</figcaption>
+    <figcaption>图 8　补证前后的结论对照（确定性响应器渲染）。沿同一条调查记录续跑，给出每条主张 before → after 与原因；配不上对的主张也单列，不静默丢弃。</figcaption>
   </figure>
 
   <h4>（4）修改建议、采用与撤回</h4>
   <p>建议不自动替换原配文。用户点击「采用」后建议才写入配文输入框，同时旧结论与旧建议转入「历史结论（仅作历史展示）」，并要求重新核验；此后任何输入改动、重新核验或被补证结果接续，都会让旧建议立即失效并只作历史展示，历史条目保留其依据快照指纹。</p>
   <figure>
     <img src="assets/source-history.png" alt="历史结论" />
-    <figcaption>图 9　采用建议后的历史结论（替身响应渲染）。历史条目标出「已采用建议」「旧结论与旧建议撤回」「不代表当前结果」，并可展开查看当时的建议配文与依据指纹。</figcaption>
+    <figcaption>图 9　采用建议后的历史结论（确定性响应器渲染）。历史条目标出「已采用建议」「旧结论与旧建议撤回」「不代表当前结果」，并可展开查看当时的建议配文与依据指纹。</figcaption>
   </figure>
 
   <h4>（5）无适用来源与证据不足时的表达</h4>
   <p>资料库没有对应月份、或推断缺少必要依据时，结论保持「来源待核对／推断依据不足」，并明确写出「缺哪一项才能继续」「不代表结论为假」。数据边界同时显式声明：固定资料库共五条材料（CPI 三条＋社会消费品零售总额两条，后者是同系列发布的逐月环比修订表），干扰项与术语页会被排除并给出原因。</p>
   <figure>
     <img src="assets/source-library.png" alt="固定资料库清单" />
-    <figcaption>图 10　固定资料库清单（替身响应渲染）：材料带链接、发布机构、发布日期、适用口径与内容指纹；多月份发布显示逐月行数，带修订声明的发布标明它修订了哪一份，干扰项明确标注。</figcaption>
+    <figcaption>图 10　固定资料库清单（确定性响应器渲染）：材料带链接、发布机构、发布日期、适用口径与内容指纹；多月份发布显示逐月行数，带修订声明的发布标明它修订了哪一份，干扰项明确标注。</figcaption>
   </figure>
 
   <h3>5.3 失败恢复</h3>
@@ -458,17 +458,17 @@
   </table>
   <figure>
     <img src="assets/source-no-key.png" alt="未配置密钥" />
-    <figcaption>图 11　未配置密钥时的可操作提示（替身响应渲染）。下方「展开资料库」在不配置任何模型的情况下也能查看资料库清单。</figcaption>
+    <figcaption>图 11　未配置密钥时的可操作提示（确定性响应器渲染）。下方「展开资料库」在不配置任何模型的情况下也能查看资料库清单。</figcaption>
   </figure>
 
   <h3>5.4 窄屏与可访问性</h3>
   <p>全部页面在 320／390／1280px 三个视口有自动化断言（含「无横向溢出」）；审计台的桌面步骤导航在窄屏收为一行当前图与步骤选择器。以下为 390px 下的结论卡。</p>
   <figure style="width:62%">
     <img src="assets/source-mobile-claims.png" alt="窄屏结论卡" />
-    <figcaption>图 12　390px 下的结论卡（替身响应渲染）。状态胶囊、原文核对与依据原句在窄屏下完整可读。</figcaption>
+    <figcaption>图 12　390px 下的结论卡（确定性响应器渲染）。状态胶囊、原文核对与依据原句在窄屏下完整可读。</figcaption>
   </figure>
 
-  <div class="callout"><strong>本章证据出处：</strong>界面实现见 <span class="path">web/pages/</span> 与 <span class="path">web/components/</span>；浏览器行为断言见 <span class="path">e2e/</span>；截图由 <span class="path">e2e/submission-screenshots.mjs</span> 用替身响应重放生成（命令见 README）。</div>
+  <div class="callout"><strong>本章证据出处：</strong>界面实现见 <span class="path">web/pages/</span> 与 <span class="path">web/components/</span>；浏览器行为断言见 <span class="path">e2e/</span>；截图由 <span class="path">e2e/submission-screenshots.mjs</span> 用确定性响应器输出重放生成（命令见 README）。</div>
 </section>
 
 <!-- ======================= 六、测试与部署 ======================= -->
@@ -480,7 +480,7 @@
     <thead><tr><th style="width:22%">层</th><th style="width:30%">命令</th><th style="width:14%">最近一次结果</th><th>覆盖与不覆盖</th></tr></thead>
     <tbody>
       <tr><td>单元与 API 行为测试</td><td><code>npm test</code></td><td class="num">353/353</td><td>计算边界、结论分级、跨图口径、纵轴风险、双协议设置与连接测试、工具循环预算与参数校验、引用与口径、主张追溯、补证解析与冲突、恢复共享预算、建议生成与逐处校验、改写提议容错解析、资料库修订关系与版本替代。不调用真实模型。</td></tr>
-      <tr><td>浏览器端到端</td><td><code>npm run test:e2e</code></td><td class="num">90/90</td><td>30 条用例 × 320／390／1280px，含无横向溢出断言、「主图载入期间跨图区禁用并说明原因、载入失败／取消后恢复」与「版本复查区块展示修订前后值、官方声明原句与两份发布链接」；来源核验用例用替身响应驱动页面，真实模型结果单列在证据记录里。</td></tr>
+      <tr><td>浏览器端到端</td><td><code>npm run test:e2e</code></td><td class="num">90/90</td><td>30 条用例 × 320／390／1280px，含无横向溢出断言、「主图载入期间跨图区禁用并说明原因、载入失败／取消后恢复」与「版本复查区块展示修订前后值、官方声明原句与两份发布链接」；来源核验用例用确定性响应器输出驱动页面，真实模型结果单列在证据记录里。</td></tr>
       <tr><td>离线固定评测</td><td><code>npm run eval:samples</code></td><td class="num">23/23</td><td>18 张团队自制图的独立预期（观察值、增长率与公式、证据状态、轴范围、跨图待确认原因、纵轴提示）＋5 组跨图配对；改错结论、图中文字或待确认状态会报失败。</td></tr>
       <tr><td>图片同源核对</td><td><code>npm run verify:sample-renders</code></td><td class="num">18/18</td><td>用 Edge 把每张 SVG 重新栅格化并与同名 PNG 逐字节比对 SHA-256，保证页面展示图与上传用图是同一份内容。</td></tr>
       <tr><td>构建与类型</td><td><code>npm run build</code></td><td>通过</td><td>前端类型检查（vue-tsc）、服务端类型检查、Vite 打包与服务端编译。<strong>类型检查单独成步是实测教训</strong>：向 <span class="path">shared/axis-risk.ts</span> 注入类型错误后 <code>npm test</code> 仍全绿（vitest 走 esbuild，只剥离类型不做检查），只有 typecheck 能拦下。</td></tr>
@@ -541,11 +541,11 @@
       <tr><td>柱状图纵轴风险提示</td><td>是（含 18 张固定样例的独立预期）</td><td>是（阶段三在线读数包含轴对象）</td><td>轴上限不明时柱形按示意处理，不声称精确还原</td></tr>
       <tr><td>来源核验（拆主张→检索→结论）</td><td>是</td><td>是（20 题 ×2 臂 ×3 次整组一轮，有检索臂 93.5%）</td><td>题型全部是开发题、<strong>没有预留题</strong>，不外推准确率；只验证 <span class="mono">deepseek-flash</span> + Anthropic 协议</td></tr>
       <tr><td>推断依据不足与观点不判假</td><td>是</td><td>是（同一条推断按有无适用来源分别判「依据不足／一致／不一致」）</td><td>主张分类的准确率没有单独统计</td></tr>
-      <tr><td>必要追问与补证恢复</td><td>是（替身覆盖解析、冲突、过期、指纹失配）</td><td>是（q18 有检索臂 3/3 先检索后追问、恢复段 3/3 通过；q19 资料已覆盖 0 次追问）</td><td>在线样本很小（补证恢复仅 5 次）；追问率有漂移（04 轮 3/3、05 轮 2/3）；会话过期与指纹失配等分支只有替身测试</td></tr>
+      <tr><td>必要追问与补证恢复</td><td>是（确定性响应器覆盖解析、冲突、过期、指纹失配）</td><td>是（q18 有检索臂 3/3 先检索后追问、恢复段 3/3 通过；q19 资料已覆盖 0 次追问）</td><td>在线样本很小（补证恢复仅 5 次）；追问率有漂移（04 轮 3/3、05 轮 2/3）；会话过期与指纹失配等分支只有确定性响应器测试</td></tr>
       <tr><td>修改建议的生成与逐处校验</td><td>是（26 条建议生成与校验的单测）</td><td>是（60 次运行生成建议、69 处改动；73 条提议中 31 条采用、42 条被拒留档）</td><td>「更强的因果表述」靠固定词表，实测出现的「略贵」不会被拦；月份／范围拦截只覆盖可解析写法</td></tr>
       <tr><td>建议的采用与撤回</td><td>是（e2e 断言写入输入框、旧建议转历史）</td><td><strong>否</strong>：采用是页面行为，未做真实模型下的在线复验；服务端不记录用户是否采用</td><td>真实用户交互中的撤回体验未实测</td></tr>
-      <tr><td>失败恢复与错误分类</td><td>是（替身与 e2e；失败不展示结论；主图载入在途时跨图区禁用并说明原因，载入失败／取消后恢复；语义与保留边界见 <span class="path">docs/adr/0001-disable-cross-picker-while-main-image-loads.md</span>）</td><td>部分：评测过程中出现过真实上游失败（阶段四 03 五轮 25%—50%，末尾确认 402 余额耗尽），页面与记录如实降级</td><td>真实故障下的窄屏体验、超时阈值边界未逐项复验；主图载入在途的跨图区锁定只在预置样例与 route 替身下验证，上传图的模型读取路径只有替身，无真实模型复验</td></tr>
-      <tr><td>Responses 协议的工具循环</td><td>是（替身）</td><td><strong>否</strong></td><td>工具循环、恢复配对与建议提议在 Responses 协议下都只有替身测试</td></tr>
+      <tr><td>失败恢复与错误分类</td><td>是（确定性响应器与 e2e；失败不展示结论；主图载入在途时跨图区禁用并说明原因，载入失败／取消后恢复；语义与保留边界见 <span class="path">docs/adr/0001-disable-cross-picker-while-main-image-loads.md</span>）</td><td>部分：评测过程中出现过真实上游失败（阶段四 03 五轮 25%—50%，末尾确认 402 余额耗尽），页面与记录如实降级</td><td>真实故障下的窄屏体验、超时阈值边界未逐项复验；主图载入在途的跨图区锁定只在预置样例与 route 确定性响应器下验证，上传图的模型读取路径只有确定性响应器，无真实模型复验</td></tr>
+      <tr><td>Responses 协议的工具循环</td><td>是（确定性响应器）</td><td><strong>否</strong></td><td>工具循环、恢复配对与建议提议在 Responses 协议下都只有确定性响应器测试</td></tr>
       <tr><td>版本修订与版本替代（同系列发布的官方修订声明）</td><td>是（单测 6 条＋e2e 1 条 ×3 视口：引用被修订的发布时按修订后值对照，并把前后值与声明原句留在结论上）</td><td>是（整组一轮 22 题 ×2 臂 ×3 次＋恢复段：q21 写旧值 3/3 判「不一致」、q22 写修订后值 3/3 判「一致」；<strong>版本复查替代生效 5 次，修正 5／误改 0，额外模型调用 0 次、额外轮次 0 轮</strong>）</td><td>2026-10-01 维护修复了修订引用与修改建议的证据链，本地回归通过，尚未在线复验；只覆盖「有官方修订声明」的修订；国家数据月度库被 WAF 拦（403），基期轮换后的月份级新旧值没核到，故未纳入</td></tr>
       <tr><td>同口径冲突 → 来源存在分歧（无修订声明的同口径不同值）</td><td colspan="2" style="text-align:center">未实现（无材料：<span class="mono">needs-info</span>）</td><td>不进入任何能力声明</td></tr>
       <tr><td>公网在线演示</td><td colspan="2" style="text-align:center">本次不提供（见 6.4）</td><td>如需提供需另记服务可用性与密钥方案</td></tr>
@@ -562,7 +562,7 @@
   <h3>7.3 仍然成立的局限（逐条保留，不删题）</h3>
   <ol>
     <li><strong>题型是开发题，没有预留题。</strong>四批评测的题集都由团队自制并在开发过程中扩展，不存在「先调好再考的留出题」，样本量不足以给出通用准确率。</li>
-    <li><strong>只验证了一个模型与一种在线协议。</strong><span class="mono">deepseek-flash</span> + Anthropic Messages；Responses 协议的工具循环只有替身测试。</li>
+    <li><strong>只验证了一个模型与一种在线协议。</strong><span class="mono">deepseek-flash</span> + Anthropic Messages；Responses 协议的工具循环只有确定性响应器测试。</li>
     <li><strong>模型行为漂移如实记录。</strong>q18（缺比较方式 → 应先检索再追问）：阶段四 04 有检索臂 3/3、05 为 2/3；未追问的运行判未通过且不编造恢复记录。q11 出现过模型给配文主张补了图上才有的比较方式（程序无法区分「配文写了」与「模型补的」）。q14 一次没填推断方向、q16 两次汇总缺必填字段导致无结论。</li>
     <li><strong>加强表述拦截有覆盖边界。</strong>词表能拦已知的因果／程度加强表述与中文数字范围，但实测出现过的「略贵」这类措辞不会被识别。</li>
     <li><strong>术语类主张只能到「待核对／依据不足」。</strong>结论词汇不表达「与术语页矛盾」，这是有意的能力边界。</li>
@@ -643,7 +643,7 @@
   <ol>
     <li><strong>固定库内无修订声明的同口径来源分歧</strong>（需先找到经核对的冲突来源对）：官方修订版本替代已实现，无法用修订声明消解的分歧仍等待适用材料；本次证据链与建议修复尚未在线复验。</li>
     <li><strong>把在线评测扩到 40—60 题并引入预留题</strong>：现有题集把机制压测得比较充分，下一步要的是「没被调过的题」上的表现。</li>
-    <li><strong>Responses 协议的工具循环在线验证</strong>：目前只有替身测试，补齐后「双协议」才是完整的能力而非接口形态。</li>
+    <li><strong>Responses 协议的工具循环在线验证</strong>：目前只有确定性响应器测试，补齐后「双协议」才是完整的能力而非接口形态。</li>
     <li><strong>公网演示的密钥方案</strong>：若决定提供在线演示，需要先定义平台侧代管密钥或一次性体验额度、限流与可用性承诺，再谈部署。</li>
     <li><strong>建议的采用／撤回在真实模型下的体验复验</strong>，以及更自然的「加强表述」识别（词表之外的措辞）。</li>
   </ol>
@@ -668,7 +668,7 @@
       <tr><td><code>npm run build</code></td><td>通过</td><td>含 vue-tsc 与服务端 tsc 类型检查</td></tr>
       <tr><td><code>npm run eval:samples</code></td><td class="num">23/23</td><td>18 张固定样例 + 5 组跨图配对</td></tr>
       <tr><td><code>npm run verify:sample-renders</code></td><td class="num">18/18</td><td>SVG→PNG 逐字节同源核对</td></tr>
-      <tr><td><code>node e2e/submission-screenshots.mjs</code></td><td>20 张 PNG</td><td>本报告与演示材料的界面截图（替身响应，不调用模型）</td></tr>
+      <tr><td><code>node e2e/submission-screenshots.mjs</code></td><td>20 张 PNG</td><td>本报告与演示材料的界面截图（确定性响应器输出，不调用模型）</td></tr>
     </tbody>
   </table>
 
@@ -699,7 +699,7 @@
       <tr><td>代码仓库</td><td><span class="mono">https://github.com/Iskuyal/tuzheng</span></td><td>内容就绪；<strong>当前为私有仓库，提交前须设为公开或为评审开通访问权限</strong>（见 accessibility-check.md）</td></tr>
       <tr><td>README（介绍、架构、安装、团队）</td><td><span class="path">README.md</span></td><td>就绪，含「提交材料索引」</td></tr>
       <tr><td>技术文档（PDF，≤30 页）</td><td><span class="path">docs/submission/web-match-technical-report.pdf</span></td><td>就绪（源文件 <span class="path">technical-report.html</span>，可用 <span class="path">build-report.mjs</span> 重建）</td></tr>
-      <tr><td>演示视频（5—8 分钟，1080p MP4）</td><td>由团队录制后放到 README 注明的地址</td><td><strong>待人工录制</strong>：脚本、分镜、演示数据与走查清单见 <span class="path">docs/submission/demo-video-script.md</span></td></tr>
+      <tr><td>演示视频（6 分 38 秒，1080p / 30 fps MP4）</td><td><span class="path">docs/submission/tuzheng-competition-demo-2026-10-28.mp4</span>（398.23 秒，1920×1080，h264 + aac 单声道）</td><td>已录制并通过 ffmpeg 全片解码校验，见 <span class="path">docs/evidence/final-video-2026-10-28/video-verification.json</span>；分镜与走查清单见 <span class="path">docs/submission/demo-video-script.md</span></td></tr>
       <tr><td>环境配置说明</td><td><span class="path">.env.example</span>（仅 PORT）＋ README「Windows 快速开始」</td><td>就绪；仓库内不含任何密钥</td></tr>
       <tr><td>在线演示（可选加分项）</td><td>—</td><td>本次不提供，条件记录在 <span class="path">docs/submission/accessibility-check.md</span></td></tr>
     </tbody>
@@ -710,17 +710,17 @@
 <section class="chapter">
   <h2>附录 B　材料纪律与敏感信息声明</h2>
 
-  <h3>B.1 真实模型、替身与预置样例分开计数</h3>
+  <h3>B.1 真实模型、确定性响应器与预置样例分开计数</h3>
   <table>
     <thead><tr><th style="width:24%">来源</th><th style="width:30%">用在哪里</th><th>纪律</th></tr></thead>
     <tbody>
       <tr><td><strong>真实模型在线</strong></td><td>四批整组评测、连接测试、阶段一与阶段三的图片读取</td><td>记录端点协议与模型、逐次运行 JSON、耗时、失败次数与原因；只出现在 <span class="path">docs/evidence/</span> 与第七章表格中</td></tr>
-      <tr><td><strong>替身响应</strong></td><td>全部浏览器端到端测试；本报告的界面截图；无检索臂与各种错误分支的 UI 验证</td><td>不写成模型实时结果；图表说明与图注逐张标注「替身响应渲染」</td></tr>
+      <tr><td><strong>确定性响应器输出</strong></td><td>全部浏览器端到端测试；本报告的界面截图；无检索臂与各种错误分支的 UI 验证</td><td>不写成模型实时结果；图表说明与图注逐张标注「确定性响应器渲染」</td></tr>
       <tr><td><strong>预置样例</strong></td><td>18 张团队自制图与其独立预期；离线评测 <code>eval:samples</code></td><td>页面标为「预置示例」；不发送到云端模型；引入新图后需同步冻结指纹</td></tr>
     </tbody>
   </table>
   <div class="callout warn">
-    本作品<strong>没有把任何动画、预置观察或替身响应当成模型的实时工具调用</strong>。演示视频录制前要求在真机（`npm run dev`）上按走查清单把演示题实际跑通，
+    本作品<strong>没有把任何动画、预置观察或确定性响应器输出当成模型的实时工具调用</strong>。演示视频录制前要求在真机（`npm run dev`）上按走查清单把演示题实际跑通，
     录制内容必须包含真实工具轨迹与一次真实失败恢复；若某题在录制时出现漂移，按清单要求如实说明或改录另一条已验收的题，不剪辑成「每次都成功」的印象。
   </div>
 
@@ -728,7 +728,7 @@
   <ul>
     <li>仓库内不存在模型 API Key；被跟踪的 <span class="path">.env*</span> 文件只有 <span class="path">.env.example</span>（内容仅 <span class="mono">PORT=3001</span>）。</li>
     <li>密钥只保存在当前 Windows 用户的 LocalAppData，经回环服务端处理；设置读取接口只返回「是否已配置」，不回传密钥；构建产物中不含密钥。</li>
-    <li>评测记录与截图不含密钥、不含端点凭据；截图中的界面数据均为替身响应或团队预置样例。</li>
+    <li>评测记录与截图不含密钥、不含端点凭据；截图中的界面数据均为确定性响应器输出或团队预置样例。</li>
     <li>示例图片均为团队自制，图上标注「团队自制示意图，不是国家统计局原图」；引用材料使用国家统计局公开页面的链接、标题与短摘录。</li>
   </ul>
 
