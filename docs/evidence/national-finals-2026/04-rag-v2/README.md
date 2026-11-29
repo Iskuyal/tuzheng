@@ -50,15 +50,18 @@ npx tsx scripts/evaluate-retrieval-v2.ts
 
 ## 可重复性
 
-连续执行两次，去掉 `code` 字段后输出完全一致（2026-11-29 实测）：
+三个产物文件都由脚本主动落盘，且**不含任何每次运行会变的字段**（无时间戳、无 commit、无 dirty 状态、无绝对路径）：
+
+- [retrieval-comparison-v2.json](retrieval-comparison-v2.json) 与 [retrieval-table-v2.md](retrieval-table-v2.md) 由 `scripts/evaluate-retrieval-v2.ts` 写出，落盘对象已剔除 `code` 字段；stdout 仍保留 `code` 供排查「这份结果是在什么状态下跑的」。
+- [ingest-guard-report.json](ingest-guard-report.json) 由 `scripts/ingest-sources.ts --verify-extended` 写出，只含护栏定义与库／候选的计数。
+
+2026-11-30 实测：同一提交、同一工作区把两个脚本各连跑两次，三个文件 SHA-256 全部不变，`git status --porcelain docs/evidence/national-finals-2026/04-rag-v2/` 为空。
 
 ```
-RUN1=5B04EFC00D1434D7E9FF341FAA62E8430FF303A46E2CA57ABBF0F943230C8795
-RUN2=5B04EFC00D1434D7E9FF341FAA62E8430FF303A46E2CA57ABBF0F943230C8795
-SAME=True
+8ad83fc1ed1c02c03fca725ea0a5c48c913799a91ae323740a62a605fa3702db  retrieval-comparison-v2.json
+5cfa73173e270715a946e97d22ee4cdb03eeb4a1a830c3b752408882fb8b287c  retrieval-table-v2.md
+4ea231a68bd8e56afb5fdc175a3d459bb7622647c752e3207cb2d6c79b82454c  ingest-guard-report.json
 ```
-
-**限定**：这条只说明「同一次工作区状态下连跑两次输出相同」。整份 JSON 与目录内 [retrieval-comparison-v2.json](retrieval-comparison-v2.json) 并不逐字节相等——`code` 字段记录生成时的 `commit`／`dirty`／`status` 快照，工作区一变它就会变。报告共 8 个顶层键：`schema`／`generatedBy`／`modelCalls`／`execution`／`code`／`inputs`／`summary`／`note`。对外表述请用「同一提交、同一工作区内重跑，除 `code` 外逐字段一致」，不要写成「与目录文件字节完全一致」。
 
 ## 失败与降级案例（必须保留）
 
