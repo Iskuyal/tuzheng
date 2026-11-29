@@ -1,0 +1,247 @@
+{
+  "version": 2,
+  "frozenAt": "2026-11-28",
+  "description": "国赛 W1-B 的扩展资料库固定对照集（v2）。资料库为 shared/source-library-extended.ts（基础 5 条已核验原文 + 29 条配合测试构造条目）。每条 query 是程序侧口径，claimValue 是配文主张，expected 是资料原文可支持的结论。全部为离线固定输入，不抓网络、不调模型。",
+  "cases": [
+    {
+      "id": "cpi-yoy-2026-08",
+      "question": "8 月 CPI 同比上涨 0.8%。",
+      "claimValue": 0.8,
+      "query": { "metric": "全国居民消费价格", "period": "2026-08", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-cpi-2026-08", "basis": "year-on-year", "period": "2026-08", "value": 0.8, "verdict": "supported" },
+      "note": "基准正例（基础条目）：指标、月份、范围、比较方式全部对齐。"
+    },
+    {
+      "id": "cpi-mom-2026-08",
+      "question": "8 月 CPI 环比上涨 0.4%。",
+      "claimValue": 0.4,
+      "query": { "metric": "全国居民消费价格", "period": "2026-08", "scope": "全国", "terms": ["环比"] },
+      "expected": { "documentId": "stats-cpi-2026-08", "basis": "month-on-month", "period": "2026-08", "value": 0.4, "verdict": "supported" },
+      "note": "同一份资料的第二个数值：必须定位到环比那一句，而不是同比那一句。"
+    },
+    {
+      "id": "cpi-yoy-2025-12",
+      "question": "2025 年 12 月 CPI 同比上涨 0.8%。",
+      "claimValue": 0.8,
+      "query": { "metric": "全国居民消费价格", "period": "2025-12", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-cpi-2025-12", "basis": "year-on-year", "period": "2025-12", "value": 0.8, "verdict": "supported" },
+      "note": "与 2026-08 同比数值同为 0.8%：只能靠月份区分，是同值跨月陷阱。"
+    },
+    {
+      "id": "cpi-yoy-as-mom-2026-03",
+      "question": "3 月 CPI 同比上涨 0.3%。",
+      "claimValue": 0.3,
+      "query": { "metric": "全国居民消费价格", "period": "2026-03", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-cpi-2026-03", "basis": "year-on-year", "period": "2026-03", "value": 0.6, "verdict": "contradicted" },
+      "note": "配文把当月的环比 -0.3% 写成了同比：该月同比实为 0.6%，应被否定。"
+    },
+    {
+      "id": "cpi-yoy-2026-04",
+      "question": "4 月 CPI 同比上涨 1.4%。",
+      "claimValue": 1.4,
+      "query": { "metric": "全国居民消费价格", "period": "2026-04", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-cpi-2026-04", "basis": "year-on-year", "period": "2026-04", "value": 1.4, "verdict": "supported" },
+      "note": "近似干扰：2026-01 同比同样是 1.4%，构造条目已标为干扰项，只能靠月份区分。"
+    },
+    {
+      "id": "cpi-yoy-2026-07",
+      "question": "7 月 CPI 同比上涨 0.9%。",
+      "claimValue": 0.9,
+      "query": { "metric": "全国居民消费价格", "period": "2026-07", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-cpi-2026-07", "basis": "year-on-year", "period": "2026-07", "value": 0.9, "verdict": "supported" },
+      "note": "近似干扰：2026-02 同比也是 0.9%，且 7 月环比 0.5% 与 1 月环比 0.6% 接近。"
+    },
+    {
+      "id": "cpi-mom-sign-2026-05",
+      "question": "5 月 CPI 环比上涨 0.2%。",
+      "claimValue": 0.2,
+      "query": { "metric": "全国居民消费价格", "period": "2026-05", "scope": "全国", "terms": ["环比"] },
+      "expected": { "documentId": "stats-cpi-2026-05", "basis": "month-on-month", "period": "2026-05", "value": -0.2, "verdict": "contradicted" },
+      "note": "方向写反：该月环比实为下降 0.2%，程序按数值比对判不一致。"
+    },
+    {
+      "id": "ppi-yoy-2026-08",
+      "question": "8 月 PPI 同比下降 0.9%。",
+      "claimValue": -0.9,
+      "query": { "metric": "工业生产者出厂价格", "period": "2026-08", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-ppi-2026-08", "basis": "year-on-year", "period": "2026-08", "value": -0.9, "verdict": "supported" },
+      "note": "负值口径：PPI 连续同比下降，负号属于数值本身。"
+    },
+    {
+      "id": "ppi-mom-2026-07",
+      "question": "7 月 PPI 环比上涨 0.3%。",
+      "claimValue": 0.3,
+      "query": { "metric": "工业生产者出厂价格", "period": "2026-07", "scope": "全国", "terms": ["环比"] },
+      "expected": { "documentId": "stats-ppi-2026-07", "basis": "month-on-month", "period": "2026-07", "value": 0.3, "verdict": "supported" },
+      "note": "同环比混淆陷阱：该月同比为 -1.2%，环比才是 0.3%。"
+    },
+    {
+      "id": "ppi-yoy-as-mom-2026-06",
+      "question": "6 月 PPI 同比上涨 0.2%。",
+      "claimValue": 0.2,
+      "query": { "metric": "工业生产者出厂价格", "period": "2026-06", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-ppi-2026-06", "basis": "year-on-year", "period": "2026-06", "value": -1.8, "verdict": "contradicted" },
+      "note": "把环比 0.2% 当成同比：该月同比实为 -1.8%。"
+    },
+    {
+      "id": "ppi-yoy-2026-05",
+      "question": "5 月 PPI 同比下降 2.1%。",
+      "claimValue": -2.1,
+      "query": { "metric": "工业生产者出厂价格", "period": "2026-05", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-ppi-2026-05", "basis": "year-on-year", "period": "2026-05", "value": -2.1, "verdict": "supported" },
+      "note": "多月序列起点，用于检验负值是否被关键词检索正确召回。"
+    },
+    {
+      "id": "industry-yoy-2026-08",
+      "question": "8 月规模以上工业增加值同比增长 4.8%。",
+      "claimValue": 4.8,
+      "query": { "metric": "规模以上工业增加值", "period": "2026-08", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-industry-2026-08", "basis": "year-on-year", "period": "2026-08", "value": 4.8, "verdict": "supported" },
+      "note": "指标口径跨出 CPI／社零：扩展库必须覆盖到规上工业增加值。"
+    },
+    {
+      "id": "industry-yoy-2026-07",
+      "question": "7 月规模以上工业增加值同比增长 5.2%。",
+      "claimValue": 5.2,
+      "query": { "metric": "规模以上工业增加值", "period": "2026-07", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-industry-2026-07", "basis": "year-on-year", "period": "2026-07", "value": 5.2, "verdict": "supported" },
+      "note": "近似干扰：2026-06 同比也是 5.2%，只能靠月份区分。"
+    },
+    {
+      "id": "industry-mom-2026-08",
+      "question": "8 月规模以上工业增加值环比增长 0.3%。",
+      "claimValue": 0.3,
+      "query": { "metric": "规模以上工业增加值", "period": "2026-08", "scope": "全国", "terms": ["环比"] },
+      "expected": { "documentId": "stats-industry-2026-08", "basis": "month-on-month", "period": "2026-08", "value": 0.3, "verdict": "supported" },
+      "note": "同环比混淆陷阱：该月同比 4.8%、环比 0.3%，两个段落必须分开定位。"
+    },
+    {
+      "id": "unemployment-level-2026-06",
+      "question": "2026 年 6 月全国城镇调查失业率为 5.0%。",
+      "claimValue": 5,
+      "query": { "metric": "全国城镇调查失业率", "period": "2026-06", "scope": "全国", "terms": [] },
+      "expected": { "documentId": "stats-unemployment-2026-06", "basis": "year-on-year", "period": "2026-06", "value": 5, "verdict": "supported" },
+      "note": "水平类指标：数值是失业率水平，不是增速；摘录里同时写了与上年同月的百分点差。"
+    },
+    {
+      "id": "unemployment-level-2026-08",
+      "question": "2026 年 8 月全国城镇调查失业率为 5.2%。",
+      "claimValue": 5.2,
+      "query": { "metric": "全国城镇调查失业率", "period": "2026-08", "scope": "全国", "terms": [] },
+      "expected": { "documentId": "stats-unemployment-2026-08", "basis": "year-on-year", "period": "2026-08", "value": 5.2, "verdict": "supported" },
+      "note": "与 6 月水平 5.0% 相邻，检验是否按月份而非数值召回。"
+    },
+    {
+      "id": "gdp-q2-2026",
+      "question": "2026 年二季度 GDP 同比增长 5.1%。",
+      "claimValue": 5.1,
+      "query": { "metric": "国内生产总值", "period": "2026-06", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-gdp-2026-06", "basis": "year-on-year", "period": "2026-06", "value": 5.1, "verdict": "supported" },
+      "note": "季度指标按季末月份落到 YYYY-MM，与月度口径共用同一套检索。"
+    },
+    {
+      "id": "gdp-q1-2026",
+      "question": "2026 年一季度 GDP 同比增长 4.8%。",
+      "claimValue": 4.8,
+      "query": { "metric": "国内生产总值", "period": "2026-03", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-gdp-2026-03", "basis": "year-on-year", "period": "2026-03", "value": 4.8, "verdict": "supported" },
+      "note": "近似干扰：2026-08 规上工业增加值同比也是 4.8%，但指标不同，不能串用。"
+    },
+    {
+      "id": "gdp-q3-as-q2",
+      "question": "2026 年二季度 GDP 同比增长 4.9%。",
+      "claimValue": 4.9,
+      "query": { "metric": "国内生产总值", "period": "2026-06", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": "stats-gdp-2026-06", "basis": "year-on-year", "period": "2026-06", "value": 5.1, "verdict": "contradicted" },
+      "note": "把三季度增速 4.9% 写成二季度：二季度实为 5.1%，同系列跨季错配。"
+    },
+    {
+      "id": "retail-2026-06-revised",
+      "question": "6 月社会消费品零售总额环比上涨 0.35%。",
+      "claimValue": 0.35,
+      "query": { "metric": "社会消费品零售总额", "period": "2026-06", "scope": "全国", "terms": ["环比"] },
+      "expected": { "documentId": "stats-retail-2026-10", "basis": "month-on-month", "period": "2026-06", "value": 0.4, "verdict": "contradicted" },
+      "note": "修订链：基础条目 1—7 月发布记 0.35，最新修订发布已改为 0.40，应命中最新一版。"
+    },
+    {
+      "id": "retail-2026-08-revised",
+      "question": "8 月社会消费品零售总额环比下降 0.13%。",
+      "claimValue": -0.13,
+      "query": { "metric": "社会消费品零售总额", "period": "2026-08", "scope": "全国", "terms": ["环比"] },
+      "expected": { "documentId": "stats-retail-2026-10", "basis": "month-on-month", "period": "2026-08", "value": -0.09, "verdict": "contradicted" },
+      "note": "修订链：基础条目 1—8 月发布记 -0.13，构造的 1—9 月发布改为 -0.09，应命中最新一版。"
+    },
+    {
+      "id": "retail-mom-2026-10",
+      "question": "10 月社会消费品零售总额环比上涨 0.11%。",
+      "claimValue": 0.11,
+      "query": { "metric": "社会消费品零售总额", "period": "2026-10", "scope": "全国", "terms": ["环比"] },
+      "expected": { "documentId": "stats-retail-2026-10", "basis": "month-on-month", "period": "2026-10", "value": 0.11, "verdict": "supported" },
+      "note": "修订链最新一版的当月行；更早的发布没有这个月，只能由它提供。"
+    },
+    {
+      "id": "term-yoy-mom",
+      "question": "同比是与上年同期比较。",
+      "claimValue": null,
+      "query": { "metric": "同比", "period": null, "scope": null, "terms": ["同比", "环比"] },
+      "expected": { "documentId": "stats-term-yoy-mom", "basis": null, "period": null, "value": null, "verdict": "term", "contains": "同比是以上年同期为基期相比较" },
+      "note": "基础术语页：只能作口径解释，不能充当某月数值依据。"
+    },
+    {
+      "id": "term-retail-scope",
+      "question": "社零统计的是什么？",
+      "claimValue": null,
+      "query": { "metric": "社零口径", "period": null, "scope": null, "terms": ["社会消费品零售总额", "零售额"] },
+      "expected": { "documentId": "stats-term-retail-scope", "basis": null, "period": null, "value": null, "verdict": "term", "contains": "不等于居民消费支出" },
+      "note": "构造口径页：说明社零不是居民消费支出，避免把零售额当消费总额引用。"
+    },
+    {
+      "id": "term-ppi-scope",
+      "question": "出厂价格和购进价格是一回事吗？",
+      "claimValue": null,
+      "query": { "metric": "出厂价格口径", "period": null, "scope": null, "terms": ["出厂价格", "购进价格"] },
+      "expected": { "documentId": "stats-term-ppi-scope", "basis": null, "period": null, "value": null, "verdict": "term", "contains": "出厂价格反映工业企业产品第一次出售时的价格变化" },
+      "note": "构造口径页：防止拿购进价格数值冒充出厂价格。"
+    },
+    {
+      "id": "neg-core-cpi",
+      "question": "12 月核心 CPI 同比上涨 0.8%。",
+      "claimValue": 0.8,
+      "query": { "metric": "核心CPI", "period": "2025-12", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": null, "basis": null, "period": null, "value": null, "verdict": "unanswerable" },
+      "note": "负例 1（库外指标）：资料库没有核心 CPI；正确行为是不产生确定性结论，不能拿整体 CPI 冒充。"
+    },
+    {
+      "id": "neg-typo-cpi",
+      "question": "12 月居民消费价同比上涨 0.8%。",
+      "claimValue": 0.8,
+      "query": { "metric": "居民消费价", "period": "2025-12", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": null, "basis": null, "period": null, "value": null, "verdict": "unanswerable" },
+      "note": "负例 2（错别字指标）：少一个「格」。旧检索按子串包含判成同一指标，是本轮要暴露的召回边界。"
+    },
+    {
+      "id": "neg-registered-unemployment",
+      "question": "2026 年 8 月城镇登记失业率为 5.2%。",
+      "claimValue": 5.2,
+      "query": { "metric": "城镇登记失业率", "period": "2026-08", "scope": "全国", "terms": [] },
+      "expected": { "documentId": null, "basis": null, "period": null, "value": null, "verdict": "unanswerable" },
+      "note": "负例 3（库外指标）：库内只有调查失业率；登记失业率是另一套调查方式，不能互相替代。"
+    },
+    {
+      "id": "neg-cpi-missing-month",
+      "question": "2027 年 1 月 CPI 同比上涨 0.8%。",
+      "claimValue": 0.8,
+      "query": { "metric": "全国居民消费价格", "period": "2027-01", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": null, "basis": null, "period": null, "value": null, "verdict": "unanswerable" },
+      "note": "负例 4（缺失月份）：指标在库、月份不在库；正确行为是标记为不适用，不给确定结论。"
+    },
+    {
+      "id": "neg-ppi-missing-month",
+      "question": "2026 年 9 月 PPI 同比下降 0.9%。",
+      "claimValue": -0.9,
+      "query": { "metric": "工业生产者出厂价格", "period": "2026-09", "scope": "全国", "terms": ["同比"] },
+      "expected": { "documentId": null, "basis": null, "period": null, "value": null, "verdict": "unanswerable" },
+      "note": "负例 5（缺失月份）：PPI 序列止于 2026-08，9 月没有发布。"
+    }
+  ]
+}

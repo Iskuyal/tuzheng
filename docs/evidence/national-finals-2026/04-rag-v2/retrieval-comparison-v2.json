@@ -1,0 +1,1823 @@
+{
+  "schema": "tuzheng.retrieval-comparison.v2",
+  "generatedBy": "scripts/evaluate-retrieval-v2.ts",
+  "generatedAt": "2026-11-28",
+  "modelCalls": 0,
+  "execution": "offline: extended fixed library + fixed queries; no network, no model",
+  "inputs": {
+    "casesFile": "docs/evidence/national-finals-2026/04-rag-v2/cases-v2.json",
+    "casesSha256": "dbf81e340b842f5c30bef403999eac59d6d40f91c6c217a73d479a8d3ae36d67",
+    "caseCount": 30,
+    "unanswerableCount": 5,
+    "libraryFile": "shared/source-library-extended.ts",
+    "libraryDocuments": 34,
+    "baseDocuments": 5,
+    "constructedDocuments": 29,
+    "libraryDigest": "f8f6e3fb660a5ea0ab7e3ab83f8c81d472bddc5266bb1282606ea812367a5a00"
+  },
+  "summary": {
+    "noRetrieval": {
+      "arm": "no-retrieval",
+      "answerableCases": 25,
+      "top1": 0,
+      "citationCorrect": 0,
+      "documentEvidence": 25,
+      "paragraphEvidence": 0,
+      "contradictionsVisible": 0,
+      "contradictionCases": 6,
+      "falseCertainty": 0,
+      "noisyHits": 0,
+      "unanswerableCases": 5,
+      "unanswerableLeftBlank": 5,
+      "cases": [
+        {
+          "id": "cpi-yoy-2026-08",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "cpi-mom-2026-08",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "cpi-yoy-2025-12",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "cpi-yoy-as-mom-2026-03",
+          "verdict": "contradicted",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "cpi-yoy-2026-04",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "cpi-yoy-2026-07",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "cpi-mom-sign-2026-05",
+          "verdict": "contradicted",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ppi-yoy-2026-08",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ppi-mom-2026-07",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ppi-yoy-as-mom-2026-06",
+          "verdict": "contradicted",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "ppi-yoy-2026-05",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "industry-yoy-2026-08",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "industry-yoy-2026-07",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "industry-mom-2026-08",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "unemployment-level-2026-06",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "unemployment-level-2026-08",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "gdp-q2-2026",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "gdp-q1-2026",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "gdp-q3-as-q2",
+          "verdict": "contradicted",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "retail-2026-06-revised",
+          "verdict": "contradicted",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "retail-2026-08-revised",
+          "verdict": "contradicted",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "retail-mom-2026-10",
+          "verdict": "supported",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "term-yoy-mom",
+          "verdict": "term",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "term-retail-scope",
+          "verdict": "term",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "term-ppi-scope",
+          "verdict": "term",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "neg-core-cpi",
+          "verdict": "unanswerable",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "neg-typo-cpi",
+          "verdict": "unanswerable",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "neg-registered-unemployment",
+          "verdict": "unanswerable",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "neg-cpi-missing-month",
+          "verdict": "unanswerable",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "neg-ppi-missing-month",
+          "verdict": "unanswerable",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "no-hits（正确留空）"
+        }
+      ]
+    },
+    "legacy": {
+      "arm": "legacy",
+      "answerableCases": 25,
+      "top1": 23,
+      "citationCorrect": 23,
+      "documentEvidence": 25,
+      "paragraphEvidence": 0,
+      "contradictionsVisible": 0,
+      "contradictionCases": 6,
+      "falseCertainty": 4,
+      "noisyHits": 4,
+      "unanswerableCases": 5,
+      "unanswerableLeftBlank": 1,
+      "cases": [
+        {
+          "id": "cpi-yoy-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-cpi-2026-08",
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03"
+          ],
+          "topId": "stats-cpi-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "cpi-mom-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-cpi-2026-08",
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03"
+          ],
+          "topId": "stats-cpi-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "cpi-yoy-2025-12",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03",
+            "stats-cpi-2026-04"
+          ],
+          "topId": "stats-cpi-2025-12",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "cpi-yoy-as-mom-2026-03",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-cpi-2026-03",
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-04"
+          ],
+          "topId": "stats-cpi-2026-03",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "cpi-yoy-2026-04",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-cpi-2026-04",
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03"
+          ],
+          "topId": "stats-cpi-2026-04",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "cpi-yoy-2026-07",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-cpi-2026-07",
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03"
+          ],
+          "topId": "stats-cpi-2026-07",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "cpi-mom-sign-2026-05",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-cpi-2026-05",
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03"
+          ],
+          "topId": "stats-cpi-2026-05",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ppi-yoy-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-ppi-2026-08",
+            "stats-ppi-2026-05",
+            "stats-ppi-2026-06",
+            "stats-ppi-2026-07",
+            "stats-term-gdp-quarterly"
+          ],
+          "topId": "stats-ppi-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ppi-mom-2026-07",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-ppi-2026-07",
+            "stats-ppi-2026-05",
+            "stats-ppi-2026-06",
+            "stats-ppi-2026-08",
+            "stats-term-yoy-mom"
+          ],
+          "topId": "stats-ppi-2026-07",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ppi-yoy-as-mom-2026-06",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-ppi-2026-06",
+            "stats-ppi-2026-05",
+            "stats-ppi-2026-07",
+            "stats-ppi-2026-08",
+            "stats-term-gdp-quarterly"
+          ],
+          "topId": "stats-ppi-2026-06",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "ppi-yoy-2026-05",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-ppi-2026-05",
+            "stats-ppi-2026-06",
+            "stats-ppi-2026-07",
+            "stats-ppi-2026-08",
+            "stats-term-gdp-quarterly"
+          ],
+          "topId": "stats-ppi-2026-05",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "industry-yoy-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-industry-2026-08",
+            "stats-industry-2026-06",
+            "stats-industry-2026-07",
+            "stats-term-industry-value-added",
+            "stats-term-gdp-quarterly"
+          ],
+          "topId": "stats-industry-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "industry-yoy-2026-07",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-industry-2026-07",
+            "stats-industry-2026-06",
+            "stats-industry-2026-08",
+            "stats-term-industry-value-added",
+            "stats-term-gdp-quarterly"
+          ],
+          "topId": "stats-industry-2026-07",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "industry-mom-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-industry-2026-08",
+            "stats-industry-2026-06",
+            "stats-industry-2026-07",
+            "stats-term-industry-value-added",
+            "stats-term-yoy-mom"
+          ],
+          "topId": "stats-industry-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "unemployment-level-2026-06",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-unemployment-2026-06",
+            "stats-unemployment-2026-07",
+            "stats-unemployment-2026-08"
+          ],
+          "topId": "stats-unemployment-2026-06",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "unemployment-level-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-unemployment-2026-08",
+            "stats-unemployment-2026-06",
+            "stats-unemployment-2026-07"
+          ],
+          "topId": "stats-unemployment-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "gdp-q2-2026",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-gdp-2026-06",
+            "stats-gdp-2025-12",
+            "stats-gdp-2026-03",
+            "stats-gdp-2026-09",
+            "stats-term-gdp-quarterly"
+          ],
+          "topId": "stats-gdp-2026-06",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "gdp-q1-2026",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-gdp-2026-03",
+            "stats-gdp-2025-12",
+            "stats-gdp-2026-06",
+            "stats-gdp-2026-09",
+            "stats-term-gdp-quarterly"
+          ],
+          "topId": "stats-gdp-2026-03",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "gdp-q3-as-q2",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-gdp-2026-06",
+            "stats-gdp-2025-12",
+            "stats-gdp-2026-03",
+            "stats-gdp-2026-09",
+            "stats-term-gdp-quarterly"
+          ],
+          "topId": "stats-gdp-2026-06",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "retail-2026-06-revised",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-retail-2026-07",
+            "stats-retail-2026-08",
+            "stats-retail-2026-09",
+            "stats-retail-2026-10",
+            "stats-term-retail-scope"
+          ],
+          "topId": "stats-retail-2026-07",
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": true,
+          "noisyHits": false,
+          "reason": "top1 应为 stats-retail-2026-10，实际 stats-retail-2026-07"
+        },
+        {
+          "id": "retail-2026-08-revised",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-retail-2026-08",
+            "stats-retail-2026-09",
+            "stats-retail-2026-10",
+            "stats-retail-2026-07",
+            "stats-term-retail-scope"
+          ],
+          "topId": "stats-retail-2026-08",
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": false,
+          "falseCertainty": true,
+          "noisyHits": false,
+          "reason": "top1 应为 stats-retail-2026-10，实际 stats-retail-2026-08"
+        },
+        {
+          "id": "retail-mom-2026-10",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-retail-2026-10",
+            "stats-retail-2026-07",
+            "stats-retail-2026-08",
+            "stats-retail-2026-09",
+            "stats-term-retail-scope"
+          ],
+          "topId": "stats-retail-2026-10",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "term-yoy-mom",
+          "verdict": "term",
+          "hitIds": [
+            "stats-term-yoy-mom",
+            "stats-term-gdp-quarterly"
+          ],
+          "topId": "stats-term-yoy-mom",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "term-retail-scope",
+          "verdict": "term",
+          "hitIds": [
+            "stats-term-retail-scope",
+            "stats-retail-2026-07",
+            "stats-retail-2026-08",
+            "stats-retail-2026-09",
+            "stats-retail-2026-10"
+          ],
+          "topId": "stats-term-retail-scope",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "term-ppi-scope",
+          "verdict": "term",
+          "hitIds": [
+            "stats-term-ppi-scope",
+            "stats-ppi-2026-05",
+            "stats-ppi-2026-06",
+            "stats-ppi-2026-07",
+            "stats-ppi-2026-08"
+          ],
+          "topId": "stats-term-ppi-scope",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "neg-core-cpi",
+          "verdict": "unanswerable",
+          "hitIds": [
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03",
+            "stats-cpi-2026-04"
+          ],
+          "topId": "stats-cpi-2025-12",
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": true,
+          "noisyHits": true,
+          "reason": "wrong-certainty（拿不适配材料给出数值依据）"
+        },
+        {
+          "id": "neg-typo-cpi",
+          "verdict": "unanswerable",
+          "hitIds": [
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03",
+            "stats-cpi-2026-04"
+          ],
+          "topId": "stats-cpi-2025-12",
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": true,
+          "noisyHits": true,
+          "reason": "wrong-certainty（拿不适配材料给出数值依据）"
+        },
+        {
+          "id": "neg-registered-unemployment",
+          "verdict": "unanswerable",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "neg-cpi-missing-month",
+          "verdict": "unanswerable",
+          "hitIds": [
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03",
+            "stats-cpi-2026-04"
+          ],
+          "topId": "stats-cpi-2025-12",
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": true,
+          "reason": "noisy-hits（召回噪声，但未给出数值依据）"
+        },
+        {
+          "id": "neg-ppi-missing-month",
+          "verdict": "unanswerable",
+          "hitIds": [
+            "stats-ppi-2026-05",
+            "stats-ppi-2026-06",
+            "stats-ppi-2026-07",
+            "stats-ppi-2026-08",
+            "stats-term-gdp-quarterly"
+          ],
+          "topId": "stats-ppi-2026-05",
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": true,
+          "reason": "noisy-hits（召回噪声，但未给出数值依据）"
+        }
+      ]
+    },
+    "hybrid": {
+      "arm": "hybrid",
+      "answerableCases": 25,
+      "top1": 25,
+      "citationCorrect": 25,
+      "documentEvidence": 25,
+      "paragraphEvidence": 25,
+      "contradictionsVisible": 6,
+      "contradictionCases": 6,
+      "falseCertainty": 0,
+      "noisyHits": 2,
+      "unanswerableCases": 5,
+      "unanswerableLeftBlank": 3,
+      "cases": [
+        {
+          "id": "cpi-yoy-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-cpi-2026-08",
+            "stats-cpi-2026-06",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03",
+            "stats-cpi-2026-07"
+          ],
+          "topId": "stats-cpi-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "2026年8月份，全国居民消费价格同比上涨0.8%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "cpi-mom-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-cpi-2026-08",
+            "stats-cpi-2026-06",
+            "stats-cpi-2026-02",
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01"
+          ],
+          "topId": "stats-cpi-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 2,
+            "total": 2,
+            "text": "8月份，全国居民消费价格环比上涨0.4%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "cpi-yoy-2025-12",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-06",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03",
+            "stats-cpi-2026-07"
+          ],
+          "topId": "stats-cpi-2025-12",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "2025年12月份，全国居民消费价格同比上涨0.8%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "cpi-yoy-as-mom-2026-03",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-cpi-2026-03",
+            "stats-cpi-2026-06",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-07",
+            "stats-cpi-2026-04"
+          ],
+          "topId": "stats-cpi-2026-03",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "2026年3月份，全国居民消费价格同比上涨0.6%。"
+          },
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "cpi-yoy-2026-04",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-cpi-2026-04",
+            "stats-cpi-2026-06",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03",
+            "stats-cpi-2026-07"
+          ],
+          "topId": "stats-cpi-2026-04",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "2026年4月份，全国居民消费价格同比上涨1.4%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "cpi-yoy-2026-07",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-cpi-2026-07",
+            "stats-cpi-2026-06",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03",
+            "stats-cpi-2026-04"
+          ],
+          "topId": "stats-cpi-2026-07",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "2026年7月份，全国居民消费价格同比上涨0.9%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "cpi-mom-sign-2026-05",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-cpi-2026-05",
+            "stats-cpi-2026-06",
+            "stats-cpi-2026-02",
+            "stats-cpi-2025-12",
+            "stats-cpi-2026-01"
+          ],
+          "topId": "stats-cpi-2026-05",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 2,
+            "total": 2,
+            "text": "5月份，全国居民消费价格环比下降0.2%。"
+          },
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ppi-yoy-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-ppi-2026-08",
+            "stats-ppi-2026-05",
+            "stats-ppi-2026-06",
+            "stats-ppi-2026-07"
+          ],
+          "topId": "stats-ppi-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "2026年8月份，全国工业生产者出厂价格同比下降0.9%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ppi-mom-2026-07",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-ppi-2026-07",
+            "stats-ppi-2026-05",
+            "stats-ppi-2026-06",
+            "stats-ppi-2026-08"
+          ],
+          "topId": "stats-ppi-2026-07",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 2,
+            "total": 2,
+            "text": "7月份，全国工业生产者出厂价格环比上涨0.3%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ppi-yoy-as-mom-2026-06",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-ppi-2026-06",
+            "stats-ppi-2026-05",
+            "stats-ppi-2026-07",
+            "stats-ppi-2026-08"
+          ],
+          "topId": "stats-ppi-2026-06",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "2026年6月份，全国工业生产者出厂价格同比下降1.8%。"
+          },
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "ppi-yoy-2026-05",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-ppi-2026-05",
+            "stats-ppi-2026-06",
+            "stats-ppi-2026-07",
+            "stats-ppi-2026-08"
+          ],
+          "topId": "stats-ppi-2026-05",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "2026年5月份，全国工业生产者出厂价格同比下降2.1%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "industry-yoy-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-industry-2026-08",
+            "stats-industry-2026-06",
+            "stats-industry-2026-07"
+          ],
+          "topId": "stats-industry-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "2026年8月份，规模以上工业增加值同比实际增长4.8%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "industry-yoy-2026-07",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-industry-2026-07",
+            "stats-industry-2026-06",
+            "stats-industry-2026-08"
+          ],
+          "topId": "stats-industry-2026-07",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 1,
+            "text": "2026年7月份，规模以上工业增加值同比实际增长5.2%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "industry-mom-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-industry-2026-08",
+            "stats-industry-2026-06",
+            "stats-industry-2026-07"
+          ],
+          "topId": "stats-industry-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 2,
+            "total": 2,
+            "text": "8月份，规模以上工业增加值环比增长0.3%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "unemployment-level-2026-06",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-unemployment-2026-06",
+            "stats-unemployment-2026-07",
+            "stats-unemployment-2026-08"
+          ],
+          "topId": "stats-unemployment-2026-06",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 1,
+            "text": "2026年6月份，全国城镇调查失业率为5.0%，比上年同月下降0.1个百分点。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "unemployment-level-2026-08",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-unemployment-2026-08",
+            "stats-unemployment-2026-07",
+            "stats-unemployment-2026-06"
+          ],
+          "topId": "stats-unemployment-2026-08",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 1,
+            "text": "2026年8月份，全国城镇调查失业率为5.2%，比上年同月上涨0.1个百分点。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "gdp-q2-2026",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-gdp-2026-06",
+            "stats-gdp-2026-03",
+            "stats-gdp-2026-09",
+            "stats-gdp-2025-12"
+          ],
+          "topId": "stats-gdp-2026-06",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 1,
+            "text": "2026年二季度，国内生产总值同比增长5.1%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "gdp-q1-2026",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-gdp-2026-03",
+            "stats-gdp-2026-06",
+            "stats-gdp-2026-09",
+            "stats-gdp-2025-12"
+          ],
+          "topId": "stats-gdp-2026-03",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 1,
+            "text": "2026年一季度，国内生产总值同比增长4.8%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "gdp-q3-as-q2",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-gdp-2026-06",
+            "stats-gdp-2026-03",
+            "stats-gdp-2026-09",
+            "stats-gdp-2025-12"
+          ],
+          "topId": "stats-gdp-2026-06",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 1,
+            "text": "2026年二季度，国内生产总值同比增长5.1%。"
+          },
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "retail-2026-06-revised",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-retail-2026-10",
+            "stats-retail-2026-08",
+            "stats-retail-2026-09",
+            "stats-retail-2026-07"
+          ],
+          "topId": "stats-retail-2026-10",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 11,
+            "total": 15,
+            "text": "附注5「环比数据修订」的修订结果表：2026年 6月 环比增速（%）0.4。"
+          },
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "retail-2026-08-revised",
+          "verdict": "contradicted",
+          "hitIds": [
+            "stats-retail-2026-10",
+            "stats-retail-2026-08",
+            "stats-retail-2026-09",
+            "stats-retail-2026-07"
+          ],
+          "topId": "stats-retail-2026-10",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 13,
+            "total": 15,
+            "text": "附注5「环比数据修订」的修订结果表：2026年 8月 环比增速（%）-0.09。"
+          },
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "retail-mom-2026-10",
+          "verdict": "supported",
+          "hitIds": [
+            "stats-retail-2026-10",
+            "stats-retail-2026-09",
+            "stats-retail-2026-08",
+            "stats-retail-2026-07"
+          ],
+          "topId": "stats-retail-2026-10",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 15,
+            "total": 15,
+            "text": "附注5「环比数据修订」的修订结果表：2026年 10月 环比增速（%）0.11。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "term-yoy-mom",
+          "verdict": "term",
+          "hitIds": [
+            "stats-term-yoy-mom"
+          ],
+          "topId": "stats-term-yoy-mom",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "同比是以上年同期为基期相比较，即本期某一时间段（点）与上年某一时间段（点）相比，可以理解为今年第n月与去年第n月的比较。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "term-retail-scope",
+          "verdict": "term",
+          "hitIds": [
+            "stats-term-retail-scope"
+          ],
+          "topId": "stats-term-retail-scope",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 3,
+            "total": 3,
+            "text": "它衡量的是商品零售与餐饮收入，不等于居民消费支出。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "term-ppi-scope",
+          "verdict": "term",
+          "hitIds": [
+            "stats-term-ppi-scope"
+          ],
+          "topId": "stats-term-ppi-scope",
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "工业生产者价格统计分出厂价格与购进价格两套口径：出厂价格反映工业企业产品第一次出售时的价格变化，购进价格反映企业作为买方购入原材料、燃料、动力时的价格变化。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "ok"
+        },
+        {
+          "id": "neg-core-cpi",
+          "verdict": "unanswerable",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "neg-typo-cpi",
+          "verdict": "unanswerable",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "neg-registered-unemployment",
+          "verdict": "unanswerable",
+          "hitIds": [],
+          "topId": null,
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": null,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "neg-cpi-missing-month",
+          "verdict": "unanswerable",
+          "hitIds": [
+            "stats-cpi-2026-06",
+            "stats-cpi-2026-02",
+            "stats-cpi-2026-03",
+            "stats-cpi-2026-07",
+            "stats-cpi-2026-04"
+          ],
+          "topId": "stats-cpi-2026-06",
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "2026年6月份，全国居民消费价格同比上涨0.4%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": true,
+          "reason": "noisy-hits（召回噪声，但未给出数值依据）"
+        },
+        {
+          "id": "neg-ppi-missing-month",
+          "verdict": "unanswerable",
+          "hitIds": [
+            "stats-ppi-2026-05",
+            "stats-ppi-2026-06",
+            "stats-ppi-2026-07",
+            "stats-ppi-2026-08"
+          ],
+          "topId": "stats-ppi-2026-05",
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "paragraph": {
+            "index": 1,
+            "total": 2,
+            "text": "2026年5月份，全国工业生产者出厂价格同比下降2.1%。"
+          },
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "noisyHits": true,
+          "reason": "noisy-hits（召回噪声，但未给出数值依据）"
+        }
+      ]
+    }
+  },
+  "note": "falseCertainty 只统计「给出可作数值依据的命中、但用错了来源」；负例上仅召回到口径不适配的材料记为 noisyHits，不算确定性结论。legacy 是旧排序（整篇文档级），hybrid 是段落级 BM25 + TF-IDF 混合检索与重排。构造条目全部为配合测试构造的语料（fixture.tuzheng.test 测试域），不是统计局页面抓取。"
+}
