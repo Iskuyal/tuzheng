@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import OriginalImageViewer from "../components/OriginalImageViewer.vue";
 import { takeLandingUpload, takeLandingSourceSampleRequest } from "../upload-transfer.js";
+import JudgeDemoBar from "../components/JudgeDemoBar.vue";
 import SourceClaimCard from "../components/SourceClaimCard.vue";
 import SourceShareDialog from "../components/SourceShareDialog.vue";
 import { buildShareSummary } from "../source-share.js";
@@ -952,17 +953,25 @@ function stopReplay(): void {
   replayFinished.value = false;
 }
 
-/** 图上的点按一下就落到对应主张卡片；找不到精确匹配时按索引兜底。 */
+/** 图上的点按一下就落到对应主张卡片；优先用卡片自带的 data-claim-id，找不到再按文案与索引兜底。 */
 function focusEvidence(id: string): void {
   const index = /^claim-(\d+)$/.exec(id);
   const claimText = index ? result.value?.claims[Number(index[1])]?.claimText ?? "" : "";
+  const tagged = id ? document.querySelector<HTMLElement>(`.source-claim-card[data-claim-id="${id}"]`) : null;
   const cards = Array.from(document.querySelectorAll<HTMLElement>(".source-claim-card"));
-  const target = (claimText ? cards.find((card) => card.textContent?.includes(claimText)) : null)
+  const target = tagged
+    ?? (claimText ? cards.find((card) => card.textContent?.includes(claimText)) : null)
     ?? (index ? cards[Number(index[1])] : null)
     ?? null;
   if (!target) return;
-  target.scrollIntoView({ block: "center", behavior: prefersReducedMotion ? "auto" : "smooth" });
   target.classList.add("is-flow-focus");
+  // 流向图自身会先滚到区块锚点，卡片再用一帧把位置抢回来，落在视野中央。
+  const scroll = () => target.scrollIntoView({ block: "center", behavior: prefersReducedMotion ? "auto" : "smooth" });
+  if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(scroll);
+  } else {
+    scroll();
+  }
   if (focusFlashTimer !== null) window.clearTimeout(focusFlashTimer);
   focusFlashTimer = window.setTimeout(() => {
     target.classList.remove("is-flow-focus");
@@ -1094,6 +1103,7 @@ function adoptSuggestion(): void {
         <p>逐条核对说法，把适用来源和仍待确认的部分分开。</p>
         <button v-if="result" type="button" class="room-button secondary room-back" @click="focusMaterials">← 回到材料</button>
       </section>
+      <JudgeDemoBar v-if="!result" variant="source" @load-sample="loadSampleImage" />
       <aside v-if="errorMessage || adoptedNotice" class="room-state-overview" :class="{ 'is-error': errorMessage }" aria-label="当前任务状态">
         <strong>{{ adoptedNotice ? "配文已更新，等待重新核验。" : "本次未形成新结论，材料已保留。" }}</strong>
         <button type="button" class="room-inline-button" @click="focusMaterials">{{ adoptedNotice ? "查看配文并重新核验 ↓" : "返回材料，重试或编辑 ↓" }}</button>
@@ -1216,6 +1226,7 @@ function adoptSuggestion(): void {
             class="source-live-timeline"
             :state="timelineState"
             :busy="busy"
+            :can-cancel="busy"
             collapsible
             @cancel="cancelInvestigation"
           />
@@ -1422,6 +1433,7 @@ function adoptSuggestion(): void {
           <SourceClaimCard
             v-for="row in captionClaims"
             :key="`cap-${row.index}`"
+            :data-claim-id="`claim-${row.index}`"
             :claim="row.claim"
             :conclusion="row.conclusion"
             :hits="result.hits"
@@ -1440,6 +1452,7 @@ function adoptSuggestion(): void {
           <SourceClaimCard
             v-for="row in imageClaims"
             :key="`img-${row.index}`"
+            :data-claim-id="`claim-${row.index}`"
             :claim="row.claim"
             :conclusion="row.conclusion"
             :hits="result.hits"

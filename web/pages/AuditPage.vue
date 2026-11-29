@@ -993,6 +993,35 @@ async function confirmWorkspaceClaim(claimId: string): Promise<void> {
   }
 }
 
+const autoCheckSampleId = computed(() => {
+  if (route.query.autocheck !== "1") return "";
+  return typeof route.query.sample === "string" ? route.query.sample : "";
+});
+
+const judgeNoteVisible = computed(() => typeof route.query.sample === "string" && !pendingUpload.value);
+
+// 只看 URL 决定「进来就核对一次」；重复渲染、改主张、重算都不再自动触发。
+let autoCheckedSampleId = "";
+
+async function runAutoCheck(): Promise<void> {
+  const target = autoCheckSampleId.value;
+  if (!target || autoCheckedSampleId === target) return;
+  // 样例没载入成功就不自动核对，免得替用户对另一张图下结论。
+  if (activeSampleId.value !== target) return;
+  autoCheckedSampleId = target;
+  const workspace = claimWorkspace.value;
+  if (workspace) {
+    for (const entry of workspace.claims) {
+      const { older, newer } = entry.draftValues;
+      // 缺一个数值的主张交给人工补，自动核对不去猜。
+      if (typeof older.value !== "number" || typeof newer.value !== "number") continue;
+      await confirmWorkspaceClaim(entry.observation.id);
+    }
+    return;
+  }
+  await confirmAndCalculate();
+}
+
 function resetSingleClaim(): void {
   const initial = initialObservation.value;
   if (!initial || !observation.value || busyMessage.value) return;
@@ -1451,8 +1480,9 @@ onMounted(() => {
   updateViewportMode();
   window.addEventListener("scroll", scheduleActiveAuditStep, { passive: true });
   if (landingFile) prepareUploadFile(landingFile);
-  void loadSamples().then(() => {
+  void loadSamples().then(async () => {
     scheduleActiveAuditStep();
+    await runAutoCheck();
   });
   window.addEventListener("resize", updateViewportMode);
 });
@@ -1483,6 +1513,10 @@ onBeforeUnmount(() => {
           <span>检查范围<br /><strong>一张图 · 多条图内主张</strong></span>
         </div>
       </section>
+
+      <p v-if="judgeNoteVisible" class="judge-demo-note" role="note">
+        免 Key 演示：本卡使用内置样例与确定性规则，未调用任何模型。
+      </p>
 
       <nav class="audit-step-nav" aria-label="页面内跳转：图表、核对、结论">
         <span class="audit-step-nav-label">

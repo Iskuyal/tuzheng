@@ -338,6 +338,14 @@ test("实时流式：时间线逐条出现，预算走到 6/6，结果与摘要�
   expect(Array.from(scriptText.replace(/\s/g, "")).length).toBeGreaterThanOrEqual(120);
   expect(Array.from(scriptText.replace(/\s/g, "")).length).toBeLessThanOrEqual(260);
 
+  // 流向图不是摆设：点一个主张节点，必须落到带 data-claim-id 的那张卡并高亮一次。
+  await page.locator(".evidence-flow-node.is-claim").first().click();
+  const focusedCard = page.locator(".source-claim-card.is-flow-focus");
+  await expect(focusedCard).toHaveCount(1);
+  await expect(focusedCard).toHaveAttribute("data-claim-id", /^claim-\d+$/);
+  // 高亮是一次性的：1.6 秒后自行退场，不残留常亮边框。
+  await expect(focusedCard).toHaveCount(0, { timeout: 4_000 });
+
   expect(streamCalls).toBe(1);
   expect(investigateCalls).toBe(0);
   expect(errors).toEqual([]);
@@ -445,6 +453,34 @@ test("历史回放：全貌立刻可见，演播可跳过并显示完成，且�
   const replayTimeline = page.locator(".source-live-replay-timeline");
   await expect(replayTimeline).toBeVisible();
   await expect(replayTimeline.locator(".live-timeline-budget-text")).not.toContainText("已用 0 /");
+
+  expect(investigateCalls).toBe(0);
+  expect(errors).toEqual([]);
+  await expectNoHorizontalOverflow(page);
+});
+
+test("系统要求减少动效时，回放不自动演播，只留一个「开始演播」", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  let investigateCalls = 0;
+  await page.route("**/api/source-audit/investigate", (route) => {
+    investigateCalls += 1;
+    return route.abort();
+  });
+  // 页面在模块初始化时读 matchMedia，必须在进入页面前开启。
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoSourceAudit(page, "/source-audit?replay=product-live-2026-10-13");
+
+  await expect(page.getByTestId("source-overview")).toBeVisible();
+  const bar = page.locator(".source-live-replay-bar");
+  await expect(bar).toBeVisible();
+  await expect(page.getByTestId("replay-status")).toContainText("结果已全部显示");
+  const start = page.getByTestId("replay-start");
+  await expect(start).toBeVisible();
+  await expect(page.getByTestId("replay-toggle")).toHaveCount(0);
+
+  await start.click();
+  await expect(page.getByTestId("replay-again")).toBeVisible();
+  await expect(page.getByTestId("replay-skip")).toBeDisabled({ timeout: 20_000 });
 
   expect(investigateCalls).toBe(0);
   expect(errors).toEqual([]);

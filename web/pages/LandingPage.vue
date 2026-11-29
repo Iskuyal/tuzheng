@@ -2,6 +2,7 @@
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
+import JudgeDemoBar from "../components/JudgeDemoBar.vue";
 import { queueLandingUpload, requestLandingSourceSample } from "../upload-transfer.js";
 
 interface SampleSummary {
@@ -93,6 +94,7 @@ onMounted(loadSamples);
             <RouterLink class="room-inline-link" data-testid="open-source-replay" to="/source-audit?replay=product-live-2026-10-13">看一份真实核验记录（历史回放） ↗</RouterLink>
             <RouterLink class="room-inline-link" to="/audit">只有截图？先做图内检查 ↗</RouterLink>
           </div>
+          <JudgeDemoBar variant="landing" />
           <p class="room-support">载入团队自制 CPI 样例，点击运行后才调用模型；历史回放直接看归档，不调用模型。</p>
           <label class="room-upload" for="landing-source-upload">
             <span class="room-upload-icon" aria-hidden="true">＋</span>
