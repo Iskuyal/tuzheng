@@ -308,3 +308,42 @@
   .source-replay-actions .room-button { width:100%; }
 }
 
+/* 实时过程／证据流向／白话稿：结果区新块。结果区是 flex 列 + 逐块 order，这里必须显式给 order。 */
+.room-source .source-live-summary { order:2; margin:14px 0 0; padding:10px 14px; border-left:3px solid var(--line-strong); background:var(--surface-tint); color:#2b3551; font-size:14px; line-height:1.7; overflow-wrap:anywhere; }
+.room-source .source-flow-graph { order:6; margin:22px 0 0; min-width:0; }
+.room-source .source-live-replay-bar { order:7; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:20px 0 0; padding:14px 16px; border:1px solid var(--line); border-left:3px solid var(--amber); border-radius:4px; background:var(--paper); }
+.room-source .source-live-replay-status { margin:0; color:var(--ink); font-size:14px; line-height:1.7; }
+.room-source .source-live-replay-count { display:inline-block; margin-left:10px; color:var(--muted); font-size:13px; }
+.room-source .source-live-replay-actions { display:flex; flex-wrap:wrap; gap:9px; }
+.room-source .source-live-replay-button { min-height:44px; padding:9px 15px; font-size:13px; }
+.room-source .source-live-replay-button:focus-visible { outline:3px solid #ae4634; outline-offset:3px; }
+.room-source .source-live-replay-button[disabled] { color:#6b7280; border-color:var(--line); cursor:default; }
+.room-source .source-live-replay-timeline { order:8; margin:14px 0 0; min-width:0; }
+.room-source .source-live-plain { order:13; margin:0 0 30px; padding:22px; border:1px solid var(--line); border-left:3px solid var(--teal); border-radius:4px; background:var(--paper); min-width:0; }
+.room-source .source-live-plain .section-heading { margin:0 0 14px; }
+.room-source .source-live-plain-text { margin:0 0 18px; color:var(--ink); font-size:17px; line-height:1.8; }
+.room-source .source-live-plain .speech-readout-script p { font-size:17px; line-height:1.8; }
+.room-source .source-live-timeline { margin:0 0 18px; }
+.room-source .source-live-paste-notice { margin:14px 0 0; padding:11px 14px; border-left:3px solid var(--teal); border-radius:3px; background:var(--teal-pale); color:var(--ink); font-size:14px; line-height:1.7; }
+.room-source .source-live-compact-bar { display:none; }
+.room-source .source-claim-card.is-flow-focus { outline:3px solid #ae4634; outline-offset:2px; background:var(--amber-pale); }
+
+@media (max-width:768px) {
+  .room-source .source-live-compact-bar { display:flex; grid-column:1 / -1; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:0 0 14px; padding:11px 14px; border:1px solid var(--line); border-radius:4px; background:var(--paper); }
+  .room-source .source-live-compact-note { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; margin:0; min-width:0; color:var(--muted); font-size:13px; line-height:1.6; }
+  .room-source .source-live-compact-label { color:var(--ink); font-weight:500; }
+  .room-source .source-live-compact-file { overflow-wrap:anywhere; }
+  .room-source .source-live-compact-toggle { flex:none; min-height:44px; padding:9px 15px; border:1px solid #7c8194; border-radius:4px; background:var(--paper); color:var(--ink); font-size:13px; }
+  .room-source .source-live-compact-toggle:focus-visible { outline:3px solid #ae4634; outline-offset:3px; }
+  /* 折叠只收走「已经看过」的部分；配文输入框与运行按钮始终在位，e2e 在结果态仍要能直接填配文。 */
+  .room-source .source-input-grid.is-inputs-collapsed .source-panel:first-child { display:none; }
+  .room-source .source-input-grid.is-inputs-collapsed .source-panel:nth-child(2) { padding:14px; }
+  .room-source .source-input-grid.is-inputs-collapsed .source-panel:nth-child(2) :is(.section-heading,.room-field-note,.source-caption-hint,.source-input-notice,.room-settings-link,.source-adopted-notice) { display:none; }
+  .room-source .source-input-grid.is-inputs-collapsed .source-panel:nth-child(2) textarea { min-height:92px; }
+  .room-source .source-live-summary { font-size:13px; }
+  .room-source .source-live-replay-bar { padding:13px 14px; }
+  .room-source .source-live-replay-actions { width:100%; }
+  .room-source .source-live-replay-button { flex:1 1 44%; }
+  .room-source .source-live-plain { padding:18px; }
+}
+
