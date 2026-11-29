@@ -6,7 +6,7 @@
   "execution": "offline: extended fixed library + fixed queries; no network, no model",
   "inputs": {
     "casesFile": "docs/evidence/national-finals-2026/04-rag-v2/cases-v2.json",
-    "casesSha256": "dbf81e340b842f5c30bef403999eac59d6d40f91c6c217a73d479a8d3ae36d67",
+    "casesSha256": "9a674d5f06024ab9f4e6a355b505776ec252564bfe3c8a9951f777718a5838e0",
     "caseCount": 30,
     "unanswerableCount": 5,
     "libraryFile": "shared/source-library-extended.ts",

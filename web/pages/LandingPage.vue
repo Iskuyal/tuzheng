@@ -3,6 +3,7 @@ import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import { queueLandingUpload, requestLandingSourceSample } from "../upload-transfer.js";
+import type { SourceReplayMeta } from "../../shared/source-replay.js";
 
 interface SampleSummary {
   id: string;
@@ -16,6 +17,9 @@ const samples = ref<SampleSummary[]>([]);
 const loadError = ref("");
 const samplesLoading = ref(true);
 const uploadError = ref("");
+/** 内置真实归档清单：由服务端返回，页面不硬编码回放 ID，也不虚构第二份记录。 */
+const replays = ref<SourceReplayMeta[]>([]);
+const replaysLoading = ref(true);
 
 const samplePresentation: Record<string, { tone: string; kind: string }> = {
   conflict: { tone: "contradictory", kind: "图内矛盾" },
@@ -30,6 +34,19 @@ const samplePresentation: Record<string, { tone: string; kind: string }> = {
   "axis-truncated": { tone: "grouped", kind: "纵轴对照" },
   "axis-unknown-start": { tone: "grouped", kind: "纵轴对照" },
 };
+
+async function loadReplays(): Promise<void> {
+  try {
+    const response = await fetch("/api/source-audit/replays");
+    const payload = await response.json().catch(() => null) as { replays?: SourceReplayMeta[] } | null;
+    replays.value = response.ok && payload?.replays ? payload.replays : [];
+  } catch {
+    // 回放入口只是演示捷径，取不到时不影响上传与样例路径。
+    replays.value = [];
+  } finally {
+    replaysLoading.value = false;
+  }
+}
 
 async function loadSamples(): Promise<void> {
   try {
@@ -76,7 +93,14 @@ function sampleKind(id: string): string {
   return samplePresentation[id]?.kind ?? "团队自制";
 }
 
-onMounted(loadSamples);
+function openReplay(id: string): void {
+  void router.push({ name: "source-audit", query: { replay: id } });
+}
+
+onMounted(() => {
+  void loadSamples();
+  void loadReplays();
+});
 </script>
 
 <template>
@@ -90,7 +114,7 @@ onMounted(loadSamples);
           <p class="room-hero-description">把图表与配文放在一起，看看哪里值得再问一句。<br class="room-desktop-break" />从图内矛盾，到适用来源，每一步都说明为什么。</p>
           <div class="room-hero-actions">
             <RouterLink class="room-button" to="/source-audit?sample=cpi-2025-12" @click="event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) requestLandingSourceSample(); }">试用 CPI 来源核验样例 <span aria-hidden="true">→</span></RouterLink>
-            <RouterLink class="room-inline-link" data-testid="open-source-replay" to="/source-audit?replay=product-live-2026-10-13">看一份真实核验记录（历史回放） ↗</RouterLink>
+            <RouterLink class="room-inline-link" data-testid="open-source-replay" :to="`/source-audit?replay=${replays[0]?.id ?? 'product-live-2026-10-13'}`">看一份真实核验记录（历史回放） ↗</RouterLink>
             <RouterLink class="room-inline-link" to="/audit">只有截图？先做图内检查 ↗</RouterLink>
           </div>
           <p class="room-support">载入团队自制 CPI 样例，点击运行后才调用模型；历史回放直接看归档，不调用模型。</p>
@@ -99,6 +123,21 @@ onMounted(loadSamples);
             <span><strong>图表＋配文：进入来源核验</strong><small>只查收录资料 · PNG / JPG / WebP，最大 5 MB</small></span><span class="room-upload-arrow" aria-hidden="true">→</span>
             <input id="landing-source-upload" type="file" accept="image/png,image/jpeg,image/webp" @change="uploadScreenshot($event, 'source-audit')" />
           </label>
+          <p class="room-paste-hint" data-testid="paste-hint">
+            <strong>也可以直接 Ctrl+V：</strong>在任意页面截图后回到核验页，按 <kbd>Ctrl</kbd>+<kbd>V</kbd> 即可贴入图片，无需先保存成文件。纯文字粘贴不受影响。
+          </p>
+          <div v-if="replays.length" class="room-replay-dock" data-testid="replay-dock">
+            <p class="room-replay-dock-title">历史回放：{{ replays.length }} 份真实模型归档，不调用模型</p>
+            <ul>
+              <li v-for="replay in replays" :key="replay.id">
+                <button type="button" class="room-inline-link" @click="openReplay(replay.id)">
+                  {{ replay.recordedAt }} · {{ replay.model }}
+                  <span aria-hidden="true">↗</span>
+                </button>
+                <span class="room-replay-note">{{ replay.requestCount }} 次归档请求</span>
+              </li>
+            </ul>
+          </div>
           <p class="room-coverage">当前收录 CPI、社会消费品零售等少量公开资料；不覆盖时保留待核对。<RouterLink to="/source-audit#source-library">查看范围 ↗</RouterLink></p>
           <p v-if="uploadError" class="landing-error" role="alert">{{ uploadError }}</p>
         </div>

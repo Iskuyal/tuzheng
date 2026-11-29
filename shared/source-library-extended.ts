@@ -483,9 +483,76 @@ export const EXTENDED_SOURCE_LIBRARY: readonly SourceDocument[] = [
   ...EXTENDED_ONLY_DOCUMENTS,
 ];
 
+/**
+ * 扩展库上的冲突可见性下限：库大了以后，同一指标的相邻月份会挤满 Top-N，
+ * 把「跨口径干扰项」和「术语页」挤出去——而这两类恰恰是核验最需要看见的材料。
+ * 这里不是简单加大 limit，而是先按口径取回更宽的候选，再保证这两类各至少留一席。
+ */
+
+/** 数值集合：用来识别「同一个数、不同月份」这类最容易被误认的干扰项。 */
+function measureValues(document: SourceDocument): Set<number> {
+  return new Set(document.measures.map((measure) => measure.value));
+}
+
+function sharesMeasureValue(left: SourceDocument, right: SourceDocument): boolean {
+  const values = measureValues(right);
+  return [...measureValues(left)].some((value) => values.has(value));
+}
+
+/**
+ * 「同值不同期」的冲突项：同指标、月份不同、口径不适配，但数值与该期适用材料相同。
+ * 只把这一类算作必须保住可见性的冲突——相邻月份的普通条目不算，
+ * 它们本来就该按分数排序，不能拿来顶替真正有误导性的那条。
+ */
+function isAdversarialConflict(hit: ParagraphHit, applicable: ParagraphHit): boolean {
+  if (hit.applicability.applicableForValue) return false;
+  const period = hit.document.basis.period;
+  if (!period || period === applicable.document.basis.period) return false;
+  return sharesMeasureValue(hit.document, applicable.document);
+}
+
 /** 审计路径的混合检索入口，指向扩展库；语义与 `searchSourceLibraryForAudit` 完全一致。 */
 export function searchExtendedLibraryForAudit(query: SourceQuery, limit = 5): ParagraphHit[] {
   return searchSourceLibraryForAudit(query, EXTENDED_SOURCE_LIBRARY, limit);
+}
+
+/**
+ * 扩展库的冲突可见性下限（服务端审计路径专用）。
+ *
+ * 冻结等价入口在库从 5 条扩到 34 条后会退化：同一指标的相邻月份挤满 Top-N，
+ * 把「同值不同期」的干扰项与术语解释页挤出命中——而这两类恰恰是核验最需要看见的材料。
+ * 实测（2025-12 CPI 查询）：冻结等价入口 Top-5 为 2025-12 / 2026-06 / 02 / 01 / 04，
+ * 同值干扰项 2026-08 与术语页全部落榜；本入口把这两类各保住一席，条数仍不超过 limit。
+ *
+ * 与 `searchExtendedLibraryForAudit` 的唯一差别就是这条保护；其余排序与打分完全一致。
+ */
+export function searchExtendedLibraryWithConflictVisibility(query: SourceQuery, limit = 5): ParagraphHit[] {
+  const narrow = searchExtendedLibraryForAudit(query, limit);
+  // 命中不足 limit 说明没有可挤占的重复项，无需保护。
+  if (narrow.length < limit) return narrow;
+
+  const applicable = narrow.find((hit) => hit.applicability.applicableForValue);
+  const hasConflict = applicable ? narrow.some((hit) => isAdversarialConflict(hit, applicable)) : false;
+  const hasTerm = narrow.some((hit) => hit.document.kind === "term-explanation");
+  if (hasConflict && hasTerm) return narrow.slice(0, limit);
+
+  // 取回更宽的候选池，只为把缺失的那类材料找回来；最终条数仍严格不超过 limit。
+  const pool = searchExtendedLibraryForAudit(query, EXTENDED_SOURCE_LIBRARY.length);
+  const mustInclude: ParagraphHit[] = [];
+  if (!hasConflict && applicable) {
+    const conflict = pool.find((hit) => isAdversarialConflict(hit, applicable));
+    if (conflict) mustInclude.push(conflict);
+  }
+  if (!hasTerm) {
+    const term = pool.find((hit) => hit.document.kind === "term-explanation"
+      && !mustInclude.some((extra) => extra.document.id === hit.document.id));
+    if (term) mustInclude.push(term);
+  }
+  if (mustInclude.length === 0) return narrow.slice(0, limit);
+
+  const kept = narrow.filter((hit) => !mustInclude.some((extra) => extra.document.id === hit.document.id));
+  const room = Math.max(0, limit - mustInclude.length);
+  return [...kept.slice(0, room), ...mustInclude].slice(0, limit);
 }
 
 /** 归一化：去掉全部空白并统一小写，仅用于离线逐字子串校验。 */

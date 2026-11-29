@@ -1,7 +1,7 @@
 # 扩展资料库三臂消融（自动生成，勿手改）
 
 - 生成脚本：`scripts/evaluate-retrieval-v2.ts`｜固定日期 `2026-11-28`｜模型调用 `0` 次
-- 问题集：`docs/evidence/national-finals-2026/04-rag-v2/cases-v2.json`｜30 条（25 条可回答 + 5 条负例）｜SHA-256 `dbf81e340b842f5c30bef403999eac59d6d40f91c6c217a73d479a8d3ae36d67`
+- 问题集：`docs/evidence/national-finals-2026/04-rag-v2/cases-v2.json`｜30 条（25 条可回答 + 5 条负例）｜SHA-256 `9a674d5f06024ab9f4e6a355b505776ec252564bfe3c8a9951f777718a5838e0`
 - 资料库：`shared/source-library-extended.ts`｜34 条（基础 5 + 构造 29）｜指纹摘要 `f8f6e3fb660a5ea0ab7e3ab83f8c81d472bddc5266bb1282606ea812367a5a00`
 
 | 指标 | no-retrieval | legacy | hybrid |
