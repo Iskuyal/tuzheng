@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import OriginalImageViewer from "../components/OriginalImageViewer.vue";
 import { takeLandingUpload, takeLandingSourceSampleRequest } from "../upload-transfer.js";
+import JudgeDemoBar from "../components/JudgeDemoBar.vue";
 import SourceClaimCard from "../components/SourceClaimCard.vue";
 import SourceShareDialog from "../components/SourceShareDialog.vue";
 import { buildShareSummary } from "../source-share.js";
@@ -1102,6 +1103,7 @@ function adoptSuggestion(): void {
         <p>逐条核对说法，把适用来源和仍待确认的部分分开。</p>
         <button v-if="result" type="button" class="room-button secondary room-back" @click="focusMaterials">← 回到材料</button>
       </section>
+      <JudgeDemoBar v-if="!result" variant="source" @load-sample="loadSampleImage" />
       <aside v-if="errorMessage || adoptedNotice" class="room-state-overview" :class="{ 'is-error': errorMessage }" aria-label="当前任务状态">
         <strong>{{ adoptedNotice ? "配文已更新，等待重新核验。" : "本次未形成新结论，材料已保留。" }}</strong>
         <button type="button" class="room-inline-button" @click="focusMaterials">{{ adoptedNotice ? "查看配文并重新核验 ↓" : "返回材料，重试或编辑 ↓" }}</button>

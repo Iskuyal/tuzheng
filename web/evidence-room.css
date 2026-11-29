@@ -347,3 +347,36 @@
   .room-source .source-live-plain { padding:18px; }
 }
 
+
+/* 评委体验条：四张一键卡片。前三张确定性免 Key，第四张如实标注要密钥。 */
+.judge-demo { margin:26px 0 0; padding:20px 22px; border:1px solid var(--line); border-left:3px solid #ae4634; border-radius:4px; background:var(--paper); min-width:0; }
+.judge-demo-head { min-width:0; }
+.judge-demo-kicker { margin:0 0 8px; color:var(--muted); font-size:12px; letter-spacing:.14em; }
+.judge-demo-title { margin:0 0 10px; color:var(--ink); font-size:20px; font-weight:500; line-height:1.5; }
+.judge-demo-lead { margin:0; color:var(--muted); font-size:13px; line-height:1.75; }
+.judge-demo-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0 0; padding:0; list-style:none; }
+.judge-demo-item { min-width:0; }
+.judge-demo-card { display:flex; flex-direction:column; gap:8px; width:100%; min-height:100%; padding:15px 16px; border:1px solid var(--line-strong); border-radius:4px; background:var(--canvas); color:var(--ink); text-align:left; text-decoration:none; transition:border-color .15s ease, background .15s ease; }
+.judge-demo-card:hover { border-color:#ae4634; background:var(--amber-pale); }
+.judge-demo-card:focus-visible { outline:3px solid #ae4634; outline-offset:3px; }
+.judge-demo-card-button { font:inherit; cursor:pointer; }
+.judge-demo-card-title { font-size:15px; font-weight:500; line-height:1.5; }
+.judge-demo-card-what { color:var(--muted); font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+.judge-demo-card-tag { align-self:flex-start; margin-top:auto; padding:3px 9px; border:1px solid var(--teal); border-radius:3px; background:var(--teal-pale); color:var(--ink); font-size:12px; line-height:1.6; }
+.judge-demo-card-tag.is-key { border-color:var(--amber); background:var(--amber-pale); color:var(--amber); }
+.judge-demo-source { margin:22px 0; max-width:760px; }
+.judge-demo-source .judge-demo-card { margin-top:14px; }
+
+/* 图内检查页的免 Key 说明条：贴着 intro 底部，不抢结果区。 */
+.judge-demo-note { margin:0 0 18px; padding:11px 15px; border-left:3px solid var(--teal); border-radius:3px; background:var(--teal-pale); color:var(--ink); font-size:13px; line-height:1.7; }
+
+@media (max-width:768px) {
+  .judge-demo { padding:16px 15px; }
+  .judge-demo-title { font-size:18px; }
+  .judge-demo-grid { grid-template-columns:1fr; }
+  .judge-demo-source { max-width:none; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .judge-demo-card { transition:none; }
+}
