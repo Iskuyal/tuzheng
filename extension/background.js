@@ -17,8 +17,11 @@
  */
 
 const MENU_ID = "tuzheng-verify";
+const CAPTION_MENU_ID = "tuzheng-verify-caption";
+const ACTION_TITLE = "图证 · 连接设置";
 const AUDIT_IMAGE_PATH = "/api/audit/image";
 const WORKBENCH_PATH = "/audit";
+const SOURCE_AUDIT_PATH = "/source-audit";
 const SETTINGS_PATH = "/settings";
 
 // <tuzheng-contract:messages>
@@ -35,6 +38,8 @@ const MESSAGES = Object.freeze({
 
 // <tuzheng-contract:limits>
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** 与来源核验页配文框的 maxlength 一致，粘太长的段落没有意义。 */
+const CAPTION_MAX_CHARS = 400;
 const DEFAULT_API_BASE = "http://127.0.0.1:3001";
 const DEFAULT_APP_BASE = "http://127.0.0.1:5173";
 // </tuzheng-contract:limits>
@@ -105,7 +110,12 @@ class VerificationError extends Error {
 
 /* ---------------------------------------------------------------- 右键菜单 */
 
-function createMenu() {
+/**
+ * 两个菜单：
+ * - 图片上右键：核验这张图（原能力，id 与文案都不动）。
+ * - 选中文字后右键：把这段文字填进来源核验页的配文框，省掉一次手抄。
+ */
+function createMenus() {
   chrome.contextMenus.create(
     {
       id: MENU_ID,
@@ -117,19 +127,37 @@ function createMenu() {
       void chrome.runtime.lastError;
     },
   );
+  chrome.contextMenus.create(
+    {
+      id: CAPTION_MENU_ID,
+      title: "用图证核验选中配文",
+      contexts: ["selection"],
+    },
+    () => {
+      void chrome.runtime.lastError;
+    },
+  );
+  // 点图标弹出的是连接设置，不是又一次核验，标题要说清楚。
+  void chrome.action.setTitle({ title: ACTION_TITLE });
 }
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.removeAll(() => createMenu());
+  chrome.contextMenus.removeAll(() => createMenus());
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  chrome.contextMenus.removeAll(() => createMenu());
+  chrome.contextMenus.removeAll(() => createMenus());
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId !== MENU_ID || !tab || typeof tab.id !== "number") return;
-  void verifyImageInTab(tab.id, typeof info.srcUrl === "string" ? info.srcUrl : "");
+  if (!tab || typeof tab.id !== "number") return;
+  if (info.menuItemId === MENU_ID) {
+    void verifyImageInTab(tab.id, typeof info.srcUrl === "string" ? info.srcUrl : "");
+    return;
+  }
+  if (info.menuItemId === CAPTION_MENU_ID) {
+    void useSelectionAsCaption(typeof info.selectionText === "string" ? info.selectionText : "");
+  }
 });
 
 /* ---------------------------------------------------------------- 主流程 */
@@ -321,23 +349,60 @@ async function readErrorBody(response) {
 
 /* ------------------------------------------------------------- 设置与消息 */
 
+/**
+ * 设置读取顺序：storage.local（弹窗写的位置）→ storage.sync（0.1.0 的老位置）→ 缺省。
+ * 保留 sync 回落，是为了已经手改过老键的人升级后不至于突然失效。
+ */
 async function readSettings() {
-  const stored = await chrome.storage.sync.get({
-    apiBase: DEFAULT_API_BASE,
-    appBase: DEFAULT_APP_BASE,
-  });
+  const local = await chrome.storage.local.get({ apiBase: "", appBase: "" });
+  const legacy = await chrome.storage.sync.get({ apiBase: "", appBase: "" }).catch(() => null);
+  const appBaseRaw = (local && local.appBase) || (legacy && legacy.appBase);
+  const apiBaseRaw = (local && local.apiBase) || (legacy && legacy.apiBase);
   return {
-    apiBase: normalizeBase(stored && stored.apiBase, DEFAULT_API_BASE),
-    appBase: normalizeBase(stored && stored.appBase, DEFAULT_APP_BASE),
+    apiBase: normalizeBase(apiBaseRaw, DEFAULT_API_BASE),
+    appBase: normalizeBase(appBaseRaw, DEFAULT_APP_BASE),
   };
 }
 
-/** 允许在 chrome.storage 里改端口，但不接受空串或带尾斜杠的地址。 */
+// <tuzheng-contract:base-validation>
+/** http 只允许本机回环地址；hostname 对 IPv6 带方括号，所以逐字列出三种写法。 */
+// 这一整块在 popup.js 与 background.js 各存一份，由契约测试逐字比对，别只改一边。
+const LOOPBACK_HOSTS = ["127.0.0.1", "localhost", "[::1]"];
+
+/** 去掉首尾空白与结尾斜杠；空值回落到缺省地址。 */
 function normalizeBase(raw, fallback) {
   if (typeof raw !== "string") return fallback;
   const trimmed = raw.trim().replace(/\/+$/, "");
   return trimmed || fallback;
 }
+
+/** 返回中文问题描述；空串表示这个地址可用。 */
+function baseProblem(raw) {
+  const value = typeof raw === "string" ? raw.trim() : "";
+  if (!value) return "请填写地址，例如 http://127.0.0.1:3001。";
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return "这不是合法地址，需要带 http:// 或 https://，例如 http://127.0.0.1:3001。";
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    return "只支持 http:// 与 https:// 两种协议。";
+  }
+  if (url.protocol === "http:" && LOOPBACK_HOSTS.indexOf(url.hostname) === -1) {
+    return "http 只允许本机回环地址（127.0.0.1、localhost、[::1]）；公网站点请用 https。";
+  }
+  if (!url.hostname) return "地址缺少主机名。";
+  if (url.pathname !== "/" || url.search || url.hash) {
+    return "地址只填到端口，不要带路径、参数或锚点。";
+  }
+  return "";
+}
+
+function isAllowedBase(raw) {
+  return baseProblem(raw) === "";
+}
+// </tuzheng-contract:base-validation>
 
 async function pingTab(tabId) {
   const reply = await sendToTab(tabId, { type: MESSAGES.ping });
@@ -370,16 +435,95 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   return true;
 });
 
-/** 只放行应用自己的两个路径；content script 跑在第三方页面里，别把任意 URL 变成可控跳转。 */
+/** 只放行应用自己的三个路径；content script 跑在第三方页面里，别把任意 URL 变成可控跳转。 */
+const ALLOWED_PATHS = [WORKBENCH_PATH, SOURCE_AUDIT_PATH, SETTINGS_PATH];
+
 async function openAppTab(url) {
   const settings = await readSettings();
   const appBase = settings.appBase;
   const path = url.indexOf(appBase) === 0 ? url.slice(appBase.length) : "";
-  if (path !== WORKBENCH_PATH && path !== SETTINGS_PATH) return false;
+  if (ALLOWED_PATHS.indexOf(path) === -1) return false;
   try {
     await chrome.tabs.create({ url: appBase + path, active: true });
     return true;
   } catch {
     return false;
   }
+}
+/* -------------------------------------------------------- 选中文字当配文 */
+
+/**
+ * 把选中的文字送进来源核验页的配文框。
+ *
+ * 只搬纯文本：这段文字是「这张图配的是什么说法」，不是核验输入。
+ * 真正跑核验仍要用户自己点按钮，所以这里不联网、不调模型、不写存储。
+ */
+async function useSelectionAsCaption(rawText) {
+  // 网页选中常带换行与多余空白；配文框是单段文本，先压平再按 maxlength 截断。
+  const text = String(rawText).replace(/\s+/g, " ").trim().slice(0, CAPTION_MAX_CHARS);
+  if (!text) return;
+
+  const settings = await readSettings().catch(() => ({
+    apiBase: DEFAULT_API_BASE,
+    appBase: DEFAULT_APP_BASE,
+  }));
+  const targetUrl = settings.appBase + SOURCE_AUDIT_PATH;
+
+  const opened = await findSourceAuditTab(targetUrl);
+  if (opened && (await writeCaption(opened.id, text))) {
+    await chrome.tabs.update(opened.id, { active: true }).catch(() => null);
+    return;
+  }
+
+  // 没有已打开的页面（或那个页面注入不进去）：开一个新的，等它渲染出配文框再写。
+  const created = await chrome.tabs.create({ url: targetUrl, active: true }).catch(() => null);
+  if (created && typeof created.id === "number") await writeCaption(created.id, text);
+}
+
+/** 找已经打开的来源核验页；host 权限覆盖了这个地址，所以能读到 tab.url。 */
+async function findSourceAuditTab(targetUrl) {
+  const tabs = await chrome.tabs.query({ url: targetUrl + "*" }).catch(() => []);
+  for (const tab of tabs) {
+    if (typeof tab.id === "number" && typeof tab.url === "string" && tab.url.indexOf(targetUrl) === 0) {
+      return tab;
+    }
+  }
+  return null;
+}
+
+/**
+ * 页面刚打开时脚本还没挂好，注入会失败；这里按固定间隔重试若干次。
+ * 每次失败都只是「还没准备好」，不打扰用户。
+ */
+async function writeCaption(tabId, text) {
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+    try {
+      const results = await chrome.scripting.executeScript({
+        target: { tabId: tabId },
+        func: fillCaptionField,
+        args: [text],
+      });
+      const first = Array.isArray(results) ? results[0] : null;
+      if (first && first.result === true) return true;
+    } catch {
+      // 忽略：下一轮再试。
+    }
+    await delay(250);
+  }
+  return false;
+}
+
+/** 在页面里执行：写值并派发 input/change，让框架的双向绑定收到这次改动。 */
+function fillCaptionField(text) {
+  const input = document.getElementById("source-audit-caption");
+  if (!input) return false;
+  input.focus();
+  input.value = text;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  return true;
+}
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }

@@ -53,6 +53,7 @@ import { SOURCE_INVESTIGATION_PROMPT } from "./source-prompt.js";
 import { SourceSessionStore, inputFingerprint } from "./source-sessions.js";
 import { listSourceReplays, sourceReplayPayload } from "./source-replay.js";
 import { registerSourceStreamRoute } from "./source-stream.js";
+import { registerCorpusExplorerRoutes } from "./corpus-explorer.js";
 import type { SourceInvestigationResult } from "../shared/source-audit.js";
 
 export interface UploadedChartImage {
@@ -632,6 +633,9 @@ export function createApp(options: AppOptions = {}): Express {
     sessionStore,
     ...(options.investigationDriverFactory ? { investigationDriverFactory: options.investigationDriverFactory } : {}),
   });
+
+  // 免 Key 的只读语料探索器同样必须在 /api 404 与错误中间件之前挂，否则请求会被当成不存在的接口。
+  registerCorpusExplorerRoutes(app);
 
   app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
     if (error instanceof EnvironmentModelSettingsError || error instanceof ReadOnlyModelSettingsError) {
