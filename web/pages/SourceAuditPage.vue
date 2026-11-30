@@ -37,6 +37,8 @@ import { createPasteHandler, attachPasteListener } from "../clipboard-paste.js";
 import { buildPlainLanguageScript } from "../speech-readout.js";
 import PromptInjectionSandbox from "../components/PromptInjectionSandbox.vue";
 import ShareCardVerifier from "../components/ShareCardVerifier.vue";
+import CorpusExplorerPanel from "../components/CorpusExplorerPanel.vue";
+import DemoHealthBanner from "../components/DemoHealthBanner.vue";
 
 interface SourceAuditSample {
   id: string;
@@ -138,8 +140,17 @@ const replayPlaying = ref(false);
 const replayFinished = ref(false);
 /** 流向图点节点后的一次性高亮。 */
 const focusedClaimIndex = ref<number | null>(null);
-/** 底部「安全防线与验真实验室」的两个标签页；面板默认折叠，打开后停在上次看的那一页。 */
-const trustLabTab = ref<"injection" | "verify">("injection");
+/** 底部「安全防线与验真实验室」的三个标签页；面板默认折叠，打开后停在上次看的那一页。 */
+const trustLabTab = ref<"injection" | "verify" | "corpus">("injection");
+
+function openCorpusExplorer(): void {
+  trustLabTab.value = "corpus";
+  const panel = document.getElementById("trust-lab") as HTMLDetailsElement | null;
+  if (panel) {
+    panel.open = true;
+    panel.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+  }
+}
 let replayTimer: number | null = null;
 let focusFlashTimer: number | null = null;
 let pasteNoticeTimer: number | null = null;
@@ -1127,6 +1138,7 @@ function adoptSuggestion(): void {
         <p>逐条核对说法，把适用来源和仍待确认的部分分开。</p>
         <button v-if="result" type="button" class="room-button secondary room-back" @click="focusMaterials">← 回到材料</button>
       </section>
+      <DemoHealthBanner @open-corpus="openCorpusExplorer" @open-replay="loadReplay('product-live-2026-10-13')" />
       <JudgeDemoBar v-if="!result" variant="source" @load-sample="loadSampleImage" />
       <aside v-if="errorMessage || adoptedNotice" class="room-state-overview" :class="{ 'is-error': errorMessage }" aria-label="当前任务状态">
         <strong>{{ adoptedNotice ? "配文已更新，等待重新核验。" : "本次未形成新结论，材料已保留。" }}</strong>
@@ -1799,9 +1811,10 @@ function adoptSuggestion(): void {
           <span class="trust-lab-note">现场攻一次、验一次；0 次模型调用</span>
         </summary>
         <p class="trust-lab-intro">
-          两件可以当场动手的事：把提示词注入套路真的打一遍，看程序护栏怎么拦；
-          或者把一段转发来的核验摘要粘进来，用指纹判断它有没有被改过一个数字。
-          两件事都在浏览器里算完，不发送图片与配文，也不消耗模型额度。
+          三件可以当场动手的事：把提示词注入套路真的打一遍，看程序护栏怎么拦；
+          把一段转发来的核验摘要粘进来，用指纹判断它有没有被改过一个数字；
+          或者免密钥检索内置 37 份统计局公报，直接对比混合检索与旧版检索差异。
+          三件事都不发送图片与配文，也不消耗模型额度。
         </p>
         <div class="trust-lab-tabs" role="tablist" aria-label="实验室分页">
           <button
@@ -1826,12 +1839,26 @@ function adoptSuggestion(): void {
           >
             摘要指纹验真器
           </button>
+          <button
+            type="button"
+            role="tab"
+            class="trust-lab-tab"
+            :class="{ 'is-active': trustLabTab === 'corpus' }"
+            :aria-selected="trustLabTab === 'corpus'"
+            data-testid="trust-lab-tab-corpus"
+            @click="trustLabTab = 'corpus'"
+          >
+            37 份统计局语料检索
+          </button>
         </div>
         <div v-show="trustLabTab === 'injection'" class="trust-lab-pane" role="tabpanel" aria-label="提示词注入攻防沙盒">
           <PromptInjectionSandbox />
         </div>
         <div v-show="trustLabTab === 'verify'" class="trust-lab-pane" role="tabpanel" aria-label="摘要指纹验真器">
           <ShareCardVerifier :current-summary="shareSummary" />
+        </div>
+        <div v-show="trustLabTab === 'corpus'" class="trust-lab-pane" role="tabpanel" aria-label="37 份统计局语料检索">
+          <CorpusExplorerPanel />
         </div>
       </details>
 
@@ -1865,7 +1892,7 @@ function adoptSuggestion(): void {
       </section>
       <footer class="room-footer"><span>图证 · 每一项判断，都留下依据。</span><RouterLink to="/audit">仅核对截图：图内检查 ↗</RouterLink></footer>
       <OriginalImageViewer v-model:open="imageViewerOpen" :src="previewUrl" :name="selectedFileName" />
-      <SourceShareDialog v-model:open="shareOpen" :summary="shareSummary" />
+      <SourceShareDialog v-model:open="shareOpen" :summary="shareSummary" :result="result" :caption="caption" />
     </main>
   </div>
 </template>

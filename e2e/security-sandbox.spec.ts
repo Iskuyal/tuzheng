@@ -224,3 +224,121 @@ test("验真器：填入当前页面的核验结果摘要后验真通过", async
   await expect(page.getByTestId("share-verifier-actual")).toHaveText(claimed);
   await expectNoHorizontalOverflow(page);
 });
+
+test("实验室第 3 页：免密钥 37 份统计局语料检索与旧版对照", async ({ page }) => {
+  await openLab(page);
+  await page.getByTestId("trust-lab-tab-corpus").click();
+  await expect(page.getByTestId("corpus-explorer")).toBeVisible();
+
+  await page.getByTestId("corpus-preset-cpi-2026-07").click();
+  await expect(page.getByTestId("corpus-results")).toBeVisible();
+  await expect(page.getByTestId("corpus-meta")).toContainText("37 份");
+  await expect(page.getByTestId("corpus-hybrid-list")).toContainText("ext-cpi-2026-07");
+  await expect(page.getByTestId("corpus-hybrid-list")).toContainText("BM25");
+  await expect(page.getByTestId("corpus-legacy-list")).toBeVisible();
+  await expect(page.getByTestId("corpus-compare-diff")).toContainText("37 份");
+  await expectNoHorizontalOverflow(page);
+});
+
+test("分享弹层支持一键导出 Markdown 与 JSON 审计证据包", async ({ page }) => {
+  const investigation = {
+    model: "stub-source-model",
+    latencyMs: 12,
+    rounds: 1,
+    stopReason: "替身结果：用于验证证据包导出。",
+    trace: [{
+      round: 1,
+      order: 1,
+      detail: "检索官方来源",
+      tool: "search_official_sources",
+      status: "ok",
+      inputSummary: "CPI 2025-12",
+      resultSummary: "命中 CPI",
+      durationMs: 10,
+    }],
+    claims: [],
+    conclusions: [{
+      claimText: "2025 年 12 月 CPI 环比上涨 0.2%",
+      claimKind: "direct",
+      fromImage: false,
+      status: "source-match",
+      summary: "与所引国家统计局发布记载的环比 0.2% 一致。",
+      basisLabel: "环比",
+      claimValue: 0.2,
+      officialValue: 0.2,
+      difference: 0,
+      citedSourceIds: ["stats-cpi-2025-12"],
+      reasons: ["依据原句：12月份，全国居民消费价格环比上涨0.2%。"],
+      unresolved: [],
+      parts: [],
+      origin: {
+        fromImage: false,
+        originText: "2025 年 12 月 CPI 环比上涨 0.2%。",
+        traceable: true,
+        coverage: 1,
+        matchedRun: "2025 年 12 月 CPI 环比上涨 0.2%",
+        note: null,
+      },
+      periodNote: null,
+      supplement: null,
+    }],
+    citations: [{ sourceId: "stats-cpi-2025-12", role: "value-basis", note: null }],
+    acceptedCitations: [{ sourceId: "stats-cpi-2025-12", role: "value-basis", note: null }],
+    citationsRejected: [],
+    hits: [],
+    excludedSources: [],
+    unresolvedItems: [],
+    noApplicableSourceReason: null,
+    clarification: null,
+    toolCallsUsed: 1,
+    usage: null,
+    omittedClaims: [],
+    captionCoverage: 1,
+    captionCoverageNote: null,
+    supplement: null,
+    conclusionChanges: null,
+    captionSuggestion: null,
+    investigationId: null,
+    inputFingerprint: null,
+  };
+  await page.route("**/api/source-audit/investigate", (route) => route.fulfill({ json: { investigation } }));
+  await page.route("**/api/source-audit/investigate/stream", (route) => route.fulfill({ json: { investigation } }));
+
+  await gotoSourceAudit(page);
+  await page.getByTestId("load-source-sample").click();
+  await expect(page.locator(".source-image-stage img")).toBeVisible();
+  await page.getByTestId("run-source-audit").click();
+  await expect(page.getByTestId("stop-reason")).toContainText("证据包导出");
+
+  await page.getByTestId("open-share").click();
+  await expect(page.getByTestId("share-export-group")).toBeVisible();
+
+  const mdDownloadPromise = page.waitForEvent("download");
+  await page.getByTestId("share-export-md").click();
+  const mdDownload = await mdDownloadPromise;
+  expect(mdDownload.suggestedFilename()).toMatch(/^tuzheng-evidence-[0-9a-f]{8}\.md$/);
+  await expect(page.getByTestId("share-export-status")).toContainText(".md");
+
+  const jsonDownloadPromise = page.waitForEvent("download");
+  await page.getByTestId("share-export-json").click();
+  const jsonDownload = await jsonDownloadPromise;
+  expect(jsonDownload.suggestedFilename()).toMatch(/^tuzheng-evidence-[0-9a-f]{8}\.json$/);
+  await expect(page.getByTestId("share-export-status")).toContainText(".json");
+});
+
+test("公网 /api/health 返回额度时展示轻提示条，并可一键直达语料检索", async ({ page }) => {
+  await page.route("**/api/health", (route) => route.fulfill({
+    status: 200,
+    json: { status: "ok", uptimeSeconds: 120, quota: { remaining: 0, limit: 120 }, version: "0.1.0" },
+  }));
+  await gotoSourceAudit(page);
+
+  const banner = page.getByTestId("demo-health-banner");
+  await expect(banner).toBeVisible();
+  await expect(banner).toContainText("今日公网在线核验额度已用完（0 / 120）");
+
+  await page.getByTestId("demo-health-open-corpus").click();
+  await expect(page.getByTestId("trust-lab-panel")).toHaveAttribute("open", "");
+  await expect(page.getByTestId("corpus-explorer")).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});
