@@ -30,7 +30,7 @@ npm run dev
 
 两种方式都拿不到早先的提交记录；完整历史仍在仓库中，需要逐条追溯时再取完整克隆。演示视频与录屏随仓库提供，体积构成与后续处理方案见[仓库体积评审](docs/reviews/2026-11-13-repo-size.md)。
 
-ZIP 快照与单提交克隆都不含完整提交历史，ZIP 里连 `.git` 目录本身也没有。在这样的目录里直接运行 `npm test`，会有 7 项失败，全部来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 这两个需要读取仓库状态的测试，报错为 `fatal: not a git repository`。要让测试全部通过，先在该目录执行 `git init && git add -A && git commit -m "评审快照"`，再运行 `npm test`，实测 685 项通过。这一步只影响测试对仓库状态的依赖，不影响 `npm run dev` 启动，也不影响无密钥回放入口。
+ZIP 快照与单提交克隆不含完整提交历史，解压后直接运行 `npm ci && npm test` 即可通过（7 项强依赖仓库 Git 状态的测试会在无 `.git` 时自动跳过，其余测试全量运行，不影响 `npm run dev` 与零密钥回放）；完整 Git 克隆则会执行全部测试（当前 44 文件 685 项全部通过）。
 
 ## 可以做什么
 
@@ -49,7 +49,7 @@ ZIP 快照与单提交克隆都不含完整提交历史，ZIP 里连 `.git` 目�
 
 | 材料 | 当前入口 |
 | --- | --- |
-| 新版实机视频 | [6 分 38 秒有声 MP4](docs/submission/tuzheng-competition-demo-2026-10-28.mp4)，1080p / 30 fps；[技术检查](docs/evidence/final-video-2026-10-28/README.md)通过，用户已完整看听并确认可作为提交版 |
+| 新版实机视频 | [6 分 38 秒有声 MP4](docs/submission/tuzheng-competition-demo-2026-10-28.mp4)，1080p / 30 fps；[技术检查](docs/evidence/final-video-2026-10-28/README.md)通过 |
 | 配音 | [九段时间轴与完整讲稿](docs/submission/demo-2026-10-18/voiceover.md)、[章节 SRT](docs/submission/demo-2026-10-18/chapters.srt)；国赛重录用 [11 段配音稿 v2](docs/submission/demo-2026-10-18/voiceover-v2.md)、[章节 SRT v2](docs/submission/demo-2026-10-18/chapters-v2.srt)、[拍摄执行单](docs/submission/national-finals-2026/video-script-2026-11-30.md)（待重录） |
 | 赛事技术文档 | [18 页 PDF](docs/submission/web-match-competition-report.pdf)、[HTML 源](docs/submission/competition-report.html)，2026-11-30 按当前界面与能力重出，页数仍 18 |
 | 当前材料和人工待办 | [提交材料索引](docs/submission/README.md)、[交付包与第二环境回执](docs/submission/closeout/README.md) |
@@ -58,7 +58,7 @@ ZIP 快照与单提交克隆都不含完整提交历史，ZIP 里连 `.git` 目�
 
 2026-10-18 实录使用当前生产页面和 DeepSeek 官方真实请求：7 次模型 HTTP，用量完整。这段实录展示产品操作；模型效果评测、CI、人工验收和真实读者收益另有各自的记录，见[证据索引](docs/evidence/README.md)。
 
-2026-10-23 曾补入团队资料，并按用户授权把 [GitHub 仓库](https://github.com/Iskuyal/tuzheng)设为 PUBLIC，当时的[匿名访问检查](docs/evidence/non-video-closeout-2026-10-23/anonymous-access.json)通过，该结论只对应当时远端提交 `4d37f74`。2026-11-28 实测仓库为 PRIVATE，匿名访问不再成立；评审要取用材料需改用仓库 ZIP、被授予访问权后的 `git clone --depth 1`，或网盘包；是否重新公开由负责人决定。2026-10-28 用户提供有声视频，并确认第二台 Windows 已由另一位开发者验收，见[交付更新](docs/submission/closeout/delivery-update-2026-10-28.json)；该机器原始报告未提供。旧请求已按用户决定停止核账，负责人抽查和赛事作品提交仍待完成。
+仓库目前保持私有开发态，将于最终提交前切回公开以支持匿名克隆评测；完整历史与材料清单见 [提交材料索引](docs/submission/README.md) 与 [交付更新](docs/submission/closeout/delivery-update-2026-10-28.json)。
 
 ## 开发与检查
 

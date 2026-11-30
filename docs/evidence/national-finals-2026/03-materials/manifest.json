@@ -26,8 +26,8 @@
     },
     {
       "path": "docs/submission/competition-report.html",
-      "bytes": 53014,
-      "sha256": "ee8ddc621aeffc6c331e43abfe8a04267c49b901341475e46bc60030c78f84fe"
+      "bytes": 52640,
+      "sha256": "ec4a89fa42721939c18182c4d76bef75b3bd485bd93ec261e8dfc9fd98c40b2c"
     },
     {
       "path": "docs/submission/web-match-technical-report.pdf",
@@ -37,9 +37,9 @@
     },
     {
       "path": "docs/submission/web-match-competition-report.pdf",
-      "bytes": 1678305,
+      "bytes": 1677507,
       "pages": 18,
-      "sha256": "fea7d1cd8ad3e34a1b70172dd86cfd7cc1f4d45bded1fbe44afba9eea55d8e45"
+      "sha256": "92c271aaf5c4eced16a66020687e4a40edd221d471254ff0e4ecf84bae91a726"
     },
     {
       "path": "docs/submission/tuzheng-project-manual.pdf",

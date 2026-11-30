@@ -110,6 +110,7 @@ const busy = ref(false);
 const elapsedSeconds = ref(0);
 const errorMessage = ref("");
 const errorCode = ref("");
+const fallbackReplayId = ref("");
 const adoptedNotice = ref("");
 const result = ref<SourceInvestigationResult | null>(null);
 const history = ref<HistoryEntry[]>([]);
@@ -492,6 +493,18 @@ const ERROR_GUIDES: Record<string, ErrorGuide> = {
     hint: "文件内容不是可用的 PNG、JPG 或 WebP。",
     action: "另存为 PNG 或 JPG 后重新上传。",
   },
+  RATE_LIMIT_EXCEEDED: {
+    tone: "timeout",
+    title: "当前体验请求过于频繁（429）",
+    hint: "公网在线演示对同一来源的调用频率做了保护，刚才的输入仍保留在页面上。",
+    action: "请稍等几分钟后再试，或点击下方按钮改看免费的历史真实核验回放。",
+  },
+  DEMO_QUOTA_EXCEEDED: {
+    tone: "timeout",
+    title: "今日在线体验额度已用完（429）",
+    hint: "公网演示当日调用额度已达上限，系统已为您保留免费的历史真实核验回放与本地图内确定性核验。",
+    action: "可直接点击下方按钮查看完整回放结果，或切换到图内工作台做免费算术与口径检查。",
+  },
 };
 /** 调查在服务端侧失败、没有返回任何工具事件时用这句说明；配置类错误不套用。 */
 const INVESTIGATION_FAILURE_CODES = [
@@ -532,6 +545,7 @@ function onFileChange(event: Event): void {
   if (!file) return;
   errorMessage.value = "";
   errorCode.value = "";
+  fallbackReplayId.value = "";
   adoptedNotice.value = "";
   if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
     errorMessage.value = "请上传 PNG、JPG 或 WebP 图片。";
@@ -560,6 +574,7 @@ async function loadSampleImage(): Promise<void> {
   if (!sample.value) return;
   errorMessage.value = "";
   errorCode.value = "";
+  fallbackReplayId.value = "";
   adoptedNotice.value = "";
   invalidateCurrentResult("已载入样例图片，旧结论已失效");
   const inputSeq = requestSeq;
@@ -584,6 +599,7 @@ async function loadReplay(id: string): Promise<void> {
   replayLoading.value = true;
   errorMessage.value = "";
   errorCode.value = "";
+  fallbackReplayId.value = "";
   adoptedNotice.value = "";
   const timeoutSignal = AbortSignal.timeout(8000);
   try {
@@ -665,7 +681,7 @@ function cancelRun(): void {
 
 type PostOutcome =
   | { kind: "ok"; investigation: SourceInvestigationResult }
-  | { kind: "error"; code: string; message: string }
+  | { kind: "error"; code: string; message: string; fallbackReplayId?: string }
   | { kind: "aborted"; message: string }
   | { kind: "stale" };
 
@@ -682,7 +698,7 @@ async function postInvestigation(path: string, form: FormData, cancelMessage: st
     const response = await fetch(path, { method: "POST", body: form, signal: controller.signal });
     const body = await response.json().catch(() => null) as
       | { investigation: SourceInvestigationResult }
-      | { error: { code: string; message: string } }
+      | { error: { code: string; message: string; fallbackReplayId?: string } }
       | null;
     if (seq !== requestSeq) return { kind: "stale" };
     if (!response.ok) {
@@ -691,6 +707,7 @@ async function postInvestigation(path: string, form: FormData, cancelMessage: st
         kind: "error",
         code: failure?.code ?? "",
         message: failure?.message ?? "来源核验没有完成，请稍后重试。",
+        fallbackReplayId: failure?.fallbackReplayId,
       };
     }
     if (!body || !("investigation" in body)) {
@@ -716,11 +733,13 @@ function applyOutcome(outcome: PostOutcome): boolean {
   if (outcome.kind === "stale") return false;
   if (outcome.kind === "aborted") {
     errorMessage.value = outcome.message;
+    fallbackReplayId.value = "";
     return false;
   }
   if (outcome.kind === "error") {
     errorCode.value = outcome.code;
     errorMessage.value = outcome.message;
+    fallbackReplayId.value = outcome.fallbackReplayId ?? "";
     return false;
   }
   return true;
@@ -1017,6 +1036,7 @@ async function runInvestigation(): Promise<void> {
   }
   errorMessage.value = "";
   errorCode.value = "";
+  fallbackReplayId.value = "";
   adoptedNotice.value = "";
   // 重新核验会顶替当前结果；旧结论进历史，即使本次失败也不复活。
   retireCurrentResult("重新核验，上一份结论已转为历史");
@@ -1215,6 +1235,15 @@ function adoptSuggestion(): void {
             </div>
             <p class="error-guide-hint" data-testid="error-guide-hint">{{ errorGuide.hint }}</p>
             <p class="error-guide-action" data-testid="error-guide-action">下一步：{{ errorGuide.action }}</p>
+            <button
+              v-if="errorCode === 'DEMO_QUOTA_EXCEEDED' || errorCode === 'RATE_LIMIT_EXCEEDED'"
+              type="button"
+              class="room-button secondary"
+              data-testid="fallback-replay-button"
+              @click="loadReplay(fallbackReplayId || 'product-live-2026-10-13')"
+            >
+              改看历史真实核验回放（免费）
+            </button>
           </div>
           <p v-if="failureTraceNote" class="source-trace-empty" data-testid="trace-empty-failure">
             本次调查在停止前没有可展示的工具事件：服务端没有返回任何工具调用记录，所以这里不列轨迹，也没有可展开的调用详情。
