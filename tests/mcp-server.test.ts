@@ -1,5 +1,5 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import {
   createMcpDispatcher,
   encodeMessage,
@@ -8,7 +8,17 @@ import {
   type McpTool,
   type JsonRpcResponse,
 } from "../mcp/protocol.js";
-import { MCP_RESOURCES, MCP_TOOLS, checkAxisDistortionTool, searchOfficialSourcesTool, verifyNumericClaimTool } from "../mcp/tools.js";
+import {
+  MCP_RESOURCES,
+  MCP_TOOLS,
+  auditGrowthClaimTool,
+  checkAxisDistortionTool,
+  resolveMcpLibraryMode,
+  searchOfficialSourcesTool,
+  verifyNumericClaimTool,
+  verifyShareFingerprintTool,
+} from "../mcp/tools.js";
+import { fnv1a64 } from "../shared/source-library.js";
 
 const dispatcher = createMcpDispatcher({ tools: MCP_TOOLS, resources: MCP_RESOURCES });
 
@@ -52,21 +62,25 @@ describe("图证 MCP 协议层", () => {
     expect(pong.result).toEqual({});
   });
 
-  it("tools/list 列出 3 个工具，resources/list 列出资料库清单", async () => {
+  it("tools/list 列出 5 个工具，resources/list 列出两份资料库清单", async () => {
     const tools = (await call(1, "tools/list")).result as { tools: Array<{ name: string; inputSchema: unknown }> };
     expect(tools.tools.map((tool) => tool.name)).toEqual([
       "search_official_sources",
       "verify_numeric_claim",
       "check_axis_distortion",
+      "audit_growth_claim",
+      "verify_share_fingerprint",
     ]);
     for (const tool of tools.tools) expect(tool.inputSchema).toBeTruthy();
 
     const resources = (await call(2, "resources/list")).result as {
       resources: Array<{ uri: string; mimeType: string }>;
     };
-    expect(resources.resources).toHaveLength(1);
-    expect(resources.resources[0]?.uri).toBe("tuzheng://library/manifest");
-    expect(resources.resources[0]?.mimeType).toBe("application/json");
+    expect(resources.resources.map((resource) => resource.uri)).toEqual([
+      "tuzheng://library/manifest",
+      "tuzheng://library/extended",
+    ]);
+    for (const resource of resources.resources) expect(resource.mimeType).toBe("application/json");
   });
 
   it("未知方法回 -32601，坏入参回 -32602，工具内部失败用 isError 结果体", async () => {
@@ -274,7 +288,10 @@ describe("图证 MCP 工具", () => {
   });
 
   it("resources/read 返回合法 JSON 清单，含逐条指纹与库级指纹", async () => {
+    // 这份断言盯的是 5 份冻结基线本身，所以先把语料库钉在 baseline，避免默认值变化把它带偏。
+    vi.stubEnv("TUZHENG_MCP_LIBRARY", "baseline");
     const response = await call(1, "resources/read", { uri: "tuzheng://library/manifest" });
+    vi.unstubAllEnvs();
     const contents = (response.result as { contents: Array<{ uri: string; mimeType: string; text: string }> }).contents;
     expect(contents).toHaveLength(1);
     expect(contents[0]?.mimeType).toBe("application/json");
@@ -315,6 +332,180 @@ describe("图证 MCP 工具", () => {
   });
 });
 
+describe("图证 MCP 语料库选址与新增工具", () => {
+  it("默认启用扩展库：libraryMode=extended、librarySize=37，且命中 2026-07 的 CPI 扩展材料", async () => {
+    vi.stubEnv("TUZHENG_MCP_LIBRARY", "");
+    vi.stubEnv("SOURCE_LIBRARY_MODE", "");
+    expect(resolveMcpLibraryMode()).toBe("extended");
+
+    const result = await callTool("search_official_sources", {
+      metric: "全国居民消费价格",
+      period: "2026-07",
+      scope: "全国",
+      limit: 5,
+    });
+    const body = result.structuredContent as {
+      libraryMode: string;
+      librarySize: number;
+      hitCount: number;
+      hits: Array<{ id: string; title: string; url: string }>;
+    };
+    expect(body.libraryMode).toBe("extended");
+    expect(body.librarySize).toBe(37);
+    const hit = body.hits.find((item) => item.id === "ext-cpi-2026-07");
+    expect(hit).toBeTruthy();
+    expect(hit?.title).toBe("2026年7月份居民消费价格同比上涨0.5%");
+    expect(hit?.url.startsWith("https://www.stats.gov.cn/")).toBe(true);
+    vi.unstubAllEnvs();
+  });
+
+  it("按次传 library: baseline 只查 5 份冻结基线", async () => {
+    vi.stubEnv("TUZHENG_MCP_LIBRARY", "");
+    const result = await callTool("search_official_sources", {
+      metric: "全国居民消费价格",
+      period: "2025-12",
+      scope: "全国",
+      limit: 5,
+      library: "baseline",
+    });
+    const body = result.structuredContent as {
+      libraryMode: string;
+      librarySize: number;
+      hits: Array<{ id: string }>;
+    };
+    expect(body.libraryMode).toBe("baseline");
+    expect(body.librarySize).toBe(5);
+    // 基线里没有 2026 年的材料，扩展库专属条目一条都不许出现。
+    expect(body.hits.every((hit) => !hit.id.startsWith("ext-"))).toBe(true);
+    vi.unstubAllEnvs();
+  });
+
+  it("TUZHENG_MCP_LIBRARY=baseline 时默认退回冻结基线，扩展库资源仍恒为 37 份", async () => {
+    vi.stubEnv("TUZHENG_MCP_LIBRARY", "baseline");
+    expect(resolveMcpLibraryMode()).toBe("baseline");
+
+    const searched = await callTool("verify_numeric_claim", {
+      claimText: "2025年12月环比上涨0.8%",
+      metric: "全国居民消费价格",
+      period: "2025-12",
+      scope: "全国",
+      value: 0.8,
+      basis: "month-on-month",
+    });
+    const searchedBody = searched.structuredContent as {
+      libraryMode: string;
+      librarySize: number;
+      verdict: string;
+    };
+    expect(searchedBody.libraryMode).toBe("baseline");
+    expect(searchedBody.librarySize).toBe(5);
+    expect(searchedBody.verdict).toBe("source-mismatch");
+
+    // 资源不受环境变量影响：扩展库清单恒为 37 份，manifest 跟着环境变量走。
+    const extended = await call(1, "resources/read", { uri: "tuzheng://library/extended" });
+    const extendedManifest = JSON.parse(
+      (extended.result as { contents: Array<{ text: string }> }).contents[0]!.text,
+    ) as { documentCount: number; documents: unknown[]; libraryMode: string; integrity: { problems: string[] } };
+    expect(extendedManifest.documentCount).toBe(37);
+    expect(extendedManifest.documents).toHaveLength(37);
+    expect(extendedManifest.libraryMode).toBe("extended");
+    expect(extendedManifest.integrity.problems).toEqual([]);
+
+    const manifest = await call(2, "resources/read", { uri: "tuzheng://library/manifest" });
+    const currentManifest = JSON.parse(
+      (manifest.result as { contents: Array<{ text: string }> }).contents[0]!.text,
+    ) as { documentCount: number; libraryMode: string };
+    expect(currentManifest.libraryMode).toBe("baseline");
+    expect(currentManifest.documentCount).toBe(5);
+    vi.unstubAllEnvs();
+  });
+
+  it("audit_growth_claim 四态：一致、不一致、需要确认、缺参数被 zod 拒绝", async () => {
+    const base = {
+      titleOriginal: "2026年10月营业收入同比增长25%",
+      older: { period: "2025年10月", value: 80, unit: "亿元", evidenceText: "柱高标注 80" },
+      newer: { period: "2026年10月", value: 100, unit: "亿元", evidenceText: "柱高标注 100" },
+    };
+    const agree = await callTool("audit_growth_claim", { ...base, claimedGrowthPercent: 25 });
+    const agreeBody = agree.structuredContent as {
+      status: string;
+      statusLabel: string;
+      calculatedGrowthPercent: number | null;
+      formula: string | null;
+      reasons: string[];
+    };
+    expect(agreeBody.status).toBe("consistent");
+    expect(agreeBody.statusLabel).toBe("一致");
+    expect(agreeBody.calculatedGrowthPercent).toBe(25);
+    expect(agreeBody.formula).toContain("25");
+    expect(agree.content[0]?.text).toContain("一致");
+
+    const disagree = await callTool("audit_growth_claim", { ...base, claimedGrowthPercent: 40 });
+    const disagreeBody = disagree.structuredContent as { status: string; statusLabel: string; reasons: string[] };
+    expect(disagreeBody.status).toBe("contradictory");
+    expect(disagreeBody.statusLabel).toBe("不一致");
+    expect(disagree.content[0]?.text).toContain("相差 15 个百分点");
+
+    const unconfirmed = await callTool("audit_growth_claim", { ...base, claimedGrowthPercent: 25, confirmed: false });
+    const unconfirmedBody = unconfirmed.structuredContent as { status: string; statusLabel: string };
+    expect(unconfirmedBody.status).toBe("needs-confirmation");
+    expect(unconfirmedBody.statusLabel).toBe("需要确认");
+
+    // 缺 newer 直接回 -32602，不进业务逻辑。
+    const missing = await call(3, "tools/call", {
+      name: "audit_growth_claim",
+      arguments: { titleOriginal: "标题", older: base.older, claimedGrowthPercent: 25 },
+    });
+    expect(missing.error?.code).toBe(-32602);
+    expect(missing.error?.message).toContain("newer");
+  });
+
+  it("verify_share_fingerprint 三态：指纹一致、正文与指纹不符、没有找到摘要指纹", async () => {
+    const body = "2026年10月营业收入同比增长25%（数据来源：国家统计局）。";
+    const summary = `${body}\n\n摘要指纹：${fnv1a64(body)}`;
+
+    const valid = await callTool("verify_share_fingerprint", { summaryText: summary });
+    const validBody = valid.structuredContent as {
+      status: string;
+      statusLabel: string;
+      claimedFingerprint: string | null;
+      actualFingerprint: string | null;
+      bodyLength: number;
+      disclaimer: string;
+    };
+    expect(validBody.status).toBe("valid");
+    expect(validBody.statusLabel).toBe("指纹一致");
+    expect(validBody.claimedFingerprint).toBe(fnv1a64(body));
+    expect(validBody.actualFingerprint).toBe(validBody.claimedFingerprint);
+    expect(validBody.bodyLength).toBe(body.length);
+    // 免责说明必须写明只证明正文未改动，不证明内容正确，也不证明发布者身份。
+    expect(validBody.disclaimer).toContain("不证明内容正确");
+    expect(validBody.disclaimer).toContain("发布者身份");
+
+    const tampered = await callTool("verify_share_fingerprint", { summaryText: summary.replace("25%", "45%") });
+    const tamperedBody = tampered.structuredContent as {
+      status: string;
+      statusLabel: string;
+      actualFingerprint: string | null;
+    };
+    expect(tamperedBody.status).toBe("tampered");
+    expect(tamperedBody.statusLabel).toBe("正文与指纹不符");
+    expect(tamperedBody.actualFingerprint).not.toBe(fnv1a64(body));
+
+    const missing = await callTool("verify_share_fingerprint", { summaryText: "这段摘要没有指纹。" });
+    const missingBody = missing.structuredContent as {
+      status: string;
+      statusLabel: string;
+      claimedFingerprint: string | null;
+      actualFingerprint: string | null;
+    };
+    expect(missingBody.status).toBe("missing-fingerprint");
+    expect(missingBody.statusLabel).toBe("没有找到摘要指纹");
+    expect(missingBody.claimedFingerprint).toBeNull();
+    expect(missingBody.actualFingerprint).toBeNull();
+  });
+});
+
 describe("图证 MCP stdio 端到端", () => {
   let child: ChildProcessWithoutNullStreams | undefined;
   let stdout = "";
@@ -325,10 +516,11 @@ describe("图证 MCP stdio 端到端", () => {
   });
 
   /** 起一个真实子进程，跑完约定数量的回包后关 stdin 等退出；子进程留在 child 上供 afterAll 兜底。 */
-  function startServer(): ChildProcessWithoutNullStreams {
+  function startServer(extraEnv: Record<string, string> = {}): ChildProcessWithoutNullStreams {
     const process_ = spawn(process.execPath, ["--import", "tsx", "mcp/server.ts"], {
       cwd: process.cwd(),
       stdio: ["pipe", "pipe", "pipe"],
+      env: { ...process.env, ...extraEnv },
     });
     child = process_;
     return process_;
@@ -397,7 +589,8 @@ describe("图证 MCP stdio 端到端", () => {
   }, 60_000);
 
   it("子进程接受 Content-Length 封装并正常退出", async () => {
-    const server = startServer();
+    // 这条盯的是 5 份冻结基线的清单，显式钉住语料库，不跟着默认值漂。
+    const server = startServer({ TUZHENG_MCP_LIBRARY: "baseline" });
     let out = "";
     server.stdout.setEncoding("utf8");
     server.stdout.on("data", (chunk: string) => { out += chunk; });

@@ -21,6 +21,14 @@ function readExtensionFile(name: string): string {
   return readFileSync(resolve(EXTENSION_DIR, name), "utf8");
 }
 
+/** 取标记之间的正文（去掉标记行本身），折成 LF 后可直接当普通脚本执行。 */
+function contractBody(source: string, name: string): string {
+  const raw = section(source, name);
+  if (!raw) return "";
+  const marker = "<tuzheng-contract:" + name + ">";
+  return raw.slice(raw.indexOf(marker) + marker.length).replace(/\r\n/g, "\n").trim();
+}
+
 /** 取两个标记之间的文本块；标记缺失时返回空串，让断言给出可读的失败原因。 */
 function section(source: string, name: string): string {
   const start = source.indexOf("<tuzheng-contract:" + name + ">");
@@ -35,8 +43,10 @@ interface ManifestShape {
   version: string;
   permissions: string[];
   host_permissions: string[];
+  optional_host_permissions?: string[];
   background: { service_worker: string };
   content_scripts: { matches: string[]; js: string[]; run_at?: string }[];
+  action: { default_title: string; default_popup?: string };
 }
 
 const manifest = JSON.parse(readExtensionFile("manifest.json")) as ManifestShape;
@@ -196,5 +206,105 @@ describe("提交与渲染契约", () => {
     expect(content).not.toMatch(/^\s*import\s.+from\s/m);
     expect(background).not.toContain("require(");
     expect(content).not.toContain("require(");
+  });
+});
+describe("设置弹窗与公网地址", () => {
+  const popup = readExtensionFile("popup.html");
+  const popupScript = readExtensionFile("popup.js");
+
+  it("工具栏图标打开的是设置弹窗，弹窗文件真实存在且挂上了脚本", () => {
+    expect(manifest.action.default_popup).toBe("popup.html");
+    expect(manifest.action.default_title).toContain("设置");
+    expect(existsSync(resolve(EXTENSION_DIR, "popup.html"))).toBe(true);
+    expect(existsSync(resolve(EXTENSION_DIR, "popup.js"))).toBe(true);
+    expect(popup).toContain('src="popup.js"');
+  });
+
+  it("弹窗有两个地址输入、一个会被读屏播报的状态区", () => {
+    expect(popup).toContain('id="app-base"');
+    expect(popup).toContain('id="api-base"');
+    expect(popup).toContain('id="popup-status"');
+    expect(popup).toContain('role="status"');
+    expect(popup).toContain('aria-live="polite"');
+    expect(popup).toContain('aria-describedby="api-base-hint"');
+  });
+
+  it("公网只放宽到可选 https，host_permissions 仍只有本机两个端口", () => {
+    expect(manifest.optional_host_permissions).toEqual(["https://*/*"]);
+    for (const host of manifest.host_permissions) {
+      expect(host.startsWith("http://127.0.0.1:")).toBe(true);
+    }
+    const optional = (manifest.optional_host_permissions ?? []).join(" ");
+    expect(optional).not.toContain("<all_urls>");
+    expect(optional).not.toContain("http://");
+  });
+
+  it("两个脚本各存一份地址校验块，且逐字相同", () => {
+    const fromBackground = section(background, "base-validation");
+    const fromPopup = section(popupScript, "base-validation");
+    expect(fromBackground.length).toBeGreaterThan(0);
+    expect(fromPopup.length).toBeGreaterThan(0);
+    expect(fromPopup).toBe(fromBackground);
+  });
+
+  it("地址校验：本机 http 与任意 https 通过，裸 http 公网与非法输入被拒", () => {
+    const block = contractBody(background, "base-validation");
+    const factory = new Function(block + "\nreturn { isAllowedBase: isAllowedBase, baseProblem: baseProblem };");
+    const guard = factory() as {
+      isAllowedBase(raw: unknown): boolean;
+      baseProblem(raw: unknown): string;
+    };
+    const allowed = [
+      "http://127.0.0.1:3001",
+      "http://localhost:5173",
+      "http://[::1]:3001",
+      "https://demo.example.org",
+    ];
+    for (const value of allowed) {
+      expect(guard.isAllowedBase(value), value).toBe(true);
+    }
+    const rejected = [
+      "",
+      "不是地址",
+      "ftp://127.0.0.1:3001",
+      "http://example.com",
+      "http://127.0.0.1:3001/api",
+      "https://demo.example.org/?a=1",
+    ];
+    for (const value of rejected) {
+      expect(guard.isAllowedBase(value), value).toBe(false);
+    }
+    expect(guard.baseProblem("http://example.com")).toContain("https");
+  });
+
+  it("设置读 storage.local，并保留 storage.sync 老键回落", () => {
+    const body = background.slice(background.indexOf("async function readSettings"));
+    expect(body.indexOf("chrome.storage.local.get")).toBeGreaterThan(-1);
+    expect(body.indexOf("chrome.storage.local.get")).toBeLessThan(body.indexOf("chrome.storage.sync.get"));
+    expect(popupScript).toContain("chrome.storage.local.set");
+    expect(popupScript).toContain("chrome.permissions.request");
+    expect(popupScript).toContain("chrome.permissions.contains");
+  });
+});
+
+describe("选中文字当配文", () => {
+  it("菜单用 selection 上下文，id 与图片菜单分开", () => {
+    expect(background).toContain('const CAPTION_MENU_ID = "tuzheng-verify-caption"');
+    expect(background).toContain('contexts: ["selection"]');
+    expect(background).toContain("用图证核验选中配文");
+    // 图片菜单的 id 与文案一个字都没动，老用户右键肌肉记忆不失效。
+    expect(background).toContain('const MENU_ID = "tuzheng-verify"');
+    expect(background).toContain('title: "用图证核验这张图"');
+  });
+
+  it("把文字写进来源核验页的配文框，并派发 input 让双向绑定收到", () => {
+    expect(background).toContain('document.getElementById("source-audit-caption")');
+    expect(background).toContain('new Event("input", { bubbles: true })');
+    expect(background).toContain('const SOURCE_AUDIT_PATH = "/source-audit"');
+  });
+
+  it("入口放行来源核验页，其它路径仍被挡掉", () => {
+    expect(background).toContain("const ALLOWED_PATHS = [WORKBENCH_PATH, SOURCE_AUDIT_PATH, SETTINGS_PATH]");
+    expect(background).toContain("ALLOWED_PATHS.indexOf(path) === -1");
   });
 });

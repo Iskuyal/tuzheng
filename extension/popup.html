@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>图证 · 连接设置</title>
+    <style>
+      :root {
+        --ink: #2b3551;
+        --muted: #596174;
+        --paper: #f7f1e6;
+        --surface: #efe7d8;
+        --line: #c1c4ce;
+        --accent: #a33e2e;
+        --ok: #1f6b4d;
+      }
+      * { box-sizing: border-box; }
+      body {
+        width: 320px;
+        margin: 0;
+        padding: 14px;
+        background: var(--paper);
+        color: var(--ink);
+        font: 13px/1.6 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      }
+      h1 { margin: 0 0 2px; font-size: 14px; font-weight: 600; letter-spacing: 0.01em; }
+      .lede { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+      label { display: block; margin: 0 0 10px; }
+      .label-text { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; }
+      input[type="text"] {
+        width: 100%;
+        padding: 6px 8px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: #fffdf8;
+        color: var(--ink);
+        font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      input[type="text"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .hint { margin: 2px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+      .actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+      button {
+        flex: 1 1 auto;
+        min-height: 30px;
+        padding: 5px 10px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: #fffdf8;
+        color: var(--ink);
+        font: 12px/1.5 inherit;
+        cursor: pointer;
+      }
+      button:hover { background: var(--surface); }
+      button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      button.primary { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+      button.primary:hover { background: #1e2740; }
+      #popup-status {
+        min-height: 18px;
+        margin: 0 0 8px;
+        padding: 5px 8px;
+        border-left: 3px solid var(--line);
+        border-radius: 2px;
+        background: var(--surface);
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+      #popup-status.is-ok { border-left-color: var(--ok); color: var(--ok); }
+      #popup-status.is-error { border-left-color: var(--accent); color: var(--accent); }
+      .foot { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <h1>图证 · 连接设置</h1>
+    <p class="lede">右键核验把图发给「接口地址」读图，把结果卡片里的入口指向「前端地址」。</p>
+
+    <label for="app-base">
+      <span class="label-text">前端地址</span>
+      <input id="app-base" type="text" spellcheck="false" autocomplete="off" aria-describedby="app-base-hint" />
+      <span class="hint" id="app-base-hint">本机是 http://127.0.0.1:5173；公网演示站必须是 https。</span>
+    </label>
+
+    <label for="api-base">
+      <span class="label-text">接口地址</span>
+      <input id="api-base" type="text" spellcheck="false" autocomplete="off" aria-describedby="api-base-hint" />
+      <span class="hint" id="api-base-hint">本机是 http://127.0.0.1:3001；http 只允许本机回环地址。</span>
+    </label>
+
+    <div class="actions">
+      <button id="save" class="primary" type="button">保存</button>
+      <button id="reset" type="button">恢复本机默认</button>
+      <button id="test" type="button">测试连接</button>
+    </div>
+
+    <p id="popup-status" role="status" aria-live="polite">尚未保存过，当前按本机默认地址工作。</p>
+    <p class="foot">保存到未授权过的公网站点时会弹一次权限申请；拒绝则不保存，该站点也拿不到任何读取权限。</p>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
