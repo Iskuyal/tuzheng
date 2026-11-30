@@ -35,6 +35,8 @@ import {
 } from "../investigation-events.js";
 import { createPasteHandler, attachPasteListener } from "../clipboard-paste.js";
 import { buildPlainLanguageScript } from "../speech-readout.js";
+import PromptInjectionSandbox from "../components/PromptInjectionSandbox.vue";
+import ShareCardVerifier from "../components/ShareCardVerifier.vue";
 
 interface SourceAuditSample {
   id: string;
@@ -136,6 +138,8 @@ const replayPlaying = ref(false);
 const replayFinished = ref(false);
 /** 流向图点节点后的一次性高亮。 */
 const focusedClaimIndex = ref<number | null>(null);
+/** 底部「安全防线与验真实验室」的两个标签页；面板默认折叠，打开后停在上次看的那一页。 */
+const trustLabTab = ref<"injection" | "verify">("injection");
 let replayTimer: number | null = null;
 let focusFlashTimer: number | null = null;
 let pasteNoticeTimer: number | null = null;
@@ -1789,6 +1793,48 @@ function adoptSuggestion(): void {
         </details>
       </section>
 
+      <details id="trust-lab" class="trust-lab" data-testid="trust-lab-panel">
+        <summary class="trust-lab-summary">
+          <span class="trust-lab-title">安全防线与验真实验室</span>
+          <span class="trust-lab-note">现场攻一次、验一次；0 次模型调用</span>
+        </summary>
+        <p class="trust-lab-intro">
+          两件可以当场动手的事：把提示词注入套路真的打一遍，看程序护栏怎么拦；
+          或者把一段转发来的核验摘要粘进来，用指纹判断它有没有被改过一个数字。
+          两件事都在浏览器里算完，不发送图片与配文，也不消耗模型额度。
+        </p>
+        <div class="trust-lab-tabs" role="tablist" aria-label="实验室分页">
+          <button
+            type="button"
+            role="tab"
+            class="trust-lab-tab"
+            :class="{ 'is-active': trustLabTab === 'injection' }"
+            :aria-selected="trustLabTab === 'injection'"
+            data-testid="trust-lab-tab-injection"
+            @click="trustLabTab = 'injection'"
+          >
+            提示词注入攻防沙盒
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="trust-lab-tab"
+            :class="{ 'is-active': trustLabTab === 'verify' }"
+            :aria-selected="trustLabTab === 'verify'"
+            data-testid="trust-lab-tab-verify"
+            @click="trustLabTab = 'verify'"
+          >
+            摘要指纹验真器
+          </button>
+        </div>
+        <div v-show="trustLabTab === 'injection'" class="trust-lab-pane" role="tabpanel" aria-label="提示词注入攻防沙盒">
+          <PromptInjectionSandbox />
+        </div>
+        <div v-show="trustLabTab === 'verify'" class="trust-lab-pane" role="tabpanel" aria-label="摘要指纹验真器">
+          <ShareCardVerifier :current-summary="shareSummary" />
+        </div>
+      </details>
+
       <section id="source-library" class="source-library" aria-label="固定资料库">
         <div class="section-heading">
           <div>
@@ -1823,3 +1869,26 @@ function adoptSuggestion(): void {
     </main>
   </div>
 </template>
+
+<style scoped>
+/* 底部实验室：只承载这一块自己的排版，站点暖纸底色与藏青墨色沿用 .evidence-room 的变量。 */
+.trust-lab { margin:34px 0 0; border:1px solid var(--line); border-radius:4px; background:var(--paper); }
+.trust-lab-summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; min-height:48px; padding:14px 18px; cursor:pointer; }
+.trust-lab-summary:hover { background:var(--teal-pale); }
+.trust-lab-title { color:var(--ink); font-size:16px; font-weight:500; }
+.trust-lab-note { color:var(--muted); font-size:12px; }
+.trust-lab-intro { margin:0; padding:0 18px; color:var(--muted); font-size:13px; line-height:1.85; }
+.trust-lab-tabs { display:flex; flex-wrap:wrap; gap:8px; padding:14px 18px 0; }
+.trust-lab-tab { min-height:44px; padding:10px 15px; border:1px solid var(--line); border-radius:4px; background:var(--paper); color:var(--ink); font:500 13px/1.5 inherit; cursor:pointer; }
+.trust-lab-tab:hover { border-color:var(--line-strong); }
+.trust-lab-tab.is-active { border-color:var(--ink); background:var(--teal-pale); }
+.trust-lab-pane { padding:16px 18px 20px; }
+@media (max-width:760px) {
+  .trust-lab { margin-top:25px; }
+  .trust-lab-summary { padding:13px 14px; }
+  .trust-lab-intro { padding:0 14px; }
+  .trust-lab-tabs { padding:12px 14px 0; }
+  .trust-lab-tab { width:100%; }
+  .trust-lab-pane { padding:14px 14px 18px; }
+}
+</style>
