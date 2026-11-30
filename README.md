@@ -30,18 +30,21 @@ npm run dev
 
 两种方式都拿不到早先的提交记录；完整历史仍在仓库中，需要逐条追溯时再取完整克隆。演示视频与录屏随仓库提供，体积构成与后续处理方案见[仓库体积评审](docs/reviews/2026-11-13-repo-size.md)。
 
-ZIP 快照与单提交克隆不含完整提交历史，解压后直接运行 `npm ci && npm test` 即可通过（7 项强依赖仓库 Git 状态的测试会在无 `.git` 时自动跳过，其余测试全量运行，不影响 `npm run dev` 与零密钥回放）；完整 Git 克隆则会执行全部测试（当前 44 文件 685 项全部通过）。
+ZIP 快照与单提交克隆不含完整提交历史，解压后直接运行 `npm ci && npm test` 即可通过（强依赖仓库 `.git` 状态的测试会在无 `.git` 时自动跳过，其余测试全量运行，不影响 `npm run dev` 与零密钥回放）；完整 Git 克隆则会执行全部测试（当前 50 文件 750 项全部通过）。
 
 ## 可以做什么
 
 | 用户任务 | 路径与结果 |
 | --- | --- |
-| 只有截图，先核对数字 | `/audit`：模型提取 → 人工确认/更正 → 程序计算 → 图内结论、公式与证据摘录 |
+| 只有截图，先核对数字 | `/audit`：模型提取 ＋ 端侧 OCR 坐标锚定 ＋ 人工确认/更正 → 程序计算与公式 |
 | 一张图里有多条说法 | 主张独立确认、重算、会话记录和重置；缺少可复查依据时保留待核对 |
-| 比较两张图或检查视觉呈现 | 核对时间、单位和范围，再比较数字；柱状图可查看纵轴风险与零起点对照 |
-| 核对图表和配文的来源 | `/source-audit`：主张拆解、固定公开资料库检索、口径对照、引用与真实工具轨迹 |
+| 比较两张图或检查视觉呈现 | 核对时间、单位和范围，再比较数字；柱状图可查看像素级柱高标尺与从零起点对照 |
+| 核对图表和配文的来源 | `/source-audit`：主张拆解、SSE 实时轨迹、37 份统计局扩库检索（或 5 份基线）、口径对照与修订复查 |
 | 修改一段配文 | 逐处查看建议、理由和引用，主动采用；输入改变后旧结论进入历史，需重新核验 |
-| 把核验结果交给别人复核 | 结果区「分享这次核验」：弹层里选①文字 ②图片。文字档给纯文本摘要（结论、引用来源与角色、数值对照、未解决项、停止原因、使用边界），可复制或选中后 Ctrl+C；图片档把同一份文字排成 1080 宽竖版长图，可下载或复制；带 `fnv1a64` 指纹，用于比对正文，不证明内容正确或发布者身份 |
+| 现场检验 AI 防线与防篡改 | 底部「安全防线与验真实验室」免密钥运行 4 类提示词注入攻防，支持摘要 `fnv1a64` 指纹验真与一键篡改对比 |
+| 免密钥体验 RAG 2.0 检索 | 实验室第 3 标签页（`GET /api/source-audit/search`）：免密钥检索 37 份统计局语料并并排对比混合检索与旧版差异 |
+| 把核验结果交给别人复核 | 结果区「分享这次核验」：复制纯文本摘要、下载 1080 宽长图，或一键导出结构化 Markdown / JSON 审计证据包 |
+| 接入桌面 AI 客户端或浏览器右键核验 | `mcp/server.ts`（零新增依赖 stdio MCP 2.0，含 5 工具 2 资源）与 `extension/`（图片＋选中配文右键核验，弹窗支持切公网 HTTPS） |
 
 图中的数字相互一致，不能证明原始数据真实。来源核验只覆盖当前收录的资料，检索命中的材料还要核对是否适用。必要补证能力已实现，但是否追问取决于实际运行；新版视频中的缺口径案例仍为待核对，没有触发追问或恢复调查。
 
@@ -51,7 +54,8 @@ ZIP 快照与单提交克隆不含完整提交历史，解压后直接运行 `np
 | --- | --- |
 | 新版实机视频 | [6 分 38 秒有声 MP4](docs/submission/tuzheng-competition-demo-2026-10-28.mp4)，1080p / 30 fps；[技术检查](docs/evidence/final-video-2026-10-28/README.md)通过 |
 | 配音 | [九段时间轴与完整讲稿](docs/submission/demo-2026-10-18/voiceover.md)、[章节 SRT](docs/submission/demo-2026-10-18/chapters.srt)；国赛重录用 [11 段配音稿 v2](docs/submission/demo-2026-10-18/voiceover-v2.md)、[章节 SRT v2](docs/submission/demo-2026-10-18/chapters-v2.srt)、[拍摄执行单](docs/submission/national-finals-2026/video-script-2026-11-30.md)（待重录） |
-| 赛事技术文档 | [18 页 PDF](docs/submission/web-match-competition-report.pdf)、[HTML 源](docs/submission/competition-report.html)，2026-11-30 按当前界面与能力重出，页数仍 18 |
+| 赛事技术文档 | [赛事技术报告 PDF](docs/submission/web-match-competition-report.pdf)、[HTML 源](docs/submission/competition-report.html)，随国赛最终主干重编，页数控制在 30 页上限内 |
+| 国赛答辩文稿与追问 | [12 页可编辑 PPTX](docs/submission/national-finals-2026/tuzheng-national-finals-defense.pptx)、[5 分钟计时讲稿与 15 题追问手册](docs/submission/national-finals-2026/defense-script-and-qa.md) |
 | 当前材料和人工待办 | [提交材料索引](docs/submission/README.md)、[交付包与第二环境回执](docs/submission/closeout/README.md) |
 | 正式省赛提交 | [4页作品介绍](docs/submission/tuzheng-project-introduction.pdf)、[11月16日提交指南](docs/submission/formal-submit-guide-2026-11-16.md)；正式表单截止11月18日15:00，每队仅提交一次 |
 | 公开视频 | [B站播放页](https://www.bilibili.com/video/BV1iKxF6bE3o/)，用户提供；页面标注6分39秒、1920×1080；不将平台转码文件当作本地MP4字节完全相同 |

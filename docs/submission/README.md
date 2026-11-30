@@ -2,7 +2,7 @@
 
 更新：2026-11-30。省赛历史材料以[11月16日指南](formal-submit-guide-2026-11-16.md)保留记录；11月11日旧包不含后续技术PDF重建和提交。用户报告预参赛得分与评语，随后报告省赛获奖并晋级国赛；原始成绩和正式提交回执尚未提供，本页不记录具体分数。国赛内部死线为2026-12-17，计划12月16日完成提交；仓库所载赛事文档写12月27日，最新通知与提交入口待负责人核对。
 
-国赛阶段的任务板、死线和不一致记录见[国赛提交计划](../../.scratch/national-finals-2026/map.md)。2026-11-28 代码候选为 `8728cbb`（`038d3b4` 起为纯文档提交，最新以 `git log -1` 为准）：32 文件 499 项单测、生产构建、全量浏览器 e2e 174 项通过 3 项跳过（320/390/1280 三档，其中 source-audit 45/45）、文档检查 0 缺失（份数与链接数随并行新增变化，以当次输出为准）、157 项材料核对通过；0 次模型调用。未部署公网、未做赛事提交。
+国赛阶段的任务板、死线和不一致记录见[国赛提交计划](../../.scratch/national-finals-2026/map.md)。2026-11-30 最新主线已完成国赛冲刺扩展并验证：50 文件 750 项单元与契约测试、全量构建、文档链接 0 缺失、157 项材料核对通过（详见根目录 [README](../../README.md) 与 [证据清单](../evidence/national-finals-2026/03-materials/manifest.json)）；0 次付费模型调用。尚未完成公网域名上线重录与官方最终提交。
 
 以下保留前轮材料来源：h09已在新v2包明确季调口径，v1及旧判保留；本轮核对预指导与正式提交入口，具体操作见[预指导提交指南](pre-guidance-submit-guide.md)。有声视频及第二Windows确认见[交付更新](closeout/delivery-update-2026-10-28.json)。当前材料由 [materials.json](materials.json)选择；团队、访问、报名和停止核账的旧记录保留。
 
@@ -19,6 +19,7 @@
 | 当前有声演示视频 | [MP4](tuzheng-competition-demo-2026-10-28.mp4)、[技术检查](../evidence/final-video-2026-10-28/README.md) | 398.233 秒、1920×1080/30 fps、一条 AAC 音轨，完整解码通过；画面与原母版一致，用户已完整看听并确认可作为提交版，确认绑定文件哈希 |
 | 公开视频播放页 | [图证B站视频](https://www.bilibili.com/video/BV1iKxF6bE3o/)、[元数据检查](../evidence/pre-upload-2026-11-15/bilibili-read.json) | 用户11月15日提供；未登录页面HTTP200、399秒、源分辨率1920×1080；约61秒弹登录窗，正常关闭后可续播至70秒，未证明全片连续观看；不与本地MP4作字节相同声明 |
 | 配音资料 | [九段时间轴与完整讲稿](demo-2026-10-18/voiceover.md)、[章节 SRT](demo-2026-10-18/chapters.srt) | 已按最终成片对齐；这是当前成片的对应稿 |
+| 国赛答辩演示文稿与追问 | [12 页 PPTX](national-finals-2026/tuzheng-national-finals-defense.pptx)、[生成脚本](national-finals-2026/build-defense-deck.py)、[5 分钟讲稿与 15 题追问手册](national-finals-2026/defense-script-and-qa.md) | 2026-11-30 新增；覆盖端侧 OCR、像素标尺、37 份语料 RAG 2.0、注入沙盒、指纹验真、证据包导出、MCP 2.0 与扩展公网设置 |
 | 国赛重录稿 | [11 段配音稿 v2](demo-2026-10-18/voiceover-v2.md)、[章节 SRT v2](demo-2026-10-18/chapters-v2.srt)、[拍摄执行单](national-finals-2026/video-script-2026-11-30.md) | 2026-11-30 按当前能力重写，合计 1666 汉字 / 427 秒（7 分 07 秒），SRT 22 条末条对齐 00:07:07,000；**对应的是待重录的新版本，不是现有成片**，现有成片仍以上一行 v1 为准 |
 | 实录工程与证明 | [工程及原片](demo-2026-10-18/README.md)、[视频检查](../evidence/formal-demo-2026-10-18/video-verification.json) | 当次官方模型 7 次实际 HTTP；当前图文路径演示，非独立评测 |
 | 版本交付与人工回执 | [固定交付工具](closeout/README.md)、[非视频接管](closeout/non-video-handoff.md)、[空白回执](closeout/acceptance-receipt.json) | 基线固定包已重新验证；新提交的包以其 manifest 为准，模板不是人工验收结果 |
