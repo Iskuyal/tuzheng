@@ -277,10 +277,13 @@ describe("设置弹窗与公网地址", () => {
     expect(guard.baseProblem("http://example.com")).toContain("https");
   });
 
-  it("设置读 storage.local，并保留 storage.sync 老键回落", () => {
-    const body = background.slice(background.indexOf("async function readSettings"));
+  it("设置读 storage.local，保留 storage.sync 老键回落并用 isAllowedBase 兜底校验", () => {
+    const readSettingsEnd = background.indexOf("// <tuzheng-contract:base-validation>");
+    const body = background.slice(background.indexOf("async function readSettings"), readSettingsEnd);
     expect(body.indexOf("chrome.storage.local.get")).toBeGreaterThan(-1);
     expect(body.indexOf("chrome.storage.local.get")).toBeLessThan(body.indexOf("chrome.storage.sync.get"));
+    expect(body).toContain("isAllowedBase(apiCandidate) ? apiCandidate : DEFAULT_API_BASE");
+    expect(body).toContain("isAllowedBase(appCandidate) ? appCandidate : DEFAULT_APP_BASE");
     expect(popupScript).toContain("chrome.storage.local.set");
     expect(popupScript).toContain("chrome.permissions.request");
     expect(popupScript).toContain("chrome.permissions.contains");

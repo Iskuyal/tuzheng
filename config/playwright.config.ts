@@ -1,6 +1,18 @@
+import { resolve } from "node:path";
 import { defineConfig } from "@playwright/test";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:5173";
+
+/**
+ * 隔离本机 Windows LocalAppData 与外部环境变量，确保 E2E 启动的服务端处于无密钥安全态，
+ * 既防止测试意外打到真实收费模型，也让 /api/source-audit/investigate/stream 稳定回退到打桩端点。
+ */
+const isolatedWebServerEnv: Record<string, string> = {};
+for (const [key, value] of Object.entries(process.env)) {
+  if (typeof value === "string") isolatedWebServerEnv[key] = value;
+}
+isolatedWebServerEnv.LOCALAPPDATA = resolve(process.cwd(), ".cache/playwright/isolated-localappdata");
+isolatedWebServerEnv.MODEL_CONFIG_SOURCE = "file";
 
 export default defineConfig({
   testDir: "../e2e",
@@ -27,5 +39,6 @@ export default defineConfig({
     url: "http://127.0.0.1:5173",
     reuseExistingServer: true,
     timeout: 120_000,
+    env: isolatedWebServerEnv,
   },
 });

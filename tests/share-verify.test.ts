@@ -144,4 +144,23 @@ describe("摘要验真：边界与畸形输入", () => {
     const raw = "第一行\r\n第二行\r第三行\n第四行";
     expect(normalizeShareText(raw)).toBe("第一行\n第二行\n第三行\n第四行");
   });
+
+  it("正文删掉边界声明、把声明贴到指纹行之后时，hasBoundaryNotice 必须为 false", () => {
+    const withoutBoundary = sample.replace(SHARE_BOUNDARY, "");
+    const appendedAfterFingerprint = `${withoutBoundary}\n${SHARE_BOUNDARY}`;
+    const result = verifyShareSummary(appendedAfterFingerprint);
+    expect(result.status).toBe("tampered");
+    expect(result.hasBoundaryNotice).toBe(false);
+  });
+
+  it("只有整数百分比的摘要调用 tamperShareSummary 也能改掉数字并被检出篡改", () => {
+    const intBody = `${SHARE_TITLE}\n${SHARE_BOUNDARY}\n\n1. 同比增长 5% · 与来源一致`;
+    const intSummary = `${intBody}\n\n摘要指纹：${shareSummaryFingerprint(intBody)}\n${FINGERPRINT_CAVEAT}`;
+    const tampered = tamperShareSummary(intSummary);
+    expect(tampered).toContain("6%");
+    const result = verifyShareSummary(tampered);
+    expect(result.status).toBe("tampered");
+    expect(result.claimedFingerprint).toBe(shareSummaryFingerprint(intBody));
+    expect(result.actualFingerprint).not.toBe(result.claimedFingerprint);
+  });
 });

@@ -358,9 +358,11 @@ async function readSettings() {
   const legacy = await chrome.storage.sync.get({ apiBase: "", appBase: "" }).catch(() => null);
   const appBaseRaw = (local && local.appBase) || (legacy && legacy.appBase);
   const apiBaseRaw = (local && local.apiBase) || (legacy && legacy.apiBase);
+  const apiCandidate = normalizeBase(apiBaseRaw, DEFAULT_API_BASE);
+  const appCandidate = normalizeBase(appBaseRaw, DEFAULT_APP_BASE);
   return {
-    apiBase: normalizeBase(apiBaseRaw, DEFAULT_API_BASE),
-    appBase: normalizeBase(appBaseRaw, DEFAULT_APP_BASE),
+    apiBase: isAllowedBase(apiCandidate) ? apiCandidate : DEFAULT_API_BASE,
+    appBase: isAllowedBase(appCandidate) ? appCandidate : DEFAULT_APP_BASE,
   };
 }
 

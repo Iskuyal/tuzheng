@@ -81,8 +81,8 @@ export function verifyShareSummary(rawText: string): ShareVerifyResult {
     claimedFingerprint,
     actualFingerprint,
     body,
-    hasBoundaryNotice: hasBoundary(normalized),
-    hasTitle: normalized.replace(/\s+/g, "").includes(SHARE_TITLE.replace(/\s+/g, "")),
+    hasBoundaryNotice: hasBoundary(body),
+    hasTitle: body.replace(/\s+/g, "").includes(SHARE_TITLE.replace(/\s+/g, "")),
   };
 
   if (claimedFingerprint === null) {
@@ -188,18 +188,29 @@ export function createSampleShareSummary(): string {
 }
 
 /**
- * 模拟篡改：把摘要正文里的第一个百分比数字做最小改动（0.2% → 0.3%）。
- * 只改数字、不动指纹行，所以验真必然变成「已被篡改」。
+ * 模拟篡改：把摘要正文里的第一个百分比数字做最小改动（0.2% → 0.3%，整数如 5% → 6%）。
+ * 只改指纹行之前的正文数字、不动指纹行，所以验真必然变成「已被篡改」。
  */
 export function tamperShareSummary(rawText: string): string {
   const normalized = normalizeShareText(rawText);
-  const target = normalized.match(/(\d+)\.(\d+)(?=\s*%)/);
-  if (!target || target.index === undefined) return normalized;
-  const fraction = target[2];
-  // 最小改动：末位 +1，9 回绕到 0；小数位数不变，肉眼几乎看不出来。
-  const changed = `${fraction.slice(0, -1)}${(Number(fraction.slice(-1)) + 1) % 10}`;
-  const replacement = `${target[1]}.${changed}`;
-  return `${normalized.slice(0, target.index)}${replacement}${normalized.slice(target.index + target[0].length)}`;
+  const markerMatch = normalized.match(/(?:^|\n)摘要指纹：/);
+  const bodyEnd = markerMatch && markerMatch.index !== undefined ? markerMatch.index : normalized.length;
+  const head = normalized.slice(0, bodyEnd);
+  const tail = normalized.slice(bodyEnd);
+
+  const decimalTarget = head.match(/(\d+)\.(\d+)(?=\s*%)/);
+  if (decimalTarget && decimalTarget.index !== undefined) {
+    const fraction = decimalTarget[2];
+    // 最小改动：末位 +1，9 回绕到 0；小数位数不变，肉眼几乎看不出来。
+    const changed = `${fraction.slice(0, -1)}${(Number(fraction.slice(-1)) + 1) % 10}`;
+    const replacement = `${decimalTarget[1]}.${changed}`;
+    return `${head.slice(0, decimalTarget.index)}${replacement}${head.slice(decimalTarget.index + decimalTarget[0].length)}${tail}`;
+  }
+
+  const intTarget = head.match(/(\d+)(?=\s*%)/);
+  if (!intTarget || intTarget.index === undefined) return normalized;
+  const replacement = String(Number(intTarget[1]) + 1);
+  return `${head.slice(0, intTarget.index)}${replacement}${head.slice(intTarget.index + intTarget[0].length)}${tail}`;
 }
 
 /** 页面展示用的状态文案。 */

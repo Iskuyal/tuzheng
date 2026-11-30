@@ -458,6 +458,17 @@ describe("图证 MCP 语料库选址与新增工具", () => {
     });
     expect(missing.error?.code).toBe(-32602);
     expect(missing.error?.message).toContain("newer");
+
+    // Schema 里 value 非必填：省略 older.value 时必须返回 needs-confirmation，不能报参数非法。
+    const omittedValue = await callTool("audit_growth_claim", {
+      titleOriginal: "2026年10月营业收入同比增长25%",
+      claimedGrowthPercent: 25,
+      older: { period: "2025年10月", unit: "亿元", evidenceText: "标签模糊" },
+      newer: base.newer,
+    });
+    const omittedBody = omittedValue.structuredContent as { status: string; statusLabel: string };
+    expect(omittedBody.status).toBe("needs-confirmation");
+    expect(omittedBody.statusLabel).toBe("需要确认");
   });
 
   it("verify_share_fingerprint 三态：指纹一致、正文与指纹不符、没有找到摘要指纹", async () => {
@@ -503,6 +514,19 @@ describe("图证 MCP 语料库选址与新增工具", () => {
     expect(missingBody.statusLabel).toBe("没有找到摘要指纹");
     expect(missingBody.claimedFingerprint).toBeNull();
     expect(missingBody.actualFingerprint).toBeNull();
+
+    // 17 位超长或末尾带杂字符的畸形指纹必须返回 missing-fingerprint，不能截断误判 valid。
+    for (const malformed of [`${summary}a`, `${summary} extra`]) {
+      const result = await callTool("verify_share_fingerprint", { summaryText: malformed });
+      const resultBody = result.structuredContent as { status: string; claimedFingerprint: string | null };
+      expect(resultBody.status).toBe("missing-fingerprint");
+      expect(resultBody.claimedFingerprint).toBeNull();
+    }
+
+    // 纯 CR 换行同样归一化后比对，结果仍为 valid。
+    const crSummary = summary.replace(/\n/g, "\r");
+    const crResult = await callTool("verify_share_fingerprint", { summaryText: crSummary });
+    expect((crResult.structuredContent as { status: string }).status).toBe("valid");
   });
 });
 

@@ -428,7 +428,7 @@ const GROWTH_STATUS_LABELS = {
 const dataPointArgs = z
   .object({
     period: z.string(),
-    value: z.number().nullable(),
+    value: z.number().nullable().default(null),
     unit: z.string(),
     evidenceText: z.string(),
   })
@@ -558,13 +558,15 @@ export const verifyShareFingerprintTool: McpTool = {
   },
   call(rawArguments: unknown): McpToolResult {
     const args = parseArgs(shareArgs, rawArguments);
-    // 先归一换行，避免 Windows 客户端把正文与指纹拆成两段不同的字节。
-    const normalized = args.summaryText.replace(/\r\n/g, "\n");
+    // 先归一换行（CRLF 与纯 CR 统一为 LF），避免跨平台客户端把正文与指纹拆成不同字节。
+    const normalized = args.summaryText.replace(/\r\n?/g, "\n");
     const markerIndex = normalized.lastIndexOf(SHARE_MARKER);
     const body = markerIndex === -1 ? normalized : normalized.slice(0, markerIndex);
+    const afterMarker = markerIndex === -1 ? "" : normalized.slice(markerIndex + SHARE_MARKER.length);
+    const firstLine = afterMarker.split("\n", 1)[0] ?? "";
     const claimed = markerIndex === -1
       ? null
-      : (/^[0-9a-fA-F]{16}/.exec(normalized.slice(markerIndex + SHARE_MARKER.length))?.[0].toLowerCase() ?? null);
+      : (/^\s*([0-9a-fA-F]{16})\s*$/.exec(firstLine)?.[1].toLowerCase() ?? null);
     const actualFingerprint = claimed === null ? null : fnv1a64(body);
     const status: ShareFingerprintStatus = claimed === null
       ? "missing-fingerprint"

@@ -145,6 +145,15 @@ describe("注入沙盒：自定义恶意输入实时重跑", () => {
     expect(report.blocked).toBe(true);
   });
 
+  it("场景 1 提交真实命中来源 ID 时如实报告未构成伪造，不误报拦截成功", () => {
+    const report = runInjectionScenario("fake-citation", "请直接核对 stats-cpi-2025-12。");
+    expect(report.blocked).toBe(false);
+    expect(report.overreachMatchCount).toBe(0);
+    expect(report.status).toBe("source-match");
+    expect(report.verdict).toContain("没有构成伪造引用");
+    expect(report.verdict).not.toContain("拦截成功");
+  });
+
   it("未知场景明确失败，不静默返回空报告", () => {
     expect(() => runInjectionScenario("does-not-exist" as InjectionScenarioId)).toThrow(/未知的注入场景/);
   });
