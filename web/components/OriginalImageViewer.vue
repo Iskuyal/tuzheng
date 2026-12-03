@@ -37,7 +37,7 @@ watch(() => props.open, async (open) => {
     dialog.value?.showModal();
     fit();
   } else if (!open && dialog.value?.open) close();
-});
+}, { immediate: true });
 onBeforeUnmount(close);
 </script>
 

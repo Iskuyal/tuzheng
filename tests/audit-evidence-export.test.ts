@@ -3,6 +3,7 @@ import type { SourceInvestigationResult } from "../shared/source-audit.js";
 import { SOURCE_LIBRARY } from "../shared/source-library.js";
 import { buildShareSummary, SHARE_BOUNDARY, shareSummaryFingerprint } from "../web/source-share.js";
 import {
+  buildAuditEvidenceHtml,
   buildAuditEvidenceJson,
   buildAuditEvidenceMarkdown,
   evidenceFileName,
@@ -153,5 +154,34 @@ describe("结构化审计证据包导出", () => {
     expect(md).toContain("fake-source-999");
     expect(md).toContain("| 第 1 轮 |");
     expect(md).toContain("2025 年 12 月 CPI 环比上涨 0.2%。");
+  });
+
+  it("buildAuditEvidenceHtml 生成确定性离线核稿卡，并严格转义 HTML 与危险链接协议", () => {
+    const htmlName = evidenceFileName(summary, "html");
+    expect(htmlName).toMatch(/^tuzheng-evidence-[0-9a-f]{8}\.html$/);
+
+    const first = buildAuditEvidenceHtml({ result, caption, summary });
+    const second = buildAuditEvidenceHtml({ result, caption, summary });
+    expect(first).toBe(second);
+
+    const body = summary.split("\n\n摘要指纹：")[0];
+    const fp = shareSummaryFingerprint(body);
+    expect(first).toContain("<!doctype html>");
+    expect(first).toContain("@media print");
+    expect(first).toContain(SHARE_BOUNDARY);
+    expect(first).toContain(`摘要指纹：${fp}`);
+    expect(first).toContain("https://www.stats.gov.cn/");
+    expect(first).toContain("fake-source-999");
+
+    const xssResult = sampleResult();
+    xssResult.hits[0].document = { ...xssResult.hits[0].document, url: "javascript:alert(1)" };
+    const xssHtml = buildAuditEvidenceHtml({
+      result: xssResult,
+      caption: "<script>alert('xss')</script>",
+    });
+    expect(xssHtml).not.toContain("<script>");
+    expect(xssHtml).toContain("&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;");
+    expect(xssHtml).not.toContain("javascript:alert");
+    expect(xssHtml).toContain('href="#"');
   });
 });

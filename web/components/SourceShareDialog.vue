@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import type { SourceInvestigationResult } from "../../shared/source-audit.js";
 import {
+  buildAuditEvidenceHtml,
   buildAuditEvidenceJson,
   buildAuditEvidenceMarkdown,
   evidenceFileName,
@@ -63,14 +64,20 @@ function closed(): void {
   previousFocus?.focus();
 }
 
-function downloadEvidence(ext: "md" | "json"): void {
+function downloadEvidence(ext: "md" | "json" | "html"): void {
   if (!props.result) return;
   const caption = props.caption ?? "";
   const content = ext === "md"
     ? buildAuditEvidenceMarkdown({ result: props.result, caption, summary: props.summary })
-    : buildAuditEvidenceJson({ result: props.result, caption, summary: props.summary });
+    : ext === "html"
+      ? buildAuditEvidenceHtml({ result: props.result, caption, summary: props.summary })
+      : buildAuditEvidenceJson({ result: props.result, caption, summary: props.summary });
   const fileName = evidenceFileName(props.summary, ext);
-  const mime = ext === "md" ? "text/markdown;charset=utf-8" : "application/json;charset=utf-8";
+  const mime = ext === "md"
+    ? "text/markdown;charset=utf-8"
+    : ext === "html"
+      ? "text/html;charset=utf-8"
+      : "application/json;charset=utf-8";
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -134,7 +141,7 @@ watch(() => props.open, async (open) => {
   } else if (!open && dialog.value?.open) {
     close();
   }
-});
+}, { immediate: true });
 
 // 摘要变了（换了配文、重新核验）就丢掉旧图，下次看图重画。
 watch(() => props.summary, () => {
@@ -239,6 +246,12 @@ onBeforeUnmount(close);
           data-testid="share-export-json"
           @click="downloadEvidence('json')"
         >导出 JSON 证据包</button>
+        <button
+          type="button"
+          class="room-button secondary"
+          data-testid="share-export-html"
+          @click="downloadEvidence('html')"
+        >导出可视化 HTML 核稿卡</button>
         <p class="room-share-status" role="status" data-testid="share-export-status">{{ exportStatus }}</p>
       </div>
     </div>

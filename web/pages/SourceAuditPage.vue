@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
-import OriginalImageViewer from "../components/OriginalImageViewer.vue";
-import { takeLandingUpload, takeLandingSourceSampleRequest } from "../upload-transfer.js";
+import { takeLandingUpload, takeLandingSourceSampleRequest, takeSourceUpgrade } from "../upload-transfer.js";
 import JudgeDemoBar from "../components/JudgeDemoBar.vue";
 import SourceClaimCard from "../components/SourceClaimCard.vue";
-import SourceShareDialog from "../components/SourceShareDialog.vue";
 import { buildShareSummary } from "../source-share.js";
 import {
   CAPTION_CHANGE_LABELS,
@@ -18,27 +16,45 @@ import {
   type SourceClaim,
   type SourceHit,
   type SourceInvestigationResult,
-  type ToolTraceEvent,
 } from "../../shared/source-audit.js";
 import type { SourceReplayMeta, SourceReplayRecord } from "../../shared/source-replay.js";
 import type { ParagraphHit } from "../../shared/source-retrieval.js";
 import InvestigationTimeline from "../components/InvestigationTimeline.vue";
-import EvidenceFlowGraph from "../components/EvidenceFlowGraph.vue";
 import SpeechReadoutButton from "../components/SpeechReadoutButton.vue";
 import {
   DEFAULT_TOOL_BUDGET,
   createTimelineState,
   parseSseBuffer,
   reduceTimeline,
-  type StreamEvent,
   type TimelineState,
 } from "../investigation-events.js";
 import { createPasteHandler, attachPasteListener } from "../clipboard-paste.js";
 import { buildPlainLanguageScript } from "../speech-readout.js";
-import PromptInjectionSandbox from "../components/PromptInjectionSandbox.vue";
-import ShareCardVerifier from "../components/ShareCardVerifier.vue";
-import CorpusExplorerPanel from "../components/CorpusExplorerPanel.vue";
+import { createSpeechInputController, type SpeechInputController } from "../speech-input.js";
+import {
+  clearRecentAudits,
+  loadRecentAudits,
+  removeRecentAudit,
+  saveRecentAudit,
+  type RecentAuditRecord,
+} from "../recent-audits.js";
 import DemoHealthBanner from "../components/DemoHealthBanner.vue";
+import {
+  INVESTIGATION_FAILURE_CODES,
+  TOOL_CATEGORY_ORDER,
+  resolveErrorGuide,
+  toolCategoryLabel,
+  traceReason,
+  traceStatusLabel,
+  type ErrorGuide,
+} from "../source-audit-meta.js";
+
+const OriginalImageViewer = defineAsyncComponent(() => import("../components/OriginalImageViewer.vue"));
+const SourceShareDialog = defineAsyncComponent(() => import("../components/SourceShareDialog.vue"));
+const EvidenceFlowGraph = defineAsyncComponent(() => import("../components/EvidenceFlowGraph.vue"));
+const PromptInjectionSandbox = defineAsyncComponent(() => import("../components/PromptInjectionSandbox.vue"));
+const ShareCardVerifier = defineAsyncComponent(() => import("../components/ShareCardVerifier.vue"));
+const CorpusExplorerPanel = defineAsyncComponent(() => import("../components/CorpusExplorerPanel.vue"));
 
 interface SourceAuditSample {
   id: string;
@@ -65,9 +81,16 @@ interface HistoryEntry {
 
 const route = useRoute();
 const imageViewerOpen = ref(false);
+const imageViewerMounted = ref(false);
 const shareOpen = ref(false);
+const shareMounted = ref(false);
 const clarificationDeferred = ref(false);
 const settingsLocation = computed(() => ({ name: "settings", query: { returnTo: route.fullPath.split("#")[0] } }));
+
+function openImageViewer(): void {
+  imageViewerMounted.value = true;
+  imageViewerOpen.value = true;
+}
 
 function focusMaterials(): void {
   const input = document.getElementById("source-audit-caption");
@@ -78,13 +101,34 @@ function navigateSection(id: string): void {
   const target = document.getElementById(id);
   if (target instanceof HTMLDetailsElement) {
     target.open = true;
+    if (id === "trust-lab") {
+      trustLabOpen.value = true;
+      visitedTrustTabs.value[trustLabTab.value] = true;
+    }
     target.querySelector("summary")?.focus({ preventScroll: true });
   }
   target?.scrollIntoView({ block: "start", behavior: "instant" });
   target?.focus({ preventScroll: true });
 }
 
+function applySourceUpgrade(): boolean {
+  const upgrade = takeSourceUpgrade();
+  if (!upgrade) return false;
+  invalidateCurrentResult("已从图内工作台带入新图表，旧结果已失效");
+  applyingReplay.value = true;
+  caption.value = upgrade.caption;
+  applyingReplay.value = false;
+  setPendingImage(upgrade.file, upgrade.file.name);
+  inputNotice.value = upgrade.note || "已从图内工作台带入图表与主张，未开始核验。请核对配文后点击「运行来源核验」。";
+  errorMessage.value = "";
+  errorCode.value = "";
+  fallbackReplayId.value = "";
+  adoptedNotice.value = "";
+  return true;
+}
+
 onActivated(() => {
+  if (applySourceUpgrade()) return;
   const file = takeLandingUpload("source-audit");
   const sampleRequested = takeLandingSourceSampleRequest();
   if (!file) {
@@ -100,8 +144,11 @@ onActivated(() => {
 onDeactivated(() => {
   if (busy.value) cancelRun();
   imageViewerOpen.value = false;
+  speechInput.stop();
 });
 const library = ref<PublicSourceLibraryEntry[]>([]);
+const libraryMode = ref<"baseline" | "extended">("baseline");
+const extendedLibraryCount = ref<number>(37);
 const sampleLoading = ref(true);
 const inputNotice = ref("");
 const sampleController = new AbortController();
@@ -120,6 +167,7 @@ const result = ref<SourceInvestigationResult | null>(null);
 const history = ref<HistoryEntry[]>([]);
 /** 历史回放的来源说明；非空时页面处于回放态，结果不是本次模型调用。 */
 const replayMeta = ref<SourceReplayMeta | null>(null);
+const replayCatalog = ref<SourceReplayMeta[]>([]);
 const replayLoading = ref(false);
 /** 回放写入配文时短暂为真，避免 watch(caption) 把刚载入的回放结果判成输入改动。 */
 const applyingReplay = ref(false);
@@ -131,6 +179,35 @@ const timelineState = ref<TimelineState>(createTimelineState());
 const streaming = ref(false);
 /** 剪贴板贴图后的提示；纯文字粘贴永远不会写它。 */
 const pasteNotice = ref("");
+/** 浏览器原生语音输入配文状态；不支持或未授权时静默降级为手动输入。 */
+const voiceListening = ref(false);
+const voiceNotice = ref("");
+const speechInput: SpeechInputController = createSpeechInputController({
+  lang: "zh-CN",
+  onTranscript(text) {
+    const merged = caption.value.trim() ? `${caption.value.trim()} ${text}` : text;
+    caption.value = merged.slice(0, 400);
+    voiceNotice.value = "已填入语音识别文字，请核对配文后再运行核验。";
+  },
+  onStateChange(state) {
+    voiceListening.value = state === "listening";
+    if (state === "listening") voiceNotice.value = "正在听写普通话配文，说完自动填入…";
+  },
+  onError(message) {
+    voiceNotice.value = message;
+  },
+});
+const voiceSupported = speechInput.supported;
+
+function toggleVoiceInput(): void {
+  if (voiceListening.value) {
+    speechInput.stop();
+    voiceNotice.value = "已停止语音输入。";
+    return;
+  }
+  voiceNotice.value = "";
+  speechInput.start();
+}
 /** 窄屏结果态把图片区折起来，只留一行「修改输入」。 */
 const inputsCollapsed = ref(false);
 /** 演播：把归档结果的工具轨迹逐条放出来。 */
@@ -140,16 +217,94 @@ const replayPlaying = ref(false);
 const replayFinished = ref(false);
 /** 流向图点节点后的一次性高亮。 */
 const focusedClaimIndex = ref<number | null>(null);
-/** 底部「安全防线与验真实验室」的三个标签页；面板默认折叠，打开后停在上次看的那一页。 */
-const trustLabTab = ref<"injection" | "verify" | "corpus">("injection");
+/** 底部「安全防线与验真实验室」的三个标签页；面板默认折叠，打开后按需挂载并保留已访问分栏状态。 */
+type TrustLabTab = "injection" | "verify" | "corpus";
+const trustLabTab = ref<TrustLabTab>("injection");
+const trustLabOpen = ref(false);
+const visitedTrustTabs = ref<Record<TrustLabTab, boolean>>({
+  injection: false,
+  verify: false,
+  corpus: false,
+});
+
+function selectTrustLabTab(tab: TrustLabTab): void {
+  trustLabTab.value = tab;
+  visitedTrustTabs.value[tab] = true;
+}
+
+function onTrustLabToggle(event: Event): void {
+  const panel = event.target as HTMLDetailsElement | null;
+  const open = Boolean(panel?.open);
+  trustLabOpen.value = open;
+  if (open) visitedTrustTabs.value[trustLabTab.value] = true;
+}
 
 function openCorpusExplorer(): void {
-  trustLabTab.value = "corpus";
+  trustLabOpen.value = true;
+  selectTrustLabTab("corpus");
   const panel = document.getElementById("trust-lab") as HTMLDetailsElement | null;
   if (panel) {
     panel.open = true;
     panel.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
   }
+}
+
+const recentAudits = ref<RecentAuditRecord[]>([]);
+const recentAuditNotice = ref("");
+const verifierPrefill = ref<{ id: number; text: string } | null>(null);
+let verifierPrefillSeq = 0;
+
+function saveCurrentToRecent(manual = false): void {
+  const current = result.value;
+  if (!current || !shareSummary.value) return;
+  recentAudits.value = saveRecentAudit({
+    caption: caption.value,
+    primaryFinding: primaryFinding.value,
+    model: current.model,
+    replayId: replayMeta.value?.id ?? null,
+    summaryText: shareSummary.value,
+  });
+  if (manual) recentAuditNotice.value = "已收藏到本机核验夹（仅存当前浏览器纯文本摘要）。";
+}
+
+function sendRecentToVerifier(record: RecentAuditRecord): void {
+  verifierPrefill.value = { id: ++verifierPrefillSeq, text: record.summaryText };
+  trustLabOpen.value = true;
+  selectTrustLabTab("verify");
+  const panel = document.getElementById("trust-lab") as HTMLDetailsElement | null;
+  if (panel) {
+    panel.open = true;
+    panel.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+  }
+}
+
+async function copyRecentSummary(record: RecentAuditRecord): Promise<void> {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("clipboard-unavailable");
+    await navigator.clipboard.writeText(record.summaryText);
+    recentAuditNotice.value = `已复制指纹 ${record.fingerprint.slice(0, 8)} 的摘要。`;
+  } catch {
+    recentAuditNotice.value = "当前环境限制剪贴板写入，可点击「送入指纹验真器」查看全文。";
+  }
+}
+
+function deleteRecentRecord(fingerprint: string): void {
+  recentAudits.value = removeRecentAudit(fingerprint);
+}
+
+function clearAllRecentRecords(): void {
+  recentAudits.value = clearRecentAudits();
+  recentAuditNotice.value = "已清空本机核验夹。";
+}
+
+function applyCorpusDraft(payload: { caption: string; note: string }): void {
+  caption.value = payload.caption.slice(0, 400);
+  inputNotice.value = payload.note;
+  errorMessage.value = "";
+  errorCode.value = "";
+  fallbackReplayId.value = "";
+  adoptedNotice.value = "";
+  void nextTick(() => focusMaterials());
 }
 let replayTimer: number | null = null;
 let focusFlashTimer: number | null = null;
@@ -265,6 +420,7 @@ onBeforeUnmount(() => {
   if (pasteNoticeTimer !== null) window.clearTimeout(pasteNoticeTimer);
   detachPaste?.();
   detachPaste = null;
+  speechInput.dispose();
 });
 
 // 配文一改动（含月份、范围、比较方式这些写在配文里的口径），旧结论立即失效。
@@ -282,20 +438,45 @@ function isNarrowScreen(): boolean {
 }
 watch(result, (current) => {
   inputsCollapsed.value = Boolean(current) && isNarrowScreen();
+  recentAuditNotice.value = "";
 });
 
 onMounted(async () => {
   // 全局 Ctrl+V：截图后不必先找上传按钮；纯文字粘贴原样交给浏览器，我们不插一手。
   detachPaste = attachPasteListener(document, handlePaste);
+  recentAudits.value = loadRecentAudits();
+  applySourceUpgrade();
   try {
     const response = await fetch("/api/source-audit/library");
     if (response.ok) {
-      const body = await response.json() as { library: PublicSourceLibraryEntry[] };
+      const body = await response.json() as {
+        library: PublicSourceLibraryEntry[];
+        libraryMode?: "baseline" | "extended";
+        extendedCount?: number;
+      };
       library.value = body.library;
+      if (body.libraryMode === "baseline" || body.libraryMode === "extended") {
+        libraryMode.value = body.libraryMode;
+      }
+      if (typeof body.extendedCount === "number" && body.extendedCount > 0) {
+        extendedLibraryCount.value = body.extendedCount;
+      }
     }
   } catch {
     // 资料库清单只用于展示，取不到时不影响核验路径。
   }
+  // 回放目录异步载入且带独立超时，避免阻塞指定回放或首屏样例的加载与超时反馈。
+  void fetch("/api/source-audit/replays", {
+    signal: AbortSignal.any([sampleController.signal, AbortSignal.timeout(5000)]),
+  })
+    .then(async (response) => {
+      if (!response.ok) return;
+      const body = await response.json() as { replays?: SourceReplayMeta[] };
+      if (Array.isArray(body.replays)) replayCatalog.value = body.replays;
+    })
+    .catch(() => {
+      // 回放清单只用于多场景切换，取不到时不影响主流程。
+    });
   const replayId = typeof route.query.replay === "string" ? route.query.replay : "";
   if (replayId) await loadReplay(replayId);
   try {
@@ -364,37 +545,12 @@ const shareSummary = computed(() => {
 
 function openShare(): void {
   if (!result.value) return;
+  shareMounted.value = true;
   shareOpen.value = true;
 }
 
 function toolLabel(tool: string): string {
   return TOOL_LABELS[tool] ?? tool;
-}
-
-/**
- * 工具类别只在前端按工具名归类：共享类型被冻结包以哈希锁定，不新增字段、不改 shared 映射。
- * 未知工具名统一回退「未识别」，不让新工具静默混进已知类别。
- */
-const TOOL_CATEGORY_BY_TOOL: Record<string, string> = {
-  search_source_library: "检索",
-  compare_values: "计算",
-  request_clarification: "请求确认",
-  report_source_finding: "汇总",
-};
-const TOOL_CATEGORY_ORDER = ["检索", "计算", "请求确认", "汇总", "未识别"];
-
-function toolCategoryLabel(tool: string): string {
-  return TOOL_CATEGORY_BY_TOOL[tool] ?? "未识别";
-}
-
-function traceStatusLabel(status: ToolTraceEvent["status"]): string {
-  return status === "ok" ? "已执行" : status === "rejected" ? "未执行" : "失败";
-}
-
-/** 未执行／失败的具体原因取自 resultSummary；空值也给一句话，不留空框。 */
-function traceReason(event: ToolTraceEvent): string {
-  const reason = (event.resultSummary ?? "").trim();
-  return reason || "程序没有记录具体原因，请对照停止原因与相邻条目。";
 }
 
 /** 折叠摘要用的计数：已执行／未执行／失败，外加按类别的一句概览。 */
@@ -417,129 +573,10 @@ const traceCategoryText = computed(() => {
   return parts.length ? parts.join(" · ") : "暂无工具事件";
 });
 const traceNeedsAttention = computed(() => traceCounts.value.rejected + traceCounts.value.failed > 0);
-
-interface ErrorGuide {
-  tone: "setup" | "timeout" | "upstream" | "changed" | "expired" | "generic";
-  title: string;
-  hint: string;
-  action: string;
-}
-
-/**
- * 失败态按错误码分别解释：超时、上游失败、输入变化、会话过期、未配置各有自己的原因与恢复动作，
- * 不再所有错误共用一行红字。未知错误码回退一条中性说明并保留原始错误码。
- */
-const ERROR_GUIDES: Record<string, ErrorGuide> = {
-  MODEL_NOT_CONFIGURED: {
-    tone: "setup",
-    title: "模型还没有配置好",
-    hint: "来源核验要调用模型来选择工具；当前没有可用的 API Key，或设置不完整（503）。",
-    action: "到模型设置页填写地址、模型名与 API Key，测试连接成功后再回来运行核验。",
-  },
-  SOURCE_INVESTIGATION_TIMEOUT: {
-    tone: "timeout",
-    title: "模型调用超时（504）",
-    hint: "模型在规定时间内没有返回结果，这次调查在停止前没有形成任何结论。",
-    action: "可以重试一次；如果图片较大，先裁剪到图表主体再运行。",
-  },
-  SOURCE_INVESTIGATION_FAILED: {
-    tone: "upstream",
-    title: "上游模型或网络失败（502）",
-    hint: "请求没有拿到可用结果：可能是上游服务不可用，或返回内容格式不合法。",
-    action: "稍后重试一次；连续失败时到设置页测试连接，确认地址、模型名与协议可用。",
-  },
-  SOURCE_INVESTIGATION_INVALID: {
-    tone: "upstream",
-    title: "模型返回的结果不可用",
-    hint: "模型返回的调查结果没有通过程序校验，本次结果被丢弃，没有用来顶替上一份结论。",
-    action: "重试一次；若反复出现，换用支持工具调用的模型。",
-  },
-  INPUT_CHANGED: {
-    tone: "changed",
-    title: "输入已改变（409）",
-    hint: "图片或配文与发起这次调查时不一致，依赖旧输入的结论已失效。",
-    action: "请重新核验：按当前图片与配文重新发起调查。",
-  },
-  NO_PENDING_CLARIFICATION: {
-    tone: "changed",
-    title: "没有待回答的追问（409）",
-    hint: "这次调查当前没有需要补充的口径问题，补充回答无处可接。",
-    action: "查看结果里的未解决项；需要补充时重新运行一次核验。",
-  },
-  SESSION_BUSY: {
-    tone: "changed",
-    title: "这次调查正在处理另一份补充（409）",
-    hint: "同一份调查同一时间只处理一份补充回答。",
-    action: "等当前补充处理完成，再提交这次回答。",
-  },
-  SESSION_EXPIRED: {
-    tone: "expired",
-    title: "这次调查已过期（410）",
-    hint: "服务端已找不到这次调查的记录，补充回答不能复活一次失效的调查。",
-    action: "请重新上传图片，运行一次新的核验。",
-  },
-  SETTINGS_READ_ONLY: {
-    tone: "setup",
-    title: "模型设置当前只读（409）",
-    hint: "模型配置由环境变量提供，页面不能改写。",
-    action: "由部署者修改环境变量并重启服务，或改用设置页保存的配置。",
-  },
-  INVALID_ENV_SETTINGS: {
-    tone: "setup",
-    title: "环境变量里的模型配置不完整（503）",
-    hint: "显式启用环境配置时必须一次给全协议、地址、模型与密钥。",
-    action: "补齐环境变量后重启服务；或改回设置页保存的配置。",
-  },
-  INVALID_STORED_SETTINGS: {
-    tone: "setup",
-    title: "已保存的模型配置不可用（503）",
-    hint: "保存的地址、模型或密钥没有通过校验。",
-    action: "到设置页重新填写并测试连接。",
-  },
-  IMAGE_REQUIRED: {
-    tone: "changed",
-    title: "请求里没有图片（400）",
-    hint: "服务端没有收到图片文件，这次请求没有开始调查。",
-    action: "重新选择图片后运行；若仍失败，刷新页面再试。",
-  },
-  UNSUPPORTED_IMAGE: {
-    tone: "changed",
-    title: "图片格式无法识别（415）",
-    hint: "文件内容不是可用的 PNG、JPG 或 WebP。",
-    action: "另存为 PNG 或 JPG 后重新上传。",
-  },
-  RATE_LIMIT_EXCEEDED: {
-    tone: "timeout",
-    title: "当前体验请求过于频繁（429）",
-    hint: "公网在线演示对同一来源的调用频率做了保护，刚才的输入仍保留在页面上。",
-    action: "请稍等几分钟后再试，或点击下方按钮改看免费的历史真实核验回放。",
-  },
-  DEMO_QUOTA_EXCEEDED: {
-    tone: "timeout",
-    title: "今日在线体验额度已用完（429）",
-    hint: "公网演示当日调用额度已达上限，系统已为您保留免费的历史真实核验回放与本地图内确定性核验。",
-    action: "可直接点击下方按钮查看完整回放结果，或切换到图内工作台做免费算术与口径检查。",
-  },
-};
-/** 调查在服务端侧失败、没有返回任何工具事件时用这句说明；配置类错误不套用。 */
-const INVESTIGATION_FAILURE_CODES = [
-  "SOURCE_INVESTIGATION_TIMEOUT",
-  "SOURCE_INVESTIGATION_FAILED",
-  "SOURCE_INVESTIGATION_INVALID",
-];
 const failureTraceNote = computed(
-  () => Boolean(errorCode.value) && INVESTIGATION_FAILURE_CODES.includes(errorCode.value as string),
+  () => Boolean(errorCode.value) && INVESTIGATION_FAILURE_CODES.includes(errorCode.value),
 );
-
-const errorGuide = computed<ErrorGuide | null>(() => {
-  if (!errorCode.value) return null;
-  return ERROR_GUIDES[errorCode.value] ?? {
-    tone: "generic",
-    title: "这次核验没有完成",
-    hint: "服务端返回了一个页面还没有专门说明的错误。",
-    action: "可以先重试一次；仍然失败时把下面的错误码一起反馈。",
-  };
-});
+const errorGuide = computed<ErrorGuide | null>(() => resolveErrorGuide(errorCode.value));
 
 function formatDuration(ms: number): string {
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} 秒` : `${ms} 毫秒`;
@@ -1079,6 +1116,7 @@ async function runInvestigation(): Promise<void> {
   if (!applyOutcome(outcome) || outcome.kind !== "ok") return;
   streaming.value = false;
   result.value = outcome.investigation;
+  saveCurrentToRecent(false);
   await nextTick();
   document.getElementById("source-result-title")?.focus();
 }
@@ -1140,6 +1178,26 @@ function adoptSuggestion(): void {
       </section>
       <DemoHealthBanner @open-corpus="openCorpusExplorer" @open-replay="loadReplay('product-live-2026-10-13')" />
       <JudgeDemoBar v-if="!result" variant="source" @load-sample="loadSampleImage" />
+      <details v-if="!result && !replayMeta && replayCatalog.length > 0" class="source-replay-shelf" data-testid="replay-shelf">
+        <summary class="source-replay-shelf-summary">
+          <span>免 Key 浏览 {{ replayCatalog.length }} 份真实归档核验记录</span>
+          <span class="source-replay-shelf-note">0 次模型调用 · 含口径纠错、推论辨析、补证翻转与库外停机</span>
+        </summary>
+        <div class="source-replay-switcher-grid">
+          <button
+            v-for="item in replayCatalog"
+            :key="item.id"
+            type="button"
+            class="source-replay-pill"
+            :data-testid="`replay-shelf-${item.id}`"
+            :disabled="replayLoading"
+            @click="loadReplay(item.id)"
+          >
+            <strong>{{ item.title || item.id }}</strong>
+            <span v-if="item.focus">{{ item.focus }}</span>
+          </button>
+        </div>
+      </details>
       <aside v-if="errorMessage || adoptedNotice" class="room-state-overview" :class="{ 'is-error': errorMessage }" aria-label="当前任务状态">
         <strong>{{ adoptedNotice ? "配文已更新，等待重新核验。" : "本次未形成新结论，材料已保留。" }}</strong>
         <button type="button" class="room-inline-button" @click="focusMaterials">{{ adoptedNotice ? "查看配文并重新核验 ↓" : "返回材料，重试或编辑 ↓" }}</button>
@@ -1150,7 +1208,7 @@ function adoptSuggestion(): void {
         <summary>查看核验机制与使用边界</summary>
         <p>模型识别图文主张，自行选择检索、比较数值或请求确认等受限工具；程序校验工具名、参数、预算与引用。每轮最多 3 次工具调用，单次调查最多 6 次，仅一次补证机会。</p>
         <p>资料库在构建期固定，运行时不抓取开放网络。检索命中仍需匹配指标、月份、范围与比较方式；用户补充不等于官方证据，术语页不能作为数值依据。结果只说明与所引来源的关系。</p>
-        <p>图片和配文仅在点击「运行来源核验」后发送到所配模型服务。工具轨迹在响应返回后显示，不代表实时进度。</p>
+        <p>图片和配文仅在点击「运行来源核验」后发送到所配模型服务。流式通道可用时实时推进五阶段与工具进度，不可用时自动回退为响应返回后统一展示轨迹。</p>
       </details>
 
       <div class="room-source-layout">
@@ -1194,7 +1252,7 @@ function adoptSuggestion(): void {
               <span>上传自制图表截图，或载入团队自制 CPI 样例。</span>
             </div>
           </div>
-          <div class="room-file-row"><p class="source-file-name">当前图片：{{ selectedFileName || "尚未选择" }}</p><button v-if="previewUrl" type="button" class="room-inline-button" @click="imageViewerOpen = true">放大查看原图</button></div>
+          <div class="room-file-row"><p class="source-file-name">当前图片：{{ selectedFileName || "尚未选择" }}</p><button v-if="previewUrl" type="button" class="room-inline-button" @click="openImageViewer">放大查看原图</button></div>
           <div class="source-sample-row">
             <button
               type="button"
@@ -1215,7 +1273,20 @@ function adoptSuggestion(): void {
               <p class="eyebrow">第二步</p>
               <h2>配文</h2>
             </div>
+            <button
+              type="button"
+              class="ghost-button source-voice-button"
+              :class="{ 'is-listening': voiceListening }"
+              data-testid="caption-voice-input"
+              :disabled="!voiceSupported || busy"
+              :aria-pressed="voiceListening"
+              :title="voiceSupported ? '用浏览器原生语音识别听写普通话配文' : '当前浏览器不支持原生语音识别，请直接输入或粘贴配文'"
+              @click="toggleVoiceInput"
+            >
+              {{ voiceListening ? "停止听写" : voiceSupported ? "语音输入配文" : "语音输入（当前浏览器不支持）" }}
+            </button>
           </div>
+          <p v-if="voiceNotice" class="source-voice-notice" role="status" data-testid="caption-voice-notice">{{ voiceNotice }}</p>
           <label class="source-caption-field" for="source-audit-caption">
             <span>要核对的配文（用户提供，可能与来源不一致）</span>
             <textarea
@@ -1287,7 +1358,7 @@ function adoptSuggestion(): void {
               {{ busy ? `正在核验（${elapsedSeconds} 秒）` : errorMessage ? "重试核验" : adoptedNotice ? "重新核验" : "运行来源核验" }}
             </button>
             <button v-if="busy" type="button" class="read-cancel-button" @click="cancelRun">取消核验</button>
-            <span v-if="busy" class="source-run-note">工具记录在结果返回后展示，期间可以取消。</span>
+            <span v-if="busy" class="source-run-note">{{ streaming ? "正在实时接收工具进度，期间可以取消。" : "工具记录在结果返回后展示，期间可以取消。" }}</span>
           </div>
           <p class="sr-only" role="status">{{ busy ? "正在等待模型核验，可取消。工具记录在响应返回后显示。" : result ? "核验已返回，请查看逐条结论与未解决项。" : "" }}</p>
 
@@ -1301,7 +1372,7 @@ function adoptSuggestion(): void {
 
       <section v-if="replayMeta" class="source-replay" data-testid="source-replay-banner" aria-label="历史回放说明">
         <p class="eyebrow">历史回放，非本次模型调用</p>
-        <h2>{{ replayMeta.recordedAt }} 的一次真实核验记录</h2>
+        <h2>{{ replayMeta.recordedAt }} 的一次真实核验记录<template v-if="replayMeta.title"> · {{ replayMeta.title }}</template></h2>
         <p>{{ replayMeta.boundary }}</p>
         <div class="source-replay-meta">
           <span>记录日期：{{ replayMeta.recordedAt }}</span>
@@ -1311,6 +1382,25 @@ function adoptSuggestion(): void {
           <span class="source-replay-source">来源：{{ replayMeta.source }}</span>
           <span :title="replayMeta.resultSha256">结果指纹：{{ replayMeta.resultSha256.slice(0, 12) }}…</span>
           <span :title="replayMeta.imageSha256">图片指纹：{{ replayMeta.imageSha256.slice(0, 12) }}…</span>
+        </div>
+        <div v-if="replayCatalog.length > 1" class="source-replay-switcher" data-testid="replay-switcher" role="group" aria-label="切换多场景真实历史回放">
+          <p class="source-replay-switcher-label">切换其他真实归档场景（共 {{ replayCatalog.length }} 份 · 0 次模型调用）：</p>
+          <div class="source-replay-switcher-grid">
+            <button
+              v-for="item in replayCatalog"
+              :key="item.id"
+              type="button"
+              class="source-replay-pill"
+              :class="{ 'is-active': item.id === replayMeta.id }"
+              :aria-pressed="item.id === replayMeta.id"
+              :data-testid="`replay-switch-${item.id}`"
+              :disabled="replayLoading"
+              @click="loadReplay(item.id)"
+            >
+              <strong>{{ item.title || item.id }}</strong>
+              <span v-if="item.focus">{{ item.focus }}</span>
+            </button>
+          </div>
         </div>
         <p>图片与配文来自归档；本页未调用模型，也没有产生新的核验结论。修改配文或图片会退出回放。</p>
         <div class="source-replay-actions">
@@ -1325,7 +1415,9 @@ function adoptSuggestion(): void {
         <nav class="room-result-directory" aria-label="本页结果目录"><span>接下来</span><a href="#source-claims">查看依据 ↓</a><a href="#source-citations">引用来源 ↓</a><a v-if="result.captionSuggestion" href="#source-suggestions">查看修改建议 ↓</a><a v-if="result.clarification && !clarificationDeferred" href="#source-clarification">补充回答 ↓</a><a href="#source-process" @click.prevent="navigateSection('source-process')">核验过程 ↓</a></nav>
         <div class="room-share-entry">
           <button type="button" class="room-button secondary" data-testid="open-share" @click="openShare">分享这次核验</button>
-          <span>可用文字或图片分享；内容含结论、引用来源与使用边界。</span>
+          <button type="button" class="room-button secondary" data-testid="save-recent-audit" @click="saveCurrentToRecent(true)">收藏到本机核验夹</button>
+          <span>可用文字、图片或离线 HTML 分享；收藏仅存当前浏览器纯文本摘要。</span>
+          <span v-if="recentAuditNotice" class="recent-audit-feedback" role="status" data-testid="recent-audit-notice">{{ recentAuditNotice }}</span>
         </div>
         <div class="source-overview" data-testid="source-overview">
           <p class="room-primary-finding">{{ primaryFinding }}</p>
@@ -1805,7 +1897,34 @@ function adoptSuggestion(): void {
         </details>
       </section>
 
-      <details id="trust-lab" class="trust-lab" data-testid="trust-lab-panel">
+      <details v-if="recentAudits.length" id="recent-audits" class="recent-audits" data-testid="recent-audits-panel">
+        <summary class="recent-audits-summary">
+          <span class="recent-audits-title">本机核验夹（{{ recentAudits.length }} 条）</span>
+          <span class="recent-audits-note">仅存当前浏览器纯文本摘要，不保存图片与 API 密钥，刷新不丢失</span>
+        </summary>
+        <div class="recent-audits-body">
+          <ul class="recent-audits-list">
+            <li v-for="item in recentAudits" :key="item.fingerprint" class="recent-audit-item" :data-testid="`recent-audit-${item.fingerprint}`">
+              <div class="recent-audit-head">
+                <strong>{{ item.caption || "未命名配文" }}</strong>
+                <span class="recent-audit-meta">{{ item.savedAt }} · 指纹 {{ item.fingerprint.slice(0, 8) }}</span>
+              </div>
+              <p class="recent-audit-finding">{{ item.primaryFinding }}</p>
+              <div class="recent-audit-actions">
+                <button type="button" class="recent-audit-btn" :data-testid="`recent-verify-${item.fingerprint}`" @click="sendRecentToVerifier(item)">送入指纹验真器</button>
+                <button type="button" class="recent-audit-btn" @click="copyRecentSummary(item)">复制摘要</button>
+                <button v-if="item.replayId" type="button" class="recent-audit-btn" @click="loadReplay(item.replayId)">打开对应回放</button>
+                <button type="button" class="recent-audit-btn is-danger" @click="deleteRecentRecord(item.fingerprint)">删除</button>
+              </div>
+            </li>
+          </ul>
+          <div class="recent-audits-footer">
+            <button type="button" class="recent-audit-btn is-danger" data-testid="clear-recent-audits" @click="clearAllRecentRecords">清空本机核验夹</button>
+          </div>
+        </div>
+      </details>
+
+      <details id="trust-lab" class="trust-lab" data-testid="trust-lab-panel" @toggle="onTrustLabToggle">
         <summary class="trust-lab-summary">
           <span class="trust-lab-title">安全防线与验真实验室</span>
           <span class="trust-lab-note">现场攻一次、验一次；0 次模型调用</span>
@@ -1824,7 +1943,7 @@ function adoptSuggestion(): void {
             :class="{ 'is-active': trustLabTab === 'injection' }"
             :aria-selected="trustLabTab === 'injection'"
             data-testid="trust-lab-tab-injection"
-            @click="trustLabTab = 'injection'"
+            @click="selectTrustLabTab('injection')"
           >
             提示词注入攻防沙盒
           </button>
@@ -1835,7 +1954,7 @@ function adoptSuggestion(): void {
             :class="{ 'is-active': trustLabTab === 'verify' }"
             :aria-selected="trustLabTab === 'verify'"
             data-testid="trust-lab-tab-verify"
-            @click="trustLabTab = 'verify'"
+            @click="selectTrustLabTab('verify')"
           >
             摘要指纹验真器
           </button>
@@ -1846,19 +1965,19 @@ function adoptSuggestion(): void {
             :class="{ 'is-active': trustLabTab === 'corpus' }"
             :aria-selected="trustLabTab === 'corpus'"
             data-testid="trust-lab-tab-corpus"
-            @click="trustLabTab = 'corpus'"
+            @click="selectTrustLabTab('corpus')"
           >
             37 份统计局语料检索
           </button>
         </div>
         <div v-show="trustLabTab === 'injection'" class="trust-lab-pane" role="tabpanel" aria-label="提示词注入攻防沙盒">
-          <PromptInjectionSandbox />
+          <PromptInjectionSandbox v-if="trustLabOpen && visitedTrustTabs.injection" />
         </div>
         <div v-show="trustLabTab === 'verify'" class="trust-lab-pane" role="tabpanel" aria-label="摘要指纹验真器">
-          <ShareCardVerifier :current-summary="shareSummary" />
+          <ShareCardVerifier v-if="trustLabOpen && visitedTrustTabs.verify" :current-summary="shareSummary" :prefill-summary="verifierPrefill" />
         </div>
         <div v-show="trustLabTab === 'corpus'" class="trust-lab-pane" role="tabpanel" aria-label="37 份统计局语料检索">
-          <CorpusExplorerPanel />
+          <CorpusExplorerPanel v-if="trustLabOpen && visitedTrustTabs.corpus" @use-draft="applyCorpusDraft" />
         </div>
       </details>
 
@@ -1866,12 +1985,16 @@ function adoptSuggestion(): void {
         <div class="section-heading">
           <div>
             <p class="eyebrow">可复查</p>
-            <h2>固定资料库（{{ library.length }} 条）</h2>
+            <h2>固定资料库（{{ library.length }} 条{{ libraryMode === "extended" ? " · 扩展模式" : " · 冻结基线" }}）</h2>
           </div>
           <button type="button" class="ghost-button" :aria-expanded="libraryOpen" :disabled="!library.length" @click="libraryOpen = !libraryOpen">
             {{ libraryOpen ? "收起资料库" : "展开资料库" }}
           </button>
         </div>
+        <p v-if="library.length && libraryMode === 'baseline'" class="source-section-note" data-testid="library-mode-note">
+          当前核验默认启用 {{ library.length }} 份冻结基线库（用于稳定复现核心评测）；扩展官方库共收录 {{ extendedLibraryCount }} 份国家统计局公报，可在上方实验室免 Key 检索，或在服务端启用扩展模式。
+          <button type="button" class="room-inline-button" @click="openCorpusExplorer">打开 {{ extendedLibraryCount }} 份语料检索台 ↑</button>
+        </p>
         <p v-if="!library.length" class="source-section-note" role="status">{{ sampleLoading ? "正在载入资料库范围…" : "资料库清单暂不可用，核验时仍须有适用来源才能给出结论。" }}</p>
         <ul v-if="libraryOpen && library.length" class="source-library-list">
           <li v-for="entry in library" :key="entry.id">
@@ -1891,13 +2014,50 @@ function adoptSuggestion(): void {
         </ul>
       </section>
       <footer class="room-footer"><span>图证 · 每一项判断，都留下依据。</span><RouterLink to="/audit">仅核对截图：图内检查 ↗</RouterLink></footer>
-      <OriginalImageViewer v-model:open="imageViewerOpen" :src="previewUrl" :name="selectedFileName" />
-      <SourceShareDialog v-model:open="shareOpen" :summary="shareSummary" :result="result" :caption="caption" />
+      <OriginalImageViewer v-if="imageViewerMounted" v-model:open="imageViewerOpen" :src="previewUrl" :name="selectedFileName" />
+      <SourceShareDialog v-if="shareMounted" v-model:open="shareOpen" :summary="shareSummary" :result="result" :caption="caption" />
     </main>
   </div>
 </template>
 
 <style scoped>
+/* 多场景真实历史归档切换器：沿用暖纸 + 琥珀边框与藏青墨色。 */
+.source-replay-shelf { margin:0 0 22px; border:1px solid var(--line); border-left:3px solid var(--amber); border-radius:4px; background:var(--paper); }
+.source-replay-shelf-summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; min-height:44px; padding:12px 16px; color:var(--ink); font-size:14px; font-weight:500; cursor:pointer; }
+.source-replay-shelf-summary:hover { background:var(--amber-pale); }
+.source-replay-shelf-note { color:var(--muted); font-size:12px; font-weight:400; }
+.source-replay-shelf .source-replay-switcher-grid { padding:0 16px 16px; }
+.source-replay-switcher { margin:14px 0 10px; padding-top:12px; border-top:1px solid rgb(121 85 31 / 25%); }
+.source-replay-switcher-label { margin:0 0 10px; color:var(--ink); font-size:13px; font-weight:500; }
+.source-replay-switcher-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.source-replay-pill { display:flex; flex-direction:column; gap:4px; align-items:flex-start; width:100%; min-height:48px; padding:10px 13px; border:1px solid var(--line-strong); border-radius:4px; background:var(--paper); color:var(--ink); text-align:left; font:inherit; cursor:pointer; }
+.source-replay-pill:hover { border-color:var(--ink); background:var(--teal-pale); }
+.source-replay-pill:focus-visible { outline:3px solid #ae4634; outline-offset:2px; }
+.source-replay-pill.is-active { border-color:var(--ink); border-left:3px solid var(--ink); background:var(--teal-pale); }
+.source-replay-pill strong { font-size:13px; font-weight:600; line-height:1.45; }
+.source-replay-pill span { color:var(--muted); font-size:12px; line-height:1.55; overflow-wrap:anywhere; }
+.source-voice-button { font-size:12.5px; min-height:40px; padding:8px 12px; }
+.source-voice-button.is-listening { border-color:var(--red); background:var(--red-pale); color:var(--red); }
+.source-voice-notice { margin:0 0 12px; padding:8px 12px; border-left:3px solid var(--ink); border-radius:3px; background:var(--teal-pale); color:var(--ink); font-size:13px; line-height:1.6; }
+.recent-audit-feedback { flex:1 1 100%; color:#215b3f; font-size:13px; }
+.recent-audits { margin:26px 0 0; border:1px solid var(--line); border-left:3px solid var(--ink); border-radius:4px; background:var(--paper); }
+.recent-audits-summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; min-height:48px; padding:13px 18px; cursor:pointer; }
+.recent-audits-summary:hover { background:var(--teal-pale); }
+.recent-audits-title { color:var(--ink); font-size:15px; font-weight:600; }
+.recent-audits-note { color:var(--muted); font-size:12px; }
+.recent-audits-body { padding:0 18px 18px; }
+.recent-audits-list { display:flex; flex-direction:column; gap:10px; margin:0; padding:0; list-style:none; }
+.recent-audit-item { padding:12px 14px; border:1px solid var(--line); border-radius:4px; background:var(--canvas); }
+.recent-audit-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 12px; align-items:baseline; }
+.recent-audit-head strong { color:var(--ink); font-size:14px; overflow-wrap:anywhere; }
+.recent-audit-meta { color:var(--muted); font-size:12px; font-family:var(--mono); }
+.recent-audit-finding { margin:6px 0 10px; color:#343c4e; font-size:13px; line-height:1.65; overflow-wrap:anywhere; }
+.recent-audit-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.recent-audit-btn { min-height:34px; padding:5px 11px; border:1px solid var(--line-strong); border-radius:4px; background:var(--paper); color:var(--ink); font:500 12px/1.4 inherit; cursor:pointer; }
+.recent-audit-btn:hover { background:var(--teal-pale); }
+.recent-audit-btn.is-danger { color:var(--red); border-color:var(--red); }
+.recent-audit-btn.is-danger:hover { background:var(--red-pale); }
+.recent-audits-footer { margin-top:12px; }
 /* 底部实验室：只承载这一块自己的排版，站点暖纸底色与藏青墨色沿用 .evidence-room 的变量。 */
 .trust-lab { margin:34px 0 0; border:1px solid var(--line); border-radius:4px; background:var(--paper); }
 .trust-lab-summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; min-height:48px; padding:14px 18px; cursor:pointer; }
@@ -1911,6 +2071,9 @@ function adoptSuggestion(): void {
 .trust-lab-tab.is-active { border-color:var(--ink); background:var(--teal-pale); }
 .trust-lab-pane { padding:16px 18px 20px; }
 @media (max-width:760px) {
+  .source-replay-switcher-grid { grid-template-columns:minmax(0,1fr); }
+  .source-replay-shelf-summary { padding:11px 14px; }
+  .source-replay-shelf .source-replay-switcher-grid { padding:0 14px 14px; }
   .trust-lab { margin-top:25px; }
   .trust-lab-summary { padding:13px 14px; }
   .trust-lab-intro { padding:0 14px; }

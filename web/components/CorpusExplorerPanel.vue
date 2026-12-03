@@ -14,6 +14,10 @@ import {
   type CorpusPreset,
 } from "../corpus-explorer.js";
 
+const emit = defineEmits<{
+  "use-draft": [payload: { caption: string; note: string }];
+}>();
+
 const metric = ref(CORPUS_PRESETS[0].metric);
 const period = ref(CORPUS_PRESETS[0].period);
 const scope = ref(CORPUS_PRESETS[0].scope);
@@ -24,6 +28,7 @@ const compare = ref(true);
 
 const loading = ref(false);
 const errorMessage = ref("");
+const actionNotice = ref("");
 const payload = ref<CorpusExplorerPayload | null>(null);
 
 const diff = computed(() => (payload.value ? summarizeCompareDiff(payload.value) : null));
@@ -75,6 +80,37 @@ function applyPreset(preset: CorpusPreset): void {
   scope.value = preset.scope;
   terms.value = preset.terms;
   void runSearch();
+}
+
+function draftCaptionForHit(hit: CorpusExplorerHit): string {
+  const sourceText = hit.paragraph?.text?.trim();
+  if (sourceText) {
+    const firstSentence = sourceText.split(/[。！？]/)[0]?.trim() || sourceText;
+    const base = firstSentence.length >= 10 ? `${firstSentence}。` : sourceText;
+    return base.slice(0, 220);
+  }
+  const prefix = hit.basis.period ? `${hit.basis.period} ` : "";
+  return `${prefix}${hit.basis.metric}：${hit.title}`.slice(0, 220);
+}
+
+function sendHitToDraft(hit: CorpusExplorerHit): void {
+  const draft = draftCaptionForHit(hit);
+  emit("use-draft", {
+    caption: draft,
+    note: `已从语料检索台填入《${hit.title}》的口径草稿，未开始核验。请按实际配文修改后点击「运行来源核验」。`,
+  });
+  actionNotice.value = `已将《${hit.title}》的口径草稿送入上方配文输入框。`;
+}
+
+async function copyHitParagraph(hit: CorpusExplorerHit): Promise<void> {
+  const text = hit.paragraph?.text?.trim() || hit.title;
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("clipboard-unavailable");
+    await navigator.clipboard.writeText(`${hit.title}（${hit.publishedAt}）：${text}`);
+    actionNotice.value = `已复制《${hit.title}》命中段落。`;
+  } catch {
+    actionNotice.value = "当前环境限制剪贴板写入，可直接使用「引用口径到配文草稿」。";
+  }
 }
 </script>
 
@@ -187,8 +223,27 @@ function applyPreset(preset: CorpusPreset): void {
                 修订链：本发布于 {{ hit.revision.revisedAt }} 修订了 {{ hit.revision.supersedes }} —— {{ hit.revision.statement }}
               </p>
               <p class="corpus-hit-reasons">{{ hit.matchReasons.join(" · ") }}</p>
+              <div class="corpus-hit-actions">
+                <button
+                  type="button"
+                  class="corpus-hit-button"
+                  :data-testid="`corpus-use-draft-${hit.id}`"
+                  @click="sendHitToDraft(hit)"
+                >
+                  引用口径到配文草稿
+                </button>
+                <button
+                  v-if="hit.paragraph"
+                  type="button"
+                  class="corpus-hit-button secondary"
+                  @click="copyHitParagraph(hit)"
+                >
+                  复制命中段落
+                </button>
+              </div>
             </li>
           </ol>
+          <p v-if="actionNotice" class="corpus-action-notice" role="status" data-testid="corpus-action-notice">{{ actionNotice }}</p>
         </section>
 
         <section v-if="payload.compare && payload.legacy" class="corpus-column is-legacy" aria-label="旧版检索对照">
@@ -259,6 +314,12 @@ function applyPreset(preset: CorpusPreset): void {
 .corpus-paragraph-text { margin:0; color:var(--ink); font-size:12px; line-height:1.75; }
 .corpus-paragraph-scores { margin:4px 0 0; font-family:var(--mono); font-size:11px; color:#215b3f; }
 .corpus-hit-revision { margin:6px 0 0; padding:6px 9px; border-left:3px solid var(--amber); background:var(--amber-pale); font-size:12px; color:var(--ink); line-height:1.65; }
+.corpus-hit-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.corpus-hit-button { min-height:34px; padding:5px 11px; border:1px solid var(--ink); border-radius:4px; background:var(--paper); color:var(--ink); font:500 12px/1.4 inherit; cursor:pointer; }
+.corpus-hit-button:hover { background:var(--teal-pale); }
+.corpus-hit-button.secondary { border-color:var(--line-strong); color:var(--muted); }
+.corpus-hit-button:focus-visible { outline:3px solid #ae4634; outline-offset:2px; }
+.corpus-action-notice { margin:8px 0 0; padding:8px 10px; border-left:3px solid #2f6b4f; border-radius:3px; background:#eef4ea; color:#215b3f; font-size:12px; }
 .corpus-empty, .corpus-empty-hint { margin:0; padding:13px; border:1px dashed var(--line-strong); border-radius:4px; color:var(--muted); font-size:13px; line-height:1.75; }
 @media (max-width:760px) {
   .corpus-columns.has-compare { grid-template-columns:1fr; }

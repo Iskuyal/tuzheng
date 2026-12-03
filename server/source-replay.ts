@@ -1,6 +1,7 @@
 import type { SourceInvestigationResult } from "../shared/source-audit.js";
 import type { SourceReplayMeta, SourceReplayRecord } from "../shared/source-replay.js";
 import { SOURCE_CPI_SAMPLE } from "../shared/cpi-sample.js";
+import { EXTRA_SOURCE_REPLAYS } from "./source-replay-extra.js";
 
 /**
  * 2026-10-13 实际产品录制的来源核验结果，原样归档在
@@ -435,6 +436,8 @@ export type { SourceReplayMeta, SourceReplayRecord };
 export const SOURCE_REPLAY: SourceReplayRecord = {
   meta: {
     id: REPLAY_ID,
+    title: "CPI 同比与环比混淆",
+    focus: "同值不同口径纠错 + 改写建议",
     recordedAt: RECORDED_AT,
     source: SOURCE_PATH,
     provider: "openai-responses",
@@ -450,7 +453,7 @@ export const SOURCE_REPLAY: SourceReplayRecord = {
   result: RESULT,
 };
 
-export const SOURCE_REPLAYS: readonly SourceReplayRecord[] = [SOURCE_REPLAY];
+export const SOURCE_REPLAYS: readonly SourceReplayRecord[] = [SOURCE_REPLAY, ...EXTRA_SOURCE_REPLAYS];
 
 export function listSourceReplays(): SourceReplayMeta[] {
   return SOURCE_REPLAYS.map((record) => record.meta);

@@ -4,7 +4,7 @@
  * 「一键模拟篡改」只改正文里的一个数字、保留原来那行指纹，所以验真必然变成「已篡改」——
  * 这正是防篡改要演示的效果。
  */
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import {
   FINGERPRINT_CAVEAT,
   SHARE_VERIFY_LABELS,
@@ -17,10 +17,18 @@ import {
 const props = defineProps<{
   /** 当前页面的结果摘要；为空时「填入当前结果摘要」不可用。 */
   currentSummary?: string;
+  /** 从本机核验夹一键送入待验真摘要。 */
+  prefillSummary?: { id: number; text: string } | null;
 }>();
 
 const text = ref("");
 const notice = ref("");
+
+watch(() => props.prefillSummary, (entry) => {
+  if (!entry?.text) return;
+  text.value = normalizeShareText(entry.text);
+  notice.value = "已从本机核验夹载入摘要，已自动重算指纹，也可点「一键模拟篡改」演示防篡改。";
+}, { immediate: true });
 
 const normalizedText = computed(() => normalizeShareText(text.value));
 const result = computed(() => (normalizedText.value.trim() ? verifyShareSummary(normalizedText.value) : null));

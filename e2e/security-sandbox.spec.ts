@@ -237,6 +237,10 @@ test("实验室第 3 页：免密钥 37 份统计局语料检索与旧版对照"
   await expect(page.getByTestId("corpus-hybrid-list")).toContainText("BM25");
   await expect(page.getByTestId("corpus-legacy-list")).toBeVisible();
   await expect(page.getByTestId("corpus-compare-diff")).toContainText("37 份");
+
+  await page.getByTestId("corpus-use-draft-ext-cpi-2026-07").click();
+  await expect(page.locator("#source-audit-caption")).not.toHaveValue("");
+  await expect(page.locator(".source-result")).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 });
 
@@ -324,6 +328,12 @@ test("分享弹层支持一键导出 Markdown 与 JSON 审计证据包", async (
   const jsonDownload = await jsonDownloadPromise;
   expect(jsonDownload.suggestedFilename()).toMatch(/^tuzheng-evidence-[0-9a-f]{8}\.json$/);
   await expect(page.getByTestId("share-export-status")).toContainText(".json");
+
+  const htmlDownloadPromise = page.waitForEvent("download");
+  await page.getByTestId("share-export-html").click();
+  const htmlDownload = await htmlDownloadPromise;
+  expect(htmlDownload.suggestedFilename()).toMatch(/^tuzheng-evidence-[0-9a-f]{8}\.html$/);
+  await expect(page.getByTestId("share-export-status")).toContainText(".html");
 });
 
 test("公网 /api/health 返回额度时展示轻提示条，并可一键直达语料检索", async ({ page }) => {
