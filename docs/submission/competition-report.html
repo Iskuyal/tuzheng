@@ -28,8 +28,8 @@ figure{margin:3mm 0}figure.narrow img{width:50mm}
 figure img{max-height:88mm;width:auto;max-width:100%;margin:0 auto}
 figure.narrow img{width:auto;max-height:108mm}
 /* 两节版面本身接近满页：资料库一节只差 23px，双图一节差 148px，单独再压一档。 */
-/* 2026-11-28：检索一节加入段落级混合检索说明后正文多一行，74mm 会溢出到第 19 页；压到 70mm 保持一节一页。 */
-figure img[src$="source-library.png"]{max-height:70mm}
+/* 2026-12-03：检索一节补充 MCP 复用与离线口径说明后高度超出 11px，压至 64mm 保持一节一页。 */
+figure img[src$="source-library.png"]{max-height:64mm}
 figure img[src$="source-claims.png"],figure img[src$="cpi-2025-12.png"]{max-height:66mm}
 /* 2026-11-28：工具轨迹图从 925×506 重拍为 1850×1614（更高），图注补充类别与三档状态后本节超出约 6px；压到 78mm 保持一节一页。 */
 figure img[src$="source-trace.png"]{max-height:78mm}
@@ -61,7 +61,7 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 
 <section class="sheet compact current-delivery">
 <div class="kicker">更新 / __DATE__</div><h2>当前交付与验证边界</h2><div class="rule"></div>
-<p>当前界面为暖纸色与靛蓝，覆盖首页、来源核验、图内工作台和模型设置。已合入结果分享、结构化 Markdown/JSON 证据包导出、37 份统计局语料 RAG 2.0 与免 Key 检索消融台、5 工具 MCP Server 2.0、SSE 实时流式轨迹、端侧 OCR 锚定、像素级柱高标尺、提示词注入攻防沙盒、摘要指纹验真器、MV3 浏览器扩展及公网限流与额度提示层，当前主线通过 50 文件 750 项单元测试及三视口浏览器端到端验证。下文保留完整技术方案与注明日期的评测基线。</p>
+<p>当前暖纸靛蓝界面覆盖首页、来源核验、图内工作台与模型设置，已合入结果分享与证据包导出、37 份语料 RAG 2.0、5 工具 MCP 2.0 及网页试跑台、真实评测看板、SSE 轨迹、4 场景回放与核验夹、端侧 OCR、像素标尺手动校准、离线失真体检、多图清单、注入沙盒、指纹验真、MV3 扩展及运行诊断。主线通过 59 文件 777 项单测与三视口 318 项端到端回归（3 项既有跳过）。</p>
 <figure><img src="../evidence/evidence-room-indigo-2026-10-18/current/home-1440.png" alt="当前图证首页"><figcaption>当前首页静态截图。示例卡明确是预览，不是一次模型运行结果。</figcaption></figure>
 <table><thead><tr><th>交付</th><th>实际结果</th><th>边界</th></tr></thead><tbody>
 <tr><td>有声实机视频</td><td>398.233 秒、1080p / 30 fps 有声 MP4；完整解码与音轨核验通过</td><td>含普通话讲解，拟随国赛新增能力重录最终版</td></tr>
@@ -273,9 +273,9 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <figure class="narrow"><img src="assets/source-mobile-claims.png" alt="移动视口主张卡"><figcaption>图 9 · 390px 视口的主张卡。确定性响应器输出界面截图。</figcaption></figure>
 </div>
 <table><thead><tr><th>工程证据</th><th>本次结果</th><th>证明范围</th></tr></thead><tbody>
-<tr><td>三视口端到端（阶段基线）</td><td>30 用例 ×3 视口 = 90/90（后续已随新能力持续扩充）</td><td>320、390、1280px 的路径、竞态与溢出检查</td></tr>
-<tr><td>类型检查与构建</td><td>Vue、服务端、e2e 配置均通过</td><td>本地类型与打包成功</td></tr>
-<tr><td>前端构建产物（阶段基线）</td><td>初版主 JS gzip 37.43 kB；样式 gzip 13.23 kB（后续新增组件均按路由与异步分包加载）</td><td>资源体积；不等于首屏速度或 Core Web Vitals</td></tr>
+<tr><td>三视口端到端（当前实测）</td><td>最新主线 318 通过 / 3 既有跳过（早先基线 90/90）</td><td>320、390、1280px 的路径、竞态、懒加载与溢出检查</td></tr>
+<tr><td>类型检查与构建</td><td>Vue、服务端、e2e 配置均通过；新增实验室与体检模块独立拆包</td><td>本地类型与按需拆包构建成功</td></tr>
+<tr><td>生产构建前端指标</td><td>本机 Edge 四路由实测 FCP/LCP 484–604 ms、CLS ≤ 0.083、零错误</td><td>本机回环实测（含首屏按需分包），不等于公网网络得分</td></tr>
 </tbody></table>
 <div class="box warn">界面路径自动化采用预置数据和确定性响应器输出。它证明交互与状态处理，不能代替真实模型体验、辅助技术测试或陌生用户可用性研究。</div>
 <p class="source">web/router.ts、web/pages/、web/components/；三视口测试 [E1]。本次构建记录与评估见 [E7]。</p>
@@ -391,7 +391,7 @@ npm run dev
 <tr><td>图片排版与降级</td><td>修复超长网址越界，限制异常缩进；超过12000高时明示截断并指向完整文字；图片复制失败提示下载</td></tr>
 <tr><td>可复现的浏览器验证</td><td>320/390/1280三视口15项通过，涵盖实际PNG下载保存、格式切换、键盘操作、复制降级和历史失效</td></tr>
 </tbody></table>
-<p>分享弹窗除纯文本与 1080 宽 PNG 长图外，现支持一键导出结构化 Markdown 与 JSON 审计证据包，并在页面底部的实验室提供免密钥防篡改指纹验真器。当前主线通过 50 文件 750 项单元与契约测试、全量构建及三视口浏览器端到端回归；系统级剪贴板权限、真机社交软件压缩与真实读者收益待另行验收。</p>
+<p>分享弹窗除纯文本与 1080 宽 PNG 外，支持导出 Markdown/JSON 证据包与本机核验夹，底部五标签实验室提供指纹验真、MCP 2.0 试跑台与评测看板。主线通过 59 文件 777 项单测及三视口 318/321 端到端；系统剪贴板、真机压缩与读者收益待另验。</p>
 <p class="source">实现：web/source-share.ts、source-share-image.ts、share-image-render.ts、components/SourceShareDialog.vue；验证：tests/source-share*.test.ts、e2e/source-share.spec.ts。截图与原始要求见配套源码 docs/evidence/formal-prep-2026-11-11/；复核报告见 docs/reviews/2026-11-11-formal-submission-prep.md。</p>
 </section>
 

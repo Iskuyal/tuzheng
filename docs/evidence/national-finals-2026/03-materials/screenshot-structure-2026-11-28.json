@@ -1,9 +1,9 @@
 {
   "schema": "screenshot-structure/1",
-  "generatedAt": "2026-11-28T22:15:25+08:00",
+  "generatedAt": "2026-12-03T12:03:01+08:00",
   "script": "scripts/verify-screenshots.py",
-  "python": "3.14.7",
-  "pillow": "12.3.0",
+  "python": "3.14.6",
+  "pillow": "12.2.0",
   "screenshotsDir": "docs/evidence/national-finals-2026/03-materials/screenshots-current",
   "manifestPath": "docs/evidence/national-finals-2026/03-materials/screenshots-current/manifest.json",
   "thresholds": {
@@ -38,7 +38,7 @@
     ]
   },
   "manifest": {
-    "version": "d33ce9fd89b493cea7f042fcc943702e03ad52702546d2203303b45c41925ff7",
+    "version": "415967b1ed431ef82d0513d54c70c25b96c3ed296f46f9f110311e37ce1a3a9d",
     "recordCount": 36,
     "failedScreens": 0,
     "pageErrors": 0,
@@ -59,25 +59,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 320,
-      "imageHeight": 2436,
+      "imageHeight": 4348,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "badba41a4eaedd2c6bb0c6213c4f7766f24dfedae2a604ed8162f363df92c929",
+      "sha256": "129e9d4c6f8796b0ec2a986d000e6cd221d5e702f64a78ceafac4bfec5c57db1",
       "imageMode": "RGB",
-      "pixels": 779520,
-      "distinctColors": 12071,
+      "pixels": 1391360,
+      "distinctColors": 19334,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.000137,
+      "nearWhiteRatio": 7.7e-05,
       "backgroundColor": [
         233,
         226,
         213
       ],
-      "backgroundRatio": 0.404385,
-      "inkRatio": 0.595615
+      "backgroundRatio": 0.379452,
+      "inkRatio": 0.620548
     },
     {
       "file": "audit-320.png",
@@ -91,25 +91,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 320,
-      "imageHeight": 3025,
+      "imageHeight": 4013,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "323122bd8c738174dba56f6037305b281aa83ac8955b88f3484cdb724133f4ad",
+      "sha256": "a6d98d6091b809db8ede7c3d24f88e0af4d27f72a9002fed3b29bc72f21e827b",
       "imageMode": "RGB",
-      "pixels": 968000,
-      "distinctColors": 14418,
+      "pixels": 1284160,
+      "distinctColors": 17341,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.01497,
+      "nearWhiteRatio": 0.011119,
       "backgroundColor": [
         247,
         241,
         230
       ],
-      "backgroundRatio": 0.472856,
-      "inkRatio": 0.527144
+      "backgroundRatio": 0.492664,
+      "inkRatio": 0.507336
     },
     {
       "file": "source-320.png",
@@ -123,25 +123,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 320,
-      "imageHeight": 2058,
+      "imageHeight": 3070,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "0b062b02841022834d017a371a7730ebd2c92006e9ea74b48367406322070a0f",
+      "sha256": "dd6f23acc7a50bb832551de8fd2c2008593c3a595480a59b5a5f700e27621eee",
       "imageMode": "RGB",
-      "pixels": 658560,
-      "distinctColors": 10609,
+      "pixels": 982400,
+      "distinctColors": 16756,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.030552,
+      "nearWhiteRatio": 0.020537,
       "backgroundColor": [
         233,
         226,
         213
       ],
-      "backgroundRatio": 0.588188,
-      "inkRatio": 0.411812
+      "backgroundRatio": 0.525051,
+      "inkRatio": 0.474949
     },
     {
       "file": "settings-320.png",
@@ -155,16 +155,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 320,
-      "imageHeight": 2587,
+      "imageHeight": 3202,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "d48365ea916ff09cda455ffb8580c50be3d556af8fdc3d5b0dda770224924c8b",
+      "sha256": "16a1cc1ce85acc1839e83d04016786816dce7c2d0bb793855ab1e5f9b975fa41",
       "imageMode": "RGB",
-      "pixels": 827840,
-      "distinctColors": 9494,
+      "pixels": 1024640,
+      "distinctColors": 11277,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -172,8 +172,8 @@
         241,
         230
       ],
-      "backgroundRatio": 0.479315,
-      "inkRatio": 0.520685
+      "backgroundRatio": 0.471936,
+      "inkRatio": 0.528064
     },
     {
       "file": "audit-multi-result-320.png",
@@ -187,25 +187,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 320,
-      "imageHeight": 3025,
+      "imageHeight": 4627,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "0bec579f60ac37f6dfde5e568be213993467c4282ced4a3401fe55ae3a55069f",
+      "sha256": "c072844c81c96e352f45358169afaa76ad70b483c2478f80e1fe80f21b6b34d3",
       "imageMode": "RGB",
-      "pixels": 968000,
-      "distinctColors": 14530,
+      "pixels": 1480640,
+      "distinctColors": 18137,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.01497,
+      "nearWhiteRatio": 0.009643,
       "backgroundColor": [
         247,
         241,
         230
       ],
-      "backgroundRatio": 0.486977,
-      "inkRatio": 0.513023
+      "backgroundRatio": 0.505313,
+      "inkRatio": 0.494687
     },
     {
       "file": "audit-image-viewer-320.png",
@@ -225,7 +225,7 @@
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "ccf8517cdda5b407b4c36296c9ec9e205bf55e1b458c274a44c39d35f4c10955",
+      "sha256": "fc02b06c6c590313059480d3332e8ad69180075f8b7d161d9422f1e366d6ff73",
       "imageMode": "RGB",
       "pixels": 144096,
       "distinctColors": 5138,
@@ -257,10 +257,10 @@
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "e2f9c85c063b43e88abfbd5562bc4610f18e0d29e522733edcd952326c5be25f",
+      "sha256": "5c128784aaa96d113230d0e38be55a2a9ba5deed9a99da6531d3fdf9801373d3",
       "imageMode": "RGB",
       "pixels": 205394,
-      "distinctColors": 4500,
+      "distinctColors": 4493,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -268,8 +268,8 @@
         241,
         230
       ],
-      "backgroundRatio": 0.80739,
-      "inkRatio": 0.19261
+      "backgroundRatio": 0.807862,
+      "inkRatio": 0.192138
     },
     {
       "file": "audit-cross-result-320.png",
@@ -283,25 +283,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 238,
-      "imageHeight": 1544,
+      "imageHeight": 1543,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "86dfce50dc2110447b592b805c6720bc69162288b364e54893cc81e8812aa1ab",
+      "sha256": "35092292ad8c736d571f2576572a532354cf512b2de52df0d47d26bb2630e09e",
       "imageMode": "RGB",
-      "pixels": 367472,
+      "pixels": 367234,
       "distinctColors": 6545,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.045078,
+      "nearWhiteRatio": 0.044743,
       "backgroundColor": [
         247,
         241,
         230
       ],
-      "backgroundRatio": 0.69153,
-      "inkRatio": 0.30847
+      "backgroundRatio": 0.690249,
+      "inkRatio": 0.309751
     },
     {
       "file": "settings-readonly-fixture-320.png",
@@ -315,16 +315,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 320,
-      "imageHeight": 2567,
+      "imageHeight": 3182,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "7978080d321a3c136f59a076a4cf939ac2f6feac638c941ebad54f1a21792fcc",
+      "sha256": "4bf8220bbc3ee26821c7366ffb1f21371425170bb1493171ab34c343cc4ccd78",
       "imageMode": "RGB",
-      "pixels": 821440,
-      "distinctColors": 9884,
+      "pixels": 1018240,
+      "distinctColors": 11804,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -332,8 +332,8 @@
         241,
         230
       ],
-      "backgroundRatio": 0.463893,
-      "inkRatio": 0.536107
+      "backgroundRatio": 0.459617,
+      "inkRatio": 0.540383
     },
     {
       "file": "settings-connection-success-fixture-320.png",
@@ -347,16 +347,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 320,
-      "imageHeight": 2716,
+      "imageHeight": 3331,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "1875ddf305a075a624da50d35bc96f0e671d5df3b5bd80d29b63ba8bd5b10531",
+      "sha256": "424073401a64f2529eddd4b0e7f0a5525a645af3f8db1e8567e9f8bb75a077e4",
       "imageMode": "RGB",
-      "pixels": 869120,
-      "distinctColors": 10820,
+      "pixels": 1065920,
+      "distinctColors": 12702,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -364,8 +364,8 @@
         241,
         230
       ],
-      "backgroundRatio": 0.435948,
-      "inkRatio": 0.564052
+      "backgroundRatio": 0.437022,
+      "inkRatio": 0.562978
     },
     {
       "file": "settings-connection-error-fixture-320.png",
@@ -379,16 +379,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 320,
-      "imageHeight": 2765,
+      "imageHeight": 3380,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "1180acecc42a6e97a0a1d35e54bdc414cbf7fd0be0dfb246f803dd4a38e1f8c6",
+      "sha256": "e9272bbcd04b80e259d7588bce85f98ebe3542672d6d44c8914881fca478d6ee",
       "imageMode": "RGB",
-      "pixels": 884800,
-      "distinctColors": 10432,
+      "pixels": 1081600,
+      "distinctColors": 12241,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -396,8 +396,8 @@
         241,
         230
       ],
-      "backgroundRatio": 0.443817,
-      "inkRatio": 0.556183
+      "backgroundRatio": 0.443285,
+      "inkRatio": 0.556715
     },
     {
       "file": "settings-clear-pending-fixture-320.png",
@@ -411,16 +411,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 320,
-      "imageHeight": 2735,
+      "imageHeight": 3350,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "0dbf1f3d5c971b1abdf560278e6699c9f204d3a51763f30cffe670fa6301e620",
+      "sha256": "d530aa1b4f935789f392ec4bc31bb9a027561bd9ba8e6583a0af8538fcacbc69",
       "imageMode": "RGB",
-      "pixels": 875200,
-      "distinctColors": 9968,
+      "pixels": 1072000,
+      "distinctColors": 11727,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -428,8 +428,8 @@
         241,
         230
       ],
-      "backgroundRatio": 0.452242,
-      "inkRatio": 0.547758
+      "backgroundRatio": 0.450319,
+      "inkRatio": 0.549681
     },
     {
       "file": "home-390.png",
@@ -443,25 +443,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 390,
-      "imageHeight": 2248,
+      "imageHeight": 4112,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "d2dcebd4a16cb09380bfe1c4455efdc62d5fa24898d4d0af44a33a1161e1998c",
+      "sha256": "cd0bc86a1d1c04b3ab3e11881039f1d99dcb365663630b4c6f992bb03993de21",
       "imageMode": "RGB",
-      "pixels": 876720,
-      "distinctColors": 12054,
+      "pixels": 1603680,
+      "distinctColors": 19262,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.000122,
+      "nearWhiteRatio": 6.7e-05,
       "backgroundColor": [
         233,
         226,
         213
       ],
-      "backgroundRatio": 0.419447,
-      "inkRatio": 0.580553
+      "backgroundRatio": 0.383739,
+      "inkRatio": 0.616261
     },
     {
       "file": "audit-390.png",
@@ -475,25 +475,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 390,
-      "imageHeight": 2937,
+      "imageHeight": 3809,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "c19170b960fb46a558d3253995670f0a9e83cbfd2684cc5254d158325f105064",
+      "sha256": "77ff6d0883a4884a51123432e685c359559a01207edca3e927c7ca8885560daf",
       "imageMode": "RGB",
-      "pixels": 1145430,
-      "distinctColors": 14701,
+      "pixels": 1485510,
+      "distinctColors": 17590,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.020964,
+      "nearWhiteRatio": 0.016165,
       "backgroundColor": [
         247,
         241,
         230
       ],
-      "backgroundRatio": 0.468662,
-      "inkRatio": 0.531338
+      "backgroundRatio": 0.492993,
+      "inkRatio": 0.507007
     },
     {
       "file": "source-390.png",
@@ -507,25 +507,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 390,
-      "imageHeight": 1913,
+      "imageHeight": 2844,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "d4179f11f66ba2a67118cbfdc671244d856c73b744381418080d7f3fe64be411",
+      "sha256": "8b6c407e54bfea496d2df21cf5aef5eed5c61bbf695a611fea0f08d4cfc23737",
       "imageMode": "RGB",
-      "pixels": 746070,
-      "distinctColors": 11673,
+      "pixels": 1109160,
+      "distinctColors": 17678,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.043626,
+      "nearWhiteRatio": 0.029637,
       "backgroundColor": [
         233,
         226,
         213
       ],
-      "backgroundRatio": 0.561847,
-      "inkRatio": 0.438153
+      "backgroundRatio": 0.525499,
+      "inkRatio": 0.474501
     },
     {
       "file": "settings-390.png",
@@ -539,16 +539,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 390,
-      "imageHeight": 2314,
+      "imageHeight": 2839,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "e395a881e8007bb288f7216dc93d23c52a02d1d254e32aa9fa5afe4b4717e2a3",
+      "sha256": "7f52311bf8e810a746fa2f77f89794f4c8f95456d82c2f6d169b015d21d2b131",
       "imageMode": "RGB",
-      "pixels": 902460,
-      "distinctColors": 9547,
+      "pixels": 1107210,
+      "distinctColors": 11355,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -556,8 +556,8 @@
         241,
         230
       ],
-      "backgroundRatio": 0.475837,
-      "inkRatio": 0.524163
+      "backgroundRatio": 0.472392,
+      "inkRatio": 0.527608
     },
     {
       "file": "audit-multi-result-390.png",
@@ -571,25 +571,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 390,
-      "imageHeight": 3371,
+      "imageHeight": 4320,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "4141752305f513383ace20e5447146146649e672a578301ebb1c6beaa7d6272f",
+      "sha256": "07789d17b634a900783d69aaee0dd1befdc0540eb922de353e7b68a68b2e29ad",
       "imageMode": "RGB",
-      "pixels": 1314690,
-      "distinctColors": 15818,
+      "pixels": 1684800,
+      "distinctColors": 18506,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.018265,
+      "nearWhiteRatio": 0.014253,
       "backgroundColor": [
         247,
         241,
         230
       ],
-      "backgroundRatio": 0.479609,
-      "inkRatio": 0.520391
+      "backgroundRatio": 0.504425,
+      "inkRatio": 0.495575
     },
     {
       "file": "audit-image-viewer-390.png",
@@ -609,10 +609,10 @@
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "6858a323779bd616cd7ba83e7d03c2d84949164cb3e5eb9c89f804d39f1418a3",
+      "sha256": "a0857ef44cea114a83c98bb0f189c0cf27ee6609a36af10770cc30c5ab93d5a2",
       "imageMode": "RGB",
       "pixels": 203456,
-      "distinctColors": 5420,
+      "distinctColors": 5500,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.214828,
       "backgroundColor": [
@@ -641,10 +641,10 @@
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "04fac90535dfc2f75b4e220df5ea542cb8e1ca55e717b4747bfb44c87af526b5",
+      "sha256": "c4b1b4f42e3d7fd49a04535a11a06b951076de17335ace10f1e3f4affdda6985",
       "imageMode": "RGB",
       "pixels": 236544,
-      "distinctColors": 4862,
+      "distinctColors": 4861,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -667,25 +667,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 308,
-      "imageHeight": 1378,
+      "imageHeight": 1379,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "0ffc8a4eb5a12fe03ce699b150b7714a9b49f381585ae919a7fc03ba88d8e24b",
+      "sha256": "0731fbbb3c2294676ba0c9859e4cf216b53a772361144df9e813c0d7c2aa5123",
       "imageMode": "RGB",
-      "pixels": 424424,
-      "distinctColors": 6954,
+      "pixels": 424732,
+      "distinctColors": 6955,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.066292,
+      "nearWhiteRatio": 0.066244,
       "backgroundColor": [
         247,
         241,
         230
       ],
-      "backgroundRatio": 0.665035,
-      "inkRatio": 0.334965
+      "backgroundRatio": 0.665278,
+      "inkRatio": 0.334722
     },
     {
       "file": "settings-readonly-fixture-390.png",
@@ -699,16 +699,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 390,
-      "imageHeight": 2350,
+      "imageHeight": 2875,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "6f91bb1494b04f43d51b598955b4baefd3ad205957a3bd64548e0933c07a7121",
+      "sha256": "38dc8928b4c67b9c0fd4a6fba6c30a719bd24a6268386e5f013c860a4dee966d",
       "imageMode": "RGB",
-      "pixels": 916500,
-      "distinctColors": 9805,
+      "pixels": 1121250,
+      "distinctColors": 11727,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -716,8 +716,8 @@
         241,
         230
       ],
-      "backgroundRatio": 0.468061,
-      "inkRatio": 0.531939
+      "backgroundRatio": 0.465531,
+      "inkRatio": 0.534469
     },
     {
       "file": "settings-connection-success-fixture-390.png",
@@ -731,16 +731,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 390,
-      "imageHeight": 2472,
+      "imageHeight": 2997,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "1033b8b0dd55701d60e0b00d0ad4d2feaa9049d462ae2bb54dc7c44756668692",
+      "sha256": "0501ae437100a04d8ff48498fb2412fbbb6e46d98cce8b5defefd160ee91e374",
       "imageMode": "RGB",
-      "pixels": 964080,
-      "distinctColors": 10741,
+      "pixels": 1168830,
+      "distinctColors": 12626,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -748,8 +748,8 @@
         241,
         230
       ],
-      "backgroundRatio": 0.439745,
-      "inkRatio": 0.560255
+      "backgroundRatio": 0.442513,
+      "inkRatio": 0.557487
     },
     {
       "file": "settings-connection-error-fixture-390.png",
@@ -763,16 +763,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 390,
-      "imageHeight": 2470,
+      "imageHeight": 2995,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "9e3e256bf592b0b6d89dd85a3aea6fa6583ed596c3a841ccc3682f66a4b816c4",
+      "sha256": "8347b0b601b522fa4cd66085f934fadb2a5e41b5610961ed20e24a5d0b5ab6d7",
       "imageMode": "RGB",
-      "pixels": 963300,
-      "distinctColors": 10505,
+      "pixels": 1168050,
+      "distinctColors": 12332,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -780,8 +780,8 @@
         241,
         230
       ],
-      "backgroundRatio": 0.439222,
-      "inkRatio": 0.560778
+      "backgroundRatio": 0.441937,
+      "inkRatio": 0.558063
     },
     {
       "file": "settings-clear-pending-fixture-390.png",
@@ -795,16 +795,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 390,
-      "imageHeight": 2415,
+      "imageHeight": 2940,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "b97f8e1ccf2d2f662318f4a3eb310654e8966554a2a7a6b709e55aed66ccccfe",
+      "sha256": "1b11c811952a86f9826c4c139c7b1578e059191388a73667e84a22a80df4c834",
       "imageMode": "RGB",
-      "pixels": 941850,
-      "distinctColors": 10027,
+      "pixels": 1146600,
+      "distinctColors": 11813,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -812,8 +812,8 @@
         241,
         230
       ],
-      "backgroundRatio": 0.453042,
-      "inkRatio": 0.546958
+      "backgroundRatio": 0.453339,
+      "inkRatio": 0.546661
     },
     {
       "file": "home-1440.png",
@@ -827,25 +827,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 1440,
-      "imageHeight": 1370,
+      "imageHeight": 2027,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "e20127109b30152b26a7d2818bfb78039eee2dea89d693d90ba176f53ff140da",
+      "sha256": "c08e63ebd88a3a11eae4d04ffb4f7fe4c7ece114db131a21d7e8d4c283786218",
       "imageMode": "RGB",
-      "pixels": 1972800,
-      "distinctColors": 12434,
+      "pixels": 2918880,
+      "distinctColors": 20212,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 6.6e-05,
+      "nearWhiteRatio": 4.5e-05,
       "backgroundColor": [
         233,
         226,
         213
       ],
-      "backgroundRatio": 0.487096,
-      "inkRatio": 0.512904
+      "backgroundRatio": 0.460247,
+      "inkRatio": 0.539753
     },
     {
       "file": "audit-1440.png",
@@ -859,25 +859,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 1440,
-      "imageHeight": 1693,
+      "imageHeight": 2239,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "5b957b28de2c76ee38d4cd92aebd41a45faca03a6d88f9339a92fabeff5a143e",
+      "sha256": "649d82af6ff5c175915c8eb8391a621035ad4044cbdf8ac6eceaab25c27a0f81",
       "imageMode": "RGB",
-      "pixels": 2437920,
-      "distinctColors": 17778,
+      "pixels": 3224160,
+      "distinctColors": 20190,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.037103,
+      "nearWhiteRatio": 0.028055,
       "backgroundColor": [
         233,
         226,
         213
       ],
-      "backgroundRatio": 0.395057,
-      "inkRatio": 0.604943
+      "backgroundRatio": 0.407768,
+      "inkRatio": 0.592232
     },
     {
       "file": "source-1440.png",
@@ -891,25 +891,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 1440,
-      "imageHeight": 1454,
+      "imageHeight": 2082,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "56e7b5647ed95d95132d7896a824626e2f1b7c13bdc8c1f9a9bf49a498585385",
+      "sha256": "fcbc842cba3a06f4c6ac547d5142ec137831d66f1d339b8cf02d5c3fc329e763",
       "imageMode": "RGB",
-      "pixels": 2093760,
-      "distinctColors": 17149,
+      "pixels": 2998080,
+      "distinctColors": 23555,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.079384,
+      "nearWhiteRatio": 0.055567,
       "backgroundColor": [
         233,
         226,
         213
       ],
-      "backgroundRatio": 0.617912,
-      "inkRatio": 0.382088
+      "backgroundRatio": 0.603974,
+      "inkRatio": 0.396026
     },
     {
       "file": "settings-1440.png",
@@ -923,16 +923,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 1440,
-      "imageHeight": 1703,
+      "imageHeight": 1985,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "3ec2081f22602ca8a54af215b5eaeb9c8460dbcdb17a094c8d81bd706e021d3f",
+      "sha256": "018537f4986c6af7a7332a670f86074b21323157ecce126db681c226c13cbc8c",
       "imageMode": "RGB",
-      "pixels": 2452320,
-      "distinctColors": 13227,
+      "pixels": 2858400,
+      "distinctColors": 15032,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -940,8 +940,8 @@
         226,
         213
       ],
-      "backgroundRatio": 0.453665,
-      "inkRatio": 0.546335
+      "backgroundRatio": 0.472799,
+      "inkRatio": 0.527201
     },
     {
       "file": "audit-multi-result-1440.png",
@@ -955,25 +955,25 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 1440,
-      "imageHeight": 1693,
+      "imageHeight": 2239,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "b6305480bfa212025c16c911a872814c58aad2c771b84d0fc088dc579575525f",
+      "sha256": "a684ef600963e2cc10f56dfc52a70b66238850c3f16e90d7b7876bfccc90cd78",
       "imageMode": "RGB",
-      "pixels": 2437920,
-      "distinctColors": 18122,
+      "pixels": 3224160,
+      "distinctColors": 21100,
       "distinctColorsExact": true,
-      "nearWhiteRatio": 0.037103,
+      "nearWhiteRatio": 0.028055,
       "backgroundColor": [
         247,
         241,
         230
       ],
-      "backgroundRatio": 0.382614,
-      "inkRatio": 0.617386
+      "backgroundRatio": 0.427607,
+      "inkRatio": 0.572393
     },
     {
       "file": "audit-image-viewer-1440.png",
@@ -993,10 +993,10 @@
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "5b74678d252f07b6d40a87343bdb08032cffd66d9a6ae9910bb308ed61b46dfa",
+      "sha256": "14133acdf47dcfc866d6f1ec961ece238aad06dbe3633a0e7fab6ebeff00c174",
       "imageMode": "RGB",
       "pixels": 885600,
-      "distinctColors": 4091,
+      "distinctColors": 4094,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.297607,
       "backgroundColor": [
@@ -1025,10 +1025,10 @@
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "84c5b6346c018ff6dda9ff2d7be70fa9bad4a1cc6dbbf50e49664d3e777b4313",
+      "sha256": "dad5369a9acb49606ed7e2a6492cf904708ac697f7212070e2108dde115ad0d5",
       "imageMode": "RGB",
       "pixels": 283360,
-      "distinctColors": 4814,
+      "distinctColors": 4815,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -1057,10 +1057,10 @@
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "acd8702b88b2fdb2423c22bf4b72baf6df4670319ec6a3e620d98cd8fba97e4a",
+      "sha256": "87bf6a105ce08124bf0a3cc3a8a8f61c5f6262312aaa0f3cc551521f4f7c26c3",
       "imageMode": "RGB",
       "pixels": 586320,
-      "distinctColors": 6879,
+      "distinctColors": 6873,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.124492,
       "backgroundColor": [
@@ -1083,16 +1083,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 1440,
-      "imageHeight": 1777,
+      "imageHeight": 2059,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "d723f17b2240d1505c959e63d92189dceefbbb493a3640484db1fb6f3fd87a8e",
+      "sha256": "c88c259b718334d077120eddbd45d5952d6d2fc2f938924f20621884c0c2c742",
       "imageMode": "RGB",
-      "pixels": 2558880,
-      "distinctColors": 12375,
+      "pixels": 2964960,
+      "distinctColors": 14362,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -1100,8 +1100,8 @@
         226,
         213
       ],
-      "backgroundRatio": 0.372288,
-      "inkRatio": 0.627712
+      "backgroundRatio": 0.40188,
+      "inkRatio": 0.59812
     },
     {
       "file": "settings-connection-success-fixture-1440.png",
@@ -1115,16 +1115,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 1440,
-      "imageHeight": 1848,
+      "imageHeight": 2130,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "b6bcde4a4d698850d79ab26db81b955ab274a951e3ac8b957c15dae7bc96ce20",
+      "sha256": "d9fd05756d0d2f74df9e544309191d3e8f13bba15c03638eb6786a3fa8ef9543",
       "imageMode": "RGB",
-      "pixels": 2661120,
-      "distinctColors": 13116,
+      "pixels": 3067200,
+      "distinctColors": 15057,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -1132,8 +1132,8 @@
         226,
         213
       ],
-      "backgroundRatio": 0.371219,
-      "inkRatio": 0.628781
+      "backgroundRatio": 0.399965,
+      "inkRatio": 0.600035
     },
     {
       "file": "settings-connection-error-fixture-1440.png",
@@ -1147,16 +1147,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 1440,
-      "imageHeight": 1833,
+      "imageHeight": 2115,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "b9e726bb37c6e2f5c6733baf49036bcd54c1384ff263e51896785d2a0981b96d",
+      "sha256": "7bb7dec90b6f436f1a872ac02f00c0513d5a2d95ca9e0387f82b5f675ffabbfa",
       "imageMode": "RGB",
-      "pixels": 2639520,
-      "distinctColors": 14138,
+      "pixels": 3045600,
+      "distinctColors": 15944,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -1164,8 +1164,8 @@
         226,
         213
       ],
-      "backgroundRatio": 0.444434,
-      "inkRatio": 0.555566
+      "backgroundRatio": 0.463623,
+      "inkRatio": 0.536377
     },
     {
       "file": "settings-clear-pending-fixture-1440.png",
@@ -1179,16 +1179,16 @@
       "exists": true,
       "decoded": true,
       "imageWidth": 1440,
-      "imageHeight": 1833,
+      "imageHeight": 2115,
       "widthMatchesRecord": true,
       "suspicious": false,
       "suspiciousReasons": [],
       "dimensionProblems": [],
       "sha256Match": true,
-      "sha256": "dd2deee2990113a39b6311d488538ee8abd4a259836dea4b55f1148c0cc72385",
+      "sha256": "71f1da4e9016c8dcd7834ca0afb0aba00cabc08b5fb92db995db8f550e9f627c",
       "imageMode": "RGB",
-      "pixels": 2639520,
-      "distinctColors": 13591,
+      "pixels": 3045600,
+      "distinctColors": 15412,
       "distinctColorsExact": true,
       "nearWhiteRatio": 0.0,
       "backgroundColor": [
@@ -1196,8 +1196,8 @@
         226,
         213
       ],
-      "backgroundRatio": 0.444434,
-      "inkRatio": 0.555566
+      "backgroundRatio": 0.463623,
+      "inkRatio": 0.536377
     }
   ],
   "summary": {
@@ -1233,21 +1233,21 @@
     },
     {
       "file": "audit-axis-320.png",
-      "inkRatio": 0.19261,
+      "inkRatio": 0.192138,
       "width": 238,
       "height": 863
     },
     {
       "file": "audit-cross-result-320.png",
-      "inkRatio": 0.30847,
+      "inkRatio": 0.309751,
       "width": 238,
-      "height": 1544
+      "height": 1543
     },
     {
       "file": "audit-cross-result-390.png",
-      "inkRatio": 0.334965,
+      "inkRatio": 0.334722,
       "width": 308,
-      "height": 1378
+      "height": 1379
     }
   ],
   "highestInk": [
@@ -1270,16 +1270,16 @@
       "height": 820
     },
     {
-      "file": "settings-connection-success-fixture-1440.png",
-      "inkRatio": 0.628781,
-      "width": 1440,
-      "height": 1848
+      "file": "home-320.png",
+      "inkRatio": 0.620548,
+      "width": 320,
+      "height": 4348
     },
     {
-      "file": "settings-readonly-fixture-1440.png",
-      "inkRatio": 0.627712,
-      "width": 1440,
-      "height": 1777
+      "file": "home-390.png",
+      "inkRatio": 0.616261,
+      "width": 390,
+      "height": 4112
     }
   ]
 }
