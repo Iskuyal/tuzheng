@@ -97,9 +97,9 @@ const capabilityCards: CapabilityCard[] = [
   {
     slug: "cross-anchor",
     title: "端云交叉锚定",
-    what: "两张图说法打架时，把冲突那条点破，读数各自锚回图上。",
-    note: "样例里藏着一次真实冲突。",
-    to: "/audit?sample=cross-b-conflict",
+    what: "把图上数字与标题锚回原图坐标，标出读数分歧并局部放大。",
+    note: "点开可试内置坐标演示；本机未装 OCR 权重时自动降级。",
+    to: "/audit?sample=conflict",
     requiresKey: false,
   },
   {
@@ -145,34 +145,6 @@ onMounted(loadSamples);
             <RouterLink class="room-inline-link" data-testid="open-source-replay" to="/source-audit?replay=product-live-2026-10-13">看一份真实核验记录（历史回放） ↗</RouterLink>
             <RouterLink class="room-inline-link" to="/audit">只有截图？先做图内检查 ↗</RouterLink>
           </div>
-          <JudgeDemoBar variant="landing" />
-          <section class="landing-upgrade" aria-labelledby="landing-upgrade-title">
-            <div class="landing-upgrade-head">
-              <p class="landing-upgrade-kicker">本轮新增</p>
-              <h2 id="landing-upgrade-title" class="landing-upgrade-title">这一轮多出来的四件事</h2>
-              <p class="landing-upgrade-lead">点开即看，卡上写明要不要模型密钥。</p>
-            </div>
-            <ul class="landing-capability-grid">
-              <li v-for="card in capabilityCards" :key="card.slug" class="landing-capability-item">
-                <RouterLink
-                  class="landing-capability"
-                  :to="card.to"
-                  :data-testid="`landing-capability-${card.slug}`"
-                  :aria-label="`${card.title}：${card.requiresKey ? '需要模型密钥' : '免 Key'}。${card.what}`"
-                >
-                  <span class="landing-capability-title">{{ card.title }}</span>
-                  <span class="landing-capability-what">{{ card.what }}</span>
-                  <span class="landing-capability-note">{{ card.note }}</span>
-                  <span class="landing-capability-tag" :class="{ 'is-key': card.requiresKey }">
-                    {{ card.requiresKey ? "需密钥" : "免 Key" }}
-                  </span>
-                </RouterLink>
-              </li>
-            </ul>
-            <p class="landing-paste">
-              来源核验页能<strong>直接贴图</strong>：截好图按<span class="landing-paste-keys"><kbd class="landing-key">Ctrl</kbd><span aria-hidden="true">+</span><kbd class="landing-key">V</kbd></span>就进输入区。<span class="landing-paste-limit">只认图片（PNG / JPG / WebP，5 MB 内）；纯文字粘贴不会被拦下。</span>
-            </p>
-          </section>
           <p class="room-support">载入团队自制 CPI 样例，点击运行后才调用模型；历史回放直接看归档，不调用模型。</p>
           <label class="room-upload" for="landing-source-upload">
             <span class="room-upload-icon" aria-hidden="true">＋</span>
@@ -194,6 +166,36 @@ onMounted(loadSamples);
             <a class="room-specimen-source" href="https://www.stats.gov.cn/sj/zxfb/202601/t20260109_1962273.html" target="_blank" rel="noopener noreferrer">来源：国家统计局 · 2026-01-09 ↗</a>
           </div>
         </div>
+      </section>
+      <section class="room-showcase-band" aria-label="免 Key 体验与新增能力">
+        <JudgeDemoBar variant="landing" />
+        <section class="landing-upgrade" aria-labelledby="landing-upgrade-title">
+          <div class="landing-upgrade-head">
+            <p class="landing-upgrade-kicker">本轮新增</p>
+            <h2 id="landing-upgrade-title" class="landing-upgrade-title">这一轮多出来的四件事</h2>
+            <p class="landing-upgrade-lead">点开即看，卡上写明要不要模型密钥。</p>
+          </div>
+          <ul class="landing-capability-grid">
+            <li v-for="card in capabilityCards" :key="card.slug" class="landing-capability-item">
+              <RouterLink
+                class="landing-capability"
+                :to="card.to"
+                :data-testid="`landing-capability-${card.slug}`"
+                :aria-label="`${card.title}：${card.requiresKey ? '需要模型密钥' : '免 Key'}。${card.what}`"
+              >
+                <span class="landing-capability-title">{{ card.title }}</span>
+                <span class="landing-capability-what">{{ card.what }}</span>
+                <span class="landing-capability-note">{{ card.note }}</span>
+                <span class="landing-capability-tag" :class="{ 'is-key': card.requiresKey }">
+                  {{ card.requiresKey ? "需密钥" : "免 Key" }}
+                </span>
+              </RouterLink>
+            </li>
+          </ul>
+          <p class="landing-paste">
+            来源核验与图内检查页都能<strong>直接贴图</strong>：截好图按<span class="landing-paste-keys"><kbd class="landing-key">Ctrl</kbd><span aria-hidden="true">+</span><kbd class="landing-key">V</kbd></span>就进输入区。<span class="landing-paste-limit">只认图片（PNG / JPG / WebP，5 MB 内）；纯文字粘贴不会被拦下。</span>
+          </p>
+        </section>
       </section>
       <section id="how-it-works" class="room-how">
         <h2>从一个疑问，走到一条可复查的结论。</h2>

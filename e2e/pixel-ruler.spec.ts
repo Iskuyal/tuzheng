@@ -105,3 +105,24 @@ test("像素标尺：把结论带进核验说明后页面上能看到这句话",
   await expect(conclusion).toContainText("按数值算出来的比例");
   expect(errors).toEqual([]);
 });
+
+test("像素标尺：自动量不出双柱时可用手动标线换算并得出确定性放大倍数", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await page.goto("/audit?sample=axis-truncated");
+  await expect(page.locator("#page-title")).toBeVisible({ timeout: 15_000 });
+
+  await page.getByTestId("pixel-ruler-manual-toggle").click();
+  await expect(page.getByTestId("pixel-ruler-manual")).toBeVisible();
+
+  await page.getByTestId("manual-baseline-range").fill("85");
+  await page.getByTestId("manual-bar1-range").fill("75");
+  await page.getByTestId("manual-bar2-range").fill("25");
+  await page.getByTestId("pixel-ruler-manual-apply").click();
+
+  await expect(page.getByTestId("pixel-ruler-bar")).toHaveCount(2);
+  const verdict = page.getByTestId("pixel-ruler-verdict");
+  await expect(verdict).toHaveAttribute("data-verdict", "exaggerated");
+  await expect(verdict).toContainText("放大了差距");
+  expect(errors).toEqual([]);
+  await expectNoHorizontalOverflow(page);
+});

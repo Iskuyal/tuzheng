@@ -2,16 +2,14 @@
 /**
  * 像素级柱高标尺（面板）：把「柱高看起来更悬殊」从靠眼估变成可量、可复现的判定。
  *
- * 两条测量路径，都不联网、不调模型：
- * 1. canvas 路：把图片画进离屏 canvas，读 RGBA 像素，交给 measureBars 量柱高；
- * 2. SVG 路：canvas 拿不到像素（跨域、SVG 未带尺寸、浏览器不支持）时，fetch 源文本交给 measureBarsFromSvg。
- *
- * 两条都失败时给一句可执行的降级话术，不留白屏。
- * 组件不依赖任何设计系统，只沿用 .room-audit 的既有变量与版式。
+ * 三条本地测量路径，都不联网、不调模型：
+ * 1. canvas 路：把图片（有框选时优先用框选区域）画进离屏 canvas，读 RGBA 像素，交给 measureBars 量柱高；
+ * 2. SVG 路：canvas 拿不到像素（跨域、SVG 未带尺寸、浏览器不支持）时，fetch 源文本交给 measureBarsFromSvg；
+ * 3. 手动校准路：复杂截图自动分离失败或只量到一根柱时，用户标出基线与两根柱顶，按 buildManualBars 换算柱高并复用 compareBars。
  */
 import { computed, ref, watch } from "vue";
 import {
-  MIN_BAR_HEIGHT,
+  buildManualBars,
   compareBars,
   measureBars,
   measureBarsFromSvg,
@@ -21,13 +19,14 @@ import {
 
 const props = defineProps<{
   imageUrl: string;
+  cropImageUrl?: string;
   caption?: string;
   olderValue?: number | null;
   newerValue?: number | null;
 }>();
 
 const emit = defineEmits<{
-  measure: [{ bars: BarMeasurement[]; comparison: BarComparison | null; source: "canvas" | "svg" | "none" }];
+  measure: [{ bars: BarMeasurement[]; comparison: BarComparison | null; source: "canvas" | "svg" | "manual" | "none" }];
   apply: [string];
 }>();
 
@@ -36,13 +35,26 @@ const FAILURE_TEXT = "这张图暂时量不出来，可以手动框选或用文�
 const SINGLE_BAR_NOTE = "只量到一根可用柱（另一根可能被画成贴基线或被裁掉），量不出两根之间的比值";
 
 type RulerStatus = "idle" | "busy" | "done" | "failed";
+type ManualTarget = "baseline" | "bar1" | "bar2";
 
 const status = ref<RulerStatus>("idle");
 const bars = ref<BarMeasurement[]>([]);
 const comparison = ref<BarComparison | null>(null);
-const measuredBy = ref<"canvas" | "svg" | "none">("none");
+const measuredBy = ref<"canvas" | "svg" | "manual" | "none">("none");
 const frame = ref({ width: 0, height: 0 });
 const applied = ref("");
+const useCrop = ref(true);
+
+const manualOpen = ref(false);
+const manualTarget = ref<ManualTarget>("baseline");
+const baselinePct = ref(82);
+const bar1TopPct = ref(56);
+const bar2TopPct = ref(28);
+const manualFrame = ref({ width: 600, height: 400 });
+
+const hasCrop = computed(() => Boolean(props.cropImageUrl));
+const usingCrop = computed(() => Boolean(props.cropImageUrl && useCrop.value));
+const activeImageUrl = computed(() => (usingCrop.value ? (props.cropImageUrl as string) : props.imageUrl));
 
 const busy = computed(() => status.value === "busy");
 const singleBar = computed(() => status.value === "done" && bars.value.length < 2);
@@ -56,7 +68,17 @@ const VERDICT_LABEL: Record<BarComparison["verdict"], string> = {
 
 const verdictLabel = computed(() => (comparison.value ? VERDICT_LABEL[comparison.value.verdict] : ""));
 const verdictSentence = computed(() => comparison.value?.note ?? "");
-const sourceLabel = computed(() => (measuredBy.value === "svg" ? "（按 SVG 源文本量的）" : measuredBy.value === "canvas" ? "（按图片像素量的）" : ""));
+const sourceLabel = computed(() => (
+  measuredBy.value === "svg"
+    ? "（按 SVG 源文本量的）"
+    : measuredBy.value === "canvas"
+      ? usingCrop.value
+        ? "（按框选区域像素量的）"
+        : "（按图片像素量的）"
+      : measuredBy.value === "manual"
+        ? "（按手动标线换算的）"
+        : ""
+));
 
 /** 图上两条高度参考线：用百分比定位，图缩放时仍对齐柱顶。 */
 const overlayLines = computed(() =>
@@ -86,7 +108,14 @@ function reset(): void {
   applied.value = "";
 }
 
-watch(() => props.imageUrl, reset);
+watch(() => props.cropImageUrl, (next) => {
+  if (next) useCrop.value = true;
+});
+
+watch(activeImageUrl, () => {
+  reset();
+  manualOpen.value = false;
+});
 
 function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -161,22 +190,23 @@ function decideComparison(measured: BarMeasurement[]): BarComparison | null {
 }
 
 async function run(): Promise<void> {
-  if (!props.imageUrl) {
+  const targetUrl = activeImageUrl.value;
+  if (!targetUrl) {
     status.value = "failed";
     return;
   }
   status.value = "busy";
   applied.value = "";
   let canvasResult: { bars: BarMeasurement[]; frame: { width: number; height: number } } = { bars: [], frame: { width: 0, height: 0 } };
-  let svgResult: { bars: BarMeasurement[]; frame: { width: 0; height: 0 } | { width: number; height: number } } = { bars: [], frame: { width: 0, height: 0 } };
+  let svgResult: { bars: BarMeasurement[]; frame: { width: number; height: number } } = { bars: [], frame: { width: 0, height: 0 } };
   try {
-    canvasResult = await measureFromCanvas(props.imageUrl);
+    canvasResult = await measureFromCanvas(targetUrl);
   } catch {
     canvasResult = { bars: [], frame: { width: 0, height: 0 } };
   }
-  if (canvasResult.bars.length < 2) {
+  if (canvasResult.bars.length < 2 && !usingCrop.value) {
     try {
-      svgResult = await measureFromSvg(props.imageUrl);
+      svgResult = await measureFromSvg(targetUrl);
     } catch {
       svgResult = { bars: [], frame: { width: 0, height: 0 } };
     }
@@ -188,10 +218,57 @@ async function run(): Promise<void> {
   const source: "canvas" | "svg" | "none" = chosen.length === 0 ? "none" : useSvg ? "svg" : "canvas";
   bars.value = chosen;
   frame.value = chosenFrame;
+  if (chosenFrame.width > 0 && chosenFrame.height > 0) {
+    manualFrame.value = { ...chosenFrame };
+  }
   measuredBy.value = source;
   comparison.value = chosen.length === 0 ? null : decideComparison(chosen);
   status.value = chosen.length === 0 ? "failed" : "done";
   emit("measure", { bars: bars.value, comparison: comparison.value, source });
+}
+
+function onManualImageLoad(event: Event): void {
+  const image = event.target as HTMLImageElement | null;
+  if (!image) return;
+  const width = image.naturalWidth || image.width;
+  const height = image.naturalHeight || image.height;
+  if (width > 0 && height > 0) {
+    manualFrame.value = { width, height };
+  }
+}
+
+function onManualStageClick(event: MouseEvent): void {
+  const stage = event.currentTarget as HTMLElement | null;
+  if (!stage) return;
+  const rect = stage.getBoundingClientRect();
+  if (rect.height <= 0) return;
+  const pct = Math.max(0, Math.min(100, Math.round(((event.clientY - rect.top) / rect.height) * 100)));
+  if (manualTarget.value === "baseline") {
+    baselinePct.value = pct;
+    manualTarget.value = "bar1";
+  } else if (manualTarget.value === "bar1") {
+    bar1TopPct.value = pct;
+    manualTarget.value = "bar2";
+  } else {
+    bar2TopPct.value = pct;
+  }
+}
+
+function applyManualCalibration(): void {
+  const measured = buildManualBars({
+    frameWidth: manualFrame.value.width,
+    frameHeight: manualFrame.value.height,
+    baselinePct: baselinePct.value,
+    bar1TopPct: bar1TopPct.value,
+    bar2TopPct: bar2TopPct.value,
+  });
+  bars.value = measured;
+  frame.value = { ...manualFrame.value };
+  measuredBy.value = "manual";
+  applied.value = "";
+  comparison.value = decideComparison(measured);
+  status.value = "done";
+  emit("measure", { bars: bars.value, comparison: comparison.value, source: "manual" });
 }
 
 function applyConclusion(): void {
@@ -212,14 +289,33 @@ function applyConclusion(): void {
           读一遍图上的真实像素高度，和你填的两个数值比，算出视觉放大倍数。纵轴被截断时，柱高的差距会比数值大，这里直接给你倍数。
         </p>
       </div>
-      <button
-        type="button"
-        class="pixel-ruler-start"
-        data-testid="pixel-ruler-start"
-        :disabled="busy || !imageUrl"
-        @click="run"
-      >
-        {{ busy ? "正在量…" : status === "done" ? "再量一次" : "量一量柱高" }}
+      <div class="pixel-ruler-head-actions">
+        <button
+          type="button"
+          class="pixel-ruler-start"
+          data-testid="pixel-ruler-start"
+          :disabled="busy || !activeImageUrl"
+          @click="run"
+        >
+          {{ busy ? "正在量…" : status === "done" ? "再量一次" : "量一量柱高" }}
+        </button>
+        <button
+          type="button"
+          class="pixel-ruler-manual-toggle"
+          data-testid="pixel-ruler-manual-toggle"
+          :aria-expanded="manualOpen"
+          :disabled="!activeImageUrl"
+          @click="manualOpen = !manualOpen"
+        >
+          {{ manualOpen ? "收起手动标线" : "手动标基线与柱顶" }}
+        </button>
+      </div>
+    </div>
+
+    <div v-if="hasCrop" class="pixel-ruler-crop-bar" data-testid="pixel-ruler-crop-bar">
+      <span>{{ usingCrop ? "基于你框选的证据区域测量（排除外围水印与标题干扰）" : "当前测量整张原图" }}</span>
+      <button type="button" class="pixel-ruler-crop-switch" @click="useCrop = !useCrop">
+        {{ usingCrop ? "改测整张原图" : "改测框选区域" }}
       </button>
     </div>
 
@@ -228,6 +324,67 @@ function applyConclusion(): void {
     <p v-if="status === 'failed'" class="pixel-ruler-fallback" role="alert" data-testid="pixel-ruler-fallback">
       {{ FAILURE_TEXT }}
     </p>
+
+    <div v-if="manualOpen" class="pixel-ruler-manual" data-testid="pixel-ruler-manual">
+      <p class="pixel-ruler-manual-lead">
+        复杂截图自动分离受背景干扰时，点图或拖滑块标出基线与两根柱顶位置，即可按同一公式算出视觉放大倍数。
+      </p>
+      <div class="pixel-ruler-manual-targets" role="group" aria-label="点击图片时定位的参考线">
+        <button
+          type="button"
+          class="pixel-ruler-target-btn"
+          :class="{ 'is-active': manualTarget === 'baseline' }"
+          @click="manualTarget = 'baseline'"
+        >1. 定基线（{{ baselinePct }}%）</button>
+        <button
+          type="button"
+          class="pixel-ruler-target-btn"
+          :class="{ 'is-active': manualTarget === 'bar1' }"
+          @click="manualTarget = 'bar1'"
+        >2. 定第 1 根柱顶（{{ bar1TopPct }}%）</button>
+        <button
+          type="button"
+          class="pixel-ruler-target-btn"
+          :class="{ 'is-active': manualTarget === 'bar2' }"
+          @click="manualTarget = 'bar2'"
+        >3. 定第 2 根柱顶（{{ bar2TopPct }}%）</button>
+      </div>
+
+      <div class="pixel-ruler-manual-stage" @click="onManualStageClick">
+        <img :src="activeImageUrl" alt="手动标线参考图" @load="onManualImageLoad" />
+        <svg class="pixel-ruler-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" :y1="baselinePct" x2="100" :y2="baselinePct" class="pixel-ruler-manual-line is-base" />
+          <line x1="0" :y1="bar1TopPct" x2="100" :y2="bar1TopPct" class="pixel-ruler-manual-line is-bar1" />
+          <line x1="0" :y1="bar2TopPct" x2="100" :y2="bar2TopPct" class="pixel-ruler-manual-line is-bar2" />
+        </svg>
+      </div>
+
+      <div class="pixel-ruler-manual-sliders">
+        <label>
+          <span>基线位置（距顶部 {{ baselinePct }}%）</span>
+          <input v-model.number="baselinePct" type="range" min="10" max="98" step="1" data-testid="manual-baseline-range" />
+        </label>
+        <label>
+          <span>第 1 根柱顶（距顶部 {{ bar1TopPct }}%）</span>
+          <input v-model.number="bar1TopPct" type="range" min="2" max="95" step="1" data-testid="manual-bar1-range" />
+        </label>
+        <label>
+          <span>第 2 根柱顶（距顶部 {{ bar2TopPct }}%）</span>
+          <input v-model.number="bar2TopPct" type="range" min="2" max="95" step="1" data-testid="manual-bar2-range" />
+        </label>
+      </div>
+
+      <div class="pixel-ruler-manual-actions">
+        <button
+          type="button"
+          class="pixel-ruler-start"
+          data-testid="pixel-ruler-manual-apply"
+          @click="applyManualCalibration"
+        >
+          按手动标线计算柱高
+        </button>
+      </div>
+    </div>
 
     <div v-if="status === 'done'" class="pixel-ruler-body">
       <table class="pixel-ruler-bars">
@@ -246,7 +403,7 @@ function applyConclusion(): void {
 
       <figure class="pixel-ruler-figure">
         <div class="pixel-ruler-frame">
-          <img :src="imageUrl" alt="" aria-hidden="true" />
+          <img :src="activeImageUrl" alt="" aria-hidden="true" />
           <svg class="pixel-ruler-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <line
               v-for="line in overlayLines"
@@ -291,3 +448,164 @@ function applyConclusion(): void {
     </div>
   </section>
 </template>
+
+<style scoped>
+.pixel-ruler-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pixel-ruler-manual-toggle {
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--line-strong, #7c8194);
+  border-radius: 4px;
+  background: var(--paper, #f7f1e6);
+  color: var(--ink, #2b3551);
+  font: 500 13px/1.4 inherit;
+  cursor: pointer;
+}
+
+.pixel-ruler-manual-toggle:hover:not(:disabled) {
+  background: var(--teal-pale, #dfe2eb);
+}
+
+.pixel-ruler-manual-toggle:focus-visible,
+.pixel-ruler-crop-switch:focus-visible,
+.pixel-ruler-target-btn:focus-visible {
+  outline: 3px solid #ae4634;
+  outline-offset: 2px;
+}
+
+.pixel-ruler-crop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--ink, #2b3551);
+  border-radius: 3px;
+  background: var(--teal-pale, #dfe2eb);
+  color: var(--ink, #2b3551);
+  font-size: 12.5px;
+}
+
+.pixel-ruler-crop-switch {
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong, #7c8194);
+  border-radius: 3px;
+  background: var(--paper, #f7f1e6);
+  color: var(--ink, #2b3551);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pixel-ruler-manual {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--line, #c1c4ce);
+  border-radius: 4px;
+  background: var(--canvas, #e9e2d5);
+}
+
+.pixel-ruler-manual-lead {
+  margin: 0 0 10px;
+  color: var(--muted, #596174);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.pixel-ruler-manual-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pixel-ruler-target-btn {
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid var(--line-strong, #7c8194);
+  border-radius: 4px;
+  background: var(--paper, #f7f1e6);
+  color: var(--ink, #2b3551);
+  font: 500 12px/1.4 inherit;
+  cursor: pointer;
+}
+
+.pixel-ruler-target-btn.is-active {
+  border-color: var(--ink, #2b3551);
+  background: var(--ink, #2b3551);
+  color: #fffefa;
+}
+
+.pixel-ruler-manual-stage {
+  position: relative;
+  border: 1px solid var(--line-strong, #7c8194);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--paper, #f7f1e6);
+  cursor: crosshair;
+}
+
+.pixel-ruler-manual-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.pixel-ruler-manual-line {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2px;
+}
+
+.pixel-ruler-manual-line.is-base {
+  stroke: #79551f;
+}
+
+.pixel-ruler-manual-line.is-bar1 {
+  stroke: #a33e2e;
+  stroke-dasharray: 4 3;
+}
+
+.pixel-ruler-manual-line.is-bar2 {
+  stroke: #2b3551;
+  stroke-dasharray: 4 3;
+}
+
+.pixel-ruler-manual-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pixel-ruler-manual-sliders label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ink, #2b3551);
+}
+
+.pixel-ruler-manual-sliders input[type="range"] {
+  width: 100%;
+  accent-color: var(--ink, #2b3551);
+}
+
+.pixel-ruler-manual-actions {
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .pixel-ruler-manual-sliders {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

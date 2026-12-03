@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import AuditRecordList from "../components/AuditRecordList.vue";
 import AuditSessionBar from "../components/AuditSessionBar.vue";
+import { attachPasteListener, createPasteHandler } from "../clipboard-paste.js";
 import { assessAxisRisk } from "../../shared/axis-risk.js";
 import { axisBarPercent, axisRangeText as rangeTextOf, crossStateLabel } from "../cross-image-view.js";
 import {
@@ -17,7 +18,14 @@ import {
   type CrossImageComparison,
 } from "../../shared/cross-image.js";
 import { auditStatusLabel, formatEventTime, groupClaimAuditRows, buildClaimAuditRows, type ClaimAuditRow } from "../audit-record-rows.js";
-import { takeLandingUpload } from "../upload-transfer.js";
+import { queueSourceUpgrade, takeLandingUpload } from "../upload-transfer.js";
+import {
+  auditReportFileName,
+  buildAuditReportHtml,
+  buildAuditReportMarkdown,
+  buildAuditReportText,
+  type AuditReportExportInput,
+} from "../audit-report-export.js";
 import { initialValueSource, toAuditObservation, type AuditObservation, type AuditResult, type ChartObservation, type DataPointObservation, type GrowthClaimObservation, type ModelReadTrace, type ObservationSource } from "../../shared/audit.js";
 import {
   applyClaimEdit,
@@ -132,7 +140,12 @@ let dragOrigin: { x: number; y: number } | null = null;
 let objectUrl: string | null = null;
 let auditStepFrame: number | undefined;
 let referenceRequest: AbortController | null = null;
+let detachAuditPaste: (() => void) | null = null;
+let auditPasteTimer: number | null = null;
+const auditPasteNotice = ref("");
+const upgradingToSource = ref(false);
 const route = useRoute();
+const router = useRouter();
 
 // ---------------------------------------------------------------------------
 // 端侧 OCR 交叉校对（可选、默认关闭）
@@ -1412,6 +1425,55 @@ function clearAxisMin(): void {
   axisMinInput.value = "";
 }
 
+const auditReportStatus = ref("");
+watch(result, () => {
+  auditReportStatus.value = "";
+});
+
+function currentAuditReportInput(): AuditReportExportInput | null {
+  if (!result.value || !observation.value) return null;
+  return {
+    imageName: activeSample.value?.name ?? (selectedFileName.value || "用户上传截图"),
+    observation: observation.value,
+    result: result.value,
+    axisRisk: axisRisk.value,
+    pixelRulerConclusion: pixelRulerConclusion.value || null,
+    crossVerdict: crossVerdict.value,
+    referenceName: referenceLabel.value || null,
+  };
+}
+
+async function copyAuditSummary(): Promise<void> {
+  const input = currentAuditReportInput();
+  if (!input) return;
+  const text = buildAuditReportText(input);
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("clipboard-unavailable");
+    await navigator.clipboard.writeText(text);
+    auditReportStatus.value = "已复制图内核对摘要到剪贴板。";
+  } catch {
+    auditReportStatus.value = "当前环境限制剪贴板写入，请改用右侧导出 Markdown 或 HTML。";
+  }
+}
+
+function downloadAuditReport(ext: "md" | "html"): void {
+  const input = currentAuditReportInput();
+  if (!input) return;
+  const content = ext === "md" ? buildAuditReportMarkdown(input) : buildAuditReportHtml(input);
+  const fileName = auditReportFileName(input, ext);
+  const mime = ext === "md" ? "text/markdown;charset=utf-8" : "text/html;charset=utf-8";
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  auditReportStatus.value = `已导出 ${fileName}。`;
+}
+
 function applyAxisMin(): void {
   const value = axisMinInput.value === "" ? null : Number(axisMinInput.value);
   axisMinOverride.value = value !== null && Number.isFinite(value) ? value : null;
@@ -1498,9 +1560,80 @@ function valueSourceLabel(source: DataPointObservation["valueSource"]): string {
   return "预置示例值";
 }
 
+function noteAuditPaste(message: string): void {
+  auditPasteNotice.value = message;
+  if (auditPasteTimer !== null) window.clearTimeout(auditPasteTimer);
+  auditPasteTimer = window.setTimeout(() => {
+    auditPasteNotice.value = "";
+    auditPasteTimer = null;
+  }, 6000);
+}
+
+/** 图内工作台同样支持全局 Ctrl+V 粘贴截图；纯文字粘贴原样交给输入框。 */
+const handleAuditPaste = createPasteHandler({
+  onImage(image) {
+    const file = image.file as unknown as File;
+    prepareUploadFile(file);
+    noteAuditPaste("已从剪贴板读取图表截图，点击「读取整张图片」或先框选后再读取。");
+  },
+  onRejected(reason, message) {
+    if (reason === "too-large") {
+      uploadErrorCode.value = "IMAGE_TOO_LARGE";
+      errorMessage.value = `${message}（上限 5 MB）`;
+    }
+  },
+});
+
+async function resolveUpgradeImageFile(): Promise<File | null> {
+  if (cropPreview.value) {
+    const response = await fetch(cropPreview.value);
+    if (response.ok) {
+      const blob = await response.blob();
+      return new File([blob], "audit-crop.png", { type: "image/png" });
+    }
+  }
+  if (pendingUpload.value) return pendingUpload.value;
+  if (!imageUrl.value) return null;
+  const candidateUrl = imageUrl.value.replace(/\.svg$/i, ".png");
+  const response = await fetch(candidateUrl);
+  if (!response.ok) return null;
+  const blob = await response.blob();
+  const baseName = activeSampleId.value || "audit-chart";
+  return new File([blob], `${baseName}.png`, { type: blob.type || "image/png" });
+}
+
+/**
+ * 逐级核验闭环：从图内工作台带着当前图片与已确认说法进入来源核验页。
+ * 只预填材料，绝不自动发起模型调用，由用户在来源页确认配文后再点运行。
+ */
+async function upgradeToSourceAudit(explicitClaim?: string | null): Promise<void> {
+  if (upgradingToSource.value) return;
+  upgradingToSource.value = true;
+  try {
+    const file = await resolveUpgradeImageFile();
+    if (!file) {
+      errorMessage.value = "当前图表暂时无法带入来源核验，请先上传图片或重试。";
+      return;
+    }
+    const rawCaption = (explicitClaim ?? observation.value?.titleOriginal ?? result.value?.summary ?? "").trim();
+    const captionText = rawCaption.slice(0, 400);
+    queueSourceUpgrade({
+      file,
+      caption: captionText,
+      note: "已从图内工作台带入图表与主张，未开始核验。请核对或补充配文后再点击「运行来源核验」。",
+    });
+    await router.push({ name: "source-audit" });
+  } catch {
+    errorMessage.value = "带入来源核验失败，请稍后重试。";
+  } finally {
+    upgradingToSource.value = false;
+  }
+}
+
 onMounted(() => {
   const landingFile = takeLandingUpload();
   updateViewportMode();
+  detachAuditPaste = attachPasteListener(document, handleAuditPaste);
   window.addEventListener("scroll", scheduleActiveAuditStep, { passive: true });
   if (landingFile) prepareUploadFile(landingFile);
   void loadSamples().then(async () => {
@@ -1514,6 +1647,9 @@ onBeforeUnmount(() => {
   forgetObjectUrl();
   cancelReferenceRequest();
   releaseReferenceImageUrl();
+  detachAuditPaste?.();
+  detachAuditPaste = null;
+  if (auditPasteTimer !== null) window.clearTimeout(auditPasteTimer);
   window.removeEventListener("resize", updateViewportMode);
   window.removeEventListener("scroll", scheduleActiveAuditStep);
   if (auditStepFrame !== undefined) window.cancelAnimationFrame(auditStepFrame);
@@ -1660,6 +1796,7 @@ onBeforeUnmount(() => {
           <PixelRulerPanel
             v-if="imageUrl"
             :image-url="imageUrl"
+            :crop-image-url="cropPreview ?? undefined"
             :caption="activeSample ? '团队自制样例：纵轴刻度以图上标注为准' : undefined"
             :older-value="pixelRulerValues.older"
             :newer-value="pixelRulerValues.newer"
@@ -1717,8 +1854,9 @@ onBeforeUnmount(() => {
             <span>{{ cropPreview ? "只会把框选区域发送给已配置的模型服务。" : "点击后把图片发送给已配置的模型服务读取。" }}</span>
           </div>
           <p v-if="cropError" class="crop-error" role="alert">{{ cropError }}</p>
+          <p v-if="auditPasteNotice" class="audit-paste-notice" role="status" data-testid="audit-paste-notice">{{ auditPasteNotice }}</p>
           <p class="privacy-note">
-            预置示例使用本地观察值。上传图片仅在点击读取时发送给你在设置页配置的模型服务；可先框选需要检查的区域。
+            预置示例使用本地观察值。上传图片（或直接按 Ctrl+V 粘贴截图）仅在点击读取时发送给你在设置页配置的模型服务；可先框选需要检查的区域。
           </p>
 
           <!-- 端侧 OCR 交叉校对：默认关闭，点开后才按需加载组件与识别模块，不影响上面的原图与框选流程。 -->
@@ -1726,7 +1864,7 @@ onBeforeUnmount(() => {
             <div class="edge-anchor-head">
               <div class="edge-anchor-heading">
                 <h2 id="edge-anchor-title">端侧 OCR 交叉校对</h2>
-                <p>在你自己的设备上读一遍图上数字，和下面的记录逐条对照，并指回原图位置。</p>
+                <p>预留端侧 OCR 适配层，把图上坐标与记录逐条对照并局部放大；本机未装离线模型权重时自动降级，可用内置样例坐标演示或回到人工框选。</p>
               </div>
               <button
                 type="button"
@@ -1927,6 +2065,14 @@ onBeforeUnmount(() => {
                     <li v-for="reason in entry.result.reasons" :key="reason">{{ reason }}</li>
                   </ul>
                   <p class="result-boundary">这只说明已确认的图内观察与主张是否一致，不代表现实数据已核实。</p>
+                  <button
+                    type="button"
+                    class="upgrade-source-button"
+                    :disabled="upgradingToSource"
+                    @click="upgradeToSourceAudit(entry.observation.claimText)"
+                  >
+                    {{ upgradingToSource ? "正在带入来源核验…" : "带此主张与图表去查官方来源 →" }}
+                  </button>
                 </section>
                 <AuditRecordList
                   v-if="claimAuditRows[entry.observation.id]?.length"
@@ -2128,7 +2274,30 @@ onBeforeUnmount(() => {
               <li v-for="reason in result.reasons" :key="reason">{{ reason }}</li>
             </ul>
             <p class="result-boundary">这只说明标题与已确认的图中文字是否一致；没有原始数据来源，不能核实真实数据。</p>
-            <a class="evidence-jump" href="#evidence-details">查看完整证据摘录</a>
+            <div class="result-next-actions">
+              <a class="evidence-jump" href="#evidence-details">查看完整证据摘录</a>
+              <button
+                type="button"
+                class="upgrade-source-button"
+                data-testid="upgrade-to-source-audit"
+                :disabled="upgradingToSource"
+                @click="upgradeToSourceAudit(observation.titleOriginal)"
+              >
+                {{ upgradingToSource ? "正在带入来源核验…" : "有配文或想查官方口径？带图进入来源核验 →" }}
+              </button>
+            </div>
+            <div class="audit-report-actions" data-testid="audit-report-actions">
+              <button type="button" class="audit-export-button" data-testid="audit-copy-summary" @click="copyAuditSummary">
+                复制图内核对摘要
+              </button>
+              <button type="button" class="audit-export-button" data-testid="audit-export-md" @click="downloadAuditReport('md')">
+                导出 Markdown 核对单
+              </button>
+              <button type="button" class="audit-export-button" data-testid="audit-export-html" @click="downloadAuditReport('html')">
+                导出可视化 HTML 核稿卡
+              </button>
+              <span v-if="auditReportStatus" class="audit-export-status" role="status" data-testid="audit-export-status">{{ auditReportStatus }}</span>
+            </div>
           </section>
 
           <AuditRecordList v-if="singleClaimAuditRows.length" :rows="singleClaimAuditRows" />
@@ -2416,13 +2585,13 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* 端侧 OCR 交叉校对：只作用于本页新增区块，沿用站点既有配色变量。 */
+/* 端侧 OCR 交叉校对：与全站暖纸与深靛蓝阅读室设计系统保持一致。 */
 .edge-anchor {
   margin-top: 20px;
   padding: 18px 18px 20px;
-  border: 1px solid var(--line, #b9cdd1);
-  border-radius: 14px;
-  background: #fbfcf7;
+  border: 1px solid var(--line, #c1c4ce);
+  border-radius: 6px;
+  background: var(--paper, #f7f1e6);
 }
 
 .edge-anchor-head {
@@ -2442,7 +2611,7 @@ onBeforeUnmount(() => {
   margin: 0 0 4px;
   font-size: 16px;
   line-height: 1.4;
-  color: var(--ink, #142b41);
+  color: var(--ink, #2b3551);
 }
 
 .edge-anchor-heading p {
@@ -2450,17 +2619,17 @@ onBeforeUnmount(() => {
   max-width: 46em;
   font-size: 13px;
   line-height: 1.65;
-  color: var(--muted, #566b78);
+  color: var(--muted, #596174);
 }
 
 .edge-anchor-toggle {
   flex: 0 0 auto;
   min-height: 40px;
   padding: 9px 15px;
-  border: 1px solid #2f6f60;
-  border-radius: 10px;
-  background: #f2f8f5;
-  color: #1e5145;
+  border: 1px solid var(--ink, #2b3551);
+  border-radius: 4px;
+  background: var(--paper, #f7f1e6);
+  color: var(--ink, #2b3551);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -2469,19 +2638,19 @@ onBeforeUnmount(() => {
 }
 
 .edge-anchor-toggle:hover:not(:disabled) {
-  background: #e4f2ec;
-  border-color: #24594c;
+  background: var(--teal-pale, #dfe2eb);
+  border-color: var(--ink, #2b3551);
 }
 
 .edge-anchor-toggle:focus-visible {
-  outline: 3px solid #365be6;
+  outline: 3px solid #ae4634;
   outline-offset: 2px;
 }
 
 .edge-anchor-toggle[aria-pressed="true"] {
-  background: #1e5145;
-  border-color: #1e5145;
-  color: #f7f8f2;
+  background: var(--ink, #2b3551);
+  border-color: var(--ink, #2b3551);
+  color: #fffefa;
 }
 
 .edge-anchor-toggle:disabled {
@@ -2496,40 +2665,40 @@ onBeforeUnmount(() => {
   margin: 12px 0 0;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--quiet, #586d74);
+  color: var(--muted, #596174);
 }
 
 .edge-anchor-caps > span:first-child {
   font-weight: 600;
-  color: var(--ink, #142b41);
+  color: var(--ink, #2b3551);
 }
 
 .edge-anchor-caps .on {
-  color: #1e5145;
+  color: #2f6b4f;
 }
 
 .edge-anchor-notice {
   margin: 10px 0 0;
   padding: 9px 12px;
-  border: 1px solid #b9cdd1;
-  border-left: 3px solid #2f6f60;
-  border-radius: 8px;
-  background: #f2f8f5;
+  border: 1px solid var(--line, #c1c4ce);
+  border-left: 3px solid var(--ink, #2b3551);
+  border-radius: 4px;
+  background: var(--teal-pale, #dfe2eb);
   font-size: 12.5px;
   line-height: 1.6;
-  color: #1e5145;
+  color: var(--ink, #2b3551);
 }
 
 .edge-anchor-notice.warn {
-  border-left-color: var(--amber, #a76a12);
-  background: var(--amber-pale, #fff1d2);
-  color: #6d4408;
+  border-left-color: var(--amber, #79551f);
+  background: var(--amber-pale, #ecdfbf);
+  color: #634315;
 }
 
 .edge-anchor-notice.busy {
-  border-left-color: #365be6;
-  background: #eef1fd;
-  color: #22387f;
+  border-left-color: var(--ink, #2b3551);
+  background: var(--teal-pale, #dfe2eb);
+  color: var(--ink, #2b3551);
 }
 
 .edge-anchor-body {
@@ -2547,7 +2716,7 @@ onBeforeUnmount(() => {
 
 .edge-anchor-summary-total {
   font-weight: 600;
-  color: var(--ink, #142b41);
+  color: var(--ink, #2b3551);
 }
 
 .edge-anchor-chip {
@@ -2558,21 +2727,21 @@ onBeforeUnmount(() => {
 }
 
 .edge-anchor-chip.is-matched {
-  border-color: #2b7a68;
-  background: #e8f4ef;
-  color: #1e5145;
+  border-color: #2f6b4f;
+  background: #eef4ea;
+  color: #215b3f;
 }
 
 .edge-anchor-chip.is-conflict {
-  border-color: #a76a12;
-  background: #fff1d2;
-  color: #6d4408;
+  border-color: var(--amber, #79551f);
+  background: var(--amber-pale, #ecdfbf);
+  color: #634315;
 }
 
 .edge-anchor-chip.is-unanchored {
-  border-color: #b9cdd1;
-  background: #f2f4f1;
-  color: #4b5f68;
+  border-color: var(--line, #c1c4ce);
+  background: var(--teal-pale, #dfe2eb);
+  color: var(--muted, #596174);
 }
 
 .edge-anchor-demo {
@@ -2583,7 +2752,7 @@ onBeforeUnmount(() => {
   margin-top: 12px;
   font-size: 13px;
   line-height: 1.6;
-  color: var(--ink, #142b41);
+  color: var(--ink, #2b3551);
   cursor: pointer;
 }
 
@@ -2591,12 +2760,12 @@ onBeforeUnmount(() => {
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: #2f6f60;
+  accent-color: var(--ink, #2b3551);
   cursor: pointer;
 }
 
 .edge-anchor-demo input:focus-visible {
-  outline: 3px solid #365be6;
+  outline: 3px solid #ae4634;
   outline-offset: 2px;
 }
 
@@ -2604,20 +2773,20 @@ onBeforeUnmount(() => {
   flex: 1 1 100%;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--quiet, #586d74);
+  color: var(--muted, #596174);
 }
 
 .edge-anchor-fallback {
   margin: 12px 0 0;
   font-size: 12px;
   line-height: 1.65;
-  color: var(--quiet, #586d74);
+  color: var(--muted, #596174);
 }
 
 @media (max-width: 520px) {
   .edge-anchor {
     padding: 14px 13px 16px;
-    border-radius: 12px;
+    border-radius: 6px;
   }
 
   .edge-anchor-toggle {
@@ -2626,84 +2795,83 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  .edge-anchor {
-    border-color: #3c5158;
-    background: #162125;
-  }
+.audit-paste-notice {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line, #c1c4ce);
+  border-left: 3px solid #2f6b4f;
+  border-radius: 4px;
+  background: #eef4ea;
+  color: #215b3f;
+  font-size: 13px;
+  line-height: 1.65;
+}
 
-  .edge-anchor-heading h2,
-  .edge-anchor-summary-total,
-  .edge-anchor-demo {
-    color: #e8f1ee;
-  }
+.result-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  margin-top: 12px;
+}
 
-  .edge-anchor-heading p,
-  .edge-anchor-caps,
-  .edge-anchor-demo small,
-  .edge-anchor-fallback {
-    color: #a8bcc2;
-  }
+.upgrade-source-button {
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--ink, #2b3551);
+  border-radius: 4px;
+  background: var(--paper, #f7f1e6);
+  color: var(--ink, #2b3551);
+  font: 500 13px/1.5 inherit;
+  cursor: pointer;
+}
 
-  .edge-anchor-caps > span:first-child {
-    color: #dcebe6;
-  }
+.result-next-actions .upgrade-source-button {
+  margin-top: 0;
+}
 
-  .edge-anchor-caps .on {
-    color: #7fd3bd;
-  }
+.upgrade-source-button:hover:not(:disabled) {
+  background: var(--teal-pale, #dfe2eb);
+}
 
-  .edge-anchor-toggle {
-    border-color: #7fd3bd;
-    background: #1d2f2b;
-    color: #cdeee4;
-  }
+.upgrade-source-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
 
-  .edge-anchor-toggle:hover:not(:disabled) {
-    background: #243b35;
-  }
+.audit-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line, #c1c4ce);
+}
 
-  .edge-anchor-toggle[aria-pressed="true"] {
-    background: #7fd3bd;
-    border-color: #7fd3bd;
-    color: #10201c;
-  }
+.audit-export-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong, #7c8194);
+  border-radius: 4px;
+  background: var(--paper, #f7f1e6);
+  color: var(--ink, #2b3551);
+  font: 500 12.5px/1.4 inherit;
+  cursor: pointer;
+}
 
-  .edge-anchor-notice {
-    border-color: #3c5158;
-    border-left-color: #7fd3bd;
-    background: #1d2f2b;
-    color: #cdeee4;
-  }
+.audit-export-button:hover {
+  background: var(--teal-pale, #dfe2eb);
+}
 
-  .edge-anchor-notice.warn {
-    border-left-color: #f0b663;
-    background: #2f2415;
-    color: #f6d9a6;
-  }
+.audit-export-button:focus-visible {
+  outline: 3px solid #ae4634;
+  outline-offset: 2px;
+}
 
-  .edge-anchor-notice.busy {
-    border-left-color: #93a6f5;
-    background: #1b2340;
-    color: #c9d3fb;
-  }
-
-  .edge-anchor-chip.is-matched {
-    border-color: #7fd3bd;
-    background: #1b2f2a;
-    color: #cdeee4;
-  }
-
-  .edge-anchor-chip.is-conflict {
-    border-color: #f0b663;
-    background: #2f2415;
-    color: #f6d9a6;
-  }
-
-  .edge-anchor-chip.is-unanchored {
-    border-color: #3c5158;
-    background: #1c282c;
-    color: #a8bcc2;
-  }
+.audit-export-status {
+  color: var(--muted, #596174);
+  font-size: 12.5px;
 }
 </style>
