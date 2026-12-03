@@ -55,6 +55,8 @@ const EvidenceFlowGraph = defineAsyncComponent(() => import("../components/Evide
 const PromptInjectionSandbox = defineAsyncComponent(() => import("../components/PromptInjectionSandbox.vue"));
 const ShareCardVerifier = defineAsyncComponent(() => import("../components/ShareCardVerifier.vue"));
 const CorpusExplorerPanel = defineAsyncComponent(() => import("../components/CorpusExplorerPanel.vue"));
+const McpPlaygroundPanel = defineAsyncComponent(() => import("../components/McpPlaygroundPanel.vue"));
+const TrustBenchmarkPanel = defineAsyncComponent(() => import("../components/TrustBenchmarkPanel.vue"));
 
 interface SourceAuditSample {
   id: string;
@@ -217,14 +219,16 @@ const replayPlaying = ref(false);
 const replayFinished = ref(false);
 /** 流向图点节点后的一次性高亮。 */
 const focusedClaimIndex = ref<number | null>(null);
-/** 底部「安全防线与验真实验室」的三个标签页；面板默认折叠，打开后按需挂载并保留已访问分栏状态。 */
-type TrustLabTab = "injection" | "verify" | "corpus";
+/** 底部「安全防线与验真实验室」的五个标签页；面板默认折叠，打开后按需挂载并保留已访问分栏状态。 */
+type TrustLabTab = "injection" | "verify" | "corpus" | "mcp" | "benchmarks";
 const trustLabTab = ref<TrustLabTab>("injection");
 const trustLabOpen = ref(false);
 const visitedTrustTabs = ref<Record<TrustLabTab, boolean>>({
   injection: false,
   verify: false,
   corpus: false,
+  mcp: false,
+  benchmarks: false,
 });
 
 function selectTrustLabTab(tab: TrustLabTab): void {
@@ -1930,10 +1934,9 @@ function adoptSuggestion(): void {
           <span class="trust-lab-note">现场攻一次、验一次；0 次模型调用</span>
         </summary>
         <p class="trust-lab-intro">
-          三件可以当场动手的事：把提示词注入套路真的打一遍，看程序护栏怎么拦；
-          把一段转发来的核验摘要粘进来，用指纹判断它有没有被改过一个数字；
-          或者免密钥检索内置 37 份统计局公报，直接对比混合检索与旧版检索差异。
-          三件事都不发送图片与配文，也不消耗模型额度。
+          五件可以当场动手验证的事：现场攻防提示词注入护栏、用指纹校验转发摘要防篡改、
+          免密钥检索 37 份统计局公报并对比混合检索差异、直连试跑 5 个标准 MCP 2.0 工具报文、
+          以及查看 30 题离线三臂消融与入库防幻觉门禁实测看板。全部 0 次模型调用。
         </p>
         <div class="trust-lab-tabs" role="tablist" aria-label="实验室分页">
           <button
@@ -1969,6 +1972,28 @@ function adoptSuggestion(): void {
           >
             37 份统计局语料检索
           </button>
+          <button
+            type="button"
+            role="tab"
+            class="trust-lab-tab"
+            :class="{ 'is-active': trustLabTab === 'mcp' }"
+            :aria-selected="trustLabTab === 'mcp'"
+            data-testid="trust-lab-tab-mcp"
+            @click="selectTrustLabTab('mcp')"
+          >
+            MCP 2.0 协议试跑台
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="trust-lab-tab"
+            :class="{ 'is-active': trustLabTab === 'benchmarks' }"
+            :aria-selected="trustLabTab === 'benchmarks'"
+            data-testid="trust-lab-tab-benchmarks"
+            @click="selectTrustLabTab('benchmarks')"
+          >
+            评测与护栏可信度看板
+          </button>
         </div>
         <div v-show="trustLabTab === 'injection'" class="trust-lab-pane" role="tabpanel" aria-label="提示词注入攻防沙盒">
           <PromptInjectionSandbox v-if="trustLabOpen && visitedTrustTabs.injection" />
@@ -1978,6 +2003,12 @@ function adoptSuggestion(): void {
         </div>
         <div v-show="trustLabTab === 'corpus'" class="trust-lab-pane" role="tabpanel" aria-label="37 份统计局语料检索">
           <CorpusExplorerPanel v-if="trustLabOpen && visitedTrustTabs.corpus" @use-draft="applyCorpusDraft" />
+        </div>
+        <div v-show="trustLabTab === 'mcp'" class="trust-lab-pane" role="tabpanel" aria-label="MCP 2.0 协议试跑台">
+          <McpPlaygroundPanel v-if="trustLabOpen && visitedTrustTabs.mcp" />
+        </div>
+        <div v-show="trustLabTab === 'benchmarks'" class="trust-lab-pane" role="tabpanel" aria-label="评测与护栏可信度看板">
+          <TrustBenchmarkPanel v-if="trustLabOpen && visitedTrustTabs.benchmarks" />
         </div>
       </details>
 

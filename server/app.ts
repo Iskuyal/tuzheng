@@ -57,6 +57,8 @@ import { SourceSessionStore, inputFingerprint } from "./source-sessions.js";
 import { listSourceReplays, sourceReplayPayload } from "./source-replay.js";
 import { registerSourceStreamRoute } from "./source-stream.js";
 import { registerCorpusExplorerRoutes } from "./corpus-explorer.js";
+import { registerMcpBridgeRoutes } from "./mcp-bridge.js";
+import { TRUST_BENCHMARK_SUMMARY } from "./benchmarks-data.js";
 import type { SourceInvestigationResult } from "../shared/source-audit.js";
 
 export interface UploadedChartImage {
@@ -646,6 +648,12 @@ export function createApp(options: AppOptions = {}): Express {
 
   // 免 Key 的只读语料探索器同样必须在 /api 404 与错误中间件之前挂，否则请求会被当成不存在的接口。
   registerCorpusExplorerRoutes(app);
+
+  // 标准 MCP 2.0 本地只读 HTTP 桥接与真实归档评测可信度看板，均 0 次模型调用、不抓网络。
+  registerMcpBridgeRoutes(app);
+  app.get("/api/benchmarks/summary", (_request, response) => {
+    response.json(TRUST_BENCHMARK_SUMMARY);
+  });
 
   app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
     if (error instanceof EnvironmentModelSettingsError || error instanceof ReadOnlyModelSettingsError) {
