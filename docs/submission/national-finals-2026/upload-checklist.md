@@ -1,24 +1,24 @@
 # 国赛最终上传清单（图证）
 
-更新：2026-11-28（Asia/Shanghai）。本清单只写仓库内能核对的事实；没有的值一律写「待办：…」，不填示例值。
-代码基线：写作时 `main`（当时 HEAD 为 `b7ba411`，父提交 `8728cbb`）；此后仓库仍有提交，最新以 `git log -1` 为准。本清单不把任何固定 SHA 断言成「当前 HEAD」。
+更新：2026-12-03（Asia/Shanghai）。本清单只写仓库内能核对的事实；没有的值一律写「待办：…」，不填示例值。
+代码基线：写作时 `main`（基于 `833324c` 同步文稿与重编 PDF）；此后仓库仍有提交，最新以 `git log -1` 为准。本清单不把任何固定 SHA 断言成「当前 HEAD」。
 死线口径：团队内部死线为 **2026-12-16 完成提交、12-17 只处理上传异常、12-11 功能 Go/No-Go**，见[国赛提交计划](../../../.scratch/national-finals-2026/map.md)。仓库所载赛事文档写报名 2026-12-10 至 12-21、作品截止 **2026-12-27**（见[赛事文档](../../competition/AI-WEB网页开发挑战赛文档.md)），与内部死线冲突，属**待负责人核对项**，不是官方确认的截止时间。
 
-字节数与 SHA-256 取自[材料冻结清单](../../evidence/national-finals-2026/03-materials/manifest.json)，并已在本机用 `sha256sum` 逐项复算一致。哈希只证明文件未被改动，不证明赛事已提交或评委已验收。
+字节数与 SHA-256 取自[材料冻结清单](../../evidence/national-finals-2026/03-materials/manifest.json)，并已在本机逐项复算一致。哈希只证明文件未被改动，不证明赛事已提交或评委已验收。
 
 ## 1 已冻结的九项交付文件
 
 | 材料名 | 仓库内路径 | 字节数 | SHA-256 | 状态 | 表单字段／用途 | 负责 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 4 页作品介绍 PDF | [tuzheng-project-introduction.pdf](../tuzheng-project-introduction.pdf) | 1047105 | `85e0e6536c0e77dead1b3afecbeb81e915569905410ac4a6c3a8fdf0d87cb8b4` | 已具备 | 表单第 6 项，单文件 ≤100MB | A |
-| 赛事技术报告 PDF（18 页） | [web-match-competition-report.pdf](../web-match-competition-report.pdf) | 1680781 | `22c6f17a61a507c688397c22b0fe5e20bcc50fea7af0d287f4de960b29e89a52` | 已具备 | 网盘包内第 02 号，≤30 页 | A |
-| 开发技术报告 PDF（25 页） | [web-match-technical-report.pdf](../web-match-technical-report.pdf) | 1651674 | `725bd669f2547180beea7161a6e3d564da2e047c5c40ce1249d9dde5abb2640e` | 已具备 | 网盘包内，开发过程归档 | A |
-| 赛事报告 HTML 源 | [competition-report.html](../competition-report.html) | 52595 | `2c1b91fb47b0c32cefabe0690d226b98d4b3ad58ad8a2b2f60108a97ff931952` | 已具备 | 源码 ZIP 内，可复查排版来源 | B |
-| 开发报告 HTML 源 | [technical-report.html](../technical-report.html) | 80309 | `a74e54c23e6153e5f09613f5b0445c43860643a0c8a220d203014753ec8b34c5` | 已具备 | 源码 ZIP 内 | B |
+| 4 页作品介绍 PDF | [tuzheng-project-introduction.pdf](../tuzheng-project-introduction.pdf) | 1071373 | `56bca562d0b8d17d467baea0b40c877c5eb2da577577cbc9a1ceac73d96e2979` | 已具备 | 表单第 6 项，单文件 ≤100MB | A |
+| 赛事技术报告 PDF（18 页） | [web-match-competition-report.pdf](../web-match-competition-report.pdf) | 1687481 | `3c97d11b487688a10267bdb080d0a84a3102a44376aafd1619539fda88ee09ce` | 已具备 | 网盘包内第 02 号，≤30 页 | A |
+| 开发技术报告 PDF（25 页） | [web-match-technical-report.pdf](../web-match-technical-report.pdf) | 1652294 | `83e0ba2b0ee7622757f5b8adaf2758e90718a98ca154739e39f2dba6b98bada2` | 已具备 | 开发过程归档（不在默认网盘包内） | A |
+| 赛事报告 HTML 源 | [competition-report.html](../competition-report.html) | 53290 | `9538fc4714b819aa54d0070253e79039d6394a6f2d61a06fd5338d3a6d4b46a7` | 已具备 | 源码 ZIP 内，可复查排版来源 | B |
+| 开发报告 HTML 源 | [technical-report.html](../technical-report.html) | 81602 | `e303db704defe6734ee2c334542de906bac7d509b3a3e888171e670d5e42bad0` | 已具备 | 源码 ZIP 内 | B |
 | 作品说明书 PDF（10 页） | [tuzheng-project-manual.pdf](../tuzheng-project-manual.pdf) | 775514 | `0d013daf91b8977db6959fe5a0423fb090afbef2920e0d72c2b74c25047e6f3b` | 已具备 | 网盘包内第 08 号补充说明 | A |
 | 无声演示母版 MP4 | [tuzheng-formal-demo-silent-v2.mp4](../tuzheng-formal-demo-silent-v2.mp4) | 40843731 | `80c4545087a930e3737a3eff4cfdc9cb87e0cdf64317d602f8175d2389c97807` | 已具备 | 归档副本，不作提交件 | B |
 | 材料选择清单 | [materials.json](../materials.json) | 9480 | `961c56c839378c5d7f02411dfb40136e33fc263d5d8ea0b11b276cd3d23c656a` | 已具备 | 校验脚本读取入口 | B |
-| 提交材料说明 | [docs/submission/README.md](../README.md) | 10612 | `c52eb95bd9ce1627ca8fbb7aa1abf960b392e8d86e81b6a25fc72438296b4a07` | 已具备 | 材料索引与人工待办记录；该文件随本轮修订变化，改动后需重算此行的字节与哈希 | A |
+| 提交材料说明 | [docs/submission/README.md](../README.md) | 12180 | `91bcd3f3987b7bb73d877df9f7894a9ed10dad855356bf99f8c1251bd2c99b65` | 已具备 | 材料索引与人工待办记录；该文件随本轮修订变化，改动后需重算此行的字节与哈希 | A |
 
 ## 2 正式有声视频（不在上述九项内）
 
@@ -34,7 +34,7 @@
 
 | 材料名 | 仓库内路径 | 数量 | 版本哈希 | 状态 | 表单字段／用途 | 负责 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 当前主题四路由与八状态截图 | [screenshots-current/manifest.json](../../evidence/national-finals-2026/03-materials/screenshots-current/manifest.json) | 36 张 PNG | `d33ce9fd89b493cea7f042fcc943702e03ad52702546d2203303b45c41925ff7` | 待办：36 张未逐张目视确认（2026-11-28 三次自动化目视尝试受执行环境无图像输入能力阻断，见[存证](../../evidence/national-finals-2026/03-materials/screenshot-review-unavailable-2026-11-28.md)） | 报告配图与答辩备用 | A |
+| 当前主题四路由与八状态截图 | [screenshots-current/manifest.json](../../evidence/national-finals-2026/03-materials/screenshots-current/manifest.json) | 36 张 PNG | `415967b1ed431ef82d0513d54c70c25b96c3ed296f46f9f110311e37ce1a3a9d` | 待办：2026-12-03 已按最新界面刷新并通过结构自检（0 异常），仍待人工逐张目视确认（早先无图像能力存证见[记录](../../evidence/national-finals-2026/03-materials/screenshot-review-unavailable-2026-11-28.md)） | 报告配图与答辩备用 | A |
 
 生成方式：`node scripts/verify-ui-theme.mjs --output=docs/evidence/national-finals-2026/03-materials/screenshots-current --states`；视口 320／390／1440 px（这是截图脚本的桌面档 1440；e2e 三档是 320／390／1280，两者不是同一组参数）；4 条路由默认态 12 张 + 8 种状态 24 张 = 36 张。清单记录 `failedScreens: 0`、`pageErrors: []`、`realModelRequests: 0`。这三项是截图脚本的自动断言，只等于「脚本没报失败」，不等于目视复核；目视状态见第 4 节与[截图目视复核不可用记录](../../evidence/national-finals-2026/03-materials/screenshot-review-unavailable-2026-11-28.md)。文件名后缀的 320／390／1440 是截图时的视口档位，不是图片的像素宽：其中 image-viewer、axis、cross-result 三个状态属元素截图（脚本分别截 `dialog[open]`、`.axis-section`、`.cross-section`），像素尺寸小于所在视口宽，报告配图与答辩引用时按元素尺寸理解，不要按视口宽度推断图片高度。
 
@@ -59,7 +59,7 @@
 
 ## 5 包内八个文件与命名
 
-包内结构与命名沿用[11 月 16 日提交指南](../formal-submit-guide-2026-11-16.md)：`01_图证作品介绍.pdf`、`02_图证技术报告.pdf`、`03_图证演示视频.mp4`、`04_图证完整源码.zip`、`05_运行与提交说明.md`、`06_评审意见落实说明.md`、`07_文件校验.json`、`08_图证作品说明书.pdf`。命名是团队整理方式，官方未规定 ZIP 内统一命名格式。**映射口径**：包内 `02_图证技术报告.pdf` 取 `docs/submission/materials.json` 的 `technicalReport.path`，装的是**赛事**技术报告（18 页 / 1680781 字节 / `22c6f17a…`，2026-11-28 21:53 单测计数 490→499 后重出；此前 1680787 / `7cab2b2d…` 与 1680790 / `b9eff99c…` 均已作废）；25 页的开发技术报告（1651674 / `725bd669…`）不在包内，属既定映射而非漏打包，要引用它请直接用仓库里的 `docs/submission/web-match-technical-report.pdf`。
+包内结构与命名沿用[11 月 16 日提交指南](../formal-submit-guide-2026-11-16.md)：`01_图证作品介绍.pdf`、`02_图证技术报告.pdf`、`03_图证演示视频.mp4`、`04_图证完整源码.zip`、`05_运行与提交说明.md`、`06_评审意见落实说明.md`、`07_文件校验.json`、`08_图证作品说明书.pdf`。命名是团队整理方式，官方未规定 ZIP 内统一命名格式。**映射口径**：包内 `02_图证技术报告.pdf` 取 `docs/submission/materials.json` 的 `technicalReport.path`，装的是**赛事**技术报告（18 页 / 1687481 字节 / `3c97d11b…`，2026-12-03 基于 `833324c` 重出）；25 页的开发技术报告（1652294 / `83e0ba2b…`）不在默认包内，属既定映射而非漏打包，要引用它请直接用仓库里的 `docs/submission/web-match-technical-report.pdf`。
 
 ## 6 赛前复核命令
 
@@ -73,9 +73,9 @@ npm run verify:defense # 两份答辩稿的字数—秒数折算（估算，不�
 npm run verify:screens # 36 张截图的尺寸/哈希/像素统计（结构自检，不替代目视）
 ```
 
-2026-11-28 实测：`verify:materials` 通过 157 项（正式视频 398.233 秒、至少 1080p、1 条音轨、0 次模型请求）；`docs:check` 报告 0 缺失（份数与链接数随并行新增文档变化，以提交前最后一次运行输出为准，本文件不写死份数）。两条命令只证明材料内部一致，不重新解码、不听审、不联网、不代签回执。`verify:screens` 对 36 张截图做结构化核对（存在、PNG 可解码、SHA-256 与清单一致、宽度口径、去重颜色数与接近纯白占比），2026-11-28 实测 `checked 36 / suspicious 0 / dimensionMismatch 0`，它只排除空白页与尺寸错位，**不替代逐张目视**。`verify:demo` 只在**无密钥历史回放的机器路径**上计时（2026-11-28 实测：基准档 1280×900 为 0.56 秒，三档累计 2.10 秒，单档最长 0.97 秒；7 步全通过、0 次 `investigate`、0 次外部请求），它**不能**证明台上讲稿能压进 5–8 分钟——那一条仍要靠彩排掐表，本清单不把脚本秒数写成演示时长。
+2026-12-03 实测：`verify:materials` 通过 157 项（正式视频 398.233 秒、至少 1080p、1 条音轨、0 次模型请求）；`docs:check` 报告 0 缺失（份数与链接数随并行新增文档变化，以提交前最后一次运行输出为准，本文件不写死份数）。两条命令只证明材料内部一致，不重新解码、不听审、不联网、不代签回执。`verify:screens` 对 2026-12-03 刷新的 36 张截图做结构化核对，实测 `checked 36 / suspicious 0 / dimensionMismatch 0`，它只排除空白页与尺寸错位，**不替代逐张目视**。`verify:demo` 基于生产构建 `serve-prod.js` 三档走查实测：基准档 1280×900 为 1.24 秒，三档累计 3.38 秒，7 步全通过、0 次 `investigate`、0 次外部请求；它**不能**证明台上讲稿能压进 5–8 分钟——那一条仍要靠彩排掐表。
 
-评审侧在 ZIP 快照里跑测试时有一条前提：`git archive` 或 ZIP 导出的目录不含 `.git`，直接 `npm test` 会有 7 项失败，全部来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 这两个要读仓库状态的用例，报错 `fatal: not a git repository`。先执行 `git init && git add -A && git commit -m "评审快照"`，实测 499 项通过；代码未因此改动。这一条同时写在根 `README.md`「评审获取方式」与 `docs/DEVELOPMENT.md`「离线检查」。
+评审侧在 ZIP 快照（不含 `.git`）里直接运行 `npm ci && npm test` 即可通过（W0 后强依赖仓库 `.git` 状态的用例会在无 `.git` 时自动跳过，其余测试全量运行）；完整 Git 克隆下运行 `npm test` 通过 59 文件 777 项，三视口 `npm run test:e2e` 通过 318 项 / 3 项既有跳过。这一条同时写在根 `README.md`「评审获取方式」与 `docs/DEVELOPMENT.md`「离线检查」。
 
 ## 7 本清单明确不写的东西
 
