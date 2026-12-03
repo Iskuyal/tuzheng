@@ -142,7 +142,7 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <h3>数据从哪里来，保留在哪里</h3>
 <div class="grid">
 <div><p><strong>图片与配文：</strong>上传图片先进入服务端内存，调用模型时发送给已配置的远程服务。可恢复对话可在本机内存保留至过期或淘汰。</p><p><strong>调查会话：</strong>最多保留 16 条，默认有效期 30 分钟；图片与配文的 SHA-256 指纹约束恢复请求。</p></div>
-<div><p><strong>公开资料：</strong>五条国家统计局材料随代码保存，包含链接、发布日期、摘录与内容指纹；运行时只检索此固定集合。</p><p><strong>密钥：</strong>设置页提交给回环 API，保存在当前 Windows 用户配置目录；页面只接收“是否已配置”。</p></div>
+<div><p><strong>公开资料：</strong>五条国家统计局冻结基线材料用于复现核心评测，扩展官方库进一步收录 37 份统计局公开公报与口径条目，均附链接、发布日期、摘录与内容指纹；运行时只检索收录集合。</p><p><strong>密钥：</strong>设置页提交给回环 API，保存在当前 Windows 用户配置目录；页面只接收“是否已配置”。</p></div>
 </div>
 <div class="box warn">本机存储不代表所有数据都留在本机：上传图文会发送给用户选择的模型提供方；可恢复对话也不是在请求结束时立即清空。</div>
 <p class="source">代码：server/app.ts、server/source-sessions.ts、server/model-settings.ts；领域与接口职责见 docs/STRUCTURE.md、CONTEXT.md。[E1]</p>
@@ -152,7 +152,7 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <div class="kicker">04 / AI 技术方案 · 选型与读取</div><h2>把可变输出收敛为可检查结构</h2><div class="rule"></div>
 <h3>模型与协议的选择</h3>
 <table><thead><tr><th>选择</th><th>理由与集成方式</th><th>验证边界</th></tr></thead><tbody>
-<tr><td>云端多模态模型</td><td>读取截图中的文字、数值与主张，同时理解配文，避免另建 OCR 与语言分析两条分离路径</td><td>模糊标签仍需人工确认；不是像素级自动测量工具</td></tr>
+<tr><td>云端多模态模型</td><td>读取截图中的文字、数值与主张，同时理解配文，与浏览器侧坐标交叉校对适配层及像素级柱高标尺分工协同</td><td>模糊标签仍需人工确认；像素标尺只用于柱状图视觉比例核对，不替代来源核验</td></tr>
 <tr><td>Anthropic Messages</td><td>使用 image + text 输入、tool_use / tool_result 对话，来源调查实测采用 deepseek-flash 兼容端点</td><td>既有来源调查的整组在线证据对应此协议与模型</td></tr>
 <tr><td>OpenAI Responses</td><td>视觉读取用 JSON Schema；来源调查用 function calling，统一映射到共享驱动器接口</td><td>视觉路径有历史在线记录；工具调查仅有本地确定性响应器证据</td></tr>
 <tr><td>可配置提供方</td><td>协议、地址、型号和密钥分别保存，预设区分在线实测与文档依据</td><td>预设存在或连接成功，不证明图片与完整工具循环可用</td></tr>
@@ -203,7 +203,7 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <figure><img src="assets/source-library.png" alt="固定官方资料库"><figcaption>图 3 · 固定官方资料库显示发布者、链接、发布日期与口径。界面展示截图，不是运行时抓取页面。</figcaption></figure>
 <h3>可复查的来源记录</h3>
 <p>每条记录保存短摘录、数值与适用月份；FNV-1a 内容指纹发现集合内容变动，但不是防篡改签名。模型只能引用本次命中的 ID，术语、背景与数值依据分开显示。</p>
-<p class="small">能力范围限于固定资料；未实现开放搜索、外部向量数据库或 MCP 服务，TF-IDF 仅用于本地段落排序。</p>
+<p class="small">能力范围限于离线收录并入库校验的固定官方资料，不抓开放网络、不接外部向量数据库，TF-IDF 仅用于本地段落排序；本地 5 工具 stdio MCP 2.0 服务对外复用同一套检索与口径规则。</p>
 <p class="source">shared/source-library.ts、shared/source-audit.ts；资料原始页面 [S1]-[S5]，评测原始记录 [E3]。</p>
 </section>
 
@@ -268,14 +268,14 @@ figure img[src$="source-trace.png"]{max-height:78mm}
 <h3>清晰的任务页面</h3><p>首页、图内工作台、来源核验和设置页各有明确职责。按路由懒加载；共享证据卡组件与 TypeScript 领域结果减少前后端语义偏差。</p>
 <h3>防止半完成状态</h3><p>读取图片前清除旧结论；取消、换图、框选和离页会使在途结果失效。主图载入期间禁用跨图选择并说明原因，完成或失败后恢复操作。</p>
 <h3>面向复查的层级</h3><p>先展示当前状态，再展开主张原文、依据、排除资料和调用轨迹；超出核验上限的原文单独列出，避免读者以为全文都已核查。</p>
-<h3>加载与错误反馈</h3><p>显示等待时间、取消入口与分类错误，提供配置、重试、缩图和框选路径。当前轨迹在调查返回后展示，尚未实现 SSE 流式工具事件。</p>
+<h3>加载与错误反馈</h3><p>显示等待时间、取消入口与分类错误，提供配置、重试、缩图和框选路径。来源核验优先走 SSE 实时流式推送五阶段与工具进度，通道不可用时自动无感回退为返回后展示。</p>
 </div>
 <figure class="narrow"><img src="assets/source-mobile-claims.png" alt="移动视口主张卡"><figcaption>图 9 · 390px 视口的主张卡。确定性响应器输出界面截图。</figcaption></figure>
 </div>
 <table><thead><tr><th>工程证据</th><th>本次结果</th><th>证明范围</th></tr></thead><tbody>
-<tr><td>三视口端到端</td><td>30 用例 ×3 视口 = 90/90</td><td>320、390、1280px 的路径、竞态与溢出检查</td></tr>
+<tr><td>三视口端到端（阶段基线）</td><td>30 用例 ×3 视口 = 90/90（后续已随新能力持续扩充）</td><td>320、390、1280px 的路径、竞态与溢出检查</td></tr>
 <tr><td>类型检查与构建</td><td>Vue、服务端、e2e 配置均通过</td><td>本地类型与打包成功</td></tr>
-<tr><td>前端构建产物</td><td>主 JS gzip 37.43 kB；样式 gzip 13.23 kB</td><td>资源体积；不等于首屏速度或 Core Web Vitals</td></tr>
+<tr><td>前端构建产物（阶段基线）</td><td>初版主 JS gzip 37.43 kB；样式 gzip 13.23 kB（后续新增组件均按路由与异步分包加载）</td><td>资源体积；不等于首屏速度或 Core Web Vitals</td></tr>
 </tbody></table>
 <div class="box warn">界面路径自动化采用预置数据和确定性响应器输出。它证明交互与状态处理，不能代替真实模型体验、辅助技术测试或陌生用户可用性研究。</div>
 <p class="source">web/router.ts、web/pages/、web/components/；三视口测试 [E1]。本次构建记录与评估见 [E7]。</p>
