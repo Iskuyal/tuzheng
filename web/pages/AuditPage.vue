@@ -26,6 +26,7 @@ import {
   buildAuditReportText,
   type AuditReportExportInput,
 } from "../audit-report-export.js";
+import type { BatchItemStatus } from "../article-batch.js";
 import { initialValueSource, toAuditObservation, type AuditObservation, type AuditResult, type ChartObservation, type DataPointObservation, type GrowthClaimObservation, type ModelReadTrace, type ObservationSource } from "../../shared/audit.js";
 import {
   applyClaimEdit,
@@ -159,6 +160,33 @@ const router = useRouter();
 const AnchoredCanvas = defineAsyncComponent(() => import("../components/AnchoredImageCanvas.vue"));
 // 像素级柱高标尺：同样懒加载，默认不测量；只有用户点「量一量柱高」才会下载并跑本地像素计算。
 const PixelRulerPanel = defineAsyncComponent(() => import("../components/PixelRulerPanel.vue"));
+// 离线图表失真体检工具箱与多图核查清单：默认折叠按需挂载，不增加首屏体积。
+const ChartDistortionToolbox = defineAsyncComponent(() => import("../components/ChartDistortionToolbox.vue"));
+const ArticleBatchDrawer = defineAsyncComponent(() => import("../components/ArticleBatchDrawer.vue"));
+
+const distortionMounted = ref(false);
+const batchMounted = ref(false);
+
+function onDistortionToggle(event: Event): void {
+  if ((event.target as HTMLDetailsElement | null)?.open) distortionMounted.value = true;
+}
+
+function onBatchToggle(event: Event): void {
+  if ((event.target as HTMLDetailsElement | null)?.open) batchMounted.value = true;
+}
+
+const currentBatchStatus = computed<BatchItemStatus>(() => {
+  if (result.value) return result.value.status;
+  if (axisRisk.value?.level === "misleading-risk") return "misleading-risk";
+  return "pending";
+});
+
+const currentBatchSummary = computed(() => {
+  if (result.value) return result.value.summary;
+  if (pixelRulerConclusion.value) return pixelRulerConclusion.value;
+  if (axisRisk.value) return axisRisk.value.summary;
+  return "";
+});
 
 /** 把本次会话的柱高结论留在页面上，随重置一起清空。 */
 const pixelRulerConclusion = ref("");
@@ -1698,6 +1726,25 @@ onBeforeUnmount(() => {
         </label>
       </nav>
 
+      <details class="audit-extra-panel audit-batch-panel" data-testid="article-batch-panel" @toggle="onBatchToggle">
+        <summary class="audit-extra-summary">
+          <span>整篇文章多图核查清单</span>
+          <small>一次管理多张图表截图并导出汇总 Markdown / HTML 体检表 · 0 次自动调用</small>
+        </summary>
+        <ArticleBatchDrawer
+          v-if="batchMounted"
+          :current-image-url="imageUrl"
+          :current-name="activeSample?.name ?? (selectedFileName || '未命名图表')"
+          :current-sample-id="activeSampleId"
+          :current-file="pendingUpload"
+          :current-status="currentBatchStatus"
+          :current-summary="currentBatchSummary"
+          :current-formula="result?.formula ?? null"
+          @select-sample="id => void loadSample(id)"
+          @select-upload="prepareUploadFile"
+        />
+      </details>
+
       <div class="workspace-grid">
         <section id="audit-image" class="image-column" aria-labelledby="image-section-title">
           <div class="section-heading">
@@ -1806,6 +1853,14 @@ onBeforeUnmount(() => {
             <span>本次核验说明</span>
             {{ pixelRulerConclusion }}
           </p>
+
+          <details class="audit-extra-panel" data-testid="distortion-toolbox" @toggle="onDistortionToggle">
+            <summary class="audit-extra-summary">
+              <span>更多离线图表失真体检（饼图 / 多柱 / 折线）</span>
+              <small>0 次模型调用 · 检查占比加总、多柱截断与折线坡度</small>
+            </summary>
+            <ChartDistortionToolbox v-if="distortionMounted" @apply="pixelRulerConclusion = $event" />
+          </details>
 
           <dialog
             ref="imageViewer"
@@ -2873,5 +2928,36 @@ onBeforeUnmount(() => {
 .audit-export-status {
   color: var(--muted, #596174);
   font-size: 12.5px;
+}
+
+.audit-extra-panel {
+  margin: 16px 0 0;
+  padding: 12px 15px;
+  border: 1px solid var(--line, #c1c4ce);
+  border-left: 3px solid var(--ink, #2b3551);
+  border-radius: 4px;
+  background: var(--paper, #f7f1e6);
+}
+
+.audit-batch-panel {
+  margin: 0 0 18px;
+}
+
+.audit-extra-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-height: 36px;
+  color: var(--ink, #2b3551);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.audit-extra-summary small {
+  color: var(--muted, #596174);
+  font-size: 12px;
+  font-weight: 400;
 }
 </style>
