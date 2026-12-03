@@ -43,6 +43,19 @@ test("环境配置显示来源、锁定编辑，密钥留空且连接测试只�
   );
 });
 
+test("模型设置页展示只读运行态与免 Key 能力面板，且无横向溢出", async ({ page }) => {
+  await page.goto("/settings");
+  const panel = page.getByTestId("runtime-status-panel");
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText("37 份");
+  await expect(panel).toContainText("4 份真实归档回放");
+  await expect(panel).toContainText("5 个本地确定性 stdio 工具");
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    await page.evaluate(() => document.documentElement.clientWidth + 1),
+  );
+});
+
 test("环境配置缺项显示错误和只读来源，不展示默认配置或提供保存入口", async ({ page }) => {
   await page.route("**/api/settings", async (route) => {
     await route.fulfill({ status: 503, json: {

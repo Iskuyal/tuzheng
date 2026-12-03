@@ -29,6 +29,7 @@ export const DEMO_HIGH_COST_PATHS: readonly string[] = [
  */
 export const DEMO_ALWAYS_ALLOWED_PATHS: readonly string[] = [
   "/api/health",
+  "/api/runtime-status",
   "/api/samples",
   "/api/audit/sample",
   "/api/audit/check",

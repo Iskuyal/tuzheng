@@ -37,11 +37,14 @@ import {
   SOURCE_LIBRARY,
   type SourceDocument,
 } from "../shared/source-library.js";
-import { searchSourceLibraryForAudit, sourceRetrievalMode } from "../shared/source-retrieval.js";
+import { EXTENDED_SOURCE_LIBRARY } from "../shared/source-library-extended.js";
 import {
-  EXTENDED_SOURCE_LIBRARY,
-  searchExtendedLibraryForAudit,
-} from "../shared/source-library-extended.js";
+  activeSourceLibrary,
+  createAuditSourceSearch,
+  sourceLibraryMode,
+  type SourceLibraryMode,
+} from "./source-library-config.js";
+import { sourceRetrievalMode } from "../shared/source-retrieval.js";
 import {
   AnthropicSourceInvestigationDriver,
   ResponsesSourceInvestigationDriver,
@@ -184,36 +187,10 @@ function sendInvestigationError(error: unknown, response: express.Response): voi
   });
 }
 
-export type SourceLibraryMode = "baseline" | "extended";
-
-/**
- * 资料库开关：默认仍是冻结基线（5 份），只有显式 SOURCE_LIBRARY_MODE=extended 才切到扩展库（37 份）。
- *
- * 为什么不是「默认扩展库」：实测把默认值设成扩展库后 npm test 变红，
- * tests/api.test.ts 里两条用例把资料库清单与排除来源写成了冻结基线顺序：
- * - 「CPI 图文来源核验 API > 提供固定资料库清单、样例与链接发布日期」
- *   AssertionError: expected [ 'stats-cpi-2025-12', …(36) ] to deeply equal [ 'stats-cpi-2025-12', …(4) ]
- * - 「CPI 图文来源核验 API > 引用错月份材料时保持来源待核对，并列出排除原因」
- *   AssertionError: expected [ 'ext-term-cpi-basis', …(3) ] to deeply equal [ 'stats-cpi-2026-08', …(1) ]
- * 验收要求两种取值都不许出现红灯，所以默认值只能是 baseline。
- *
- * 检索与 /api/source-audit/library 清单读同一个判定：页面显示几条，就按几条检索，不能对读者撒谎。
- */
-export function sourceLibraryMode(): SourceLibraryMode {
-  return process.env.SOURCE_LIBRARY_MODE === "extended" ? "extended" : "baseline";
-}
-
-/** 当前生效的资料库：/library 清单与检索共用这一份。 */
-function activeSourceLibrary(): readonly SourceDocument[] {
-  return sourceLibraryMode() === "baseline" ? SOURCE_LIBRARY : EXTENDED_SOURCE_LIBRARY;
-}
+export { sourceLibraryMode, type SourceLibraryMode };
 
 function sourceSearch() {
-  // 默认已启用段落级混合检索；设 SOURCE_RETRIEVAL=legacy 才回退到旧排序（返回 undefined 用内置检索）。
-  if (sourceRetrievalMode() === "legacy") return undefined;
-  const search = sourceLibraryMode() === "baseline" ? searchSourceLibraryForAudit : searchExtendedLibraryForAudit;
-  return (query: { metric: string | null; period: string | null; scope: string | null; terms?: string[] }) =>
-    search({ ...query, terms: query.terms ?? [] });
+  return createAuditSourceSearch();
 }
 
 export function createApp(options: AppOptions = {}): Express {
@@ -428,6 +405,9 @@ export function createApp(options: AppOptions = {}): Express {
 
   app.get("/api/source-audit/library", (_request, response) => {
     response.json({
+      libraryMode: sourceLibraryMode(),
+      baselineCount: SOURCE_LIBRARY.length,
+      extendedCount: EXTENDED_SOURCE_LIBRARY.length,
       library: activeSourceLibrary().map(({ measures, aliases, ...document }: SourceDocument) => ({
         ...document,
         measureCount: measures.length,
@@ -443,6 +423,36 @@ export function createApp(options: AppOptions = {}): Express {
   // 历史回放只返回内置归档，不读取模型配置，也不会触发模型请求。
   app.get("/api/source-audit/replays", (_request, response) => {
     response.json({ replays: listSourceReplays() });
+  });
+
+  // 只读运行态诊断：仅暴露资料库模式、检索策略、归档数与免 Key 能力，绝不回传密钥、模型地址或模型名。
+  app.get("/api/runtime-status", async (_request, response) => {
+    let modelConfigured = false;
+    try {
+      const current = await settingsStore.read();
+      modelConfigured = Boolean(activeProviderConfig(current).config.apiKey);
+    } catch {
+      modelConfigured = false;
+    }
+    response.json({
+      libraryMode: sourceLibraryMode(),
+      activeLibraryCount: activeSourceLibrary().length,
+      baselineLibraryCount: SOURCE_LIBRARY.length,
+      extendedLibraryCount: EXTENDED_SOURCE_LIBRARY.length,
+      retrievalMode: sourceRetrievalMode(),
+      replayCount: listSourceReplays().length,
+      sampleCount: sampleCases.length,
+      mcpToolCount: 5,
+      modelConfigSource: configuration.source,
+      modelConfigured,
+      offlineCapabilities: [
+        "单图增长率算术验算与纵轴截断风险评估",
+        "像素级柱高标尺与三线手动校准",
+        "37 份统计局公报段落级混合检索（BM25 + TF-IDF）",
+        "4 份真实归档历史核验回放与演播",
+        "提示词注入攻防沙盒与摘要指纹验真",
+      ],
+    });
   });
 
   app.get("/api/source-audit/replay", (request, response) => {

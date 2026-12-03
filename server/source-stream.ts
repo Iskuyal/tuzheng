@@ -13,7 +13,7 @@ import { SOURCE_INVESTIGATION_PROMPT } from "./source-prompt.js";
 import { COMPARE_TOOL_NAME, CLARIFY_TOOL_NAME, REPORT_TOOL_NAME, SEARCH_TOOL_NAME } from "./source-tools.js";
 import { activeProviderConfig, createModelSettingsStore } from "./model-settings.js";
 import { SourceSessionStore, inputFingerprint } from "./source-sessions.js";
-import { searchSourceLibraryForAudit, sourceRetrievalMode } from "../shared/source-retrieval.js";
+import { createAuditSourceSearch } from "./source-library-config.js";
 import {
   TOOL_CALLS_PER_INVESTIGATION,
   TOOL_CALLS_PER_ROUND,
@@ -333,11 +333,9 @@ function detectImageMime(buffer: Buffer): UploadedChartImage["mimeType"] | null 
   return null;
 }
 
-/** 与 server/app.ts 的 sourceSearch() 同一策略：legacy 模式交给内置排序。 */
+/** 与 server/app.ts 共用同一份资料库与检索模式判定，防止流式主路径漏接 37 份扩展库。 */
 function sourceSearch() {
-  if (sourceRetrievalMode() === "legacy") return undefined;
-  return (query: { metric: string | null; period: string | null; scope: string | null; terms?: string[] }) =>
-    searchSourceLibraryForAudit({ ...query, terms: query.terms ?? [] });
+  return createAuditSourceSearch();
 }
 
 function describeFailure(error: unknown): { code: string; message: string } {
