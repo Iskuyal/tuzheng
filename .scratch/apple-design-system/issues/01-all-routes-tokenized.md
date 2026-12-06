@@ -1,22 +1,19 @@
-# 01：四个真实路由接入视觉令牌
+# 01：四个真实路由与全站组件接入 Apple 视觉令牌
 
-**What to build:** 把 `/`、`/audit`、`/source-audit`、`/settings` 四个路由的视觉迁到 `web/apple-system.css` 的令牌层，旧主题色由作用域选择器覆盖。
+**What to build:** 将 `/`、`/audit`、`/source-audit`、`/settings` 四个路由以及主线全部复用组件的样式统一迁到 `web/apple-system.css` 令牌层，修正 CSS 层叠顺序、顶栏定位与暗色模式对比度，并将浅／暗色逐节点核验纳入仓库跟踪脚本 `scripts/verify-ui-theme.mjs`。
 
 **Blocked by:** none
 
 Status: completed
 
-- [x] 新增 `web/apple-system.css`（281 行）：令牌层、16 档 `.sk-type-*`、`.sk-button`，浅／暗两套 `--sk-*`，并把旧变量（`--ink`／`--paper`／`--canvas`／`--teal`／`--pixel-blue` 等）重指向新令牌。
-- [x] `web/main.ts` 加入 `import "./apple-system.css";`，且排在 `import "./style.css";` 之前。
-- [x] 在 `web/evidence-room.css`、`web/evidence-room-workspaces.css`、`web/pages/AuditPage.vue` 的 scoped style 里用具体作用域选择器覆盖 `web/style.css` 的硬编码主题色。
-- [x] `npm run typecheck` 退出 0。
-- [x] `npm run build` 退出 0（Vite 7.3.6，87 modules）。
-- [x] `npm run lint` 退出 0，0 处问题。
-- [x] 24 组审计（4 路由 × 1440／390／320 × 浅／暗）水平溢出 0、对比度失败 0、小于 44px 触控控件 0、文字裁切 0、页面 JS 错误 0；报告 `.cache/ui-apple/final/report-apple-final.json`。
-- [x] 真实交互验证：顶栏菜单展开（首页／审计工作台／来源核验／模型设置）；首页免 Key 样例跳 `/audit?sample=conflict&autocheck=1` 得到 40%／25%／相差 15 个百分点；`/source-audit?replay=product-live-2026-10-13` 回放显示证据关系图与 47 个可访问控件；`/settings` 表单可见且未写入配置或密钥。
-- [x] 业务行为、中文文案、ARIA、数据流与服务端逻辑未改；未新增依赖；未联网取字体。
-- [x] 验收后关闭 5173／3001 端口。
+- [x] 变基到主线 `0fe2c37`，解决 `docs/PHASES.md` 与 `web/pages/AuditPage.vue` 冲突。
+- [x] 调整 `web/main.ts` 导入顺序为 `style.css` → `apple-system.css` → `evidence-room.css` → `evidence-room-workspaces.css`，统一 `:root` 兼容层唯一真源并清理 `apple-system.css` 零引用类与死变量。
+- [x] 将 `.room-header` 改为 `position: relative`，清理 `evidence-room.css` 与 `evidence-room-workspaces.css` 的重复规则与字面色。
+- [x] 将全站 17 份含局部样式或内联色的 Vue 组件与页面（含主线新增的 10 个组件及 4 个既有组件）统一迁至 `--sk-*` 令牌，消除暗色白字白底与旧字体残留。
+- [x] 升级 `scripts/verify-ui-theme.mjs` 纳入浅／暗 24 组路由审计与 12 组展开面板逐节点对比度、触控高度与顶栏定位检查；36 屏、24 组与 12 组均 0 失败，36 张截图结构自检通过。
+- [x] 同步 `PLAN.md`、`docs/STRUCTURE.md`、`docs/evidence/README.md`、`docs/PHASES.md` 与 `docs/reviews/2026-12-06-apple-design-ui.md`，清理外部本机路径与 `.cache/` 引用。
+- [x] 离线门禁与全量三视口 `npm run test:e2e` 通过，12 个冻结文件 0 改动，0 次真实模型调用。
 
 ## Comments
 
-**2026-12-06：**旧 `web/style.css` 加载晚于新令牌文件，所以覆盖必须写在 `evidence-room*.css` 的作用域选择器里，只改 `:root` 会被后加载的硬编码 hex 盖掉。顶栏曾试 sticky，因 `web/style.css:638` 的 `scroll-margin-top: 58px` 与移动端菜单 241px 高度冲突而回退为 `position: relative`。
+**2026-12-06（合流审查后修复）：**原分支基于旧基线 `b2b6de3`，存在两处合并冲突、CSS 导入顺序写反、`.room-header` 仍为 `sticky`、`manifest.json` 指纹失步以及主线新增 10 余个组件与 4 个既有组件在暗色下不可读等问题。本轮已在本地 `ui/apple-com-replica` 变基至 `0fe2c37` 并逐项修复；首次运行逐节点对比度实测还发现暗色次级文字 `#86868b` 在状态底色上为 4.42–4.45:1、`style.css:731` 的 `.axis-input span` 残留 `#435d68` 以及三处 `<summary>` 高度低于 44px，均已收口后复测归零（浅色最低 4.63:1、暗色最低 5.16:1）。

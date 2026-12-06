@@ -29,7 +29,7 @@ web-match/
 
 ## 代码和资源
 
-`web/pages/` 是当前四个路由，`web/components/` 保存复用组件。主题入口由 `web/main.ts` 加载：`style.css` 提供基础，`evidence-room.css` 与 `evidence-room-workspaces.css` 承载当前主题。静态团队自制图片在 `web/public/samples/`；独立期望和指纹在根 `samples/`，两者职责不同。
+`web/pages/` 是当前四个路由，`web/components/` 保存复用组件。主题入口由 `web/main.ts` 按顺序加载：`style.css` 提供基础布局，`apple-system.css` 提供浅／暗两套 `--sk-*` 视觉令牌与旧变量兼容层，`evidence-room.css` 与 `evidence-room-workspaces.css` 承载阅读室及工作台覆盖规则。静态团队自制图片在 `web/public/samples/`；独立期望和指纹在根 `samples/`，两者职责不同。
 
 API 入口为 `server/index.ts`，应用工厂在 `server/app.ts`。模型协议适配、来源工具与可恢复调查会话位于 `server/`，确定性规则与领域类型在 `shared/`。具体术语与设计决定查[领域上下文](../CONTEXT.md)及 [ADR](adr/)。
 

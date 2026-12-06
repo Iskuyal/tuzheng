@@ -18,7 +18,7 @@ function closeMenuWithEscape(): void {
 <template>
   <header class="topbar site-topbar room-header" :class="{ 'menu-open': menuOpen }" @keydown.esc="closeMenuWithEscape">
     <RouterLink class="brand" to="/" aria-label="图证首页">
-      <svg class="room-brand-mark" viewBox="0 0 36 36" aria-hidden="true"><path d="M2 10V2h8M26 2h8v8M34 26v8h-8M10 34H2v-8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 25V17m8 8V10m8 15V5" stroke="currentColor" stroke-width="3"/><circle cx="29" cy="29" r="4" fill="#ae4634"/></svg>
+      <svg class="room-brand-mark" viewBox="0 0 36 36" aria-hidden="true"><path d="M2 10V2h8M26 2h8v8M34 26v8h-8M10 34H2v-8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 25V17m8 8V10m8 15V5" stroke="currentColor" stroke-width="3"/><circle cx="29" cy="29" r="4" fill="var(--sk-red)"/></svg>
       <span>图证<span class="brand-subtitle">让结论有据可查</span></span>
     </RouterLink>
     <button

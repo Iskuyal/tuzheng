@@ -145,34 +145,34 @@ function tamper(): void {
 </template>
 
 <style scoped>
-.share-verifier { display:flex; flex-direction:column; gap:13px; }
-.share-verifier-lead { margin:0; color:var(--muted); font-size:14px; line-height:1.85; }
-.share-verifier code { padding:1px 4px; border:1px solid var(--line); border-radius:3px; background:var(--paper); font-family:var(--mono); font-size:12px; overflow-wrap:anywhere; }
+.share-verifier { display:flex; flex-direction:column; gap:14px; }
+.share-verifier-lead { margin:0; color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+.share-verifier code { padding:2px 6px; border:1px solid var(--sk-line); border-radius:var(--sk-r-tight); background:var(--sk-fill-2); color:var(--sk-text-primary); font-family:var(--sk-font-mono); font-size:12px; overflow-wrap:anywhere; }
 .share-verifier-field { display:flex; flex-direction:column; gap:7px; }
-.share-verifier-label { color:var(--muted); font-size:13px; }
-.share-verifier-textarea { width:100%; padding:12px; border:1px solid var(--line-strong); border-radius:4px; background:var(--paper); color:var(--ink); font:12px/1.85 var(--mono); resize:vertical; }
+.share-verifier-label { color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+.share-verifier-textarea { width:100%; padding:12px 14px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-block); background:var(--sk-bg); color:var(--sk-text-primary); font:12px/18px var(--sk-font-mono); resize:vertical; }
 .share-verifier-actions { display:flex; flex-wrap:wrap; gap:10px; }
-.share-verifier-button { min-height:44px; padding:10px 16px; border:1px solid var(--line-strong); border-radius:4px; background:var(--paper); color:var(--ink); font:500 13px/1.5 inherit; cursor:pointer; }
-.share-verifier-button:hover:not(:disabled) { background:var(--teal-pale); }
-.share-verifier-button.primary { border-color:var(--ink); background:var(--ink); color:#fffefa; }
-.share-verifier-button.primary:hover:not(:disabled) { background:#3b496c; }
-.share-verifier-button.danger { border-color:var(--red); color:var(--red); }
-.share-verifier-button.danger:hover:not(:disabled) { background:var(--red-pale); }
-.share-verifier-button:disabled { opacity:.5; cursor:not-allowed; }
-.share-verifier-notice { margin:0; color:var(--muted); font-size:12px; line-height:1.8; }
-.share-verifier-result { display:flex; flex-direction:column; gap:11px; padding:15px; border:1px solid var(--line); border-left-width:4px; border-radius:4px; background:var(--paper); }
-.share-verifier-result[data-status="valid"] { border-left-color:#2f6b4f; }
-.share-verifier-result[data-status="tampered"] { border-left-color:var(--red); background:var(--red-pale); }
-.share-verifier-result[data-status="missing-fingerprint"] { border-left-color:var(--amber); background:var(--amber-pale); }
-.share-verifier-status { margin:0; color:var(--ink); font-size:16px; font-weight:500; }
-.share-verifier-message { margin:0; color:#343c4e; font-size:13px; line-height:1.85; }
+.share-verifier-button { min-height:var(--sk-touch); padding:10px 18px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-pill); background:var(--sk-bg); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; transition:var(--sk-t-color), var(--sk-t-opacity); }
+.share-verifier-button:hover:not(:disabled) { background:var(--sk-fill-2); }
+.share-verifier-button.primary { border-color:var(--sk-invert-bg); background:var(--sk-invert-bg); color:var(--sk-invert-text); }
+.share-verifier-button.primary:hover:not(:disabled) { background:var(--sk-invert-bg); opacity:0.84; }
+.share-verifier-button.danger { border-color:var(--sk-red); background:var(--sk-red-fill); color:var(--sk-red); }
+.share-verifier-button.danger:hover:not(:disabled) { opacity:0.84; }
+.share-verifier-button:disabled { opacity:0.5; cursor:not-allowed; }
+.share-verifier-notice { margin:0; color:var(--sk-text-secondary); font-size:12px; line-height:16px; letter-spacing:-0.12px; }
+.share-verifier-result { display:flex; flex-direction:column; gap:12px; padding:16px 18px; border:1px solid var(--sk-line); border-left-width:3px; border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
+.share-verifier-result[data-status="valid"] { border-left-color:var(--sk-green); background:var(--sk-green-fill); }
+.share-verifier-result[data-status="tampered"] { border-left-color:var(--sk-red); background:var(--sk-red-fill); }
+.share-verifier-result[data-status="missing-fingerprint"] { border-left-color:var(--sk-amber); background:var(--sk-amber-fill); }
+.share-verifier-status { margin:0; color:var(--sk-text-primary); font-size:17px; font-weight:600; line-height:25px; letter-spacing:-0.374px; }
+.share-verifier-message { margin:0; color:var(--sk-text-primary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .share-verifier-fingerprints { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.share-verifier-fingerprint { display:flex; flex-direction:column; gap:5px; padding:10px; border:1px solid var(--line); border-radius:3px; background:#fffefa; }
-.share-verifier-fingerprint-label { color:var(--muted); font-size:11px; }
-.share-verifier-checks { margin:0; padding-left:17px; color:var(--muted); font-size:12px; line-height:1.85; }
-.share-verifier-checks .is-ok { color:#2f6b4f; }
-.share-verifier-checks .is-missing { color:var(--amber); }
-.share-verifier-empty { margin:0; padding:14px; border:1px dashed var(--line-strong); border-radius:4px; color:var(--muted); font-size:13px; line-height:1.8; }
+.share-verifier-fingerprint { display:flex; flex-direction:column; gap:5px; padding:12px; border:1px solid var(--sk-line); border-radius:var(--sk-r-tight); background:var(--sk-bg); }
+.share-verifier-fingerprint-label { color:var(--sk-text-secondary); font-size:12px; line-height:16px; letter-spacing:-0.12px; }
+.share-verifier-checks { margin:0; padding-left:18px; color:var(--sk-text-secondary); font-size:12px; line-height:18px; letter-spacing:-0.12px; }
+.share-verifier-checks .is-ok { color:var(--sk-green); }
+.share-verifier-checks .is-missing { color:var(--sk-amber); }
+.share-verifier-empty { margin:0; padding:14px; border:1px dashed var(--sk-line-strong); border-radius:var(--sk-r-block); color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 @media (max-width:760px) {
   .share-verifier-fingerprints { grid-template-columns:1fr; }
   .share-verifier-button { width:100%; }

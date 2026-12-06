@@ -1,47 +1,35 @@
-# 12月6日 Apple 视觉系统全站接入
+# 12月6日 Apple 视觉令牌系统合流与全站接入
 
-2026-12-06，分支 `ui/apple-com-replica`，基线 main `b2b6de3`。改动尚未提交、尚未推送。本轮只动视觉层：`/`、`/audit`、`/source-audit`、`/settings` 四个真实路由改用同一套 Apple 视觉令牌；业务行为、中文文案、ARIA、数据流与服务端逻辑一律未改，未新增依赖，未联网取字体。
+2026-12-06，本地分支 `ui/apple-com-replica` 已变基至主线 `0fe2c37` 并完成合流修复，尚未合入 `main`、尚未推送。本轮只动视觉层与视觉校验脚本：`/`、`/audit`、`/source-audit`、`/settings` 四个真实路由及全站复用组件统一接入 `web/apple-system.css` 语义令牌层；业务行为、中文文案、ARIA 语义、数据流与服务端逻辑未改，未新增依赖，未联网取字体，12 个冻结运行文件 0 改动。
 
-## 版本与实际发现
+## 本轮改动与审查修复
 
-设计基准是本机 `D:\Z. Leon\Documents\apple-design-system.md`，来自 675 页 computed style 实测：16 档字号 96／80／72／64／56／48／44／40／34／32／28／24／21／17／14／12；≥21px 用 SF Pro Display、<21px 用 SF Pro Text，34px 标题作为特例仍用 Text；字重只有 400／600；圆角取 5／12／18／28／40／980／50%；主曲线 `cubic-bezier(.4,0,.6,1)`、辅曲线 `cubic-bezier(.28,.11,.32,1)`，时长 .02／.1／.24／.32／.344s；毛玻璃只有 `blur(20px)`、`saturate(1.8) blur(20px)`、`blur(7px)` 三种；44px 顶栏、12px 槽距、980px 主容器。
+1. **变基与冲突处理**：原分支从 `b2b6de3` 切出，落后主线 18 个提交。本轮变基到 `0fe2c37`，合并 [docs/PHASES.md](../PHASES.md) 进度记录，并在 `web/pages/AuditPage.vue` 保留主线新增的升级交接、报告导出与多图核查面板样式并接入 `--sk-*` 令牌。
+2. **修正 CSS 层叠方向与单一真源**：调整 `web/main.ts` 导入顺序为 `style.css` → `apple-system.css` → `evidence-room.css` → `evidence-room-workspaces.css`，使 `apple-system.css` 的 `:root` 语义令牌与历史变量兼容层直接覆写 `style.css` 历史默认值；删除零引用的 `.sk-type-*`、`.sk-button`、`--sk-size-*` 与 `--sk-paper-ink`，新增达标绿色状态令牌 `--sk-green`／`--sk-green-fill` 与框选底色 `--sk-crop-fill`，并将暗色次级文字上调至 `#98989d`（在暗色状态底上实测 ≥ 5.16:1）。
+3. **顶栏定位与样式表去重**：将 `web/evidence-room.css` 中的 `.room-header` 改为 `position: relative`（与规格一致，避免与锚点 `scroll-margin-top` 和移动端展开菜单冲突），清理 `evidence-room.css` 与 `evidence-room-workspaces.css` 的重复覆写、字面色与 `.15s ease`，并补齐三处低于 44px 的 `<summary>` 触控高度及 `style.css:731` 的 `.axis-input span` 覆盖。
+4. **全站 17 份 Vue 组件与页面迁移**：将主线新增的 10 个组件（`ArticleBatchDrawer.vue`、`ChartDistortionToolbox.vue`、`CorpusExplorerPanel.vue`、`DemoHealthBanner.vue`、`McpPlaygroundPanel.vue`、`PixelRulerPanel.vue`、`PromptInjectionSandbox.vue`、`ShareCardVerifier.vue`、`TrustBenchmarkPanel.vue`、`SourceShareDialog.vue`）、4 个既有局部样式组件（`AnchoredImageCanvas.vue`、`EvidenceFlowGraph.vue`、`InvestigationTimeline.vue`、`SpeechReadoutButton.vue`）以及 `SiteHeader.vue`、`SettingsPage.vue`、`SourceAuditPage.vue` 一并迁至 `--sk-*` 令牌，消除暗色模式下的白字白底、旧字族 `Noto Sans SC` 与旧主题色块 `#2b3551` 残留。
+5. **可复现的浅／暗色与对比度校验入库**：升级 [scripts/verify-ui-theme.mjs](../../scripts/verify-ui-theme.mjs)，将 4 路由 × 3 视口（320／390／1440）× 浅／暗 24 组审计与 12 组展开面板（含历史回放、证据流向图、白话朗读、可信实验室全部 5 个标签页、公网额度提示条及审计工作台附加面板与端侧 OCR 锚定）的逐文本节点对比度、触控高度、顶栏定位、横向溢出与旧色块检查写入仓库脚本，不再依赖被忽略的 `.cache/` 临时脚本或本机私有路径。
+6. **文档与索引同步**：同步 [PLAN.md](../../PLAN.md)、[docs/STRUCTURE.md](../STRUCTURE.md)、[docs/evidence/README.md](../evidence/README.md)、[docs/PHASES.md](../PHASES.md) 与 [.scratch/apple-design-system/spec.md](../../.scratch/apple-design-system/spec.md)。
 
-实际改动为 4 改 1 新：
-
-- 新增 `web/apple-system.css`（281 行）：令牌层 + 16 档 `.sk-type-*` + `.sk-button`，浅色与暗色两套 `--sk-*` 变量；兼容层把旧变量（`--ink`／`--paper`／`--canvas`／`--teal`／`--pixel-blue` 等）重指向新令牌，因此页面无需逐个改类名。
-- `web/main.ts`：+1 行 `import "./apple-system.css";`，位置必须在 `import "./style.css";` 之前，否则新令牌被旧样式覆盖。
-- `web/evidence-room.css`、`web/evidence-room-workspaces.css`、`web/pages/AuditPage.vue`（仅 scoped style）：`web/style.css` 里写死的旧主题色（硬编码 hex）需要逐个盖掉，所以覆盖写在具体作用域选择器里，而不是只改 `:root`。
-
-顶栏曾试 `position: sticky`，与 `web/style.css:638` 的 `scroll-margin-top: 58px` 以及移动端菜单展开后的 241px 高度冲突，锚点跳转会被遮挡，最终回退为 `position: relative`。
-
-## 今天实际通过的检查
+## 本轮实际通过的检查
 
 | 项 | 实测结果 |
 | --- | --- |
-| 类型检查 | `npm run typecheck` 退出 0 |
-| 生产构建 | `npm run build` 退出 0，Vite 7.3.6，87 modules |
 | 风格门禁 | `npm run lint` 退出 0，0 处问题 |
-| 四路由 × 三视口 × 两主题 | 24 组（4 路由 × 1440／390／320 × 浅色／暗色）：水平溢出 0、对比度失败 0、小于 44px 的触控控件 0、文字裁切 0、页面 JS 错误 0；脚本 `.cache/ui-tools/audit.mjs`，报告 `.cache/ui-apple/final/report-apple-final.json`，截图同目录 |
-| 真实交互（首页） | 顶栏菜单实际展开，含首页／审计工作台／来源核验／模型设置；免 Key 样例卡跳到 `/audit?sample=conflict&autocheck=1`，结果标题 40%、图内计算 25%、相差 15 个百分点 |
-| 真实交互（来源核验） | `/source-audit?replay=product-live-2026-10-13` 回放显示证据关系图／引用／结论／来源资料，47 个可访问控件 |
-| 真实交互（模型设置） | `/settings` 的协议、预设、地址、模型、密钥输入均可见；未写入任何配置或密钥 |
-| 端口 | 5173／3001 验收后均已关闭 |
+| 类型检查 | `npm run typecheck` 退出 0 |
+| 生产构建 | `npm run build` 退出 0（Vite 7.3.6，127 modules，独立异步拆包） |
+| 单元与 API 测试 | `npm test` 59 文件 777 项全部通过 |
+| 录制预算恢复 | `npm run test:recording` 6 / 6 通过 |
+| 固定样例与冻结锁 | `npm run eval:samples` 23 / 23 通过；`npm run eval:holdout -- --verify` 12 题及 12 个运行文件指纹通过，0 次模型调用 |
+| 配置与端口矩阵 | `npm run verify:model-config` 4 组（file／env × 3001／3107 与 5173／5187）全部通过，0 次模型调用 |
+| 材料与文档链接 | `npm run verify:materials` 157 项通过；`npm run docs:check` 0 缺失 |
+| 视觉契约与浅暗色逐节点对比度 | `node scripts/verify-ui-theme.mjs --states`（生产服务 `serve-prod.js` 挂 127.0.0.1:4173）退出 0：36 屏 0 失败、24 组路由主题 0 失败（浅色最低对比度 4.63:1、暗色最低 5.16:1）、12 组展开面板 0 失败、0 处低于 44px 触控项、顶栏均为 `position: relative`、0 页面报错、0 次意外写入、0 次真实模型调用；清单见 [manifest.json](../evidence/apple-design-2026-12-06/current/manifest.json) |
+| 36 张截图结构自检 | `python -X utf8 scripts/verify-screenshots.py --dir docs/evidence/apple-design-2026-12-06/current` 退出 0：checked 36 / suspicious 0 / dimensionMismatch 0 / sha256Mismatch 0 / missing 0 / undecodable 0，结果见 [screenshot-structure.json](../evidence/apple-design-2026-12-06/current/screenshot-structure.json) |
+| 浏览器端到端回归 | 全量 `npm run test:e2e`（320／390／1280 三视口 321 项）首跑 301 通过 / 3 既有跳过，320px 档 `e2e/reader-workbench.spec.ts` 在 `beforeAll` 轮询 5173 时遇 1 次本机 `connect ETIMEDOUT` 导致该文件 320px 档 16 项未执行；随后单独复跑 `e2e/reader-workbench.spec.ts` 三视口 51 / 51 全部通过（合计 318 通过 / 3 既有跳过，0 功能回归） |
 
-本轮另把此前被误改的 `docs/evidence/evidence-room-full-2026-10-18/current/` 历史截图与 manifest 恢复原状，该目录现无改动。
+## 边界与剩余事项
 
-## 结论与剩余事项
-
-四个路由在三种视口、两套主题下都没有溢出、对比度失败、过小触控目标、文字裁切或页面报错；菜单、样例审计、来源核验回放和设置页的真实交互也都跑通了。改动已提交到分支 `ui/apple-com-replica`，未推送；是否合入主分支与部署由负责人决定。
-
-剩余事项按优先级：提交前需确认 SF Pro 在本机的可用性（当前渲染回落到 Microsoft YaHei，字形差异未验证）；对比度的推算方式见下方限制，需要像素级结论时另做采样；真机 Safari／Firefox、读屏与真人读者研究都还没做。
-
-## 限制
-
-1. 本机没有 SF Pro，CDP 实测实际渲染回落到 Microsoft YaHei。「≥21px 用 Display、<21px 用 Text」只验证到 computed `font-family` 的声明值与类映射正确，字形差异未验。
-2. 对比度按祖先背景色程序化推算，不是像素采样；顶栏 0.8 半透明底按最近的不透明祖先取值，属于近似。
-3. 页面实际只出现 12／14／17／21／24／40／56 七档，其余 9 档是通过插入探针读 computed style 验证「类定义正确」，不等于本页真的用到。
-4. 全程 0 次真实模型调用；未做真机 Safari／Firefox、未做读屏、未做真人读者研究，这些都不能写成通过。
-5. 审计脚本的结论只覆盖它实际遍历的路由与状态；未在 CI 复跑，也不是无障碍合规认证。
-6. 界面契约检查脚本 `npm run verify:ui`（`scripts/verify-ui-theme.mjs`）原断言旧主题（暖纸色画布、Noto Serif 标题、靛蓝主标题），默认输出也指向历史证据 `docs/evidence/evidence-room-full-2026-10-18/current`；本轮已改为断言 Apple 令牌（画布浅色底取 `--sk-bg` #ffffff 或 `--sk-bg-alt` #fafafc——四路由的最近不透明祖先是 `.app-shell` 的 #fafafc，故两者都算通过；标题须在 SF Pro 字族内、不追究 34px 特例走 Display 还是 Text；正文色 #1d1d1f；无横向溢出；main 内无旧主题色块），默认输出迁到 `docs/evidence/apple-design-2026-12-06/current`，实测 36 屏 0 失败、0 页面报错、0 次意外写入。`docs/evidence/national-finals-2026/03-materials/screenshots-current` 下的 36 张国赛截图仍是改造前界面的历史材料，未重新生成，不得当作新主题证据。
-
-7. 本轮浏览器验收时另发现一处旧主题残留：`web/style.css:761` 的 `.source-caption-field` 在暗色下文字落在纯黑上是 2.39:1，低于正文 4.5:1。上面第 2 条的推算方式漏掉它，是因为该色写在外层 label 上、内部 `<span>`／`<textarea>` 又被单独覆盖，按“最近不透明祖先背景”取样时不构成一个被检查的文字节点。改用逐文字节点扫描（`.cache/ui-tools/contrast-all.mjs`）后，四个路由 × 浅／暗共 8 组对比度失败数归零，暗色最低 4.99:1；修复见 `web/evidence-room.css`、`web/evidence-room-workspaces.css` 末尾的令牌覆盖。
+1. **与国赛既有提交材料的关系**：本分支保留 `docs/evidence/national-finals-2026/03-materials/screenshots-current/`、三份国赛 PDF 与 12 页答辩 PPT 为 `0fe2c37` 时的暖纸色加深靛蓝历史快照，未自动覆盖。若确认将本分支合入 `main` 用于国赛现场演示，需另行决定是否按新界面同步重编三份 PDF 与答辩 PPT。
+2. **字形与渲染限制**：本机 Windows 环境未安装 SF Pro，实际渲染回落到系统默认中文字体，检查仅验证 computed `font-family` 含 `SF Pro` 字族，未验证 macOS／iOS 上的字形差异。
+3. **对比度计算方式**：逐文本节点对比度按祖先背景色与透明度合成推算，属于程序化 DOM 检查，不是像素采样，不替代人工无障碍合规认证。
+4. **未覆盖范围**：全程 0 次真实模型调用；未做真机 Safari／Firefox、读屏朗读或真人读者研究，这些均未宣称通过。

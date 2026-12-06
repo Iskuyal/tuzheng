@@ -4,30 +4,30 @@ Status: completed
 
 ## Problem Statement
 
-页面此前用的是自带主题：字号、圆角、动效曲线和颜色都由 `web/style.css` 各自写死，各页面之间不统一，也不对齐任何可核查的视觉基准。四个真实路由（`/`、`/audit`、`/source-audit`、`/settings`）看到的按钮、标题层级和表面材质彼此不一致。
+页面此前使用的暖纸色与深靛蓝主题在多个新增组件与旧样式表之间存在硬编码色值分散、无系统暗色适配、按钮与圆角尺度不统一的问题，四个真实路由（`/`、`/audit`、`/source-audit`、`/settings`）及其挂载的复用组件在视觉层级和对比度边界上不够一致。
 
 ## Solution
 
-以 `D:\Z. Leon\Documents\apple-design-system.md`（675 页 computed style 实测）为唯一基准，抽出一层视觉令牌并全站接入：16 档字号、两档字重（400／600）、七档圆角、两条贝塞尔曲线与五档时长、三种毛玻璃，以及 44px 顶栏、12px 槽距、980px 主容器。令牌落在新的 `web/apple-system.css`，旧变量通过兼容层重指向新令牌，页面类名尽量不动。
+在 `web/apple-system.css` 建立单一语义令牌层与基础层（浅／暗两套 `--sk-*` 表面与文字令牌、WCAG AA 达标的状态色 `--sk-red`／`--sk-amber`／`--sk-green`、系统 SF Pro 字体栈与等宽字体栈、400／600 字重、七档圆角、主缓动曲线、44px 触控最小尺寸与 980px 主容器宽度），并通过 `:root` 兼容层统一映射历史变量名，全站四路由及全部复用组件的局部样式一并接入该令牌层，零字面色残留。
 
 ## Implementation Decisions
 
-- `web/apple-system.css` 只有令牌层、16 档 `.sk-type-*` 和 `.sk-button`，不写具体页面的布局与文案。
-- `web/main.ts` 的 `import "./apple-system.css";` 必须排在 `import "./style.css";` 之前；旧样式表加载更晚，顺序反了会把新令牌盖回去。
-- `web/style.css` 里存在硬编码十六进制主题色，`:root` 级覆盖赢不了这些具体规则，因此按页面把覆盖写进 `web/evidence-room.css`、`web/evidence-room-workspaces.css` 和 `web/pages/AuditPage.vue` 的 scoped style，用同等或更高优先级的作用域选择器逐条盖掉。
-- 不引入字体文件、不联网取字体，只用系统字体栈；不新增任何依赖。
-- 顶栏保持 `position: relative`：sticky 会与 `web/style.css:638` 的 `scroll-margin-top: 58px` 以及移动端菜单 241px 的展开高度冲突。
+- `web/main.ts` 按 `style.css` → `apple-system.css` → `evidence-room.css` → `evidence-room-workspaces.css` 顺序加载：`apple-system.css` 位于 `style.css` 之后，使其 `:root` 语义令牌与历史变量兼容层作为唯一真源直接覆写 `style.css` 的历史默认变量。
+- `web/apple-system.css` 只保留实际使用的令牌、基础重置、键盘焦点环与 `prefers-reduced-motion` 保护，不保留零引用的冗余工具类或死变量。
+- `web/evidence-room.css`、`web/evidence-room-workspaces.css` 以及全站全部 17 份带 `<style>` 的 Vue 页面与组件统一改用 `--sk-*` 语义变量，去除硬编码浅色背景与旧字体，保证浅／暗两套主题下对比度达标。
+- 顶栏 `.room-header` 保持 `position: relative`：避免 sticky 与锚点 `scroll-margin-top` 以及移动端展开菜单高度冲突。
+- 不引入字体文件、不联网取字体，只用系统字体栈；不新增任何依赖，不改动 12 个冻结运行文件。
+- 视觉契约检查脚本 `scripts/verify-ui-theme.mjs` 纳入仓库跟踪：覆盖 4 路由 × 320／390／1440 × 浅／暗 24 组及 12 组展开面板，校验画布底色、SF Pro 字族、标题色、顶栏 `position: relative`、横向溢出、旧主题残留色块、逐文本节点对比度与 44px 触控高度，输出 36 屏与 `manifest.json` 到 `docs/evidence/apple-design-2026-12-06/current/`。
 
 ## Testing Decisions
 
-- 结构门禁：`npm run typecheck`、`npm run build`、`npm run lint` 三项都必须退出 0。
-- 视觉审计：4 路由 × 1440／390／320 三视口 × 浅／暗两主题共 24 组，逐组断言水平溢出、对比度、小于 44px 的触控控件、文字裁切和页面 JS 错误，全部为 0。
-- 真实交互：顶栏菜单展开、首页免 Key 样例跳转、来源核验回放、设置页表单可见性，都要在浏览器里实际点一遍。
-- 不新增业务断言：本轮不改交互语义，原有测试与文案不动。
+- 离线门禁：`npm run lint`、`npm run typecheck`、`npm run build`、`npm test`、`npm run test:recording`、`npm run eval:samples`、`npm run eval:holdout -- --verify`、`npm run docs:check`、`npm run verify:materials`、`npm run verify:model-config` 全部通过。
+- 视觉与对比度实测：`node scripts/verify-ui-theme.mjs --states` 与 `python -X utf8 scripts/verify-screenshots.py --dir docs/evidence/apple-design-2026-12-06/current` 均退出 0，36 屏、24 组路由主题与 12 组展开面板均为 0 失败、0 对比度失败、0 低于 44px 触控项、0 页面错误、0 次真实模型调用。
+- 全量浏览器回归：`npm run test:e2e` 三视口全量通过。
 
 ## Out of Scope
 
-- 不改任何业务行为、中文文案、ARIA 属性、数据流或服务端逻辑。
+- 不改任何业务行为、中文文案、ARIA 语义、数据流或服务端逻辑。
 - 不新增依赖，不打包字体，不联网取字体。
-- 不做响应式断点重构，不改路由结构。
+- 不改动已冻结的 12 个评测运行文件与国赛既有 PDF／视频原件；是否重编国赛 PDF 与 PPT 另行确认。
 - 不做真机 Safari／Firefox、读屏或真人读者研究；这些不属于本次范围，也不在验收里声称通过。

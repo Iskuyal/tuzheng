@@ -456,11 +456,11 @@ onMounted(() => {
 <style scoped>
 .settings-runtime {
   margin-top: 22px;
-  padding: 18px 20px;
-  border: 1px solid var(--line, #c1c4ce);
-  border-left: 3px solid var(--ink, #2b3551);
-  border-radius: 4px;
-  background: var(--paper, #f7f1e6);
+  padding: 20px 22px;
+  border: 1px solid var(--sk-line);
+  border-left: 3px solid var(--sk-line-strong);
+  border-radius: var(--sk-r-card);
+  background: var(--sk-bg);
 }
 
 .settings-runtime-head {
@@ -474,18 +474,23 @@ onMounted(() => {
 
 .settings-runtime-head h3 {
   margin: 0;
-  color: var(--ink, #2b3551);
-  font-size: 16px;
+  color: var(--sk-text-primary);
+  font-size: 17px;
   font-weight: 600;
+  line-height: 25px;
+  letter-spacing: -0.374px;
 }
 
 .settings-runtime-badge {
-  padding: 3px 10px;
-  border-radius: 3px;
-  background: var(--teal-pale, #dfe2eb);
-  color: var(--ink, #2b3551);
+  padding: 4px 10px;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-fill-2);
+  color: var(--sk-text-primary);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.12px;
 }
 
 .settings-runtime-grid {
@@ -496,24 +501,27 @@ onMounted(() => {
 }
 
 .settings-runtime-grid > div {
-  padding: 10px 12px;
-  border: 1px solid var(--line, #c1c4ce);
-  border-radius: 4px;
-  background: var(--canvas, #e9e2d5);
+  padding: 12px 14px;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-r-block);
+  background: var(--sk-fill-2);
   min-width: 0;
 }
 
 .settings-runtime-grid dt {
-  color: var(--muted, #596174);
+  color: var(--sk-text-secondary);
   font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
 }
 
 .settings-runtime-grid dd {
   margin: 4px 0 0;
-  color: var(--ink, #2b3551);
-  font-size: 13.5px;
-  font-weight: 500;
-  line-height: 1.55;
+  color: var(--sk-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
   overflow-wrap: anywhere;
 }
 
@@ -521,18 +529,24 @@ onMounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
 }
 
 .settings-runtime-links a {
-  color: var(--ink, #2b3551);
-  font-weight: 500;
-  text-underline-offset: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sk-touch);
+  color: var(--sk-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 
 @media (max-width: 640px) {
   .settings-runtime {
-    padding: 15px 14px;
+    padding: 16px;
   }
 
   .settings-runtime-grid {

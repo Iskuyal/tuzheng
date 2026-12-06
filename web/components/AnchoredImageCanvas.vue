@@ -247,26 +247,26 @@ function emitSelect(id: string): void {
 
 <style scoped>
 .aoc {
-  --aoc-ink: var(--ink, #2b3551);
-  --aoc-muted: var(--muted, #596174);
-  --aoc-line: var(--line, #c1c4ce);
-  --aoc-surface: var(--paper, #f7f1e6);
-  --aoc-surface-sunken: var(--teal-pale, #dfe2eb);
-  --aoc-match: #2f6b4f;
-  --aoc-match-fill: rgba(47, 107, 79, 0.12);
-  --aoc-match-surface: #eef4ea;
-  --aoc-match-ink: #215b3f;
-  --aoc-conflict: var(--amber, #79551f);
-  --aoc-conflict-fill: rgba(121, 85, 31, 0.14);
-  --aoc-conflict-surface: var(--amber-pale, #ecdfbf);
-  --aoc-conflict-ink: #634315;
-  --aoc-quiet: var(--muted, #596174);
+  --aoc-ink: var(--sk-text-primary);
+  --aoc-muted: var(--sk-text-secondary);
+  --aoc-line: var(--sk-line);
+  --aoc-surface: var(--sk-bg);
+  --aoc-surface-sunken: var(--sk-fill-2);
+  --aoc-match: var(--sk-green);
+  --aoc-match-fill: color-mix(in srgb, var(--sk-green) 14%, transparent);
+  --aoc-match-surface: var(--sk-green-fill);
+  --aoc-match-ink: var(--sk-green);
+  --aoc-conflict: var(--sk-amber);
+  --aoc-conflict-fill: color-mix(in srgb, var(--sk-amber) 16%, transparent);
+  --aoc-conflict-surface: var(--sk-amber-fill);
+  --aoc-conflict-ink: var(--sk-amber);
+  --aoc-quiet: var(--sk-text-secondary);
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding: 14px;
+  padding: 16px;
   border: 1px solid var(--aoc-line);
-  border-radius: 6px;
+  border-radius: var(--sk-r-card);
   background: var(--aoc-surface);
   color: var(--aoc-ink);
   box-sizing: border-box;
@@ -282,16 +282,18 @@ function emitSelect(id: string): void {
 
 .aoc-kicker {
   margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
   color: var(--aoc-ink);
 }
 
 .aoc-hint {
   margin: 0;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   color: var(--aoc-quiet);
 }
 
@@ -300,21 +302,23 @@ function emitSelect(id: string): void {
   gap: 6px;
   padding: 18px 14px;
   border: 1px dashed var(--aoc-line);
-  border-radius: 8px;
+  border-radius: var(--sk-r-block);
   background: var(--aoc-surface-sunken);
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
   color: var(--aoc-muted);
   min-width: 0;
 }
 
 .aoc-empty strong {
   font-size: 14px;
+  font-weight: 600;
   color: var(--aoc-ink);
 }
 
 .aoc-empty-mark {
-  font-size: 18px;
+  font-size: 21px;
   line-height: 1;
   color: var(--aoc-match);
 }
@@ -338,8 +342,8 @@ function emitSelect(id: string): void {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--aoc-line);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: var(--sk-r-media);
+  background: var(--sk-bg);
   line-height: 0;
 }
 
@@ -399,7 +403,7 @@ function emitSelect(id: string): void {
 }
 
 .aoc-frame:focus-visible .aoc-frame-ring {
-  stroke: var(--aoc-ink);
+  stroke: var(--sk-focus);
   stroke-width: 3px;
 }
 
@@ -434,16 +438,16 @@ function emitSelect(id: string): void {
   position: absolute;
   transform: translate(-50%, 6px);
   max-width: 80%;
-  padding: 3px 7px;
-  border-radius: 6px;
+  padding: 3px 8px;
+  border-radius: var(--sk-r-tight);
   border: 1px solid;
-  font-size: 11.5px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 2px 6px rgba(20, 43, 65, 0.16);
 }
 
 .aoc-bubble.is-matched {
@@ -463,7 +467,8 @@ function emitSelect(id: string): void {
   flex-wrap: wrap;
   gap: 4px 10px;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   color: var(--aoc-quiet);
 }
 
@@ -480,28 +485,31 @@ function emitSelect(id: string): void {
 .aoc-magnifier-head {
   margin: 0;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   color: var(--aoc-muted);
 }
 
 .aoc-magnifier-window {
   height: 150px;
   border: 1px solid var(--aoc-line);
-  border-radius: 8px;
-  background-color: #fff;
+  border-radius: var(--sk-r-block);
+  background-color: var(--sk-bg);
   background-repeat: no-repeat;
-  box-shadow: inset 0 1px 6px rgba(20, 43, 65, 0.18);
   display: grid;
   place-items: center;
   overflow: hidden;
 }
 
 .aoc-magnifier-window.is-empty {
-  background-image: repeating-linear-gradient(135deg, #e9e2d5 0 8px, #f7f1e6 8px 16px);
+  background-image: repeating-linear-gradient(135deg, var(--sk-fill-2) 0 8px, var(--sk-bg) 8px 16px);
 }
 
 .aoc-magnifier-empty {
   font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   color: var(--aoc-quiet);
   padding: 0 8px;
   text-align: center;
@@ -510,7 +518,8 @@ function emitSelect(id: string): void {
 .aoc-magnifier-note {
   margin: 0;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   color: var(--aoc-quiet);
   overflow-wrap: anywhere;
 }
@@ -520,7 +529,7 @@ function emitSelect(id: string): void {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -531,18 +540,20 @@ function emitSelect(id: string): void {
 .aoc-item-button {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 2px 8px;
+  gap: 4px 8px;
   width: 100%;
-  padding: 8px 10px;
+  min-height: var(--sk-touch);
+  padding: 10px 12px;
   border: 1px solid var(--aoc-line);
-  border-left-width: 4px;
-  border-radius: 8px;
-  background: #fff;
+  border-left-width: 3px;
+  border-radius: var(--sk-r-block);
+  background: var(--sk-bg);
   color: var(--aoc-ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
   box-sizing: border-box;
+  transition: var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease);
 }
 
 .aoc-item.is-matched .aoc-item-button {
@@ -564,18 +575,19 @@ function emitSelect(id: string): void {
 }
 
 .aoc-item-button:focus-visible {
-  outline: 2px solid var(--aoc-ink);
+  outline: 2px solid var(--sk-focus);
   outline-offset: 2px;
 }
 
 .aoc-item-badge {
   grid-row: span 2;
   align-self: start;
-  padding: 2px 6px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.5;
+  padding: 3px 8px;
+  border-radius: var(--sk-r-pill);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   white-space: nowrap;
 }
 
@@ -590,19 +602,23 @@ function emitSelect(id: string): void {
 }
 
 .aoc-item.is-unanchored .aoc-item-badge {
-  background: var(--teal-pale, #dfe2eb);
+  background: var(--sk-fill-2);
   color: var(--aoc-muted);
 }
 
 .aoc-item-label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
   overflow-wrap: anywhere;
 }
 
 .aoc-item-reading {
   font-size: 12px;
   font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   color: var(--aoc-muted);
   overflow-wrap: anywhere;
 }
@@ -610,7 +626,8 @@ function emitSelect(id: string): void {
 .aoc-item-note {
   grid-column: 2;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   color: var(--aoc-quiet);
   overflow-wrap: anywhere;
 }

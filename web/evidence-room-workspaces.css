@@ -1,10 +1,6 @@
 /* 图内工作台与模型设置沿用证据阅读室的语义色、排版和控件。 */
-.evidence-room {
-  --pixel-ink:var(--ink); --pixel-blue:var(--ink); --pixel-coral:var(--red);
-  --pixel-citron:var(--teal-pale); --pixel-mint:var(--teal-pale);
-}
 .room-settings,.page-shell.room-audit { width:min(var(--sk-content-max),calc(100% - 24px)); margin:0 auto; padding:30px 0 0; }
-.room-settings { font-size:17px; letter-spacing:-0.374px}
+.room-settings { padding:30px 0 40px; font-size:17px; letter-spacing:-0.374px}
 .room-settings .settings-intro { padding:0 0 34px; }
 .room-settings .settings-intro h1,.room-audit .intro h1 { max-width:none; font-family:var(--sk-font-text); font-size:34px; font-weight:600; line-height:50px; letter-spacing:-0.374px; color:var(--ink); margin:0 0 14px; }
 .room-settings .settings-lede { max-width:850px; font-size:17px; line-height:25px; color:var(--muted); letter-spacing:-0.374px}
@@ -31,7 +27,7 @@
 .room-settings .settings-field > span { flex-wrap:wrap; align-items:baseline; gap:7px 15px; }
 .room-settings .settings-field > span b { color:var(--muted); font-size:12px; font-weight:400; overflow-wrap:anywhere; letter-spacing:-0.12px}
 .room-settings .settings-field :is(input,select) { width:100%; max-width:100%; min-width:0; height:auto; min-height:48px; padding:12px; border:1px solid var(--line-strong); border-radius:5px; background:var(--canvas); color:var(--ink); font-family:var(--sk-font-text); font-size:17px; font-weight:400; line-height:25px; letter-spacing:-0.374px}
-.room-settings .settings-field :is(input,select):disabled { background:var(--teal-pale); color:var(--muted); opacity:1; cursor:not-allowed; }
+.room-settings .settings-field :is(input,select):disabled { border-color:var(--sk-line); background:var(--sk-fill-2); color:var(--sk-text-secondary); opacity:1; cursor:not-allowed; }
 .room-settings .settings-field small { color:var(--muted); font-size:14px; line-height:20px; font-weight:400; overflow-wrap:anywhere; letter-spacing:-0.224px}
 .room-settings .settings-field input::placeholder { color:var(--muted); }
 .room-settings .settings-actions { gap:14px; margin-top:3px; padding:0; }
@@ -96,7 +92,7 @@
 .room-audit .chart-frame { background:var(--paper); }
 .room-audit .sample-caption { color:var(--muted); border-color:var(--line); padding:10px 13px; gap:10px; flex-wrap:wrap; }
 .room-audit .sample-caption span:first-child { color:var(--ink); font-weight:600; }
-.room-audit .crop-selection { border-color:var(--amber); background:rgb(129 93 37 / 15%); }
+.room-audit .crop-selection { border-color:var(--amber); background:var(--sk-crop-fill); }
 .room-audit .crop-instruction { color:var(--sk-invert-text); background:var(--sk-invert-bg); border-radius:5px; }
 .room-audit .image-empty { background-color:var(--paper); background-image:none; padding:25px; }
 .room-audit .image-empty strong { font-family:var(--sk-font-display); font-size:24px; font-weight:600; line-height:28px; letter-spacing:0.216px}
@@ -126,6 +122,7 @@
 .room-audit :is(.model-read,.claim-audit-bar,.reset-notice) { background:var(--teal-pale); border-color:var(--line); border-radius:28px; color:var(--ink); }
 .room-audit .model-read { border-left-color:var(--ink); }
 .room-audit :is(.model-read-note,.model-read-model,.model-read-facts,.claim-audit-bar > span,.claim-audit-change,.claim-audit-log summary) { color:var(--muted); }
+.room-audit .claim-audit-log > summary { min-height:var(--sk-touch); }
 .room-audit .model-read-raw pre { color:var(--ink); background:var(--paper); border-color:var(--line); }
 .room-audit .claim-audit-log-list li { border-color:var(--line); background:var(--paper); border-radius:5px; }
 .room-audit .claim-audit-cleared { color:var(--amber); }
@@ -150,6 +147,7 @@
 .room-audit .cross-element.mismatch .cross-element-state { color:var(--red); }.room-audit .cross-element.missing .cross-element-state { color:var(--amber); }
 .room-audit :is(.cross-picker > span,.cross-empty p,.cross-side-note,.cross-reference-label,.cross-elements-head,.cross-element-label) { color:var(--muted); }
 .room-audit .cross-element-value { color:var(--ink); }
+.room-audit .axis-input span { color:var(--sk-text-secondary); font-weight:600; }
 .room-audit .axis-panel { padding:15px; }.room-audit .axis-bars { border-color:var(--line-strong); }.room-audit .axis-bar { background:var(--ink); }.room-audit .axis-bars .axis-bar:first-child { background:var(--sk-line-strong); }
 .room-audit .evidence-ledger { padding:0 22px 22px; border:1px solid var(--line); border-radius:28px; background:var(--paper); }
 .room-audit .ledger-summary { background:var(--teal-pale); border-radius:5px 5px 0 0; }
@@ -159,7 +157,7 @@
 .room-audit :is(.ledger-entry blockquote,.crop-evidence-text strong) { color:var(--ink); font-weight:400; line-height:1.8; }
 .room-audit .page-footer { display:flex; flex-wrap:wrap; gap:10px 20px; margin-top:38px; border-top:1px solid var(--line); padding:24px 0 40px; color:var(--muted); font-size:12px; letter-spacing:-0.12px}
 .room-audit .image-viewer { border:1px solid var(--line-strong); border-radius:5px; background:var(--canvas); color:var(--ink); box-shadow:none; }
-.room-audit .image-viewer::backdrop { background:rgb(27 33 51 / 65%); }
+.room-audit .image-viewer::backdrop { background:var(--sk-scrim); }
 .room-audit .image-viewer-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:15px; background:var(--canvas); color:var(--ink); padding:18px; align-items:start; }
 .room-audit .image-viewer-header h2 { font-family:var(--sk-font-display); font-size:24px; font-weight:600; line-height:28px; letter-spacing:0.216px}
 .room-audit .image-viewer-header p { color:var(--muted); font-size:14px; line-height:20px; letter-spacing:-0.224px}
@@ -278,8 +276,6 @@
   background:var(--sk-bg-alt);
   color:var(--sk-text-primary);
 }
-/* .room-settings 的 padding 覆盖了旧 .settings-shell 的 51px/35px，底部留白要补回来。 */
-.room-settings { padding:30px 0 40px; }
 .room-settings .settings-mobile-details > summary {
   min-height:var(--sk-touch);
   color:var(--sk-text-primary);
@@ -434,11 +430,8 @@
 .room-audit .cross-elements-head,
 .room-audit .cross-element { font-size:12px; letter-spacing:-0.12px; }
 /* 旧表 #e2e9e5 的三条分隔线：ledger 竖线之外，.cross-section / .axis-section 的 border-top
-   一直没人接管，暗色下是一条发亮的浅灰横线。分隔线一律交回 --sk-line。 */
+   统一交回 --sk-line。 */
 .room-audit :is(.cross-section,.axis-section) { border-top-color:var(--sk-line); }
-/* 同族 #52646b 的三处直文本（旧表只在暗色媒体块里被接管，浅色仍是旧青灰）：
-   审计步骤条的禁用步数字、观察要点引文、对照上传的文件名。统一到次级文字令牌。 */
-.room-audit :is(.audit-step-nav > span span,.audit-mobile-step-picker,.mobile-sample-current small,.claim-observation-point blockquote,.cross-upload input) { color:var(--sk-text-secondary); }
 .room-audit .ledger-entry { border-right:1px solid var(--sk-line); }
 .room-audit .ledger-entry:last-child { border-right:0; }
 .room-audit .ledger-summary:focus-visible { outline:2px solid var(--sk-focus); outline-offset:-3px; }
@@ -449,16 +442,11 @@
   .room-audit .ledger-entry:last-child { border-bottom:0; }
 }
 
-/* 设置页输入框与下拉框仍带着旧像素风的 3px 焦点圈，这里统一到 2px 令牌焦点色。 */
+/* 设置页输入框与下拉框焦点态统一到令牌色。 */
 .room-settings .settings-field :is(input,select):focus-visible {
   outline: 2px solid var(--sk-focus);
   outline-offset: 2px;
 }
 .room-settings .settings-field :is(input,select):focus {
   border-color: var(--sk-text-secondary);
-}
-.room-settings .settings-field :is(input,select):disabled {
-  border-color: var(--sk-line);
-  background: var(--sk-fill-2);
-  color: var(--sk-text-secondary);
 }
