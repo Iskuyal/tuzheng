@@ -1,46 +1,46 @@
 {
   "generatedAt": "2026-11-28T03:36:00+08:00",
   "generatedBy": "lead（root 代理，人工核对）",
-  "candidateCommit": "833324c",
+  "candidateCommit": "cdd2df6",
   "branch": "main",
-  "note": "冻结时刻工作区除本清单与同目录证据文件外已全部提交；2026-12-03 同步四项新模块、最新截图与性能实测后重出三份 PDF，PDF 内嵌 __COMMIT__ 为 833324c。",
-  "refreshedAt": "2026-12-03T12:09:24+08:00",
-  "refreshedNote": "2026-12-03 在 833324c 上重编三份 PDF 并同步 docs/submission/README.md 后，使用 node crypto 逐项复算全部 9 个交付文件（checked 9 ok 9 bad 0）。",
-  "pdfRebuiltAt": "2026-12-03T12:08:40+08:00",
-  "pdfRebuildNote": "2026-12-03 在最新提交 833324c 下同步 README、赛事报告、作品介绍与 12 页答辩 PPT 后重出三份 PDF：赛事报告 18 页 / 1687481 字节 / 3c97d11b…，作品介绍 4 页 / 1071373 字节 / 56bca562…，开发技术报告 25 页 / 1652294 字节 / 83e0ba2b…。",
-  "pdfRebuildRecord": "docs/evidence/national-finals-2026/03-materials/pdf-rebuild-2026-12-03.json",
+  "note": "冻结时刻工作区除本清单与同目录证据文件外已全部提交；2026-12-06 合入 Apple 视觉令牌界面重构（3089802）并刷新全部截图、文稿与 12 页答辩 PPT 后重出三份 PDF，PDF 内嵌 __COMMIT__ 为 cdd2df6。",
+  "refreshedAt": "2026-12-06T15:58:14+08:00",
+  "refreshedNote": "2026-12-06 在 cdd2df6 上重编三份 Apple 视觉版 PDF 并同步 docs/submission/README.md 后，使用 node crypto 逐项复算全部 9 个交付文件（checked 9 ok 9 bad 0）。",
+  "pdfRebuiltAt": "2026-12-06T15:30:00+08:00",
+  "pdfRebuildNote": "2026-12-06 在最新源文提交 cdd2df6 下升级 Apple 视觉样式、刷新 36 张状态截图与 23 张提交配图并同步 12 页答辩 PPT 后重出三份 PDF：赛事报告 18 页 / 1357627 字节 / e167582e…，作品介绍 4 页 / 627849 字节 / 0504b262…，开发技术报告 25 页 / 1310700 字节 / 72a19d1b…。",
+  "pdfRebuildRecord": "docs/evidence/national-finals-2026/03-materials/pdf-rebuild-2026-12-06.json",
   "verifier": {
     "npm run verify:materials": "通过：已核对 157 项；正式视频 398.233 秒、至少 1080p、1 条音轨；0 次模型请求",
-    "npm run docs:check": "2026-12-03 复核通过（见提交前最后一次输出，份数与链接数随并行新增变化）"
+    "npm run docs:check": "2026-12-06 复核通过（0 缺失，份数与链接数以提交前最后一次运行输出为准）"
   },
   "files": [
     {
       "path": "docs/submission/tuzheng-project-introduction.pdf",
-      "bytes": 1071373,
+      "bytes": 627849,
       "pages": 4,
-      "sha256": "56bca562d0b8d17d467baea0b40c877c5eb2da577577cbc9a1ceac73d96e2979"
+      "sha256": "0504b262642f3ebe6b0b6f001c902a748a941812c5a07c53f202b2cc5acb2fb6"
     },
     {
       "path": "docs/submission/technical-report.html",
       "bytes": 81602,
-      "sha256": "e303db704defe6734ee2c334542de906bac7d509b3a3e888171e670d5e42bad0"
+      "sha256": "eae4a5a4c3783441803187ce7fa67e6efd6e7496af9a750226cbb517569a4e2c"
     },
     {
       "path": "docs/submission/competition-report.html",
-      "bytes": 53290,
-      "sha256": "9538fc4714b819aa54d0070253e79039d6394a6f2d61a06fd5338d3a6d4b46a7"
+      "bytes": 53401,
+      "sha256": "0be8be4da3b15a948b66561f0797d6fc91e344060e85c520e055a32a931b122f"
     },
     {
       "path": "docs/submission/web-match-technical-report.pdf",
-      "bytes": 1652294,
+      "bytes": 1310700,
       "pages": 25,
-      "sha256": "83e0ba2b0ee7622757f5b8adaf2758e90718a98ca154739e39f2dba6b98bada2"
+      "sha256": "72a19d1ba096afd355ef5561170f5cf93fdc4c19c3040019766e2a3f0406c653"
     },
     {
       "path": "docs/submission/web-match-competition-report.pdf",
-      "bytes": 1687481,
+      "bytes": 1357627,
       "pages": 18,
-      "sha256": "3c97d11b487688a10267bdb080d0a84a3102a44376aafd1619539fda88ee09ce"
+      "sha256": "e167582ef72449f8d6c17058466829f67635f94b81ef1767b840e13398886b8e"
     },
     {
       "path": "docs/submission/tuzheng-project-manual.pdf",
@@ -59,14 +59,15 @@
     },
     {
       "path": "docs/submission/README.md",
-      "bytes": 12180,
-      "sha256": "91bcd3f3987b7bb73d877df9f7894a9ed10dad855356bf99f8c1251bd2c99b65",
-      "rehashedAt": "2026-12-03T12:09:24+08:00",
-      "rehashedNote": "2026-12-03 同步三份 PDF 重建记录、59/777 单测与 318/321 端到端实测后重算"
+      "bytes": 12688,
+      "sha256": "3bf7bb0b99e8c31747ef97ef34e8fd1d42525b0537429343e47d4ba11adce6f1",
+      "rehashedAt": "2026-12-06T15:58:14+08:00",
+      "rehashedNote": "2026-12-06 同步 Apple 视觉版三份 PDF、12 页 PPT 与 36 张刷新截图记录后重算"
     }
   ],
   "notIncluded": [
     "docs/submission/tuzheng-formal-demo-silent.mp4（与 -v2 字节相同的重复导出，仅归档）",
-    "docs/evidence/national-finals-2026/03-materials/screenshots-current/**（截图批次按需重跑，不进材料白名单）"
+    "docs/evidence/national-finals-2026/03-materials/screenshots-current/**（截图批次按需重跑，不进材料白名单）",
+    "docs/submission/demo-2026-12-06/**（新版 Apple 界面实录视频，独立目录待负责人看听确认，暂未替换正式主视频）"
   ]
 }

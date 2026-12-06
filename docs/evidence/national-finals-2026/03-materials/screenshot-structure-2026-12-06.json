@@ -1,6 +1,6 @@
 {
   "schema": "screenshot-structure/1",
-  "generatedAt": "2026-12-06T15:18:57+08:00",
+  "generatedAt": "2026-12-06T15:59:24+08:00",
   "script": "scripts/verify-screenshots.py",
   "python": "3.14.6",
   "pillow": "12.2.0",

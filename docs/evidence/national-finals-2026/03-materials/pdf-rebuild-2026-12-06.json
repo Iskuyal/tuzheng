@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-12-06T15:57:00+08:00",
+  "branch": "main",
+  "candidateCommit": "cdd2df6",
+  "scope": "合入 Apple 视觉令牌界面（3089802）后，刷新全套 36 张状态截图与 23 张提交配图，升级三份 HTML 源文与 12 页答辩 PPT 视觉体系，并在 cdd2df6 上重编三份提交 PDF 并刷新九项交付指纹；本批截图与 PDF 均为 0 次付费模型调用",
+  "artifacts": [
+    {
+      "path": "docs/submission/web-match-competition-report.pdf",
+      "bytes": 1357627,
+      "sha256": "e167582ef72449f8d6c17058466829f67635f94b81ef1767b840e13398886b8e",
+      "pages": 18,
+      "command": "node docs/submission/build-report.mjs --competition"
+    },
+    {
+      "path": "docs/submission/tuzheng-project-introduction.pdf",
+      "bytes": 627849,
+      "sha256": "0504b262642f3ebe6b0b6f001c902a748a941812c5a07c53f202b2cc5acb2fb6",
+      "pages": 4,
+      "command": "node docs/submission/build-report.mjs --introduction"
+    },
+    {
+      "path": "docs/submission/web-match-technical-report.pdf",
+      "bytes": 1310700,
+      "sha256": "72a19d1ba096afd355ef5561170f5cf93fdc4c19c3040019766e2a3f0406c653",
+      "pages": 25,
+      "command": "node docs/submission/build-report.mjs"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "docs/submission/competition-report.html",
+      "bytes": 53401,
+      "sha256": "0be8be4da3b15a948b66561f0797d6fc91e344060e85c520e055a32a931b122f"
+    },
+    {
+      "path": "docs/submission/technical-report.html",
+      "bytes": 81602,
+      "sha256": "eae4a5a4c3783441803187ce7fa67e6efd6e7496af9a750226cbb517569a4e2c"
+    },
+    {
+      "path": "docs/submission/pre-guidance-introduction.html",
+      "bytes": 10384,
+      "sha256": "f753efa3646228f67a823bdd71a15d6a94334844f482fdc1479de461312b82a5"
+    }
+  ],
+  "deck": {
+    "path": "docs/submission/national-finals-2026/tuzheng-national-finals-defense.pptx",
+    "bytes": 430946,
+    "pages": 12,
+    "sha256": "86e7ef50d4bc4f3e87b883775dbe8b3977356b9aca16a0dd3c2673fb8b0e15e2"
+  },
+  "verification": {
+    "uiThemeAudit": "36 screens / 0 failed, 24 theme groups / 0 failed (minLightContrast 4.63, minDarkContrast 5.16), 12 panels / 0 failed",
+    "screenshots": "36 refreshed PNGs, verify:screens checked 36 / suspicious 0 / dimensionMismatch 0 (docs/evidence/national-finals-2026/03-materials/screenshot-structure-2026-12-06.json)",
+    "pdfChecks": "introduction 4p / competition 18p / technical 25p all passed --check against cdd2df6",
+    "realModelRequests": 0
+  },
+  "notes": [
+    "三份 PDF 均在提交 cdd2df6 之后重建，正文中内嵌的短提交号与 GitHub 源码链接均对应 cdd2df6。",
+    "12-03 旧版赛事报告 PDF（1,687,481 字节 / 3c97d11b…）、4 页介绍 PDF（1,071,373 字节 / 56bca562…）与开发技术报告 PDF（1,652,294 字节 / 83e0ba2b…）已被本轮 Apple 视觉版替换。"
+  ]
+}
