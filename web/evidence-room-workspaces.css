@@ -17,7 +17,7 @@
 .room-settings .settings-notes { gap:15px; padding-left:19px; }
 .room-settings .settings-notes li { color:var(--muted); font-size:14px; line-height:20px; overflow-wrap:anywhere; letter-spacing:-0.224px}
 .room-settings .settings-notes strong { color:var(--ink); font-weight:600; }
-.room-settings .settings-protocol { border-top:1px solid var(--line); color:var(--ink); line-height:1.8; overflow-wrap:anywhere; }
+.room-settings .settings-protocol { border:1px solid var(--line); border-block-start-width:1px; color:var(--ink); line-height:1.8; overflow-wrap:anywhere; }
 .room-settings .protocol-led { background:var(--ink); flex:none; }
 .room-settings .settings-panel-heading { display:flex; align-items:stretch; padding:0 0 24px; margin-bottom:25px; gap:15px; border-color:var(--line); }
 .room-settings .settings-panel-heading-row { flex-wrap:wrap; gap:12px 18px; }
@@ -433,6 +433,12 @@
 .room-audit .cross-element-value { color:var(--sk-text-primary); }
 .room-audit .cross-elements-head,
 .room-audit .cross-element { font-size:12px; letter-spacing:-0.12px; }
+/* 旧表 #e2e9e5 的三条分隔线：ledger 竖线之外，.cross-section / .axis-section 的 border-top
+   一直没人接管，暗色下是一条发亮的浅灰横线。分隔线一律交回 --sk-line。 */
+.room-audit :is(.cross-section,.axis-section) { border-top-color:var(--sk-line); }
+/* 同族 #52646b 的三处直文本（旧表只在暗色媒体块里被接管，浅色仍是旧青灰）：
+   审计步骤条的禁用步数字、观察要点引文、对照上传的文件名。统一到次级文字令牌。 */
+.room-audit :is(.audit-step-nav > span span,.audit-mobile-step-picker,.mobile-sample-current small,.claim-observation-point blockquote,.cross-upload input) { color:var(--sk-text-secondary); }
 .room-audit .ledger-entry { border-right:1px solid var(--sk-line); }
 .room-audit .ledger-entry:last-child { border-right:0; }
 .room-audit .ledger-summary:focus-visible { outline:2px solid var(--sk-focus); outline-offset:-3px; }
