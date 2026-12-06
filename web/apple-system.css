@@ -1,0 +1,281 @@
+/* apple-system.css — 图证视觉系统底层真相
+ * 唯一依据：D:\Z. Leon\Documents\apple-design-system.md（675 页 computed style 实测）
+ * 适配层：Institutional 品牌叙事（大 hero + 软圆角容器；980 主容器 / 40 叙事容器 / 28 卡片 / 18 媒体 / 980 胶囊）
+ * 导入顺序：web/main.ts 第 4 行，先于 style.css。
+ * 约定：颜色只允许出现在本文件的变量里；组件规则内不写字面色值。
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------- 字体族：≥21px 用 Display，<21px 用 Text；34px H1 特例用 Text ---------- */
+  --sk-font-display: "SF Pro Display", "SF Pro Text", "SF Pro Icons", Arial, sans-serif;
+  --sk-font-text: "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sk-font: var(--sk-font-text);
+
+  /* ---------- 字重：全站只允许 400 / 600 ---------- */
+  --sk-w-regular: 400;
+  --sk-w-semibold: 600;
+
+  /* ---------- 16 档字号阶：96 80 72 64 56 48 44 40 34 32 28 24 21 17 14 12 ---------- */
+  --sk-fs-96: 96px; --sk-lh-96: 96px; --sk-ls-96: -1.44px;
+  --sk-fs-80: 80px; --sk-lh-80: 84px; --sk-ls-80: -1.2px;
+  --sk-fs-72: 72px; --sk-lh-72: 76px; --sk-ls-72: -0.864px;
+  --sk-fs-64: 64px; --sk-lh-64: 68px; --sk-ls-64: -0.576px;
+  --sk-fs-56: 56px; --sk-lh-56: 60px; --sk-ls-56: -0.28px;
+  --sk-fs-48: 48px; --sk-lh-48: 52px; --sk-ls-48: -0.144px;
+  --sk-fs-44: 44px; /* 44px 档：文档注明为图标/触控区字号，非段落文本档，故不设文字类 */
+  --sk-fs-40: 40px; --sk-lh-40: 44px; --sk-ls-40: normal;
+  --sk-fs-34: 34px; --sk-lh-34: 50px; --sk-ls-34: -0.374px;
+  --sk-fs-32: 32px; --sk-lh-32: 36px; --sk-ls-32: -0.12px;
+  --sk-fs-28: 28px; --sk-lh-28: 32px; --sk-ls-28: 0.196px;
+  --sk-fs-24: 24px; --sk-lh-24: 28px; --sk-ls-24: 0.216px;
+  --sk-fs-21: 21px; --sk-lh-21: 29px; --sk-ls-21: 0.231px;
+  --sk-fs-17: 17px; --sk-lh-17: 25px; --sk-ls-17: -0.374px;
+  --sk-fs-14: 14px; --sk-lh-14: 20px; --sk-ls-14: -0.224px;
+  --sk-fs-12: 12px; --sk-lh-12: 16px; --sk-ls-12: -0.12px;
+  /* 44px 不是段落文本档：只给图标与触控区 */
+  --sk-touch: 44px;
+
+  /* 语义别名（与上面同一套数值，供既有组件按名字引用） */
+  --sk-size-body: var(--sk-fs-17);
+  --sk-size-label: var(--sk-fs-14);
+  --sk-size-footer: var(--sk-fs-12);
+  --sk-size-card-sub: var(--sk-fs-21);
+  --sk-size-hero-sub: var(--sk-fs-24);
+  --sk-size-promo: var(--sk-fs-40);
+  --sk-size-hero: var(--sk-fs-56);
+
+  /* ---------- 浅色：正文 #1d1d1f / 深灰 #333336 / 次级 #6e6e73 / 三级 #86868b ---------- */
+  --sk-text-primary: #1d1d1f;
+  --sk-text-strong: #333336;
+  --sk-text-secondary: #6e6e73;   /* 小字号正文最低一级，只用它 */
+  --sk-text-tertiary: #86868b;    /* 只做装饰点与非文本，不承载小字正文 */
+  --sk-link: #0066cc;
+  --sk-button-solid: #0071e3;
+  --sk-button-solid-hover: #0066cc;
+  --sk-on-accent: #ffffff;
+  --sk-bg: #ffffff;
+  --sk-bg-alt: #fafafc;
+  --sk-bg-surface: #f5f5f7;
+  --sk-fill-2: #f5f5f7;
+  --sk-fill-3: #e8e8ed;
+  --sk-line: #e8e8ed;
+  --sk-line-strong: #d2d2d7;
+  --sk-footer-bg: #f5f5f7;
+  --sk-footer-text: #6e6e73;
+  --sk-invert-bg: #1d1d1f;
+  --sk-invert-text: #f5f5f7;
+  --sk-invert-secondary: #86868b;
+  --sk-invert-link: #2997ff;
+  --sk-overlay: rgba(250, 250, 252, 0.8);
+  --sk-scrim: rgba(0, 0, 0, 0.8);
+
+  /* ---------- 状态色：只做区分（冲突 / 待定），不承载大面积底色 ---------- */
+  /* 强调色单页只有一个，状态色只占徽标、左侧细线与数字；对比度均按 4.5:1 实测取值。 */
+  --sk-red: #d70015;              /* on #fff 5.38 / on #fdf0ef 4.84 */
+  --sk-red-fill: #fdf0ef;
+  --sk-amber: #8a5300;            /* on #fdf5e6 5.84 */
+  --sk-amber-fill: #fdf5e6;
+  --sk-focus: #0071e3;
+
+  /* ---------- 暗色：底 #000 / 正文 #f5f5f7 / 次级 #86868b / 填充 2 #161617 / 填充 3 #1d1d1f ---------- */
+  /* 见下方 prefers-color-scheme: dark */
+
+  /* ---------- 圆角：5 精密 / 12 信息块 / 18 媒体 / 28 卡片 / 40 叙事容器 / 980 胶囊 / 50% 圆点 ---------- */
+  --sk-r-tight: 5px;
+  --sk-r-block: 12px;
+  --sk-r-media: 18px;
+  --sk-r-card: 28px;
+  --sk-r-panel: 40px;
+  --sk-r-pill: 980px;
+  --sk-r-round: 50%;
+
+  /* ---------- 动效：一条主曲线 + 一条辅曲线，五档时长 ---------- */
+  --sk-ease: cubic-bezier(0.4, 0, 0.6, 1);
+  --sk-ease-alt: cubic-bezier(0.28, 0.11, 0.32, 1);
+  --sk-dur-tap: 0.02s;
+  --sk-dur-fast: 0.1s;
+  --sk-dur-mid: 0.24s;
+  --sk-dur-color: 0.32s;
+  --sk-dur-fill: 0.344s;
+  /* 只动 color / background-color / fill / opacity / transform，布局属性一律不参与过渡 */
+  --sk-t-color: color var(--sk-dur-color) var(--sk-ease), background-color var(--sk-dur-color) var(--sk-ease), fill var(--sk-dur-color) var(--sk-ease);
+  --sk-t-opacity: opacity var(--sk-dur-color) var(--sk-ease);
+  --sk-t-tap: transform var(--sk-dur-tap) var(--sk-ease);
+  --sk-t-link: color var(--sk-dur-color) var(--sk-ease), opacity var(--sk-dur-color) var(--sk-ease);
+
+  /* ---------- 毛玻璃：全站只有三档；本页只启用顶栏一档 ---------- */
+  --sk-blur: blur(20px);
+  --sk-glass-nav: saturate(1.8) blur(20px);
+  --sk-glass-panel: blur(7px);
+
+  /* ---------- 浮层阴影：全站唯一形态，不做通用卡片投影 ---------- */
+  --sk-shadow-overlay: rgba(0, 0, 0, 0.22) 3px 5px 30px;
+
+  /* ---------- 版面尺度 ---------- */
+  --sk-nav-height: 44px;
+  --sk-hero-h: 580px;
+  --sk-gutter: 12px;
+  --sk-content-max: 980px;
+  --sk-nav-pad: 22px;
+  --sk-radius-0: 0;
+
+  /* 兼容层：旧组件仍引用这些名字，全部指向新令牌 */
+  --ink: var(--sk-text-primary);
+  --muted: var(--sk-text-secondary);
+  --quiet: var(--sk-text-tertiary);
+  --paper: var(--sk-bg);
+  --canvas: var(--sk-bg-surface);
+  --line: var(--sk-line);
+  --line-strong: var(--sk-line-strong);
+  --surface-tint: var(--sk-fill-2);
+  --teal: var(--sk-text-primary);
+  --teal-dark: var(--sk-text-primary);
+  --teal-pale: var(--sk-fill-2);
+  --amber: var(--sk-text-secondary);
+  --amber-pale: var(--sk-fill-2);
+  --red: var(--sk-text-primary);
+  --red-pale: var(--sk-fill-2);
+  --pixel-ink: var(--sk-text-primary);
+  --pixel-blue: var(--sk-text-primary);
+  --pixel-coral: var(--sk-text-secondary);
+  --pixel-citron: var(--sk-fill-3);
+  --pixel-mint: var(--sk-fill-3);
+  --mono: var(--sk-font-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sk-text-primary: #f5f5f7;
+    --sk-text-strong: #f5f5f7;
+    --sk-text-secondary: #86868b;
+    --sk-text-tertiary: #86868b;
+    --sk-link: #2997ff;
+    --sk-button-solid: #0071e3;
+    --sk-button-solid-hover: #0066cc;
+    --sk-bg: #000000;
+    --sk-bg-alt: #161617;
+    --sk-bg-surface: #161617;
+    --sk-fill-2: #161617;
+    --sk-fill-3: #1d1d1f;
+    --sk-line: #1d1d1f;
+    --sk-line-strong: #333336;
+    --sk-footer-bg: #161617;
+    --sk-footer-text: #86868b;
+    --sk-invert-bg: #1d1d1f;
+    --sk-invert-text: #f5f5f7;
+    --sk-invert-secondary: #86868b;
+    --sk-invert-link: #2997ff;
+    --sk-overlay: rgba(0, 0, 0, 0.8);
+    --sk-scrim: rgba(0, 0, 0, 0.8);
+    --sk-on-accent: #ffffff;
+    --sk-paper-ink: #f5f5f7;
+    --sk-red: #ff453a;            /* on #2a1214 5.16 */
+    --sk-red-fill: #2a1214;
+    --sk-amber: #ff9f0a;          /* on #2a1f10 7.85 */
+    --sk-amber-fill: #2a1f10;
+    --sk-focus: #2997ff;
+  }
+}
+
+/* ---------- 基础层 ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--sk-bg);
+}
+
+body {
+  margin: 0;
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+  font-family: var(--sk-font-text);
+  font-size: var(--sk-fs-17);
+  font-weight: var(--sk-w-regular);
+  line-height: var(--sk-lh-17);
+  letter-spacing: var(--sk-ls-17);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: var(--sk-w-semibold); }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+img, svg, video, canvas { max-width: 100%; }
+img { border: 0; }
+
+a {
+  color: var(--sk-link);
+  text-decoration: none;
+  transition: var(--sk-t-link);
+}
+a:hover { opacity: 0.72; }
+
+::selection { background: var(--sk-fill-3); color: var(--sk-text-primary); }
+
+/* 焦点环：只在键盘导航时出现，h1 由路由 focus 时不画框 */
+:focus-visible { outline: 2px solid var(--sk-link); outline-offset: 3px; }
+:focus:not(:focus-visible) { outline: none; }
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible { outline: none; }
+
+/* ---------- 字号阶梯工具类：字号 / 行高 / 字距 / 族成套绑定，不单拆 ---------- */
+.sk-type-96 { font-family: var(--sk-font-display); font-size: var(--sk-fs-96); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-96); letter-spacing: var(--sk-ls-96); }
+.sk-type-80 { font-family: var(--sk-font-display); font-size: var(--sk-fs-80); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-80); letter-spacing: var(--sk-ls-80); }
+.sk-type-72 { font-family: var(--sk-font-display); font-size: var(--sk-fs-72); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-72); letter-spacing: var(--sk-ls-72); }
+.sk-type-64 { font-family: var(--sk-font-display); font-size: var(--sk-fs-64); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-64); letter-spacing: var(--sk-ls-64); }
+.sk-type-56 { font-family: var(--sk-font-display); font-size: var(--sk-fs-56); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-56); letter-spacing: var(--sk-ls-56); }
+.sk-type-48 { font-family: var(--sk-font-display); font-size: var(--sk-fs-48); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-48); letter-spacing: var(--sk-ls-48); }
+.sk-type-40 { font-family: var(--sk-font-display); font-size: var(--sk-fs-40); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-40); letter-spacing: var(--sk-ls-40); }
+.sk-type-34 { font-family: var(--sk-font-text); font-size: var(--sk-fs-34); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-34); letter-spacing: var(--sk-ls-34); }
+.sk-type-32 { font-family: var(--sk-font-display); font-size: var(--sk-fs-32); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-32); letter-spacing: var(--sk-ls-32); }
+.sk-type-28 { font-family: var(--sk-font-display); font-size: var(--sk-fs-28); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-28); letter-spacing: var(--sk-ls-28); }
+.sk-type-24 { font-family: var(--sk-font-display); font-size: var(--sk-fs-24); font-weight: var(--sk-w-regular); line-height: var(--sk-lh-24); letter-spacing: var(--sk-ls-24); }
+.sk-type-24-em { font-family: var(--sk-font-display); font-size: var(--sk-fs-24); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-24); letter-spacing: var(--sk-ls-24); }
+.sk-type-21 { font-family: var(--sk-font-display); font-size: var(--sk-fs-21); font-weight: var(--sk-w-regular); line-height: var(--sk-lh-21); letter-spacing: var(--sk-ls-21); }
+.sk-type-21-em { font-family: var(--sk-font-display); font-size: var(--sk-fs-21); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-21); letter-spacing: var(--sk-ls-21); }
+.sk-type-17 { font-family: var(--sk-font-text); font-size: var(--sk-fs-17); font-weight: var(--sk-w-regular); line-height: var(--sk-lh-17); letter-spacing: var(--sk-ls-17); }
+.sk-type-17-em { font-family: var(--sk-font-text); font-size: var(--sk-fs-17); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-17); letter-spacing: var(--sk-ls-17); }
+.sk-type-14 { font-family: var(--sk-font-text); font-size: var(--sk-fs-14); font-weight: var(--sk-w-regular); line-height: var(--sk-lh-14); letter-spacing: var(--sk-ls-14); }
+.sk-type-14-em { font-family: var(--sk-font-text); font-size: var(--sk-fs-14); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-14); letter-spacing: var(--sk-ls-14); }
+.sk-type-12 { font-family: var(--sk-font-text); font-size: var(--sk-fs-12); font-weight: var(--sk-w-regular); line-height: var(--sk-lh-12); letter-spacing: var(--sk-ls-12); }
+.sk-type-12-em { font-family: var(--sk-font-text); font-size: var(--sk-fs-12); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-12); letter-spacing: var(--sk-ls-12); }
+
+/* ---------- 按钮：只有 980px 胶囊，17px / 400，padding 11px 21px ---------- */
+.sk-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sk-r-pill);
+  padding: 11px 21px;
+  font-family: var(--sk-font-text);
+  font-size: var(--sk-fs-17);
+  font-weight: var(--sk-w-regular);
+  line-height: var(--sk-lh-17);
+  letter-spacing: var(--sk-ls-17);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--sk-t-color), var(--sk-t-tap);
+}
+.sk-button--solid { border: 1px solid var(--sk-button-solid); background: var(--sk-button-solid); color: var(--sk-on-accent); }
+.sk-button--solid:hover { background: var(--sk-button-solid-hover); border-color: var(--sk-button-solid-hover); opacity: 1; }
+.sk-button--outline { border: 1px solid var(--sk-link); background: transparent; color: var(--sk-link); }
+.sk-button--outline:hover { background: var(--sk-link); border-color: var(--sk-link); color: var(--sk-on-accent); opacity: 1; }
+.sk-button--small { padding: 8px 15px; font-size: var(--sk-fs-14); line-height: var(--sk-lh-14); letter-spacing: var(--sk-ls-14); }
+.sk-button:active { transform: scale(0.985); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .sk-button:active { transform: none; }
+}
