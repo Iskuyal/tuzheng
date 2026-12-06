@@ -1,11 +1,13 @@
-// 浏览器实测全量页面的视觉契约。只使用本机页面、假设置和网络替身。
+// 浏览器实测全量页面的视觉契约：断言 Apple 视觉令牌（web/apple-system.css 的 --sk-*）。
+// 画布浅色底只能是 --sk-bg #ffffff 或 --sk-bg-alt #fafafc、主标题须在 SF Pro 字族且取 --sk-text-primary #1d1d1f、
+// 无横向溢出（>1px 即失败）、main 内无旧「暖纸色 + 靛蓝」大块底色。只使用本机页面、假设置和网络替身。
 import { readFile, readdir, mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve, join } from "node:path";
 import { chromium } from "@playwright/test";
 
 const baseURL = process.env.UI_BASE_URL ?? "http://127.0.0.1:5173";
-const output = resolve(process.argv.find((arg) => arg.startsWith("--output="))?.slice(9) ?? "docs/evidence/evidence-room-full-2026-10-18/current");
+const output = resolve(process.argv.find((arg) => arg.startsWith("--output="))?.slice(9) ?? "docs/evidence/apple-design-2026-12-06/current");
 const routeSource = await readFile("web/router.ts", "utf8");
 const routes = [...routeSource.matchAll(/path:\s*"([^"]+)"/g)].map((match) => match[1]).filter((path) => !path.includes(":"));
 const names = { "/": "home", "/audit": "audit", "/source-audit": "source", "/settings": "settings" };
@@ -14,7 +16,20 @@ const fakeSettings = { settings: { activeProvider: "openai-responses", providers
   "openai-responses": { baseUrl: "https://ui-fixture.example/v1", model: "vision-ui-fixture", hasApiKey: true },
   anthropic: { baseUrl: "https://ui-fixture.example/v1", model: "vision-ui-fixture", hasApiKey: true },
 } }, configuration: { source: "file", readOnly: false } };
-const legacyPaints = new Set(["rgb(230, 239, 240)", "rgb(16, 36, 58)", "rgb(23, 47, 70)", "rgb(201, 234, 112)", "rgb(54, 91, 230)", "rgb(232, 235, 255)"]);
+// 旧「暖纸色 + 靛蓝」主题的代表色：只要出现在 main 内的大块底色上，就说明该处还没迁到 Apple 令牌。
+const legacyPaints = new Set([
+  "rgb(233, 226, 213)", // #e9e2d5 旧画布暖纸色
+  "rgb(247, 241, 230)", // #f7f1e6 旧浅底暖纸色
+  "rgb(43, 53, 81)", // #2b3551 旧靛蓝正文与主标题
+  "rgb(174, 70, 52)", // #ae4634 旧砖红强调
+  "rgb(41, 77, 89)", // #294d59 旧墨绿
+  "rgb(230, 239, 240)", // #e6eff0 旧浅青底
+  "rgb(16, 36, 58)", // #10243a 旧深蓝底
+  "rgb(23, 47, 70)", // #172f46 旧深蓝次级底
+  "rgb(201, 234, 112)", // #c9ea70 旧柠檬绿
+  "rgb(54, 91, 230)", // #365be6 旧亮蓝
+  "rgb(232, 235, 255)", // #e8ebff 旧淡蓝
+]);
 const records = [];
 const pageErrors = [];
 let unexpectedPosts = 0;
@@ -43,7 +58,7 @@ async function captureState(page, width, path, state, clip) {
   }), [...legacyPaints]);
   const problems = [];
   if (view.overflow > 1) problems.push(`横向溢出 ${view.overflow}px`);
-  if (view.legacyPaints.length) problems.push(`仍有 ${view.legacyPaints.length} 处旧主题背景`);
+  if (view.legacyPaints.length) problems.push(`仍有 ${view.legacyPaints.length} 处旧主题大块背景`);
   records.push({ route: path, state, width, file, clip: clip ?? null, ...view, problems, sha256: createHash("sha256").update(await readFile(join(output, file))).digest("hex"), identity: "实际页面；自制图或假配置；连接响应为替身" });
 }
 await mkdir(output, { recursive: true });
@@ -84,14 +99,16 @@ try {
           if (box.width < 60 || box.height < 20 || style.display === "none") return [];
           return legacyColors.includes(style.backgroundColor) ? [{ element: node.tagName, className: node.className, background: style.backgroundColor }] : [];
         });
-        return { canvas, headingFont: heading.fontFamily, headingColor: heading.color, overflow: document.documentElement.scrollWidth - innerWidth, legacyPaints: paints };
+        return { canvas, headingFont: heading.fontFamily, headingSize: parseFloat(heading.fontSize), headingColor: heading.color, overflow: document.documentElement.scrollWidth - innerWidth, legacyPaints: paints };
       }, [...legacyPaints]);
       const file = `${names[path] ?? path.replaceAll("/", "-")}-${width}.png`;
       await page.screenshot({ path: join(output, file), fullPage: true });
       const problems = [];
-      if (view.canvas !== "rgb(233, 226, 213)") problems.push("页面画布没有采用本轮暖纸色主题");
-      if (!view.headingFont.includes("Noto Serif SC")) problems.push("主标题仍是旧字体体系");
-      if (view.headingColor !== "rgb(43, 53, 81)") problems.push("主标题未使用本轮靛蓝主题色");
+      if (!["rgb(255, 255, 255)", "rgb(250, 250, 252)"].includes(view.canvas)) problems.push(`页面画布不是 Apple 浅色底（--sk-bg #ffffff 或 --sk-bg-alt #fafafc，实测 ${view.canvas}）`);
+      // 只要求落在 SF Pro 字族内：≥21px 用 Display、<21px 用 Text 是设计基准的分档，
+      // 但 34px 标题按特例走 Text，检查不追究具体是哪一种，避免把特例误判成缺陷。
+      if (!view.headingFont.includes("SF Pro")) problems.push(`主标题未使用 SF Pro 字族（实测 ${view.headingSize}px / ${view.headingFont}）`);
+      if (view.headingColor !== "rgb(29, 29, 31)") problems.push(`主标题未使用 --sk-text-primary #1d1d1f（实测 ${view.headingColor}）`);
       if (view.overflow > 1) problems.push(`横向溢出 ${view.overflow}px`);
       if (view.legacyPaints.length) problems.push(`仍有 ${view.legacyPaints.length} 处旧主题大块背景`);
       records.push({ route: path, width, file, ...view, problems, sha256: createHash("sha256").update(await readFile(join(output, file))).digest("hex"), settingsIdentity: path === "/settings" ? "假设置，不是用户实际模型或密钥" : null });
