@@ -43,3 +43,5 @@
 4. 全程 0 次真实模型调用；未做真机 Safari／Firefox、未做读屏、未做真人读者研究，这些都不能写成通过。
 5. 审计脚本的结论只覆盖它实际遍历的路由与状态；未在 CI 复跑，也不是无障碍合规认证。
 6. 界面契约检查脚本 `npm run verify:ui`（`scripts/verify-ui-theme.mjs`）原断言旧主题（暖纸色画布、Noto Serif 标题、靛蓝主标题），默认输出也指向历史证据 `docs/evidence/evidence-room-full-2026-10-18/current`；本轮已改为断言 Apple 令牌（画布浅色底取 `--sk-bg` #ffffff 或 `--sk-bg-alt` #fafafc——四路由的最近不透明祖先是 `.app-shell` 的 #fafafc，故两者都算通过；标题须在 SF Pro 字族内、不追究 34px 特例走 Display 还是 Text；正文色 #1d1d1f；无横向溢出；main 内无旧主题色块），默认输出迁到 `docs/evidence/apple-design-2026-12-06/current`，实测 36 屏 0 失败、0 页面报错、0 次意外写入。`docs/evidence/national-finals-2026/03-materials/screenshots-current` 下的 36 张国赛截图仍是改造前界面的历史材料，未重新生成，不得当作新主题证据。
+
+7. 本轮浏览器验收时另发现一处旧主题残留：`web/style.css:761` 的 `.source-caption-field` 在暗色下文字落在纯黑上是 2.39:1，低于正文 4.5:1。上面第 2 条的推算方式漏掉它，是因为该色写在外层 label 上、内部 `<span>`／`<textarea>` 又被单独覆盖，按“最近不透明祖先背景”取样时不构成一个被检查的文字节点。改用逐文字节点扫描（`.cache/ui-tools/contrast-all.mjs`）后，四个路由 × 浅／暗共 8 组对比度失败数归零，暗色最低 4.99:1；修复见 `web/evidence-room.css`、`web/evidence-room-workspaces.css` 末尾的令牌覆盖。

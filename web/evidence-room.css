@@ -762,3 +762,11 @@
   background:var(--sk-fill-2);
 }
 .room-source .source-history-badge.is-adopted { border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-tight); background:var(--sk-fill-3); color:var(--sk-text-primary); }
+
+/* ── 最后一处漏网的旧青灰（web/style.css:761）。
+   旧表把 .source-caption-field 的 color 写成 #344e5b，而这条规则只落在 label 上：
+   label 内只有 <span> 与 <textarea>，第 123 行只把 <span> 改成 --muted，
+   label 自身的 color 谁也没盖到。暗色下它算在纯黑上是 2.39:1，
+   border-color 缺省跟随 currentColor，因此同一处还带出 4 条 #344e5b 边框。
+   交给语义令牌后正文次级色两种主题都过 4.5:1（浅 5.03、暗 5.80）。 */
+.room-source .source-caption-field { color: var(--sk-text-secondary); }
