@@ -366,3 +366,47 @@ export function compareBars(
   const explained = explainAmplification({ pixelRatio, claimedRatio });
   return { pixelRatio, claimedRatio, verdict: explained.verdict, factor: explained.factor, note: explained.note };
 }
+
+export interface ManualBarCalibration {
+  frameHeight: number;
+  frameWidth?: number;
+  baselinePct: number;
+  bar1TopPct: number;
+  bar2TopPct: number;
+}
+
+function clampPercent(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(100, value));
+}
+
+/**
+ * 手动校准兜底：当复杂社交截图无法自动分离柱子时，按用户标出的基线与两根柱顶百分比位置
+ * 换算为标准 BarMeasurement，直接复用 compareBars 给出确定性放大倍数与结论。
+ */
+export function buildManualBars(input: ManualBarCalibration): BarMeasurement[] {
+  const height = Number.isFinite(input.frameHeight) && input.frameHeight > 0 ? Math.round(input.frameHeight) : 400;
+  const width = Number.isFinite(input.frameWidth) && (input.frameWidth ?? 0) > 0 ? Math.round(input.frameWidth as number) : 600;
+  const baselinePx = Math.round((clampPercent(input.baselinePct) / 100) * height);
+  const top1 = Math.round((clampPercent(input.bar1TopPct) / 100) * height);
+  const top2 = Math.round((clampPercent(input.bar2TopPct) / 100) * height);
+  const barWidth = Math.max(MIN_BAR_WIDTH, Math.round(width * 0.12));
+  return [
+    {
+      index: 0,
+      x: Math.round(width * 0.28),
+      width: barWidth,
+      top: Math.min(top1, baselinePx),
+      bottom: baselinePx,
+      height: Math.max(0, baselinePx - top1),
+    },
+    {
+      index: 1,
+      x: Math.round(width * 0.6),
+      width: barWidth,
+      top: Math.min(top2, baselinePx),
+      bottom: baselinePx,
+      height: Math.max(0, baselinePx - top2),
+    },
+  ];
+}

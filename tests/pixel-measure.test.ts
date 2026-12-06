@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   MIN_BAR_HEIGHT,
+  buildManualBars,
   compareBars,
   explainAmplification,
   measureBars,
@@ -249,5 +250,36 @@ describe("measureBarsFromSvg：canvas 失败时的降级路径", () => {
     expect(measureBarsFromSvg("")).toEqual([]);
     expect(measureBarsFromSvg('<svg viewBox="0 0 100 100"></svg>')).toEqual([]);
     expect(measureBarsFromSvg('<svg viewBox="0 0 100 100"><rect x="10" y="10" width="0" height="20"/></svg>')).toEqual([]);
+  });
+});
+
+describe("手动标线校准 buildManualBars", () => {
+  it("按基线与柱顶百分比换算为标准像素高度，可直接喂给 compareBars 判定视觉放大", () => {
+    const [older, newer] = buildManualBars({
+      frameHeight: 500,
+      frameWidth: 800,
+      baselinePct: 80,
+      bar1TopPct: 70,
+      bar2TopPct: 20,
+    });
+    expect(older.height).toBe(50);
+    expect(newer.height).toBe(300);
+    const result = compareBars(older, newer, 80, 100);
+    expect(result.verdict).toBe("exaggerated");
+    expect(result.pixelRatio).toBeCloseTo(6, 5);
+    expect(result.factor).toBeCloseTo(4.8, 5);
+  });
+
+  it("柱顶低于基线或超出边界时安全钳制为 0 高，由 compareBars 判为 undecidable", () => {
+    const [older, newer] = buildManualBars({
+      frameHeight: 400,
+      baselinePct: 50,
+      bar1TopPct: 60,
+      bar2TopPct: -10,
+    });
+    expect(older.height).toBe(0);
+    expect(newer.top).toBe(0);
+    expect(newer.height).toBe(200);
+    expect(compareBars(older, newer, 80, 100).verdict).toBe("undecidable");
   });
 });

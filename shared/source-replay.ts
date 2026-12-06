@@ -3,6 +3,8 @@ import type { SourceInvestigationResult } from "./source-audit.js";
 /** 历史回放的来源说明：记录日期、归档提交与边界，页面据此醒目标注“不是本次调用”。 */
 export interface SourceReplayMeta {
   id: string;
+  title?: string;
+  focus?: string;
   recordedAt: string;
   source: string;
   provider: string;

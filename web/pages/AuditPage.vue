@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import AuditRecordList from "../components/AuditRecordList.vue";
 import AuditSessionBar from "../components/AuditSessionBar.vue";
+import { attachPasteListener, createPasteHandler } from "../clipboard-paste.js";
 import { assessAxisRisk } from "../../shared/axis-risk.js";
 import { axisBarPercent, axisRangeText as rangeTextOf, crossStateLabel } from "../cross-image-view.js";
 import {
@@ -17,7 +18,15 @@ import {
   type CrossImageComparison,
 } from "../../shared/cross-image.js";
 import { auditStatusLabel, formatEventTime, groupClaimAuditRows, buildClaimAuditRows, type ClaimAuditRow } from "../audit-record-rows.js";
-import { takeLandingUpload } from "../upload-transfer.js";
+import { queueSourceUpgrade, takeLandingUpload } from "../upload-transfer.js";
+import {
+  auditReportFileName,
+  buildAuditReportHtml,
+  buildAuditReportMarkdown,
+  buildAuditReportText,
+  type AuditReportExportInput,
+} from "../audit-report-export.js";
+import type { BatchItemStatus } from "../article-batch.js";
 import { initialValueSource, toAuditObservation, type AuditObservation, type AuditResult, type ChartObservation, type DataPointObservation, type GrowthClaimObservation, type ModelReadTrace, type ObservationSource } from "../../shared/audit.js";
 import {
   applyClaimEdit,
@@ -132,7 +141,12 @@ let dragOrigin: { x: number; y: number } | null = null;
 let objectUrl: string | null = null;
 let auditStepFrame: number | undefined;
 let referenceRequest: AbortController | null = null;
+let detachAuditPaste: (() => void) | null = null;
+let auditPasteTimer: number | null = null;
+const auditPasteNotice = ref("");
+const upgradingToSource = ref(false);
 const route = useRoute();
+const router = useRouter();
 
 // ---------------------------------------------------------------------------
 // 端侧 OCR 交叉校对（可选、默认关闭）
@@ -146,6 +160,33 @@ const route = useRoute();
 const AnchoredCanvas = defineAsyncComponent(() => import("../components/AnchoredImageCanvas.vue"));
 // 像素级柱高标尺：同样懒加载，默认不测量；只有用户点「量一量柱高」才会下载并跑本地像素计算。
 const PixelRulerPanel = defineAsyncComponent(() => import("../components/PixelRulerPanel.vue"));
+// 离线图表失真体检工具箱与多图核查清单：默认折叠按需挂载，不增加首屏体积。
+const ChartDistortionToolbox = defineAsyncComponent(() => import("../components/ChartDistortionToolbox.vue"));
+const ArticleBatchDrawer = defineAsyncComponent(() => import("../components/ArticleBatchDrawer.vue"));
+
+const distortionMounted = ref(false);
+const batchMounted = ref(false);
+
+function onDistortionToggle(event: Event): void {
+  if ((event.target as HTMLDetailsElement | null)?.open) distortionMounted.value = true;
+}
+
+function onBatchToggle(event: Event): void {
+  if ((event.target as HTMLDetailsElement | null)?.open) batchMounted.value = true;
+}
+
+const currentBatchStatus = computed<BatchItemStatus>(() => {
+  if (result.value) return result.value.status;
+  if (axisRisk.value?.level === "misleading-risk") return "misleading-risk";
+  return "pending";
+});
+
+const currentBatchSummary = computed(() => {
+  if (result.value) return result.value.summary;
+  if (pixelRulerConclusion.value) return pixelRulerConclusion.value;
+  if (axisRisk.value) return axisRisk.value.summary;
+  return "";
+});
 
 /** 把本次会话的柱高结论留在页面上，随重置一起清空。 */
 const pixelRulerConclusion = ref("");
@@ -1412,6 +1453,55 @@ function clearAxisMin(): void {
   axisMinInput.value = "";
 }
 
+const auditReportStatus = ref("");
+watch(result, () => {
+  auditReportStatus.value = "";
+});
+
+function currentAuditReportInput(): AuditReportExportInput | null {
+  if (!result.value || !observation.value) return null;
+  return {
+    imageName: activeSample.value?.name ?? (selectedFileName.value || "用户上传截图"),
+    observation: observation.value,
+    result: result.value,
+    axisRisk: axisRisk.value,
+    pixelRulerConclusion: pixelRulerConclusion.value || null,
+    crossVerdict: crossVerdict.value,
+    referenceName: referenceLabel.value || null,
+  };
+}
+
+async function copyAuditSummary(): Promise<void> {
+  const input = currentAuditReportInput();
+  if (!input) return;
+  const text = buildAuditReportText(input);
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("clipboard-unavailable");
+    await navigator.clipboard.writeText(text);
+    auditReportStatus.value = "已复制图内核对摘要到剪贴板。";
+  } catch {
+    auditReportStatus.value = "当前环境限制剪贴板写入，请改用右侧导出 Markdown 或 HTML。";
+  }
+}
+
+function downloadAuditReport(ext: "md" | "html"): void {
+  const input = currentAuditReportInput();
+  if (!input) return;
+  const content = ext === "md" ? buildAuditReportMarkdown(input) : buildAuditReportHtml(input);
+  const fileName = auditReportFileName(input, ext);
+  const mime = ext === "md" ? "text/markdown;charset=utf-8" : "text/html;charset=utf-8";
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  auditReportStatus.value = `已导出 ${fileName}。`;
+}
+
 function applyAxisMin(): void {
   const value = axisMinInput.value === "" ? null : Number(axisMinInput.value);
   axisMinOverride.value = value !== null && Number.isFinite(value) ? value : null;
@@ -1498,9 +1588,80 @@ function valueSourceLabel(source: DataPointObservation["valueSource"]): string {
   return "预置示例值";
 }
 
+function noteAuditPaste(message: string): void {
+  auditPasteNotice.value = message;
+  if (auditPasteTimer !== null) window.clearTimeout(auditPasteTimer);
+  auditPasteTimer = window.setTimeout(() => {
+    auditPasteNotice.value = "";
+    auditPasteTimer = null;
+  }, 6000);
+}
+
+/** 图内工作台同样支持全局 Ctrl+V 粘贴截图；纯文字粘贴原样交给输入框。 */
+const handleAuditPaste = createPasteHandler({
+  onImage(image) {
+    const file = image.file as unknown as File;
+    prepareUploadFile(file);
+    noteAuditPaste("已从剪贴板读取图表截图，点击「读取整张图片」或先框选后再读取。");
+  },
+  onRejected(reason, message) {
+    if (reason === "too-large") {
+      uploadErrorCode.value = "IMAGE_TOO_LARGE";
+      errorMessage.value = `${message}（上限 5 MB）`;
+    }
+  },
+});
+
+async function resolveUpgradeImageFile(): Promise<File | null> {
+  if (cropPreview.value) {
+    const response = await fetch(cropPreview.value);
+    if (response.ok) {
+      const blob = await response.blob();
+      return new File([blob], "audit-crop.png", { type: "image/png" });
+    }
+  }
+  if (pendingUpload.value) return pendingUpload.value;
+  if (!imageUrl.value) return null;
+  const candidateUrl = imageUrl.value.replace(/\.svg$/i, ".png");
+  const response = await fetch(candidateUrl);
+  if (!response.ok) return null;
+  const blob = await response.blob();
+  const baseName = activeSampleId.value || "audit-chart";
+  return new File([blob], `${baseName}.png`, { type: blob.type || "image/png" });
+}
+
+/**
+ * 逐级核验闭环：从图内工作台带着当前图片与已确认说法进入来源核验页。
+ * 只预填材料，绝不自动发起模型调用，由用户在来源页确认配文后再点运行。
+ */
+async function upgradeToSourceAudit(explicitClaim?: string | null): Promise<void> {
+  if (upgradingToSource.value) return;
+  upgradingToSource.value = true;
+  try {
+    const file = await resolveUpgradeImageFile();
+    if (!file) {
+      errorMessage.value = "当前图表暂时无法带入来源核验，请先上传图片或重试。";
+      return;
+    }
+    const rawCaption = (explicitClaim ?? observation.value?.titleOriginal ?? result.value?.summary ?? "").trim();
+    const captionText = rawCaption.slice(0, 400);
+    queueSourceUpgrade({
+      file,
+      caption: captionText,
+      note: "已从图内工作台带入图表与主张，未开始核验。请核对或补充配文后再点击「运行来源核验」。",
+    });
+    await router.push({ name: "source-audit" });
+  } catch {
+    errorMessage.value = "带入来源核验失败，请稍后重试。";
+  } finally {
+    upgradingToSource.value = false;
+  }
+}
+
 onMounted(() => {
   const landingFile = takeLandingUpload();
   updateViewportMode();
+  detachAuditPaste = attachPasteListener(document, handleAuditPaste);
   window.addEventListener("scroll", scheduleActiveAuditStep, { passive: true });
   if (landingFile) prepareUploadFile(landingFile);
   void loadSamples().then(async () => {
@@ -1514,6 +1675,9 @@ onBeforeUnmount(() => {
   forgetObjectUrl();
   cancelReferenceRequest();
   releaseReferenceImageUrl();
+  detachAuditPaste?.();
+  detachAuditPaste = null;
+  if (auditPasteTimer !== null) window.clearTimeout(auditPasteTimer);
   window.removeEventListener("resize", updateViewportMode);
   window.removeEventListener("scroll", scheduleActiveAuditStep);
   if (auditStepFrame !== undefined) window.cancelAnimationFrame(auditStepFrame);
@@ -1561,6 +1725,25 @@ onBeforeUnmount(() => {
           </select>
         </label>
       </nav>
+
+      <details class="audit-extra-panel audit-batch-panel" data-testid="article-batch-panel" @toggle="onBatchToggle">
+        <summary class="audit-extra-summary">
+          <span>整篇文章多图核查清单</span>
+          <small>一次管理多张图表截图并导出汇总 Markdown / HTML 体检表 · 0 次自动调用</small>
+        </summary>
+        <ArticleBatchDrawer
+          v-if="batchMounted"
+          :current-image-url="imageUrl"
+          :current-name="activeSample?.name ?? (selectedFileName || '未命名图表')"
+          :current-sample-id="activeSampleId"
+          :current-file="pendingUpload"
+          :current-status="currentBatchStatus"
+          :current-summary="currentBatchSummary"
+          :current-formula="result?.formula ?? null"
+          @select-sample="id => void loadSample(id)"
+          @select-upload="prepareUploadFile"
+        />
+      </details>
 
       <div class="workspace-grid">
         <section id="audit-image" class="image-column" aria-labelledby="image-section-title">
@@ -1660,6 +1843,7 @@ onBeforeUnmount(() => {
           <PixelRulerPanel
             v-if="imageUrl"
             :image-url="imageUrl"
+            :crop-image-url="cropPreview ?? undefined"
             :caption="activeSample ? '团队自制样例：纵轴刻度以图上标注为准' : undefined"
             :older-value="pixelRulerValues.older"
             :newer-value="pixelRulerValues.newer"
@@ -1669,6 +1853,14 @@ onBeforeUnmount(() => {
             <span>本次核验说明</span>
             {{ pixelRulerConclusion }}
           </p>
+
+          <details class="audit-extra-panel" data-testid="distortion-toolbox" @toggle="onDistortionToggle">
+            <summary class="audit-extra-summary">
+              <span>更多离线图表失真体检（饼图 / 多柱 / 折线）</span>
+              <small>0 次模型调用 · 检查占比加总、多柱截断与折线坡度</small>
+            </summary>
+            <ChartDistortionToolbox v-if="distortionMounted" @apply="pixelRulerConclusion = $event" />
+          </details>
 
           <dialog
             ref="imageViewer"
@@ -1717,8 +1909,9 @@ onBeforeUnmount(() => {
             <span>{{ cropPreview ? "只会把框选区域发送给已配置的模型服务。" : "点击后把图片发送给已配置的模型服务读取。" }}</span>
           </div>
           <p v-if="cropError" class="crop-error" role="alert">{{ cropError }}</p>
+          <p v-if="auditPasteNotice" class="audit-paste-notice" role="status" data-testid="audit-paste-notice">{{ auditPasteNotice }}</p>
           <p class="privacy-note">
-            预置示例使用本地观察值。上传图片仅在点击读取时发送给你在设置页配置的模型服务；可先框选需要检查的区域。
+            预置示例使用本地观察值。上传图片（或直接按 Ctrl+V 粘贴截图）仅在点击读取时发送给你在设置页配置的模型服务；可先框选需要检查的区域。
           </p>
 
           <!-- 端侧 OCR 交叉校对：默认关闭，点开后才按需加载组件与识别模块，不影响上面的原图与框选流程。 -->
@@ -1726,7 +1919,7 @@ onBeforeUnmount(() => {
             <div class="edge-anchor-head">
               <div class="edge-anchor-heading">
                 <h2 id="edge-anchor-title">端侧 OCR 交叉校对</h2>
-                <p>在你自己的设备上读一遍图上数字，和下面的记录逐条对照，并指回原图位置。</p>
+                <p>预留端侧 OCR 适配层，把图上坐标与记录逐条对照并局部放大；本机未装离线模型权重时自动降级，可用内置样例坐标演示或回到人工框选。</p>
               </div>
               <button
                 type="button"
@@ -1927,6 +2120,14 @@ onBeforeUnmount(() => {
                     <li v-for="reason in entry.result.reasons" :key="reason">{{ reason }}</li>
                   </ul>
                   <p class="result-boundary">这只说明已确认的图内观察与主张是否一致，不代表现实数据已核实。</p>
+                  <button
+                    type="button"
+                    class="upgrade-source-button"
+                    :disabled="upgradingToSource"
+                    @click="upgradeToSourceAudit(entry.observation.claimText)"
+                  >
+                    {{ upgradingToSource ? "正在带入来源核验…" : "带此主张与图表去查官方来源 →" }}
+                  </button>
                 </section>
                 <AuditRecordList
                   v-if="claimAuditRows[entry.observation.id]?.length"
@@ -2128,7 +2329,30 @@ onBeforeUnmount(() => {
               <li v-for="reason in result.reasons" :key="reason">{{ reason }}</li>
             </ul>
             <p class="result-boundary">这只说明标题与已确认的图中文字是否一致；没有原始数据来源，不能核实真实数据。</p>
-            <a class="evidence-jump" href="#evidence-details">查看完整证据摘录</a>
+            <div class="result-next-actions">
+              <a class="evidence-jump" href="#evidence-details">查看完整证据摘录</a>
+              <button
+                type="button"
+                class="upgrade-source-button"
+                data-testid="upgrade-to-source-audit"
+                :disabled="upgradingToSource"
+                @click="upgradeToSourceAudit(observation.titleOriginal)"
+              >
+                {{ upgradingToSource ? "正在带入来源核验…" : "有配文或想查官方口径？带图进入来源核验 →" }}
+              </button>
+            </div>
+            <div class="audit-report-actions" data-testid="audit-report-actions">
+              <button type="button" class="audit-export-button" data-testid="audit-copy-summary" @click="copyAuditSummary">
+                复制图内核对摘要
+              </button>
+              <button type="button" class="audit-export-button" data-testid="audit-export-md" @click="downloadAuditReport('md')">
+                导出 Markdown 核对单
+              </button>
+              <button type="button" class="audit-export-button" data-testid="audit-export-html" @click="downloadAuditReport('html')">
+                导出可视化 HTML 核稿卡
+              </button>
+              <span v-if="auditReportStatus" class="audit-export-status" role="status" data-testid="audit-export-status">{{ auditReportStatus }}</span>
+            </div>
           </section>
 
           <AuditRecordList v-if="singleClaimAuditRows.length" :rows="singleClaimAuditRows" />
@@ -2637,5 +2861,129 @@ onBeforeUnmount(() => {
   .edge-anchor-toggle {
     flex: 1 1 100%;
   }
+}
+
+/* 合并 main 新增区块（粘贴提示、升级来源、报告导出、批量核查）统一到 apple-system 令牌。 */
+.audit-paste-notice {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-r-tight);
+  background: var(--sk-bg-alt);
+  color: var(--sk-text-secondary);
+  font-size: var(--sk-fs-14);
+  line-height: var(--sk-lh-14);
+  letter-spacing: var(--sk-ls-14);
+}
+
+.result-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 17px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.upgrade-source-button {
+  min-height: var(--sk-touch);
+  margin-top: 8px;
+  padding: 8px 17px;
+  border: 1px solid var(--sk-line-strong);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+  font: inherit;
+  font-size: var(--sk-fs-14);
+  letter-spacing: var(--sk-ls-14);
+  cursor: pointer;
+  transition: var(--sk-t-color);
+}
+
+.result-next-actions .upgrade-source-button { margin-top: 0; }
+
+.upgrade-source-button:hover:not(:disabled) {
+  background: var(--sk-fill-2);
+  border-color: var(--sk-text-secondary);
+}
+
+.upgrade-source-button:focus-visible {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 2px;
+}
+
+.upgrade-source-button:disabled {
+  color: var(--sk-text-tertiary);
+  cursor: wait;
+}
+
+.audit-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sk-line);
+}
+
+.audit-export-button {
+  min-height: var(--sk-touch);
+  padding: 8px 17px;
+  border: 1px solid var(--sk-line-strong);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+  font: inherit;
+  font-size: var(--sk-fs-14);
+  letter-spacing: var(--sk-ls-14);
+  cursor: pointer;
+  transition: var(--sk-t-color);
+}
+
+.audit-export-button:hover {
+  background: var(--sk-fill-2);
+  border-color: var(--sk-text-secondary);
+}
+
+.audit-export-button:focus-visible {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 2px;
+}
+
+.audit-export-status {
+  color: var(--sk-text-secondary);
+  font-size: var(--sk-fs-12);
+  line-height: var(--sk-lh-12);
+  letter-spacing: var(--sk-ls-12);
+}
+
+.audit-extra-panel {
+  margin: 16px 0 0;
+  padding: 12px 15px;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-r-tight);
+  background: var(--sk-bg-alt);
+}
+
+.audit-batch-panel { margin: 0 0 18px; }
+
+.audit-extra-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-height: var(--sk-touch);
+  color: var(--sk-text-primary);
+  font-size: var(--sk-fs-17);
+  font-weight: 600;
+  letter-spacing: var(--sk-ls-17);
+  cursor: pointer;
+}
+
+.audit-extra-summary small {
+  color: var(--sk-text-secondary);
+  font-size: var(--sk-fs-12);
+  font-weight: 400;
+  letter-spacing: var(--sk-ls-12);
 }
 </style>

@@ -352,6 +352,16 @@
 }
 
 
+/* 首页首屏下方的双栏体验区：把评委快捷卡片与本轮新增能力从左侧 hero 文案列挪出，让首屏左右对称。 */
+.room-showcase-band { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; align-items:stretch; margin:0 0 42px; }
+.room-showcase-band > .judge-demo,
+.room-showcase-band > .landing-upgrade { margin:0; display:flex; flex-direction:column; }
+.room-showcase-band .judge-demo-grid,
+.room-showcase-band .landing-capability-grid { flex:1; }
+@media (max-width:1080px) {
+  .room-showcase-band { grid-template-columns:minmax(0,1fr); gap:18px; margin:0 0 32px; }
+}
+
 /* 评委体验条：四张一键卡片。前三张确定性免 Key，第四张如实标注要密钥。 */
 .judge-demo { margin:26px 0 0; padding:20px 22px; border:1px solid var(--sk-line); border-radius:var(--sk-r-card); background:var(--paper); min-width:0; }
 .judge-demo-head { min-width:0; }

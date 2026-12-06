@@ -220,13 +220,43 @@ async function testConnection(): Promise<void> {
   }
 }
 
+interface RuntimeStatusPayload {
+  libraryMode: "baseline" | "extended";
+  activeLibraryCount: number;
+  baselineLibraryCount: number;
+  extendedLibraryCount: number;
+  retrievalMode: "hybrid" | "legacy";
+  replayCount: number;
+  sampleCount: number;
+  mcpToolCount: number;
+  modelConfigSource: "file" | "env";
+  modelConfigured: boolean;
+  offlineCapabilities: string[];
+}
+
+const runtimeStatus = ref<RuntimeStatusPayload | null>(null);
+
+async function loadRuntimeStatus(): Promise<void> {
+  try {
+    const response = await fetch("/api/runtime-status");
+    if (!response.ok) return;
+    const body = await response.json().catch(() => null) as RuntimeStatusPayload | null;
+    if (body && typeof body.activeLibraryCount === "number") runtimeStatus.value = body;
+  } catch {
+    // 运行态只作辅助展示，读取失败不影响模型设置保存与测试。
+  }
+}
+
 function requestKeyRemoval(): void {
   apiKey.value = "";
   clearApiKey.value = true;
   successMessage.value = "保存后会清除本机保存的 API Key。";
 }
 
-onMounted(loadSettings);
+onMounted(() => {
+  void loadSettings();
+  void loadRuntimeStatus();
+});
 </script>
 
 <template>
@@ -370,6 +400,36 @@ onMounted(loadSettings);
             <p>文档预设未完成本项目在线验收；文档说明或未鉴权路由探测不等于读图、工具循环通过。</p>
           </details>
 
+          <section v-if="runtimeStatus" class="settings-runtime" data-testid="runtime-status-panel" aria-labelledby="runtime-status-title">
+            <div class="settings-runtime-head">
+              <h3 id="runtime-status-title">当前服务运行态与免 Key 能力</h3>
+              <span class="settings-runtime-badge">{{ runtimeStatus.modelConfigured ? "已配密钥" : "未配密钥 · 免 Key 路径可用" }}</span>
+            </div>
+            <dl class="settings-runtime-grid">
+              <div>
+                <dt>来源核验资料库</dt>
+                <dd>{{ runtimeStatus.libraryMode === "extended" ? `扩展官方库（${runtimeStatus.activeLibraryCount} 份）` : `冻结基线（${runtimeStatus.activeLibraryCount} 份，另含 ${runtimeStatus.extendedLibraryCount} 份扩展检索库）` }}</dd>
+              </div>
+              <div>
+                <dt>检索策略</dt>
+                <dd>{{ runtimeStatus.retrievalMode === "hybrid" ? "BM25 + TF-IDF 段落级混合检索" : "旧版口径检索（Legacy）" }}</dd>
+              </div>
+              <div>
+                <dt>免 Key 归档与样例</dt>
+                <dd>{{ runtimeStatus.replayCount }} 份真实归档回放 · {{ runtimeStatus.sampleCount }} 份图内样例</dd>
+              </div>
+              <div>
+                <dt>MCP 2.0 协议工具</dt>
+                <dd>{{ runtimeStatus.mcpToolCount }} 个本地确定性 stdio 工具</dd>
+              </div>
+            </dl>
+            <div class="settings-runtime-links">
+              <RouterLink to="/source-audit?replay=product-live-2026-10-13">免 Key 看 4 份真实归档回放 ↗</RouterLink>
+              <RouterLink to="/audit?sample=conflict&autocheck=1">免 Key 试算图内矛盾 ↗</RouterLink>
+              <RouterLink to="/source-audit#trust-lab">打开 37 份语料与安全实验室 ↗</RouterLink>
+            </div>
+          </section>
+
           <details class="settings-mobile-details settings-form-details">
             <summary><span>查看配置来源与图片发送范围</span><span class="disclosure-cue" aria-hidden="true"></span></summary>
             <ul class="settings-notes">
@@ -392,3 +452,91 @@ onMounted(loadSettings);
     </main>
   </div>
 </template>
+
+<style scoped>
+.settings-runtime {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border: 1px solid var(--line, #c1c4ce);
+  border-left: 3px solid var(--ink, #2b3551);
+  border-radius: 4px;
+  background: var(--paper, #f7f1e6);
+}
+
+.settings-runtime-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+}
+
+.settings-runtime-head h3 {
+  margin: 0;
+  color: var(--ink, #2b3551);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.settings-runtime-badge {
+  padding: 3px 10px;
+  border-radius: 3px;
+  background: var(--teal-pale, #dfe2eb);
+  color: var(--ink, #2b3551);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.settings-runtime-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 0 0 14px;
+}
+
+.settings-runtime-grid > div {
+  padding: 10px 12px;
+  border: 1px solid var(--line, #c1c4ce);
+  border-radius: 4px;
+  background: var(--canvas, #e9e2d5);
+  min-width: 0;
+}
+
+.settings-runtime-grid dt {
+  color: var(--muted, #596174);
+  font-size: 12px;
+}
+
+.settings-runtime-grid dd {
+  margin: 4px 0 0;
+  color: var(--ink, #2b3551);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.settings-runtime-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 13px;
+}
+
+.settings-runtime-links a {
+  color: var(--ink, #2b3551);
+  font-weight: 500;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .settings-runtime {
+    padding: 15px 14px;
+  }
+
+  .settings-runtime-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

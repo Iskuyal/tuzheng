@@ -92,3 +92,47 @@ test("改动配文或切换样例立即退出回放，不残留旧结论", async
   await expect(page.getByTestId("source-overview")).toHaveCount(0);
   expect(investigateCalls).toBe(0);
 });
+
+test("多场景真实历史回放：可在 4 份归档间切换，展示补证翻转与库外停机且 0 次模型调用", async ({ page }) => {
+  let investigateCalls = 0;
+  await page.route("**/api/source-audit/investigate**", (route) => {
+    investigateCalls += 1;
+    return route.abort();
+  });
+
+  await gotoSourceAudit(page, "/source-audit?replay=product-live-2026-10-13");
+  const switcher = page.getByTestId("replay-switcher");
+  await expect(switcher).toBeVisible();
+  await expect(switcher).toContainText("共 4 份");
+
+  await page.getByTestId("replay-switch-formal-demo-2026-10-16-supplement").click();
+  await expect(page.getByTestId("source-replay-banner")).toContainText("追问口径与补证翻转结论");
+  await expect(page.getByTestId("supplement-block")).toBeVisible();
+  await expect(page.getByTestId("conclusion-changes")).toBeVisible();
+
+  await page.getByTestId("replay-switch-formal-demo-2026-10-16-out-of-scope").click();
+  await expect(page.getByTestId("source-replay-banner")).toContainText("多主张混合与库外安全停机");
+  await expect(page.getByTestId("unresolved-items")).toBeVisible();
+
+  expect(investigateCalls).toBe(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("本机核验夹：收藏归档摘要后刷新不丢失，可一键送入指纹验真器并清空", async ({ page }) => {
+  await gotoSourceAudit(page, "/source-audit?replay=product-live-2026-10-13");
+  await expect(page.getByTestId("save-recent-audit")).toBeVisible();
+  await page.getByTestId("save-recent-audit").click();
+  await expect(page.getByTestId("recent-audit-notice")).toContainText("已收藏到本机核验夹");
+
+  await page.reload();
+  const panel = page.getByTestId("recent-audits-panel");
+  await expect(panel).toBeVisible();
+  await panel.locator("summary").click();
+
+  await panel.getByRole("button", { name: "送入指纹验真器" }).first().click();
+  await expect(page.getByTestId("share-verifier-status")).toContainText("一致");
+
+  await page.getByTestId("clear-recent-audits").click();
+  await expect(page.getByTestId("recent-audits-panel")).toHaveCount(0);
+});

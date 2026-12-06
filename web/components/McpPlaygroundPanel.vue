@@ -1,0 +1,326 @@
+<script setup lang="ts">
+/**
+ * MCP 2.0 协议交互式试跑台：直接调用服务端标准 JSON-RPC 2.0 调度器（mcp/protocol.ts + mcp/tools.ts）。
+ * 0 次模型调用、不抓开放网络，让评委在浏览器里直观看到 5 个工具与 2 份清单资源的真实协议报文。
+ */
+import { computed, onMounted, ref } from "vue";
+import { createSampleShareSummary } from "../share-verify.js";
+
+interface McpPreset {
+  id: string;
+  label: string;
+  method: string;
+  description: string;
+  payload: Record<string, unknown>;
+}
+
+interface McpInfoPayload {
+  protocolVersion: string;
+  serverInfo: { name: string; version: string };
+  tools: Array<{ name: string; description: string }>;
+  resources: Array<{ uri: string; name: string; description: string }>;
+}
+
+interface McpRpcResponse {
+  jsonrpc: "2.0";
+  id: string | number | null;
+  result?: {
+    content?: Array<{ type: string; text: string }>;
+    structuredContent?: unknown;
+    [key: string]: unknown;
+  };
+  error?: { code: number; message: string };
+}
+
+const PRESETS: McpPreset[] = [
+  {
+    id: "initialize",
+    label: "initialize 握手",
+    method: "initialize",
+    description: "协商 MCP 协议版本与能力声明（tools + resources）",
+    payload: {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: {
+        protocolVersion: "2024-11-05",
+        capabilities: {},
+        clientInfo: { name: "tuzheng-web-playground", version: "0.1.0" },
+      },
+    },
+  },
+  {
+    id: "tools-list",
+    label: "tools/list 发现 5 工具",
+    method: "tools/list",
+    description: "返回 5 个本地确定性工具的 JSON Schema 定义",
+    payload: { jsonrpc: "2.0", id: 2, method: "tools/list" },
+  },
+  {
+    id: "search-official",
+    label: "search_official_sources",
+    method: "tools/call",
+    description: "检索 37 份统计局扩展库中 2026 年 7 月全国 CPI 段落",
+    payload: {
+      jsonrpc: "2.0",
+      id: 3,
+      method: "tools/call",
+      params: {
+        name: "search_official_sources",
+        arguments: { metric: "全国居民消费价格", period: "2026-07", scope: "全国", limit: 3, library: "extended" },
+      },
+    },
+  },
+  {
+    id: "verify-numeric",
+    label: "verify_numeric_claim",
+    method: "tools/call",
+    description: "核验「2025年12月环比上涨0.8%」与官方环比 0.2% 的冲突",
+    payload: {
+      jsonrpc: "2.0",
+      id: 4,
+      method: "tools/call",
+      params: {
+        name: "verify_numeric_claim",
+        arguments: {
+          claimText: "2025年12月全国CPI环比上涨0.8%",
+          metric: "全国居民消费价格",
+          period: "2025-12",
+          scope: "全国",
+          value: 0.8,
+          basis: "month-on-month",
+          kind: "direct",
+          library: "extended",
+        },
+      },
+    },
+  },
+  {
+    id: "check-axis",
+    label: "check_axis_distortion",
+    method: "tools/call",
+    description: "计算纵轴从 75 起（80 涨到 100）时的视觉放大倍数",
+    payload: {
+      jsonrpc: "2.0",
+      id: 5,
+      method: "tools/call",
+      params: {
+        name: "check_axis_distortion",
+        arguments: { firstValue: 80, secondValue: 100, axisMin: 75, axisMax: 105, unit: "万元" },
+      },
+    },
+  },
+  {
+    id: "audit-growth",
+    label: "audit_growth_claim",
+    method: "tools/call",
+    description: "算术核对「80 万元涨到 100 万元，标题声称增长 40%」",
+    payload: {
+      jsonrpc: "2.0",
+      id: 6,
+      method: "tools/call",
+      params: {
+        name: "audit_growth_claim",
+        arguments: {
+          titleOriginal: "年度营收大涨 40%",
+          claimedGrowthPercent: 40,
+          older: { period: "2024年", value: 80, unit: "万元", evidenceText: "2024年 80万元" },
+          newer: { period: "2025年", value: 100, unit: "万元", evidenceText: "2025年 100万元" },
+          confirmed: true,
+        },
+      },
+    },
+  },
+  {
+    id: "verify-fingerprint",
+    label: "verify_share_fingerprint",
+    method: "tools/call",
+    description: "用 MCP 工具校验一段真实核验摘要的 FNV-1a 64 防篡改指纹",
+    payload: {
+      jsonrpc: "2.0",
+      id: 7,
+      method: "tools/call",
+      params: {
+        name: "verify_share_fingerprint",
+        arguments: { summaryText: createSampleShareSummary() },
+      },
+    },
+  },
+  {
+    id: "read-manifest",
+    label: "resources/read 清单",
+    method: "resources/read",
+    description: "读取 tuzheng://library/extended 官方资料库元数据与修订链",
+    payload: {
+      jsonrpc: "2.0",
+      id: 8,
+      method: "resources/read",
+      params: { uri: "tuzheng://library/extended" },
+    },
+  },
+];
+
+const info = ref<McpInfoPayload | null>(null);
+const selectedPresetId = ref(PRESETS[2].id);
+const requestText = ref(JSON.stringify(PRESETS[2].payload, null, 2));
+const busy = ref(false);
+const errorMessage = ref("");
+const durationMs = ref<number | null>(null);
+const rpcResponse = ref<McpRpcResponse | null>(null);
+
+const responseText = computed(() => (rpcResponse.value ? JSON.stringify(rpcResponse.value, null, 2) : ""));
+const textSummary = computed(() => {
+  const items = rpcResponse.value?.result?.content;
+  if (!Array.isArray(items)) return "";
+  return items.map((entry) => entry.text).filter(Boolean).join("\n");
+});
+
+function selectPreset(preset: McpPreset): void {
+  selectedPresetId.value = preset.id;
+  requestText.value = JSON.stringify(preset.payload, null, 2);
+  errorMessage.value = "";
+  void sendRpc();
+}
+
+async function sendRpc(): Promise<void> {
+  errorMessage.value = "";
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(requestText.value);
+  } catch {
+    errorMessage.value = "请求体不是合法 JSON，请检查括号与引号后重试。";
+    return;
+  }
+
+  busy.value = true;
+  try {
+    const response = await fetch("/api/mcp/rpc", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parsed),
+    });
+    const body = await response.json().catch(() => null) as {
+      response?: McpRpcResponse | null;
+      durationMs?: number;
+      error?: { message?: string };
+    } | null;
+    if (!response.ok || !body) {
+      errorMessage.value = body?.error?.message ?? `MCP 调用失败（HTTP ${response.status}）。`;
+      return;
+    }
+    rpcResponse.value = body.response ?? null;
+    durationMs.value = typeof body.durationMs === "number" ? body.durationMs : null;
+  } catch {
+    errorMessage.value = "无法连接图证 MCP 桥接路由，请确认本机服务正在运行。";
+  } finally {
+    busy.value = false;
+  }
+}
+
+onMounted(async () => {
+  try {
+    const response = await fetch("/api/mcp/info");
+    if (response.ok) {
+      info.value = await response.json() as McpInfoPayload;
+    }
+  } catch {
+    // 信息卡读取失败时仍可直接发 JSON-RPC 测试。
+  }
+});
+</script>
+
+<template>
+  <div class="mcp-playground" data-testid="mcp-playground">
+    <p class="mcp-lead">
+      直接向图证标准 <code>MCP 2.0</code> 协议调度器发送真实 <code>JSON-RPC 2.0</code> 请求，体验与 stdio 服务端完全一致的
+      <strong>5 个本地确定性工具</strong>与 <strong>2 份官方资料库资源</strong>。全程 0 次模型调用、不连外网。
+    </p>
+
+    <div v-if="info" class="mcp-meta" data-testid="mcp-meta">
+      <span>协议版本：<code>{{ info.protocolVersion }}</code></span>
+      <span>服务标识：<code>{{ info.serverInfo.name }} v{{ info.serverInfo.version }}</code></span>
+      <span>已注册工具：<strong>{{ info.tools.length }}</strong> 个</span>
+      <span>已注册资源：<strong>{{ info.resources.length }}</strong> 份</span>
+    </div>
+
+    <div class="mcp-presets" role="group" aria-label="MCP JSON-RPC 快捷预设">
+      <button
+        v-for="preset in PRESETS"
+        :key="preset.id"
+        type="button"
+        class="mcp-preset"
+        :class="{ 'is-active': selectedPresetId === preset.id }"
+        :data-testid="`mcp-preset-${preset.id}`"
+        @click="selectPreset(preset)"
+      >
+        <strong>{{ preset.label }}</strong>
+        <span>{{ preset.description }}</span>
+      </button>
+    </div>
+
+    <div class="mcp-grid">
+      <div class="mcp-pane">
+        <div class="mcp-pane-head">
+          <label for="mcp-request-editor">JSON-RPC 2.0 请求报文（可自由编辑）</label>
+          <button type="button" class="mcp-send" data-testid="mcp-send" :disabled="busy" @click="sendRpc">
+            {{ busy ? "正在调用…" : "发送 JSON-RPC 请求" }}
+          </button>
+        </div>
+        <textarea
+          id="mcp-request-editor"
+          v-model="requestText"
+          class="mcp-editor"
+          data-testid="mcp-request-editor"
+          rows="13"
+          spellcheck="false"
+        ></textarea>
+      </div>
+
+      <div class="mcp-pane">
+        <div class="mcp-pane-head">
+          <span>服务端真实 JSON-RPC 2.0 响应</span>
+          <span v-if="durationMs !== null" class="mcp-latency" data-testid="mcp-latency">实算耗时 {{ durationMs }} ms</span>
+        </div>
+        <p v-if="errorMessage" class="mcp-error" role="alert" data-testid="mcp-error">{{ errorMessage }}</p>
+        <div v-if="textSummary" class="mcp-summary" data-testid="mcp-summary">
+          <strong>工具可读结论（content[0].text）</strong>
+          <pre>{{ textSummary }}</pre>
+        </div>
+        <pre v-if="responseText" class="mcp-output" data-testid="mcp-response">{{ responseText }}</pre>
+        <p v-else class="mcp-empty">点击上方任意预设或右侧「发送 JSON-RPC 请求」，即可实时查看标准 MCP 协议响应。</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.mcp-playground { display:flex; flex-direction:column; gap:14px; }
+.mcp-lead { margin:0; color:var(--muted); font-size:13.5px; line-height:1.8; }
+.mcp-playground code { padding:1px 5px; border:1px solid var(--line); border-radius:3px; background:var(--paper); font-family:var(--mono); font-size:12px; }
+.mcp-meta { display:flex; flex-wrap:wrap; gap:8px 16px; padding:10px 13px; border:1px solid var(--line); border-radius:4px; background:#fffefa; font-size:12.5px; color:var(--ink); }
+.mcp-presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:9px; }
+.mcp-preset { display:flex; flex-direction:column; gap:3px; align-items:flex-start; padding:9px 11px; border:1px solid var(--line); border-radius:4px; background:var(--paper); color:var(--ink); text-align:left; cursor:pointer; }
+.mcp-preset:hover { border-color:var(--ink); background:var(--teal-pale); }
+.mcp-preset.is-active { border-color:var(--ink); border-left:3px solid var(--ink); background:var(--teal-pale); }
+.mcp-preset strong { font-size:12.5px; font-weight:600; font-family:var(--mono); }
+.mcp-preset span { color:var(--muted); font-size:11.5px; line-height:1.5; }
+.mcp-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.mcp-pane { display:flex; flex-direction:column; gap:9px; padding:14px; border:1px solid var(--line); border-radius:4px; background:#fffefa; min-width:0; }
+.mcp-pane-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:13px; font-weight:600; color:var(--ink); }
+.mcp-send { min-height:36px; padding:6px 14px; border:1px solid var(--ink); border-radius:4px; background:var(--ink); color:#fffefa; font:500 12.5px/1.4 inherit; cursor:pointer; }
+.mcp-send:hover:not(:disabled) { background:#3b496c; }
+.mcp-send:disabled { opacity:.6; cursor:not-allowed; }
+.mcp-latency { padding:2px 8px; border-radius:3px; background:#eef4ea; color:#215b3f; font-size:12px; font-family:var(--mono); }
+.mcp-editor, .mcp-output { width:100%; min-height:240px; max-height:360px; margin:0; padding:11px 12px; border:1px solid var(--line-strong); border-radius:4px; background:var(--paper); color:var(--ink); font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace; overflow:auto; }
+.mcp-editor { resize:vertical; }
+.mcp-output { white-space:pre-wrap; overflow-wrap:anywhere; }
+.mcp-summary { padding:10px 12px; border-left:3px solid #2f6b4f; border-radius:3px; background:#eef4ea; color:#215b3f; font-size:12.5px; }
+.mcp-summary strong { display:block; margin-bottom:5px; }
+.mcp-summary pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; line-height:1.65; }
+.mcp-error { margin:0; padding:9px 11px; border-left:3px solid var(--red); background:var(--red-pale); color:var(--red); font-size:12.5px; }
+.mcp-empty { margin:0; padding:18px 12px; border:1px dashed var(--line-strong); border-radius:4px; color:var(--muted); font-size:13px; line-height:1.7; }
+@media (max-width:760px) {
+  .mcp-grid { grid-template-columns:minmax(0,1fr); }
+  .mcp-send { width:100%; }
+}
+</style>

@@ -1,12 +1,24 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import type { SourceInvestigationResult } from "../../shared/source-audit.js";
+import {
+  buildAuditEvidenceHtml,
+  buildAuditEvidenceJson,
+  buildAuditEvidenceMarkdown,
+  evidenceFileName,
+} from "../audit-evidence-export.js";
 import {
   copyShareImageToClipboard,
   renderShareImage,
   type RenderedShareImage,
 } from "../share-image-render.js";
 
-const props = defineProps<{ open: boolean; summary: string }>();
+const props = defineProps<{
+  open: boolean;
+  summary: string;
+  result?: SourceInvestigationResult | null;
+  caption?: string;
+}>();
 const emit = defineEmits<{ "update:open": [value: boolean] }>();
 
 type ShareFormat = "text" | "image";
@@ -24,6 +36,7 @@ const formatGroup = ref<HTMLElement | null>(null);
 const format = ref<ShareFormat>("text");
 const status = ref("");
 const imageStatus = ref("");
+const exportStatus = ref("");
 const image = ref<RenderedShareImage | null>(null);
 const imageError = ref("");
 
@@ -47,7 +60,34 @@ function closed(): void {
   emit("update:open", false);
   status.value = "";
   imageStatus.value = "";
+  exportStatus.value = "";
   previousFocus?.focus();
+}
+
+function downloadEvidence(ext: "md" | "json" | "html"): void {
+  if (!props.result) return;
+  const caption = props.caption ?? "";
+  const content = ext === "md"
+    ? buildAuditEvidenceMarkdown({ result: props.result, caption, summary: props.summary })
+    : ext === "html"
+      ? buildAuditEvidenceHtml({ result: props.result, caption, summary: props.summary })
+      : buildAuditEvidenceJson({ result: props.result, caption, summary: props.summary });
+  const fileName = evidenceFileName(props.summary, ext);
+  const mime = ext === "md"
+    ? "text/markdown;charset=utf-8"
+    : ext === "html"
+      ? "text/html;charset=utf-8"
+      : "application/json;charset=utf-8";
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  exportStatus.value = `已导出 ${fileName}。`;
 }
 
 /** 只在真的要看图时渲染，避免每次打开弹层都画一张长图。 */
@@ -101,7 +141,7 @@ watch(() => props.open, async (open) => {
   } else if (!open && dialog.value?.open) {
     close();
   }
-});
+}, { immediate: true });
 
 // 摘要变了（换了配文、重新核验）就丢掉旧图，下次看图重画。
 watch(() => props.summary, () => {
@@ -192,6 +232,34 @@ onBeforeUnmount(close);
       </div>
     </template>
 
+    <div v-if="result" class="room-share-export" data-testid="share-export-group">
+      <div class="room-share-actions">
+        <button
+          type="button"
+          class="room-button secondary"
+          data-testid="share-export-md"
+          @click="downloadEvidence('md')"
+        >导出 Markdown 证据包</button>
+        <button
+          type="button"
+          class="room-button secondary"
+          data-testid="share-export-json"
+          @click="downloadEvidence('json')"
+        >导出 JSON 证据包</button>
+        <button
+          type="button"
+          class="room-button secondary"
+          data-testid="share-export-html"
+          @click="downloadEvidence('html')"
+        >导出可视化 HTML 核稿卡</button>
+        <p class="room-share-status" role="status" data-testid="share-export-status">{{ exportStatus }}</p>
+      </div>
+    </div>
+
     <p class="room-share-hint">摘要是当前这一次结果的快照；配文或输入改变后需要重新核验再分享。按 Escape 关闭。</p>
   </dialog>
 </template>
+
+<style scoped>
+.room-share-export { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line, #c1c4ce); }
+</style>

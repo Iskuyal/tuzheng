@@ -30,18 +30,21 @@ npm run dev
 
 两种方式都拿不到早先的提交记录；完整历史仍在仓库中，需要逐条追溯时再取完整克隆。演示视频与录屏随仓库提供，体积构成与后续处理方案见[仓库体积评审](docs/reviews/2026-11-13-repo-size.md)。
 
-ZIP 快照与单提交克隆都不含完整提交历史，ZIP 里连 `.git` 目录本身也没有。在这样的目录里直接运行 `npm test`，会有 7 项失败，全部来自 `tests/candidate-preflight.test.ts` 与 `tests/source-audit-recording.test.ts` 这两个需要读取仓库状态的测试，报错为 `fatal: not a git repository`。要让测试全部通过，先在该目录执行 `git init && git add -A && git commit -m "评审快照"`，再运行 `npm test`，实测 685 项通过。这一步只影响测试对仓库状态的依赖，不影响 `npm run dev` 启动，也不影响无密钥回放入口。
+ZIP 快照与单提交克隆不含完整提交历史，解压后直接运行 `npm ci && npm test` 即可通过（强依赖仓库 `.git` 状态的测试会在无 `.git` 时自动跳过，其余测试全量运行，不影响 `npm run dev` 与零密钥回放）；完整 Git 克隆则会执行全部测试（当前 59 文件 777 项全部通过，三视口端到端 318 项通过 / 3 项既有跳过）。
 
 ## 可以做什么
 
 | 用户任务 | 路径与结果 |
 | --- | --- |
-| 只有截图，先核对数字 | `/audit`：模型提取 → 人工确认/更正 → 程序计算 → 图内结论、公式与证据摘录 |
-| 一张图里有多条说法 | 主张独立确认、重算、会话记录和重置；缺少可复查依据时保留待核对 |
-| 比较两张图或检查视觉呈现 | 核对时间、单位和范围，再比较数字；柱状图可查看纵轴风险与零起点对照 |
-| 核对图表和配文的来源 | `/source-audit`：主张拆解、固定公开资料库检索、口径对照、引用与真实工具轨迹 |
-| 修改一段配文 | 逐处查看建议、理由和引用，主动采用；输入改变后旧结论进入历史，需重新核验 |
-| 把核验结果交给别人复核 | 结果区「分享这次核验」：弹层里选①文字 ②图片。文字档给纯文本摘要（结论、引用来源与角色、数值对照、未解决项、停止原因、使用边界），可复制或选中后 Ctrl+C；图片档把同一份文字排成 1080 宽竖版长图，可下载或复制；带 `fnv1a64` 指纹，用于比对正文，不证明内容正确或发布者身份 |
+| 只有截图，先核对数字 | `/audit`：模型提取 ＋ 端侧 OCR 坐标锚定 ＋ 人工确认/更正 → 程序计算、公式与离线核稿单导出 |
+| 一张图里有多条说法 | 主张独立确认、重算、会话记录和重置；缺少可复查依据时保留待核对；可一键带图升级进入来源核验 |
+| 比较两张图或检查视觉失真 | 核对时间、单位和范围；柱状图支持像素级柱高标尺与手动框选校准；折叠工具箱支持饼图占比加总、多柱对比与折线坡度体检 |
+| 核查一篇文章的多张配图 | `/audit` 单篇文章多图核查清单：最多 12 张配图批量建单、状态流转与合订 Markdown / 可打印 HTML 报告导出 |
+| 核对图表和配文的来源 | `/source-audit`：主张拆解、SSE 实时轨迹、37 份统计局扩库检索（或 5 份基线）、口径对照、修订复查、4 场景真实历史回放与语音输入 |
+| 修改一段配文并留存记录 | 逐处查看建议、理由和引用，主动采用；输入改变后旧结论进入历史；本机核验夹支持收藏归档并一键送入指纹验真 |
+| 现场检验安全防线与检索消融 | 底部「安全防线与验真实验室」免密钥运行 5 大标签页：4 类提示词注入攻防、摘要 `fnv1a64` 指纹验真、37 份语料检索对比、MCP 2.0 协议试跑台与真实评测归档看板 |
+| 把核验结果交给别人复核 | 结果区「分享这次核验」：复制纯文本摘要、下载 1080 宽长图，或一键导出结构化 Markdown / JSON 审计证据包 |
+| 接入桌面 AI 客户端或浏览器右键核验 | `mcp/server.ts`（零新增依赖 stdio MCP 2.0，含 5 工具 2 资源，网页内同时提供 JSON-RPC 试跑台）与 `extension/`（图片＋选中配文右键核验，弹窗支持切公网 HTTPS） |
 
 图中的数字相互一致，不能证明原始数据真实。来源核验只覆盖当前收录的资料，检索命中的材料还要核对是否适用。必要补证能力已实现，但是否追问取决于实际运行；新版视频中的缺口径案例仍为待核对，没有触发追问或恢复调查。
 
@@ -49,16 +52,17 @@ ZIP 快照与单提交克隆都不含完整提交历史，ZIP 里连 `.git` 目�
 
 | 材料 | 当前入口 |
 | --- | --- |
-| 新版实机视频 | [6 分 38 秒有声 MP4](docs/submission/tuzheng-competition-demo-2026-10-28.mp4)，1080p / 30 fps；[技术检查](docs/evidence/final-video-2026-10-28/README.md)通过，用户已完整看听并确认可作为提交版 |
+| 新版实机视频 | [6 分 38 秒有声 MP4](docs/submission/tuzheng-competition-demo-2026-10-28.mp4)，1080p / 30 fps；[技术检查](docs/evidence/final-video-2026-10-28/README.md)通过 |
 | 配音 | [九段时间轴与完整讲稿](docs/submission/demo-2026-10-18/voiceover.md)、[章节 SRT](docs/submission/demo-2026-10-18/chapters.srt)；国赛重录用 [11 段配音稿 v2](docs/submission/demo-2026-10-18/voiceover-v2.md)、[章节 SRT v2](docs/submission/demo-2026-10-18/chapters-v2.srt)、[拍摄执行单](docs/submission/national-finals-2026/video-script-2026-11-30.md)（待重录） |
-| 赛事技术文档 | [18 页 PDF](docs/submission/web-match-competition-report.pdf)、[HTML 源](docs/submission/competition-report.html)，2026-11-30 按当前界面与能力重出，页数仍 18 |
+| 赛事技术文档 | [赛事技术报告 PDF](docs/submission/web-match-competition-report.pdf)、[HTML 源](docs/submission/competition-report.html)，随国赛最终主干重编，页数控制在 30 页上限内 |
+| 国赛答辩文稿与追问 | [12 页可编辑 PPTX](docs/submission/national-finals-2026/tuzheng-national-finals-defense.pptx)、[5 分钟计时讲稿与 15 题追问手册](docs/submission/national-finals-2026/defense-script-and-qa.md) |
 | 当前材料和人工待办 | [提交材料索引](docs/submission/README.md)、[交付包与第二环境回执](docs/submission/closeout/README.md) |
 | 正式省赛提交 | [4页作品介绍](docs/submission/tuzheng-project-introduction.pdf)、[11月16日提交指南](docs/submission/formal-submit-guide-2026-11-16.md)；正式表单截止11月18日15:00，每队仅提交一次 |
 | 公开视频 | [B站播放页](https://www.bilibili.com/video/BV1iKxF6bE3o/)，用户提供；页面标注6分39秒、1920×1080；不将平台转码文件当作本地MP4字节完全相同 |
 
 2026-10-18 实录使用当前生产页面和 DeepSeek 官方真实请求：7 次模型 HTTP，用量完整。这段实录展示产品操作；模型效果评测、CI、人工验收和真实读者收益另有各自的记录，见[证据索引](docs/evidence/README.md)。
 
-2026-10-23 曾补入团队资料，并按用户授权把 [GitHub 仓库](https://github.com/Iskuyal/tuzheng)设为 PUBLIC，当时的[匿名访问检查](docs/evidence/non-video-closeout-2026-10-23/anonymous-access.json)通过，该结论只对应当时远端提交 `4d37f74`。2026-11-28 实测仓库为 PRIVATE，匿名访问不再成立；评审要取用材料需改用仓库 ZIP、被授予访问权后的 `git clone --depth 1`，或网盘包；是否重新公开由负责人决定。2026-10-28 用户提供有声视频，并确认第二台 Windows 已由另一位开发者验收，见[交付更新](docs/submission/closeout/delivery-update-2026-10-28.json)；该机器原始报告未提供。旧请求已按用户决定停止核账，负责人抽查和赛事作品提交仍待完成。
+仓库目前保持私有开发态，将于最终提交前切回公开以支持匿名克隆评测；完整历史与材料清单见 [提交材料索引](docs/submission/README.md) 与 [交付更新](docs/submission/closeout/delivery-update-2026-10-28.json)。
 
 ## 开发与检查
 

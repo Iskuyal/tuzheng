@@ -18,7 +18,7 @@ interface Capability {
 }
 
 const CAPABILITIES: Capability[] = [
-  { slug: "cross-anchor", title: "端云交叉锚定", href: "/audit?sample=cross-b-conflict", requiresKey: false },
+  { slug: "cross-anchor", title: "端云交叉锚定", href: "/audit?sample=conflict", requiresKey: false },
   { slug: "pixel-ruler", title: "像素级柱高标尺", href: "/audit?sample=axis-truncated", requiresKey: false },
   { slug: "live-trace", title: "活的调查现场", href: "/source-audit", requiresKey: true },
   { slug: "voice-readout", title: "把结论念给你听", href: "/source-audit", requiresKey: true },

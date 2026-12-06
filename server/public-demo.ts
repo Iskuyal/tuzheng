@@ -25,13 +25,19 @@ export const DEMO_HIGH_COST_PATHS: readonly string[] = [
 /**
  * 只读与图内确定性路由：额度耗尽时也必须保持可用，
  * 否则公网体验会连「看历史回放」都做不了，降级就变成整站挂掉。
+ * 免 Key 的语料探索器 /api/source-audit/search 只做本进程内的确定性检索，同样列入这里。
  */
 export const DEMO_ALWAYS_ALLOWED_PATHS: readonly string[] = [
   "/api/health",
+  "/api/runtime-status",
+  "/api/mcp/info",
+  "/api/mcp/rpc",
+  "/api/benchmarks/summary",
   "/api/samples",
   "/api/audit/sample",
   "/api/audit/check",
   "/api/source-audit/library",
+  "/api/source-audit/search",
   "/api/source-audit/sample",
   "/api/source-audit/replay",
   "/api/source-audit/replays",

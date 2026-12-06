@@ -1,7 +1,7 @@
 {
   "kind": "defense-timing-estimate",
-  "measuredAt": "2026-11-28T17:49:21.411Z",
-  "gitHead": "a20e8f0",
+  "measuredAt": "2026-12-03T03:53:42.923Z",
+  "gitHead": "5613d5b",
   "rate": 3.9,
   "countingRule": {
     "mode": "han",

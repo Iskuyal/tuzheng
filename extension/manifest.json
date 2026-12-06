@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "图证 · 右键核验",
-  "version": "0.1.0",
-  "description": "在网页图片上右键，用本地图证服务端读回图内读数与图内文字依据，并给出图证工作台入口。",
+  "version": "0.2.0",
+  "description": "在网页图片上右键，用本地图证服务端读回图内读数与图内文字依据，并给出图证工作台入口；也可把选中文字直接用作配文。",
   "permissions": [
     "contextMenus",
     "scripting",
@@ -12,6 +12,9 @@
   "host_permissions": [
     "http://127.0.0.1:5173/*",
     "http://127.0.0.1:3001/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -29,6 +32,7 @@
     }
   ],
   "action": {
-    "default_title": "图证 · 右键核验"
+    "default_title": "图证 · 连接设置",
+    "default_popup": "popup.html"
   }
 }

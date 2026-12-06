@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-03T12:08:40+08:00",
+  "branch": "main",
+  "candidateCommit": "833324c",
+  "scope": "同步国赛冲刺最终四项新模块、全量三视口 E2E 318/321 与生产构建性能实测后重编三份提交 PDF 并刷新九项交付指纹；0 次付费模型调用",
+  "artifacts": [
+    {
+      "path": "docs/submission/web-match-competition-report.pdf",
+      "bytes": 1687481,
+      "sha256": "3c97d11b487688a10267bdb080d0a84a3102a44376aafd1619539fda88ee09ce",
+      "pages": 18,
+      "command": "node docs/submission/build-report.mjs --competition"
+    },
+    {
+      "path": "docs/submission/tuzheng-project-introduction.pdf",
+      "bytes": 1071373,
+      "sha256": "56bca562d0b8d17d467baea0b40c877c5eb2da577577cbc9a1ceac73d96e2979",
+      "pages": 4,
+      "command": "node docs/submission/build-report.mjs --introduction"
+    },
+    {
+      "path": "docs/submission/web-match-technical-report.pdf",
+      "bytes": 1652294,
+      "sha256": "83e0ba2b0ee7622757f5b8adaf2758e90718a98ca154739e39f2dba6b98bada2",
+      "pages": 25,
+      "command": "node docs/submission/build-report.mjs"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "docs/submission/competition-report.html",
+      "bytes": 53290,
+      "sha256": "9538fc4714b819aa54d0070253e79039d6394a6f2d61a06fd5338d3a6d4b46a7"
+    },
+    {
+      "path": "docs/submission/technical-report.html",
+      "bytes": 81602,
+      "sha256": "e303db704defe6734ee2c334542de906bac7d509b3a3e888171e670d5e42bad0"
+    }
+  ],
+  "verification": {
+    "unitTests": "59 files / 777 passed",
+    "e2eTests": "318 passed / 3 skipped (320px, 390px, 1280px)",
+    "prodWalkthrough": "docs/evidence/national-finals-2026/06-demo-walkthrough/walkthrough-2026-12-03-three-viewports.json",
+    "prodVitalsA11y": "docs/evidence/national-finals-2026/06-demo-walkthrough/prod-vitals-a11y-2026-12-03.json",
+    "screenshots": "36 refreshed PNGs, verify:screens checked 36 / suspicious 0 / dimensionMismatch 0",
+    "realModelRequests": 0
+  },
+  "notes": [
+    "三份 PDF 均在提交 833324c 之后重建，正文中内嵌的短提交号与 GitHub 源码链接均对应 833324c。",
+    "11-30 旧版赛事报告 PDF（1,685,517 字节 / 2db1c4a8…）与 4 页介绍 PDF（1,063,295 字节 / 63e8a1e3…）已被本轮替换。"
+  ]
+}

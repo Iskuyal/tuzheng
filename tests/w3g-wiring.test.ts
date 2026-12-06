@@ -204,9 +204,77 @@ describe("W3-G 语料开关：/api/source-audit/library 与检索用同一份库
 
     const app = createApp({ settingsStore: memorySettingsStore("anthropic", { apiKey: "sk-test" }) });
     const response = await request(app).get("/api/source-audit/library").expect(200);
+    expect(response.body.libraryMode).toBe("extended");
+    expect(response.body.extendedCount).toBe(EXTENDED_SOURCE_LIBRARY.length);
     const ids = response.body.library.map((entry: { id: string }) => entry.id);
     expect(ids).toHaveLength(EXTENDED_SOURCE_LIBRARY.length);
     expect(EXTENDED_SOURCE_LIBRARY.length).toBeGreaterThan(SOURCE_LIBRARY.length);
     expect(ids.slice(0, SOURCE_LIBRARY.length)).toEqual(SOURCE_LIBRARY.map((document) => document.id));
+  });
+
+  it("流式路由在 SOURCE_LIBRARY_MODE=extended 时检索 37 份扩展库并命中 PPI 公报", async () => {
+    process.env.SOURCE_LIBRARY_MODE = "extended";
+    const ppiSearchCall = {
+      id: "s-ppi",
+      name: "search_source_library",
+      input: { metric: "工业生产者出厂价格", period: "2026-07", scope: "全国", terms: ["同比"] },
+    };
+    const ppiReportCall = {
+      id: "r-ppi",
+      name: "report_source_finding",
+      input: {
+        claims: [
+          {
+            claimText: "2026年7月PPI同比上涨3.5%",
+            metric: "工业生产者出厂价格",
+            scope: "全国",
+            period: "2026-07",
+            value: 3.5,
+            basis: "year-on-year",
+            kind: "direct",
+            direction: "up",
+            fromImage: false,
+            imageExcerpt: null,
+          },
+        ],
+        citations: [{ sourceId: "ext-ppi-2026-07", role: "value-basis", note: null }],
+        noApplicableSourceReason: null,
+        unresolvedItems: [],
+        omittedClaims: [],
+      },
+    };
+    const ppiDriver: SourceInvestigationDriver = {
+      model: "stub-source-model",
+      start: async () => sourceReply({ calls: [ppiSearchCall] }),
+      continue: async () => sourceReply({ calls: [ppiReportCall] }),
+      resume: async () => sourceReply({}),
+      finalize: async () => sourceReply({ calls: [ppiReportCall] }),
+    };
+    const app = createApp({
+      settingsStore: memorySettingsStore("anthropic", { apiKey: "sk-test" }),
+      sessionStore: new SourceSessionStore(),
+      investigationDriverFactory: () => ppiDriver,
+    });
+
+    const response = await chain(request(app).post(SOURCE_STREAM_PATH))
+      .field("caption", "2026年7月PPI同比上涨3.5%")
+      .attach("image", PNG_HEADER, { filename: "ppi.png", contentType: "image/png" })
+      .buffer(true)
+      .parse((stream, callback) => {
+        const chunks: Buffer[] = [];
+        stream.on("data", (chunk: Buffer) => chunks.push(chunk));
+        stream.on("end", () => callback(null, Buffer.concat(chunks).toString("utf8")));
+        stream.on("error", (error: Error) => callback(error, null));
+      })
+      .expect(200);
+
+    const frames = parseFrames(response.body as unknown as string);
+    const final = frames.find((frame) => frame.event === "final");
+    const investigation = final?.data.investigation as {
+      hits?: Array<{ document: { id: string } }>;
+      conclusions?: Array<{ status: string }>;
+    } | undefined;
+    expect(investigation?.hits?.some((hit) => hit.document.id === "ext-ppi-2026-07")).toBe(true);
+    expect(investigation?.conclusions?.[0]?.status).toBe("source-match");
   });
 });

@@ -58,4 +58,5 @@ export async function gotoLanding(page: Page, path = "/"): Promise<void> {
 export async function openSourceAuditWithSample(page: Page): Promise<void> {
   await gotoSourceAudit(page);
   await page.getByTestId("load-source-sample").click();
+  await expect(page.locator("#source-audit-caption")).toHaveValue(/.+/);
 }

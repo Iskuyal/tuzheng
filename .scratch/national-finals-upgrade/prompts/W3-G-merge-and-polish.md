@@ -33,7 +33,7 @@
 - 若未授权付费调用，保留离线回放演播（`InvestigationTimeline` 支持逐步动画演播既有归档），绝不伪造真实模型调用记录。
 
 ### 第 3 步：彻底清洗“对外评委材料”口吻（高ROI！）
-参考 `.scratch/national-final-2026-12/suggestions.md` 的 P0-3 与 P0-5，严格区分**对外评委材料**（`README.md`、`docs/submission/competition-report.html`、`tuzheng-project-introduction.pdf`、`defense-5min.md`、`defense-3min.md`）与**对内过程留痕**（`docs/reviews/`、`docs/evidence/`）：
+严格区分**对外评委材料**（`README.md`、`docs/submission/competition-report.html`、`tuzheng-project-introduction.pdf`、`defense-5min.md`、`defense-3min.md`）与**对内过程留痕**（`docs/reviews/`、`docs/evidence/`）：
 1. **清除内部记账/AI 审计口吻**：
    - 删除「用户已完整看听」「旧请求按用户决定停止核账，历史费用仍未知」「81 分为用户转述，不作正式省赛成绩」「负责人签字与平台回执仍待完成」「替身响应界面截图」等令评委误解“没做完/文档是 AI 写的”的措辞。
    - 对外统一用团队第一人称自信陈述「图证解决了什么问题、做了哪些技术创新、实测数据是多少」，把当前边界写成专业的「当前应用边界与后续演进规划」。
