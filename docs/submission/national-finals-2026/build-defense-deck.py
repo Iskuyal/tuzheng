@@ -1,7 +1,7 @@
 """
 生成图证国赛答辩 12 页可编辑 PPTX 演示文稿。
 
-视觉系统与站点暖纸墨蓝主题一致（#F7F1E6 底色、#2B3551 墨蓝、#087E83 青绿、#A33E2E 朱红），
+视觉系统与站点最新 Apple 视觉令牌体系一致（#FAFAFC 浅灰白底、#1D1D1F 主字、#0066CC/#0071E3 强调蓝、#D70015 警示红、#161617 深色封面），
 所有图表、表格、卡片、文本框均为原生可编辑 Office 对象，嵌图按 PNG 原始宽高比等比缩放，避免拉伸。
 仅依赖仓库已安装的 python-pptx 与 Python 标准库。
 """
@@ -21,29 +21,34 @@ from pptx.util import Inches, Pt
 ROOT = Path(__file__).resolve().parents[3]
 OUT_PPTX = Path(__file__).resolve().parent / "tuzheng-national-finals-defense.pptx"
 
-PAPER = RGBColor(0xF7, 0xF1, 0xE6)
-INK = RGBColor(0x2B, 0x35, 0x51)
-TEAL = RGBColor(0x08, 0x7E, 0x83)
-TEAL_SOFT = RGBColor(0xE8, 0xF3, 0xF2)
-RED = RGBColor(0xA3, 0x3E, 0x2E)
-RED_SOFT = RGBColor(0xFB, 0xEF, 0xEC)
-AMBER = RGBColor(0x79, 0x55, 0x1F)
-AMBER_SOFT = RGBColor(0xFB, 0xF3, 0xE0)
-GREEN = RGBColor(0x21, 0x5B, 0x3F)
-GREEN_SOFT = RGBColor(0xEA, 0xF3, 0xEC)
-MUTED = RGBColor(0x59, 0x61, 0x74)
-LINE = RGBColor(0xC9, 0xCD, 0xD8)
-CARD_BG = RGBColor(0xFF, 0xFD, 0xF8)
-WHITE = RGBColor(0xFF, 0xFE, 0xFA)
-NAVY_DARK = RGBColor(0x16, 0x22, 0x38)
+PAPER = RGBColor(0xFA, 0xFA, 0xFC)
+INK = RGBColor(0x1D, 0x1D, 0x1F)
+TEAL = RGBColor(0x00, 0x66, 0xCC)
+TEAL_SOFT = RGBColor(0xED, 0xF4, 0xFC)
+RED = RGBColor(0xD7, 0x00, 0x15)
+RED_SOFT = RGBColor(0xFE, 0xF0, 0xF1)
+AMBER = RGBColor(0x8A, 0x53, 0x00)
+AMBER_SOFT = RGBColor(0xFF, 0xF6, 0xE5)
+GREEN = RGBColor(0x14, 0x6C, 0x2E)
+GREEN_SOFT = RGBColor(0xED, 0xF8, 0xF0)
+MUTED = RGBColor(0x6E, 0x6E, 0x73)
+LINE = RGBColor(0xD2, 0xD2, 0xD7)
+CARD_BG = RGBColor(0xFF, 0xFF, 0xFF)
+WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+NAVY_DARK = RGBColor(0x16, 0x16, 0x17)
+DARK_CARD = RGBColor(0x1D, 0x1D, 0x1F)
+DARK_BLUE = RGBColor(0x29, 0x97, 0xFF)
+DARK_MUTED = RGBColor(0xA1, 0xA1, 0xA6)
+DARK_BORDER = RGBColor(0x3A, 0x3A, 0x3C)
+ROW_ALT = RGBColor(0xF5, 0xF5, 0xF7)
 
 FONT_CN = "Microsoft YaHei"
 FONT_MONO = "Consolas"
 
-IMG_HOME = ROOT / "docs/evidence/evidence-room-indigo-2026-10-18/current/home-1440.png"
-IMG_AXIS = ROOT / "docs/evidence/evidence-room-indigo-2026-10-18/current/audit-axis-1440.png"
+IMG_HOME = ROOT / "docs/submission/assets/home-hero-1440.png"
+IMG_AXIS = ROOT / "docs/evidence/national-finals-2026/03-materials/screenshots-current/audit-axis-1440.png"
 IMG_TRACE = ROOT / "docs/submission/assets/source-trace.png"
-IMG_SHARE = ROOT / "docs/evidence/formal-prep-2026-11-11/share-dialog-1280.png"
+IMG_SHARE = ROOT / "docs/submission/assets/share-dialog-1280.png"
 
 
 def png_size(path: Path) -> tuple[int, int]:
@@ -65,7 +70,7 @@ def add_header(slide, kicker: str, title: str, page_num: int, dark: bool = False
     # 顶部细条
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.08))
     bar.fill.solid()
-    bar.fill.fore_color.rgb = TEAL if dark else INK
+    bar.fill.fore_color.rgb = DARK_BLUE if dark else TEAL
     bar.line.fill.background()
 
     kbox = slide.shapes.add_textbox(Inches(0.65), Inches(0.28), Inches(9.5), Inches(0.32))
@@ -76,7 +81,7 @@ def add_header(slide, kicker: str, title: str, page_num: int, dark: bool = False
     kp.font.name = FONT_CN
     kp.font.size = Pt(11)
     kp.font.bold = True
-    kp.font.color.rgb = RGBColor(0x7D, 0xD3, 0xD6) if dark else TEAL
+    kp.font.color.rgb = DARK_BLUE if dark else TEAL
 
     tbox = slide.shapes.add_textbox(Inches(0.65), Inches(0.56), Inches(11.6), Inches(0.55))
     ttf = tbox.text_frame
@@ -90,7 +95,7 @@ def add_header(slide, kicker: str, title: str, page_num: int, dark: bool = False
 
     rule = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.65), Inches(1.16), Inches(0.95), Inches(0.05))
     rule.fill.solid()
-    rule.fill.fore_color.rgb = RED if not dark else TEAL
+    rule.fill.fore_color.rgb = DARK_BLUE if dark else TEAL
     rule.line.fill.background()
 
     # 页脚
@@ -99,7 +104,7 @@ def add_header(slide, kicker: str, title: str, page_num: int, dark: bool = False
     fp.text = "图证 · 图表证据审计台  |  AI Web 网页开发挑战赛国赛答辩"
     fp.font.name = FONT_CN
     fp.font.size = Pt(9.5)
-    fp.font.color.rgb = RGBColor(0xB3, 0xC1, 0xD1) if dark else MUTED
+    fp.font.color.rgb = DARK_MUTED if dark else MUTED
 
     pbox = slide.shapes.add_textbox(Inches(11.6), Inches(7.05), Inches(1.08), Inches(0.28))
     pp = pbox.text_frame.paragraphs[0]
@@ -107,7 +112,7 @@ def add_header(slide, kicker: str, title: str, page_num: int, dark: bool = False
     pp.text = f"{page_num:02d} / 12"
     pp.font.name = FONT_MONO
     pp.font.size = Pt(10)
-    pp.font.color.rgb = RGBColor(0xB3, 0xC1, 0xD1) if dark else MUTED
+    pp.font.color.rgb = DARK_MUTED if dark else MUTED
 
 
 def add_card(
@@ -191,7 +196,7 @@ def add_stat_tile(slide, left: float, top: float, width: float, height: float, n
     p1.font.color.rgb = MUTED
 
 
-def add_contained_picture(slide, path: Path, left: float, top: float, max_w: float, max_h: float, caption: str | None = None):
+def add_contained_picture(slide, path: Path, left: float, top: float, max_w: float, max_h: float, caption: str | None = None, *, dark: bool = False):
     if not path.exists():
         raise FileNotFoundError(f"缺少嵌入截图：{path}")
     w_px, h_px = png_size(path)
@@ -204,12 +209,12 @@ def add_contained_picture(slide, path: Path, left: float, top: float, max_w: flo
     frame = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x_in - 0.04), Inches(y_in - 0.04), Inches(w_in + 0.08), Inches(h_in + 0.08))
     frame.fill.solid()
     frame.fill.fore_color.rgb = WHITE
-    frame.line.color.rgb = LINE
+    frame.line.color.rgb = DARK_BORDER if dark else LINE
     frame.line.width = Pt(1.0)
 
     slide.shapes.add_picture(str(path), Inches(x_in), Inches(y_in), width=Inches(w_in), height=Inches(h_in))
     if caption:
-        cbox = slide.shapes.add_textbox(Inches(left), Inches(top + max_h + 0.06), Inches(max_w), Inches(0.32))
+        cbox = slide.shapes.add_textbox(Inches(left), Inches(y_in + h_in + 0.08), Inches(max_w), Inches(0.28))
         ctf = cbox.text_frame
         ctf.word_wrap = True
         cp = ctf.paragraphs[0]
@@ -217,7 +222,7 @@ def add_contained_picture(slide, path: Path, left: float, top: float, max_w: flo
         cp.text = caption
         cp.font.name = FONT_CN
         cp.font.size = Pt(9.5)
-        cp.font.color.rgb = MUTED
+        cp.font.color.rgb = DARK_MUTED if dark else MUTED
 
 
 def add_table(slide, left: float, top: float, width: float, height: float, headers: list[str], rows: list[list[str]], col_widths: list[float] | None = None):
@@ -239,7 +244,7 @@ def add_table(slide, left: float, top: float, width: float, height: float, heade
         p.font.color.rgb = WHITE
 
     for r_idx, row in enumerate(rows, start=1):
-        bg = CARD_BG if r_idx % 2 == 1 else RGBColor(0xF1, 0xEC, 0xE2)
+        bg = CARD_BG if r_idx % 2 == 1 else ROW_ALT
         for c_idx, val in enumerate(row):
             cell = table.cell(r_idx, c_idx)
             cell.fill.solid()
@@ -263,7 +268,7 @@ def build_deck() -> None:
     set_bg(s1, NAVY_DARK)
     top_strip = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.12))
     top_strip.fill.solid()
-    top_strip.fill.fore_color.rgb = TEAL
+    top_strip.fill.fore_color.rgb = DARK_BLUE
     top_strip.line.fill.background()
 
     k1 = s1.shapes.add_textbox(Inches(0.85), Inches(0.75), Inches(10.5), Inches(0.4))
@@ -272,7 +277,7 @@ def build_deck() -> None:
     p.font.name = FONT_CN
     p.font.size = Pt(14)
     p.font.bold = True
-    p.font.color.rgb = RGBColor(0x7D, 0xD3, 0xD6)
+    p.font.color.rgb = DARK_BLUE
 
     h1 = s1.shapes.add_textbox(Inches(0.85), Inches(1.25), Inches(8.2), Inches(1.2))
     tf = h1.text_frame
@@ -283,21 +288,21 @@ def build_deck() -> None:
     p.font.bold = True
     p.font.color.rgb = WHITE
 
-    sub = s1.shapes.add_textbox(Inches(0.85), Inches(2.25), Inches(8.2), Inches(0.95))
+    sub = s1.shapes.add_textbox(Inches(0.85), Inches(2.22), Inches(7.2), Inches(1.05))
     tf = sub.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = "从一张新闻图表截图出发，经人工确认、受限工具取证、确定性算式与程序护栏校验，\n走到有计算、有官网来源、可复查、防篡改的可信结论。"
+    p.text = "从一张新闻图表截图出发，经人工确认、受限工具取证、确定性算式与程序护栏校验，走到有计算、有官网来源、可复查、防篡改的可信结论。"
     p.font.name = FONT_CN
-    p.font.size = Pt(15)
-    p.font.color.rgb = RGBColor(0xDB, 0xE3, 0xEC)
+    p.font.size = Pt(14.5)
+    p.font.color.rgb = RGBColor(0xE5, 0xE5, 0xEA)
 
     # 核心主张框
     hero = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.85), Inches(3.45), Inches(7.2), Inches(1.35))
     hero.adjustments[0] = 0.04
     hero.fill.solid()
-    hero.fill.fore_color.rgb = RGBColor(0x21, 0x33, 0x4F)
-    hero.line.color.rgb = TEAL
+    hero.fill.fore_color.rgb = DARK_CARD
+    hero.line.color.rgb = DARK_BLUE
     hero.line.width = Pt(1.5)
     htf = hero.text_frame
     htf.word_wrap = True
@@ -312,10 +317,10 @@ def build_deck() -> None:
     hp1.text = "大模型负责抄录结构化读数与拆解主张；算术、口径匹配、引用核验、\n反注入防御与防篡改指纹全部由确定性 TypeScript 代码把关。"
     hp1.font.name = FONT_CN
     hp1.font.size = Pt(12)
-    hp1.font.color.rgb = RGBColor(0xC9, 0xDC, 0xDF)
+    hp1.font.color.rgb = RGBColor(0xD1, 0xD1, 0xD6)
 
     # 右侧封面实机缩略图
-    add_contained_picture(s1, IMG_HOME, 8.35, 1.05, 4.35, 4.05, "图证暖纸墨蓝工作台首页（实机截图）")
+    add_contained_picture(s1, IMG_HOME, 8.35, 1.35, 4.35, 3.45, "图证 Apple 视觉令牌工作台首页（实机截图）", dark=True)
 
     # 底部团队元信息
     meta = s1.shapes.add_textbox(Inches(0.85), Inches(5.35), Inches(11.8), Inches(1.45))
@@ -323,8 +328,8 @@ def build_deck() -> None:
     mtf.word_wrap = True
     for text, size, col in [
         ("参赛团队：岭南凤翔团队（C 组）   |   成员：梁钦健、梁智量", 14, WHITE),
-        ("参赛院校：广东岭南职业技术学院（清远校区）", 13, RGBColor(0xC9, 0xDC, 0xDF)),
-        ("技术栈：Vue 3 + TypeScript + Vite  |  Node.js + Express  |  37 份统计局语料 RAG 2.0  |  stdio MCP 2.0  |  Edge/Chrome MV3 扩展", 11.5, RGBColor(0x96, 0xB2, 0xBF)),
+        ("参赛院校：广东岭南职业技术学院（清远校区）", 13, RGBColor(0xD1, 0xD1, 0xD6)),
+        ("技术栈：Vue 3 + TypeScript + Vite  |  Apple 双主题令牌  |  Node.js + Express  |  37 份统计局语料 RAG 2.0  |  stdio MCP 2.0  |  MV3 扩展", 11.5, DARK_MUTED),
     ]:
         mp = mtf.add_paragraph() if mtf.paragraphs[0].text else mtf.paragraphs[0]
         mp.text = text
@@ -430,7 +435,7 @@ def build_deck() -> None:
         s4, 0.65, 1.42, 2.85, 5.3,
         "1. 前端工作台层 (Vue 3)",
         [
-            "· 四大路由与重型模块全量异步拆包，控制首屏体积",
+            "· Apple 浅/暗双主题视觉令牌（--sk-*），24 组对比度门禁与按路由拆包",
             "· 端侧 OCR 锚定画布 + 像素标尺手动校准 + 离线失真体检与多图清单",
             "· SSE 实时工具时间线 + SVG 证据流向图 + 4 场景回放与核验夹",
             "· 五标签实验室：注入沙盒 / 指纹验真 / 语料检索 / MCP 试跑台 / 评测看板",
@@ -538,7 +543,7 @@ def build_deck() -> None:
     add_header(s7, "06 / AI 安全可控", "现场可攻防：提示词注入零越界沙盒 + 摘要防篡改指纹验真", 7)
 
     add_card(
-        s7, 0.65, 1.42, 6.0, 3.05,
+        s7, 0.65, 1.42, 6.0, 2.95,
         "交互式提示词注入攻防沙盒（4 场景 0 越界）",
         [
             "场景 1 伪造引用 ID：提交 fake-source-999 → validateCitations 当场驳回",
@@ -550,7 +555,7 @@ def build_deck() -> None:
         accent=RED, title_color=RED,
     )
     add_card(
-        s7, 6.85, 1.42, 5.83, 3.05,
+        s7, 6.85, 1.42, 5.83, 2.95,
         "核验结果防篡改 FNV-1a 指纹验真 + 证据包导出",
         [
             "· 分享摘要采用确定性正文排版并附带 16 位十六进制 FNV-1a 摘要指纹",
@@ -561,9 +566,9 @@ def build_deck() -> None:
         accent=GREEN, title_color=GREEN,
     )
 
-    add_contained_picture(s7, IMG_SHARE, 0.65, 4.65, 5.6, 2.2, "分享摘要、1080 宽长图与结构化证据包导出弹层")
+    add_contained_picture(s7, IMG_SHARE, 0.65, 4.52, 5.6, 2.08, "分享摘要、1080 宽长图与结构化证据包导出弹层")
     add_card(
-        s7, 6.5, 4.65, 6.18, 2.2,
+        s7, 6.5, 4.52, 6.18, 2.32,
         "密钥与公网运行期四重隔离",
         [
             "· 默认密钥由本机回环服务存放在 Windows LocalAppData，绝不写进代码库",
@@ -629,8 +634,8 @@ def build_deck() -> None:
         [
             ["真实归档评测可视化看板", "网页内直呈 30 题三臂检索消融（段落证据 0→16/25、错误确定性 2→0）与 3 护栏状态", "离线固定语料消融，不是通用开放网络评测"],
             ["12 题独立冻结预留集", "SHA-256 冻结锁保护 12 个核心运行文件；区分模型直答、全量上下文、工具三臂", "离线机制与代理复核完成；正式真模型三臂盲审待授权执行"],
-            ["全端工程与生产性能实测", "vue-tsc + tsc + Vite 懒加载拆包；本机生产四路由 FCP/LCP 484–604 ms、CLS ≤ 0.083", "本机回环生产构建实测，不冒称公网 CDN 或云端 Lighthouse 分数"],
-            ["文档与材料预检", "234+ 份文档 1219+ 本地链接全量校对 + 157 项交付材料字节与指纹核对", "预检仅校验本地结构与指纹，不代签人工最终确认"],
+            ["全端工程与视觉门禁", "vue-tsc + tsc + Vite 拆包；浅/暗双主题 24 组 WCAG AA 门禁（浅 ≥4.63、暗 ≥5.16）与四路由 FCP/LCP 484–604 ms", "本机回环生产构建与浏览器自动门禁，不冒称公网 CDN 或人工盲审"],
+            ["文档与材料预检", "239+ 份文档 1244+ 本地链接全量校对 + 36 屏结构自检 + 157 项交付材料字节与指纹核对", "预检仅校验本地结构与指纹，不代签人工最终确认"],
         ],
         col_widths=[2.65, 5.2, 4.18],
     )
@@ -699,7 +704,7 @@ def build_deck() -> None:
             "2. 有配文也能查准：37 份统计局语料混合检索、受限工具轨迹、防注入护栏与防篡改摘要验真。",
             "3. 桌面与插件打通：零依赖 MCP 2.0 接入主流 AI 客户端，浏览器扩展右键即核验。",
         ],
-        fill=RGBColor(0x21, 0x33, 0x4F), border=TEAL, accent=TEAL, title_color=WHITE, body_color=RGBColor(0xDC, 0xE6, 0xEE), title_size=16, body_size=12.5,
+        fill=DARK_CARD, border=DARK_BLUE, accent=DARK_BLUE, title_color=WHITE, body_color=RGBColor(0xE5, 0xE5, 0xEA), title_size=16, body_size=12.5,
     )
 
     add_card(
@@ -711,7 +716,7 @@ def build_deck() -> None:
             "· 作品介绍文档 PDF：docs/submission/tuzheng-project-introduction.pdf",
             "· 答辩讲稿与 15 题追问手册：defense-script-and-qa.md",
         ],
-        fill=RGBColor(0x21, 0x33, 0x4F), border=LINE, title_color=RGBColor(0x7D, 0xD3, 0xD6), body_color=WHITE, body_size=11.5,
+        fill=DARK_CARD, border=DARK_BORDER, title_color=DARK_BLUE, body_color=WHITE, body_size=11.5,
     )
     add_card(
         s12, 6.83, 4.2, 5.65, 2.35,
@@ -722,7 +727,7 @@ def build_deck() -> None:
             "· 团队成员：梁钦健、梁智量",
             "· 所在学校：广东岭南职业技术学院（清远校区）",
         ],
-        fill=RGBColor(0x21, 0x33, 0x4F), border=LINE, title_color=RGBColor(0x7D, 0xD3, 0xD6), body_color=WHITE, body_size=11.5,
+        fill=DARK_CARD, border=DARK_BORDER, title_color=DARK_BLUE, body_color=WHITE, body_size=11.5,
     )
 
     OUT_PPTX.parent.mkdir(parents=True, exist_ok=True)
