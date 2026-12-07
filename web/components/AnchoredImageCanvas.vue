@@ -247,26 +247,26 @@ function emitSelect(id: string): void {
 
 <style scoped>
 .aoc {
-  --aoc-ink: var(--ink, #2b3551);
-  --aoc-muted: var(--muted, #596174);
-  --aoc-line: var(--line, #c1c4ce);
-  --aoc-surface: var(--paper, #f7f1e6);
-  --aoc-surface-sunken: var(--teal-pale, #dfe2eb);
+  --aoc-ink: var(--ink);
+  --aoc-muted: var(--muted);
+  --aoc-line: var(--line);
+  --aoc-surface: var(--paper);
+  --aoc-surface-sunken: var(--teal-pale);
   --aoc-match: #2f6b4f;
   --aoc-match-fill: rgba(47, 107, 79, 0.12);
   --aoc-match-surface: #eef4ea;
   --aoc-match-ink: #215b3f;
-  --aoc-conflict: var(--amber, #79551f);
+  --aoc-conflict: var(--amber);
   --aoc-conflict-fill: rgba(121, 85, 31, 0.14);
-  --aoc-conflict-surface: var(--amber-pale, #ecdfbf);
+  --aoc-conflict-surface: var(--amber-pale);
   --aoc-conflict-ink: #634315;
-  --aoc-quiet: var(--muted, #596174);
+  --aoc-quiet: var(--muted);
   display: grid;
   gap: 12px;
   min-width: 0;
   padding: 14px;
   border: 1px solid var(--aoc-line);
-  border-radius: 6px;
+  border-radius: var(--sk-r-tight);
   background: var(--aoc-surface);
   color: var(--aoc-ink);
   box-sizing: border-box;
@@ -282,41 +282,41 @@ function emitSelect(id: string): void {
 
 .aoc-kicker {
   margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: var(--sk-fs-14);
+  font-weight: var(--sk-w-semibold);
+  letter-spacing: var(--sk-ls-14);
   color: var(--aoc-ink);
 }
 
 .aoc-hint {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--sk-fs-12);
   line-height: 1.5;
-  color: var(--aoc-quiet);
+  color: var(--aoc-quiet);  letter-spacing: var(--sk-ls-12);
 }
 
 .aoc-empty {
   display: grid;
   gap: 6px;
   padding: 18px 14px;
-  border: 1px dashed var(--aoc-line);
-  border-radius: 8px;
+  border: 1px solid var(--aoc-line);
+  border-radius: var(--sk-r-tight);
   background: var(--aoc-surface-sunken);
-  font-size: 13px;
+  font-size: var(--sk-fs-14);
   line-height: 1.6;
   color: var(--aoc-muted);
-  min-width: 0;
+  min-width: 0;  letter-spacing: var(--sk-ls-14);
 }
 
 .aoc-empty strong {
-  font-size: 14px;
-  color: var(--aoc-ink);
+  font-size: var(--sk-fs-14);
+  color: var(--aoc-ink);  letter-spacing: var(--sk-ls-14);
 }
 
 .aoc-empty-mark {
-  font-size: 18px;
+  font-size: var(--sk-fs-17);
   line-height: 1;
-  color: var(--aoc-match);
+  color: var(--aoc-match);  letter-spacing: var(--sk-ls-17);
 }
 
 .aoc-grid {
@@ -338,7 +338,7 @@ function emitSelect(id: string): void {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--aoc-line);
-  border-radius: 8px;
+  border-radius: var(--sk-r-tight);
   background: #fff;
   line-height: 0;
 }
@@ -435,15 +435,15 @@ function emitSelect(id: string): void {
   transform: translate(-50%, 6px);
   max-width: 80%;
   padding: 3px 7px;
-  border-radius: 6px;
+  border-radius: var(--sk-r-tight);
   border: 1px solid;
-  font-size: 11.5px;
+  font-size: var(--sk-fs-12);
   line-height: 1.45;
-  font-weight: 600;
+  font-weight: var(--sk-w-semibold);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 2px 6px rgba(20, 43, 65, 0.16);
+  box-shadow: 0 2px 6px rgba(20, 43, 65, 0.16);  letter-spacing: var(--sk-ls-12);
 }
 
 .aoc-bubble.is-matched {
@@ -462,9 +462,9 @@ function emitSelect(id: string): void {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 10px;
-  font-size: 12px;
+  font-size: var(--sk-fs-12);
   line-height: 1.5;
-  color: var(--aoc-quiet);
+  color: var(--aoc-quiet);  letter-spacing: var(--sk-ls-12);
 }
 
 .aoc-demo-hint {
@@ -479,15 +479,15 @@ function emitSelect(id: string): void {
 
 .aoc-magnifier-head {
   margin: 0;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--aoc-muted);
+  font-size: var(--sk-fs-12);
+  font-weight: var(--sk-w-semibold);
+  color: var(--aoc-muted);  letter-spacing: var(--sk-ls-12);
 }
 
 .aoc-magnifier-window {
   height: 150px;
   border: 1px solid var(--aoc-line);
-  border-radius: 8px;
+  border-radius: var(--sk-r-tight);
   background-color: #fff;
   background-repeat: no-repeat;
   box-shadow: inset 0 1px 6px rgba(20, 43, 65, 0.18);
@@ -501,18 +501,18 @@ function emitSelect(id: string): void {
 }
 
 .aoc-magnifier-empty {
-  font-size: 12px;
+  font-size: var(--sk-fs-12);
   color: var(--aoc-quiet);
   padding: 0 8px;
-  text-align: center;
+  text-align: center;  letter-spacing: var(--sk-ls-12);
 }
 
 .aoc-magnifier-note {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--sk-fs-12);
   line-height: 1.5;
   color: var(--aoc-quiet);
-  overflow-wrap: anywhere;
+  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-12);
 }
 
 .aoc-list {
@@ -536,7 +536,7 @@ function emitSelect(id: string): void {
   padding: 8px 10px;
   border: 1px solid var(--aoc-line);
   border-left-width: 4px;
-  border-radius: 8px;
+  border-radius: var(--sk-r-tight);
   background: #fff;
   color: var(--aoc-ink);
   font: inherit;
@@ -563,20 +563,16 @@ function emitSelect(id: string): void {
   box-shadow: inset 0 0 0 1px var(--aoc-ink);
 }
 
-.aoc-item-button:focus-visible {
-  outline: 2px solid var(--aoc-ink);
-  outline-offset: 2px;
-}
 
 .aoc-item-badge {
   grid-row: span 2;
   align-self: start;
   padding: 2px 6px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
+  border-radius: var(--sk-r-pill);
+  font-size: var(--sk-fs-12);
+  font-weight: var(--sk-w-semibold);
   line-height: 1.5;
-  white-space: nowrap;
+  white-space: nowrap;  letter-spacing: var(--sk-ls-12);
 }
 
 .aoc-item.is-matched .aoc-item-badge {
@@ -590,29 +586,29 @@ function emitSelect(id: string): void {
 }
 
 .aoc-item.is-unanchored .aoc-item-badge {
-  background: var(--teal-pale, #dfe2eb);
+  background: var(--teal-pale);
   color: var(--aoc-muted);
 }
 
 .aoc-item-label {
-  font-size: 13px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  font-size: var(--sk-fs-14);
+  font-weight: var(--sk-w-semibold);
+  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-14);
 }
 
 .aoc-item-reading {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--sk-fs-12);
+  font-weight: var(--sk-w-semibold);
   color: var(--aoc-muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-12);
 }
 
 .aoc-item-note {
   grid-column: 2;
-  font-size: 12px;
+  font-size: var(--sk-fs-12);
   line-height: 1.5;
   color: var(--aoc-quiet);
-  overflow-wrap: anywhere;
+  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-12);
 }
 
 @media (min-width: 900px) {

@@ -58,13 +58,13 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.demo-health-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 18px; margin:0 0 18px; padding:12px 16px; border:1px solid var(--line-strong); border-left:4px solid #2f6b4f; border-radius:4px; background:#eef4ea; }
+.demo-health-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 18px; margin:0 0 18px; padding:12px 16px; border:1px solid var(--line-strong); border-left:4px solid #2f6b4f; border-radius:var(--sk-r-tight); background:#eef4ea; }
 .demo-health-banner.is-exhausted { border-left-color:var(--amber); background:var(--amber-pale); }
 .demo-health-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
-.demo-health-title { margin:0; color:var(--ink); font-size:13px; font-weight:600; }
-.demo-health-note { margin:0; color:var(--muted); font-size:12px; line-height:1.65; }
+.demo-health-title { margin:0; color:var(--ink); font-size:var(--sk-fs-14); font-weight:var(--sk-w-semibold); letter-spacing: var(--sk-ls-14); }
+.demo-health-note { margin:0; color:var(--muted); font-size:var(--sk-fs-12); line-height:1.65; letter-spacing: var(--sk-ls-12); }
 .demo-health-actions { display:flex; flex-wrap:wrap; gap:8px; }
-.demo-health-button { min-height:38px; padding:7px 14px; border:1px solid var(--ink); border-radius:4px; background:var(--ink); color:#fffefa; font:500 12px/1.5 inherit; cursor:pointer; }
+.demo-health-button { min-height:38px; padding:7px 14px; border:1px solid var(--ink); border-radius:var(--sk-r-tight); background:var(--ink); color:#fffefa; font-weight: var(--sk-w-regular); font-size: var(--sk-fs-12); line-height: 1.5; font-family: inherit; cursor:pointer; letter-spacing: var(--sk-ls-12); }
 .demo-health-button:hover { background:#3b496c; }
 .demo-health-button.secondary { background:var(--paper); color:var(--ink); border-color:var(--line-strong); }
 .demo-health-button.secondary:hover { background:var(--teal-pale); }

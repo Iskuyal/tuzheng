@@ -313,21 +313,21 @@ const replayButtonLabel = computed(() => {
 
 <style scoped>
 .live-timeline {
-  --lt-ink: var(--ink, #2b3551);
-  --lt-muted: var(--muted, #596174);
-  --lt-line: var(--line, #c1c4ce);
-  --lt-paper: var(--paper, #f7f1e6);
-  --lt-red: var(--red, #a33e2e);
-  --lt-teal-pale: var(--teal-pale, #dfe2eb);
+  --lt-ink: var(--ink);
+  --lt-muted: var(--muted);
+  --lt-line: var(--line);
+  --lt-paper: var(--paper);
+  --lt-red: var(--red);
+  --lt-teal-pale: var(--teal-pale);
   display: grid;
   gap: 12px;
   padding: 20px 22px;
   border: 1px solid var(--lt-line);
-  border-radius: 4px;
+  border-radius: var(--sk-r-tight);
   background: var(--lt-paper);
   color: #343c4e;
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: var(--sk-fs-14);
+  line-height: 1.7;  letter-spacing: var(--sk-ls-14);
 }
 
 .live-timeline-head {
@@ -341,35 +341,35 @@ const replayButtonLabel = computed(() => {
 .live-timeline-kicker {
   margin: 0;
   color: var(--lt-muted);
-  font-size: 13px;
-  letter-spacing: 0;
+  font-size: var(--sk-fs-14);
+  letter-spacing: var(--sk-ls-14);
 }
 .live-timeline-title {
   margin: 0;
   color: var(--lt-ink);
-  font-size: 16px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  font-size: var(--sk-fs-17);
+  font-weight: var(--sk-w-semibold);
+  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-17);
 }
 .live-timeline-budget-text {
   margin: 0;
   color: var(--lt-muted);
-  font-size: 13px;
-  white-space: nowrap;
+  font-size: var(--sk-fs-14);
+  white-space: nowrap;  letter-spacing: var(--sk-ls-14);
 }
 .live-timeline.is-busy .live-timeline-title { color: var(--lt-ink); }
 
 .live-timeline-budget {
   position: relative;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--sk-r-tight);
   background: #e3dac9;
   overflow: hidden;
 }
 .live-timeline-budget-fill {
   display: block;
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--sk-r-tight);
   background: var(--lt-ink);
   transition: width 240ms ease-out;
 }
@@ -386,8 +386,8 @@ const replayButtonLabel = computed(() => {
   position: relative;
   padding: 5px 4px 5px 14px;
   color: var(--lt-muted);
-  font-size: 13px;
-  white-space: nowrap;
+  font-size: var(--sk-fs-14);
+  white-space: nowrap;  letter-spacing: var(--sk-ls-14);
 }
 .live-timeline-stage::before {
   content: "";
@@ -398,12 +398,12 @@ const replayButtonLabel = computed(() => {
   height: 6px;
   margin-top: -3px;
   border: 1px solid var(--lt-line);
-  border-radius: 50%;
+  border-radius: var(--sk-r-round);
   background: transparent;
 }
 .live-timeline-stage.is-past { color: var(--lt-ink); }
 .live-timeline-stage.is-past::before { border-color: var(--lt-ink); background: var(--lt-ink); }
-.live-timeline-stage.is-current { color: var(--lt-ink); font-weight: 600; }
+.live-timeline-stage.is-current { color: var(--lt-ink); font-weight: var(--sk-w-semibold); }
 .live-timeline-stage.is-current::before { border-color: var(--lt-ink); background: var(--lt-ink); }
 .live-timeline-stage.is-error { color: var(--lt-red); }
 .live-timeline-stage.is-error::before { border-color: var(--lt-red); background: var(--lt-red); }
@@ -419,11 +419,11 @@ const replayButtonLabel = computed(() => {
   min-height: 44px;
   padding: 9px 18px;
   border: 1px solid var(--lt-ink);
-  border-radius: 4px;
+  border-radius: var(--sk-r-tight);
   background: var(--lt-ink);
   color: #fffefa;
-  font: 500 14px/1.5 "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  cursor: pointer;
+  font-weight: var(--sk-w-regular); font-size: var(--sk-fs-14); line-height: 1.5; font-family: inherit;
+  cursor: pointer;  letter-spacing: var(--sk-ls-14);
 }
 .live-timeline-button:hover { background: #3b496c; }
 .live-timeline-button.secondary {
@@ -432,15 +432,14 @@ const replayButtonLabel = computed(() => {
   color: var(--lt-ink);
 }
 .live-timeline-button.secondary:hover { background: var(--lt-teal-pale); }
-.live-timeline-button:focus-visible { outline: 3px solid #ae4634; outline-offset: 3px; }
-.live-timeline-replay-note { color: var(--lt-muted); font-size: 13px; }
+.live-timeline-replay-note { color: var(--lt-muted); font-size: var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
 
 .live-timeline-log { min-height: 0; }
 .live-timeline-empty {
   margin: 0;
   padding: 10px 0;
   color: var(--lt-muted);
-  font-size: 14px;
+  font-size: var(--sk-fs-14);  letter-spacing: var(--sk-ls-14);
 }
 .live-timeline-steps {
   display: grid;
@@ -466,10 +465,10 @@ const replayButtonLabel = computed(() => {
   height: 18px;
   margin-top: 4px;
   border: 1.5px solid var(--lt-line);
-  border-radius: 50%;
+  border-radius: var(--sk-r-round);
   color: #fffefa;
-  font-size: 13px;
-  line-height: 1;
+  font-size: var(--sk-fs-14);
+  line-height: 1;  letter-spacing: var(--sk-ls-14);
 }
 .live-timeline-step.is-done .live-timeline-dot { border-color: var(--lt-ink); background: var(--lt-ink); }
 .live-timeline-step.is-error .live-timeline-dot { border-color: var(--lt-red); background: var(--lt-red); }
@@ -479,7 +478,7 @@ const replayButtonLabel = computed(() => {
   position: absolute;
   inset: -4px;
   border: 1.5px solid var(--lt-ink);
-  border-radius: 50%;
+  border-radius: var(--sk-r-round);
   opacity: 0.5;
   animation: live-timeline-pulse 1.6s ease-out infinite;
 }
@@ -493,26 +492,26 @@ const replayButtonLabel = computed(() => {
   align-items: baseline;
   margin: 0;
 }
-.live-timeline-step-label { color: var(--lt-ink); font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
-.live-timeline-step-time { color: var(--lt-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.live-timeline-step-label { color: var(--lt-ink); font-size: var(--sk-fs-14); font-weight: var(--sk-w-regular); overflow-wrap: anywhere; letter-spacing: var(--sk-ls-14); }
+.live-timeline-step-time { color: var(--lt-muted); font-size: var(--sk-fs-14); font-variant-numeric: tabular-nums; letter-spacing: var(--sk-ls-14); }
 .live-timeline-step-detail {
   margin: 0;
   color: #4a5265;
-  font-size: 13px;
+  font-size: var(--sk-fs-14);
   line-height: 1.65;
-  overflow-wrap: anywhere;
+  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-14);
 }
-.live-timeline-step-duration { margin: 0; color: var(--lt-muted); font-size: 13px; }
+.live-timeline-step-duration { margin: 0; color: var(--lt-muted); font-size: var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
 
 .live-timeline-error {
   margin: 0;
   padding: 10px 12px;
   border-left: 3px solid var(--lt-red);
-  background: var(--red-pale, #f2dfd1);
+  background: var(--red-pale);
   color: var(--lt-red);
-  font-size: 14px;
+  font-size: var(--sk-fs-14);  letter-spacing: var(--sk-ls-14);
 }
-.live-timeline-error-code { color: var(--lt-muted); font-size: 13px; }
+.live-timeline-error-code { color: var(--lt-muted); font-size: var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
 
 .live-timeline-foot {
   display: flex;
@@ -532,10 +531,10 @@ const replayButtonLabel = computed(() => {
   margin: 0;
   padding: 6px 10px;
   border: 1px solid var(--lt-line);
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
   color: var(--lt-ink);
-  font-size: 13px;
-  overflow-wrap: anywhere;
+  font-size: var(--sk-fs-14);
+  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-14);
 }
 /* 折叠开关做成链接样式：它不是主操作，不该和「取消这次核验」抢注意力。 */
 .live-timeline-link {
@@ -545,17 +544,12 @@ const replayButtonLabel = computed(() => {
   background: none;
   color: var(--lt-red);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--sk-fs-14);
   text-decoration: underline;
   text-underline-offset: 3px;
-  cursor: pointer;
+  cursor: pointer;  letter-spacing: var(--sk-ls-14);
 }
 .live-timeline-link:hover { color: var(--lt-ink); }
-.live-timeline-link:focus-visible {
-  outline: 3px solid var(--lt-red);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
 
 @keyframes live-timeline-pulse {
   0% { transform: scale(0.8); opacity: 0.55; }
@@ -570,7 +564,7 @@ const replayButtonLabel = computed(() => {
 @media (max-width: 479px) {
   .live-timeline { padding: 16px 14px; }
   .live-timeline-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-  .live-timeline-stage { font-size: 13px; padding-left: 12px; }
+  .live-timeline-stage { font-size: var(--sk-fs-14); padding-left: 12px; letter-spacing: var(--sk-ls-14); }
   .live-timeline-button { width: 100%; }
 }
 </style>

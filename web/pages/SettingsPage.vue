@@ -457,10 +457,10 @@ onMounted(() => {
 .settings-runtime {
   margin-top: 22px;
   padding: 18px 20px;
-  border: 1px solid var(--line, #c1c4ce);
-  border-left: 3px solid var(--ink, #2b3551);
-  border-radius: 4px;
-  background: var(--paper, #f7f1e6);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ink);
+  border-radius: var(--sk-r-tight);
+  background: var(--paper);
 }
 
 .settings-runtime-head {
@@ -474,18 +474,18 @@ onMounted(() => {
 
 .settings-runtime-head h3 {
   margin: 0;
-  color: var(--ink, #2b3551);
-  font-size: 16px;
-  font-weight: 600;
+  color: var(--ink);
+  font-size: var(--sk-fs-17);
+  font-weight: var(--sk-w-semibold);  letter-spacing: var(--sk-ls-17);
 }
 
 .settings-runtime-badge {
   padding: 3px 10px;
-  border-radius: 3px;
-  background: var(--teal-pale, #dfe2eb);
-  color: var(--ink, #2b3551);
-  font-size: 12px;
-  font-weight: 500;
+  border-radius: var(--sk-r-tight);
+  background: var(--teal-pale);
+  color: var(--ink);
+  font-size: var(--sk-fs-12);
+  font-weight: var(--sk-w-regular);  letter-spacing: var(--sk-ls-12);
 }
 
 .settings-runtime-grid {
@@ -497,36 +497,39 @@ onMounted(() => {
 
 .settings-runtime-grid > div {
   padding: 10px 12px;
-  border: 1px solid var(--line, #c1c4ce);
-  border-radius: 4px;
-  background: var(--canvas, #e9e2d5);
+  border: 1px solid var(--line);
+  border-radius: var(--sk-r-tight);
+  background: var(--canvas);
   min-width: 0;
 }
 
 .settings-runtime-grid dt {
-  color: var(--muted, #596174);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: var(--sk-fs-12);  letter-spacing: var(--sk-ls-12);
 }
 
 .settings-runtime-grid dd {
   margin: 4px 0 0;
-  color: var(--ink, #2b3551);
-  font-size: 13.5px;
-  font-weight: 500;
+  color: var(--ink);
+  font-size: var(--sk-fs-14);
+  font-weight: var(--sk-w-regular);
   line-height: 1.55;
-  overflow-wrap: anywhere;
+  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-14);
 }
 
 .settings-runtime-links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
-  font-size: 13px;
+  font-size: var(--sk-fs-14);  letter-spacing: var(--sk-ls-14);
 }
 
 .settings-runtime-links a {
-  color: var(--ink, #2b3551);
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sk-touch);
+  color: var(--ink);
+  font-weight: var(--sk-w-regular);
   text-underline-offset: 4px;
 }
 

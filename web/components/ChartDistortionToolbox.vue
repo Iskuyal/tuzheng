@@ -188,26 +188,26 @@ function applyToNote(): void {
 <style scoped>
 .dist-box { display:flex; flex-direction:column; gap:12px; padding-top:10px; }
 .dist-tabs { display:flex; flex-wrap:wrap; gap:8px; }
-.dist-tab { min-height:38px; padding:7px 12px; border:1px solid var(--line-strong, #7c8194); border-radius:4px; background:var(--paper, #f7f1e6); color:var(--ink, #2b3551); font:500 12.5px/1.4 inherit; cursor:pointer; }
-.dist-tab.is-active { border-color:var(--ink, #2b3551); background:var(--ink, #2b3551); color:#fffefa; }
+.dist-tab { min-height:38px; padding:7px 12px; border:1px solid var(--line-strong); border-radius:var(--sk-r-tight); background:var(--paper); color:var(--ink); font-weight: var(--sk-w-regular); font-size: var(--sk-fs-12); line-height: 1.4; font-family: inherit; cursor:pointer; letter-spacing: var(--sk-ls-12); }
+.dist-tab.is-active { border-color:var(--ink); background:var(--ink); color:#fffefa; }
 .dist-pane { display:flex; flex-direction:column; gap:10px; }
 .dist-presets { display:flex; flex-wrap:wrap; gap:8px; }
-.dist-mini-btn { min-height:32px; padding:4px 10px; border:1px solid var(--line-strong, #7c8194); border-radius:4px; background:var(--canvas, #e9e2d5); color:var(--ink, #2b3551); font:12px/1.4 inherit; cursor:pointer; }
+.dist-mini-btn { min-height:32px; padding:4px 10px; border:1px solid var(--line-strong); border-radius:var(--sk-r-tight); background:var(--canvas); color:var(--ink); font-weight: var(--sk-w-regular); font-size: var(--sk-fs-12); line-height: 1.4; font-family: inherit; cursor:pointer; letter-spacing: var(--sk-ls-12); }
 .dist-rows { display:flex; flex-direction:column; gap:8px; }
 .dist-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.dist-row > input { flex:1 1 130px; min-height:36px; padding:6px 10px; border:1px solid var(--line-strong, #7c8194); border-radius:4px; background:#fffefa; color:var(--ink, #2b3551); font:inherit; font-size:13px; }
+.dist-row > input { flex:1 1 130px; min-height:36px; padding:6px 10px; border:1px solid var(--line-strong); border-radius:var(--sk-r-tight); background:#fffefa; color:var(--ink); font:inherit; font-size:var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
 .dist-num { display:inline-flex; align-items:center; gap:5px; }
-.dist-num input { width:92px; min-height:36px; padding:6px 8px; border:1px solid var(--line-strong, #7c8194); border-radius:4px; background:#fffefa; color:var(--ink, #2b3551); font:inherit; font-size:13px; }
-.dist-remove { min-height:34px; padding:4px 10px; border:1px solid var(--red, #a33e2e); border-radius:4px; background:var(--paper, #f7f1e6); color:var(--red, #a33e2e); font:12px/1.4 inherit; cursor:pointer; }
+.dist-num input { width:92px; min-height:36px; padding:6px 8px; border:1px solid var(--line-strong); border-radius:var(--sk-r-tight); background:#fffefa; color:var(--ink); font:inherit; font-size:var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
+.dist-remove { min-height:34px; padding:4px 10px; border:1px solid var(--red); border-radius:var(--sk-r-tight); background:var(--paper); color:var(--red); font-weight: var(--sk-w-regular); font-size: var(--sk-fs-12); line-height: 1.4; font-family: inherit; cursor:pointer; letter-spacing: var(--sk-ls-12); }
 .dist-select-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; }
-.dist-select-grid label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted, #596174); }
-.dist-select-grid select, .dist-select-grid input { min-height:36px; padding:6px 9px; border:1px solid var(--line-strong, #7c8194); border-radius:4px; background:#fffefa; color:var(--ink, #2b3551); font:inherit; font-size:13px; }
-.dist-verdict { margin:0; padding:10px 12px; border-left:3px solid var(--ink, #2b3551); border-radius:3px; background:var(--teal-pale, #dfe2eb); color:var(--ink, #2b3551); font-size:13px; line-height:1.7; }
-.dist-verdict.is-over-100, .dist-verdict.is-exaggerated, .dist-verdict.is-steepened { border-left-color:var(--red, #a33e2e); background:var(--red-pale, #f2dfd1); color:var(--red, #a33e2e); }
-.dist-verdict.is-under-100, .dist-verdict.is-flattened, .dist-verdict.is-needs-confirmation, .dist-verdict.is-undecidable, .dist-verdict.is-invalid { border-left-color:var(--amber, #79551f); background:var(--amber-pale, #ecdfbf); color:var(--amber, #79551f); }
-.dist-boundary { margin:0; color:var(--muted, #596174); font-size:12px; }
+.dist-select-grid label { display:flex; flex-direction:column; gap:4px; font-size:var(--sk-fs-12); color:var(--muted); letter-spacing: var(--sk-ls-12); }
+.dist-select-grid select, .dist-select-grid input { min-height:36px; padding:6px 9px; border:1px solid var(--line-strong); border-radius:var(--sk-r-tight); background:#fffefa; color:var(--ink); font:inherit; font-size:var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
+.dist-verdict { margin:0; padding:10px 12px; border-left:3px solid var(--ink); border-radius:var(--sk-r-tight); background:var(--teal-pale); color:var(--ink); font-size:var(--sk-fs-14); line-height:1.7; letter-spacing: var(--sk-ls-14); }
+.dist-verdict.is-over-100, .dist-verdict.is-exaggerated, .dist-verdict.is-steepened { border-left-color:var(--red); background:var(--red-pale); color:var(--red); }
+.dist-verdict.is-under-100, .dist-verdict.is-flattened, .dist-verdict.is-needs-confirmation, .dist-verdict.is-undecidable, .dist-verdict.is-invalid { border-left-color:var(--amber); background:var(--amber-pale); color:var(--amber); }
+.dist-boundary { margin:0; color:var(--muted); font-size:var(--sk-fs-12); letter-spacing: var(--sk-ls-12); }
 .dist-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
-.dist-apply { min-height:38px; padding:7px 14px; border:1px solid var(--ink, #2b3551); border-radius:4px; background:var(--paper, #f7f1e6); color:var(--ink, #2b3551); font:500 12.5px/1.4 inherit; cursor:pointer; }
-.dist-apply:hover { background:var(--teal-pale, #dfe2eb); }
-.dist-applied { color:#215b3f; font-size:12.5px; }
+.dist-apply { min-height:38px; padding:7px 14px; border:1px solid var(--ink); border-radius:var(--sk-r-tight); background:var(--paper); color:var(--ink); font-weight: var(--sk-w-regular); font-size: var(--sk-fs-12); line-height: 1.4; font-family: inherit; cursor:pointer; letter-spacing: var(--sk-ls-12); }
+.dist-apply:hover { background:var(--teal-pale); }
+.dist-applied { color:#215b3f; font-size:var(--sk-fs-12); letter-spacing: var(--sk-ls-12); }
 </style>

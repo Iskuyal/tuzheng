@@ -520,27 +520,27 @@ function onNodeKeydown(event: KeyboardEvent, node: GraphNode): void {
 
 <style scoped>
 .evidence-flow {
-  --ef-ink: var(--ink, #2b3551);
-  --ef-muted: var(--muted, #596174);
-  --ef-line: var(--line, #c1c4ce);
-  --ef-paper: var(--paper, #f7f1e6);
-  --ef-red: var(--red, #a33e2e);
-  --ef-amber: var(--amber, #79551f);
+  --ef-ink: var(--ink);
+  --ef-muted: var(--muted);
+  --ef-line: var(--line);
+  --ef-paper: var(--paper);
+  --ef-red: var(--red);
+  --ef-amber: var(--amber);
   display: grid;
   gap: 10px;
   padding: 20px 22px;
   border: 1px solid var(--ef-line);
-  border-radius: 4px;
+  border-radius: var(--sk-r-tight);
   background: var(--ef-paper);
   color: #343c4e;
-  font-size: 15px;
+  font-size: var(--sk-fs-14);
   line-height: 1.7;
-  min-width: 0;
+  min-width: 0;  letter-spacing: var(--sk-ls-14);
 }
 .evidence-flow-head { display: grid; gap: 2px; }
-.evidence-flow-title { margin: 0; color: var(--ef-ink); font-size: 16px; font-weight: 600; }
-.evidence-flow-caption { margin: 0; color: var(--ef-muted); font-size: 13px; line-height: 1.65; }
-.evidence-flow-empty { margin: 0; padding: 14px 0; color: var(--ef-muted); font-size: 14px; }
+.evidence-flow-title { margin: 0; color: var(--ef-ink); font-size: var(--sk-fs-17); font-weight: var(--sk-w-semibold); letter-spacing: var(--sk-ls-17); }
+.evidence-flow-caption { margin: 0; color: var(--ef-muted); font-size: var(--sk-fs-14); line-height: 1.65; letter-spacing: var(--sk-ls-14); }
+.evidence-flow-empty { margin: 0; padding: 14px 0; color: var(--ef-muted); font-size: var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
 
 .evidence-flow-canvas { width: 100%; min-width: 0; }
 .evidence-flow-svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -582,22 +582,22 @@ function onNodeKeydown(event: KeyboardEvent, node: GraphNode): void {
 .evidence-flow-node:focus { outline: none; }
 /* SVG 里的 outline 在部分浏览器不渲染，所以焦点态同时改描边：两层都到位才敢说看得见。 */
 .evidence-flow-svg .evidence-flow-node:focus-visible .evidence-flow-box {
-  outline: 3px solid #8a2f22;
-  outline-offset: 2px;
+
+
   stroke: #8a2f22;
   stroke-width: 3.2;
 }
 
 .evidence-flow-text {
   fill: #343c4e;
-  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--sk-font-text);
   /* 窄屏 viewBox 与容器等宽，13px 就是屏幕上的 13px；宽屏 700→714px 只放大 2%，同样安全。 */
-  font-size: 13px;
+  font-size: var(--sk-fs-14);  letter-spacing: var(--sk-ls-14);
 }
-.evidence-flow-node.is-status .evidence-flow-text { fill: var(--ef-ink); font-size: 13px; font-weight: 600; }
+.evidence-flow-node.is-status .evidence-flow-text { fill: var(--ef-ink); font-size: var(--sk-fs-14); font-weight: var(--sk-w-semibold); letter-spacing: var(--sk-ls-14); }
 
-.evidence-flow-more { margin: 0; color: var(--ef-muted); font-size: 13px; }
-.evidence-flow-legend { margin: 0; color: var(--ef-muted); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+.evidence-flow-more { margin: 0; color: var(--ef-muted); font-size: var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
+.evidence-flow-legend { margin: 0; color: var(--ef-muted); font-size: var(--sk-fs-14); line-height: 1.65; overflow-wrap: anywhere; letter-spacing: var(--sk-ls-14); }
 
 @media (prefers-reduced-motion: reduce) {
   .evidence-flow-edge path,

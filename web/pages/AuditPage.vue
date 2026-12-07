@@ -2665,19 +2665,19 @@ onBeforeUnmount(() => {
 .edge-anchor-heading h2 {
   margin: 0 0 5px;
   font-family: var(--sk-font-text);
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 25px;
-  letter-spacing: -0.374px;
+  font-size: var(--sk-fs-21);
+  font-weight: var(--sk-w-semibold);
+  line-height: var(--sk-lh-21);
+  letter-spacing: var(--sk-ls-21);
   color: var(--sk-text-primary);
 }
 
 .edge-anchor-heading p {
   margin: 0;
   max-width: 46em;
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: -0.224px;
+  font-size: var(--sk-fs-14);
+  line-height: var(--sk-lh-14);
+  letter-spacing: var(--sk-ls-14);
   color: var(--sk-text-secondary);
 }
 
@@ -2690,9 +2690,9 @@ onBeforeUnmount(() => {
   background: var(--sk-bg);
   color: var(--sk-text-primary);
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.224px;
+  font-size: var(--sk-fs-14);
+  font-weight: var(--sk-w-semibold);
+  letter-spacing: var(--sk-ls-14);
   cursor: pointer;
   transition: var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease);
 }
@@ -2702,10 +2702,6 @@ onBeforeUnmount(() => {
   border-color: var(--sk-text-secondary);
 }
 
-.edge-anchor-toggle:focus-visible {
-  outline: 2px solid var(--sk-focus);
-  outline-offset: 3px;
-}
 
 .edge-anchor-toggle[aria-pressed="true"] {
   background: var(--sk-invert-bg);
@@ -2723,14 +2719,14 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 5px 12px;
   margin: 12px 0 0;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: -0.12px;
+  font-size: var(--sk-fs-12);
+  line-height: var(--sk-lh-12);
+  letter-spacing: var(--sk-ls-12);
   color: var(--sk-text-secondary);
 }
 
 .edge-anchor-caps > span:first-child {
-  font-weight: 600;
+  font-weight: var(--sk-w-semibold);
   color: var(--sk-text-primary);
 }
 
@@ -2745,9 +2741,9 @@ onBeforeUnmount(() => {
   border-left: 3px solid var(--sk-line-strong);
   border-radius: var(--sk-r-block);
   background: var(--sk-fill-2);
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: -0.224px;
+  font-size: var(--sk-fs-14);
+  line-height: var(--sk-lh-14);
+  letter-spacing: var(--sk-ls-14);
   color: var(--sk-text-primary);
 }
 
@@ -2772,14 +2768,14 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: -0.12px;
+  font-size: var(--sk-fs-12);
+  line-height: var(--sk-lh-12);
+  letter-spacing: var(--sk-ls-12);
   color: var(--sk-text-secondary);
 }
 
 .edge-anchor-summary-total {
-  font-weight: 600;
+  font-weight: var(--sk-w-semibold);
   color: var(--sk-text-primary);
 }
 
@@ -2816,9 +2812,9 @@ onBeforeUnmount(() => {
   gap: 5px 8px;
   align-items: baseline;
   margin-top: 12px;
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: -0.224px;
+  font-size: var(--sk-fs-14);
+  line-height: var(--sk-lh-14);
+  letter-spacing: var(--sk-ls-14);
   color: var(--sk-text-primary);
   cursor: pointer;
 }
@@ -2831,24 +2827,20 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.edge-anchor-demo input:focus-visible {
-  outline: 2px solid var(--sk-focus);
-  outline-offset: 3px;
-}
 
 .edge-anchor-demo small {
   flex: 1 1 100%;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: -0.12px;
+  font-size: var(--sk-fs-12);
+  line-height: var(--sk-lh-12);
+  letter-spacing: var(--sk-ls-12);
   color: var(--sk-text-secondary);
 }
 
 .edge-anchor-fallback {
   margin: 12px 0 0;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: -0.12px;
+  font-size: var(--sk-fs-12);
+  line-height: var(--sk-lh-12);
+  letter-spacing: var(--sk-ls-12);
   color: var(--sk-text-secondary);
 }
 
@@ -2906,10 +2898,6 @@ onBeforeUnmount(() => {
   border-color: var(--sk-text-secondary);
 }
 
-.upgrade-source-button:focus-visible {
-  outline: 2px solid var(--sk-focus);
-  outline-offset: 2px;
-}
 
 .upgrade-source-button:disabled {
   color: var(--sk-text-tertiary);
@@ -2945,10 +2933,6 @@ onBeforeUnmount(() => {
   border-color: var(--sk-text-secondary);
 }
 
-.audit-export-button:focus-visible {
-  outline: 2px solid var(--sk-focus);
-  outline-offset: 2px;
-}
 
 .audit-export-status {
   color: var(--sk-text-secondary);
@@ -2975,7 +2959,7 @@ onBeforeUnmount(() => {
   min-height: var(--sk-touch);
   color: var(--sk-text-primary);
   font-size: var(--sk-fs-17);
-  font-weight: 600;
+  font-weight: var(--sk-w-semibold);
   letter-spacing: var(--sk-ls-17);
   cursor: pointer;
 }
@@ -2983,7 +2967,7 @@ onBeforeUnmount(() => {
 .audit-extra-summary small {
   color: var(--sk-text-secondary);
   font-size: var(--sk-fs-12);
-  font-weight: 400;
+  font-weight: var(--sk-w-regular);
   letter-spacing: var(--sk-ls-12);
 }
 </style>
