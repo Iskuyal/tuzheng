@@ -522,13 +522,12 @@ const replayButtonLabel = computed(() => {
 .live-timeline-error {
   margin: 0;
   padding: 10px 12px;
-  border-left: 3px solid var(--lt-red);
+  border: 1px solid var(--sk-red-border);
   border-radius: var(--sk-r-block);
   background: var(--sk-red-fill);
   color: var(--lt-red);
   font-size: 14px;
   line-height: 20px;
-  letter-spacing: -0.224px;
 }
 .live-timeline-error-code { color: var(--lt-muted); font-size: 12px; }
 

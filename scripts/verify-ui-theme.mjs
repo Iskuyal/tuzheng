@@ -1,6 +1,6 @@
-// 浏览器实测全量页面的视觉契约：断言 Apple 视觉令牌（web/apple-system.css 的 --sk-*）。
+// 浏览器实测全量页面的视觉契约：断言光学审片台令牌（web/apple-system.css 的 --sk-*）。
 // 覆盖四路由 × 三视口（320/390/1440）× 浅/暗两主题共 24 组，以及展开面板的暗色/浅色逐文本节点对比度、
-// 顶栏 position: relative、横向溢出、旧主题残留色块与触控目标检查。只使用本机页面、假设置和网络替身。
+// 顶栏 position: relative、横向溢出、旧主题及禁绿残留色块与触控目标检查。只使用本机页面、假设置和网络替身。
 import { readFile, readdir, mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve, join } from "node:path";
@@ -16,7 +16,7 @@ const fakeSettings = { settings: { activeProvider: "openai-responses", providers
   "openai-responses": { baseUrl: "https://ui-fixture.example/v1", model: "vision-ui-fixture", hasApiKey: true },
   anthropic: { baseUrl: "https://ui-fixture.example/v1", model: "vision-ui-fixture", hasApiKey: true },
 } }, configuration: { source: "file", readOnly: false } };
-// 旧「暖纸色 + 靛蓝」主题的代表色：只要出现在 main 内的大块底色上，就说明该处还没迁到 Apple 令牌。
+// 旧主题代表色与禁用绿色系：只要出现在可见界面上，就说明仍有旧样式或绿色残留。
 const legacyPaints = [
   "rgb(233, 226, 213)", // #e9e2d5 旧画布暖纸色
   "rgb(247, 241, 230)", // #f7f1e6 旧浅底暖纸色
@@ -29,6 +29,12 @@ const legacyPaints = [
   "rgb(201, 234, 112)", // #c9ea70 旧柠檬绿
   "rgb(54, 91, 230)", // #365be6 旧亮蓝
   "rgb(232, 235, 255)", // #e8ebff 旧淡蓝
+  "rgb(20, 108, 46)", // #146c2e 禁用浅色绿
+  "rgb(237, 247, 240)", // #edf7f0 禁用浅色绿底
+  "rgb(50, 215, 75)", // #32d74b 禁用暗色绿
+  "rgb(16, 38, 23)", // #102617 禁用暗色绿底
+  "rgb(47, 107, 79)", // #2f6b4f 禁用旧审校绿
+  "rgb(238, 244, 234)", // #eef4ea 禁用旧审校绿底
 ];
 const records = [];
 const themeAudits = [];
@@ -74,7 +80,7 @@ async function runDomAudit(page, scheme) {
       const rect = el.getBoundingClientRect();
       return rect.width < 1 || rect.height < 1;
     };
-    const baseBg = colorScheme === "dark" ? { r: 0, g: 0, b: 0, a: 1 } : { r: 255, g: 255, b: 255, a: 1 };
+    const baseBg = colorScheme === "dark" ? { r: 17, g: 19, b: 24, a: 1 } : { r: 236, g: 238, b: 242, a: 1 };
     const resolveBg = (el) => {
       const chain = [];
       let cur = el;
@@ -208,11 +214,11 @@ async function runDomAudit(page, scheme) {
 function collectThemeProblems(view, scheme, checkHeading = true) {
   const problems = [];
   const validCanvases = scheme === "dark"
-    ? ["rgb(0, 0, 0)", "rgb(22, 22, 23)"]
-    : ["rgb(255, 255, 255)", "rgb(250, 250, 252)"];
-  const expectedHeadingColor = scheme === "dark" ? "rgb(245, 245, 247)" : "rgb(29, 29, 31)";
+    ? ["rgb(17, 19, 24)"]
+    : ["rgb(236, 238, 242)"];
+  const expectedHeadingColor = scheme === "dark" ? "rgb(242, 244, 248)" : "rgb(20, 24, 32)";
   if (!validCanvases.includes(view.canvas)) {
-    problems.push(`页面画布不符合 Apple ${scheme === "dark" ? "暗色" : "浅色"}令牌（实测 ${view.canvas}）`);
+    problems.push(`页面画布不符合光学审片台 ${scheme === "dark" ? "暗色" : "浅色"}令牌（实测 ${view.canvas}）`);
   }
   if (view.headerPosition && view.headerPosition !== "relative") {
     problems.push(`顶栏定位应为 relative（实测 ${view.headerPosition}）`);
@@ -222,7 +228,7 @@ function collectThemeProblems(view, scheme, checkHeading = true) {
       problems.push(`主标题未使用 SF Pro 字族（实测 ${view.headingSize}px / ${view.headingFont}）`);
     }
     if (view.headingColor !== expectedHeadingColor) {
-      problems.push(`主标题未使用 ${scheme === "dark" ? "#f5f5f7" : "#1d1d1f"}（实测 ${view.headingColor}）`);
+      problems.push(`主标题未使用 ${scheme === "dark" ? "#f2f4f8" : "#141820"}（实测 ${view.headingColor}）`);
     }
   }
   if (view.overflow > 1) problems.push(`横向溢出 ${view.overflow}px`);
@@ -238,7 +244,7 @@ async function captureState(page, width, path, state, clip) {
     const note = document.createElement("p");
     note.id = "ui-theme-fixture-note";
     note.textContent = "离线 UI 验证 · 假设置与替身连接响应 · 非真实模型实测";
-    note.style.cssText = "padding:12px 14px;border-left:3px solid var(--sk-amber);border-radius:var(--sk-r-block);background:var(--sk-amber-fill);color:var(--sk-amber);font:600 14px/20px var(--sk-font-text)";
+    note.style.cssText = "padding:12px 14px;border:1px solid var(--sk-amber);border-radius:var(--sk-r-block);background:var(--sk-amber-fill);color:var(--sk-amber);font:600 14px/20px var(--sk-font-text)";
     document.querySelector("main").prepend(note);
   });
   await page.evaluate(() => document.activeElement?.blur());
@@ -293,6 +299,10 @@ try {
       await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
       await page.waitForTimeout(80);
       const darkView = await runDomAudit(page, "dark");
+      if (process.argv.includes("--dark-shots")) {
+        const darkFile = `${names[path] ?? path.replaceAll("/", "-")}-dark-${width}.png`;
+        await page.screenshot({ path: join(output, darkFile), fullPage: true });
+      }
       const darkProblems = collectThemeProblems(darkView, "dark", true);
       themeAudits.push({ route: path, width, scheme: "dark", ...darkView, problems: darkProblems });
 

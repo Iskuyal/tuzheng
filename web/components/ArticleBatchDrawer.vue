@@ -267,7 +267,7 @@ onBeforeUnmount(() => {
 .batch-mini-btn:hover { background:var(--sk-fill-2); }
 .batch-mini-btn.is-danger { border-color:var(--sk-red); background:var(--sk-red-fill); color:var(--sk-red); }
 .batch-export-row { display:flex; flex-wrap:wrap; gap:10px; }
-.batch-notice { margin:0; padding:10px 14px; border-left:3px solid var(--sk-green); border-radius:var(--sk-r-block); background:var(--sk-green-fill); color:var(--sk-green); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+.batch-notice { margin:0; padding:10px 14px; border:1px solid var(--sk-verified-border); border-radius:var(--sk-r-block); background:var(--sk-verified-fill); color:var(--sk-verified); font-size:14px; line-height:20px; }
 @media (max-width:520px) {
   .batch-item { flex-direction:column; }
   .batch-thumb { width:100%; height:90px; }

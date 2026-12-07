@@ -284,7 +284,7 @@ onMounted(async () => {
 .bench-panel { display:flex; flex-direction:column; gap:18px; }
 .bench-lead { margin:0; color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .bench-status { margin:0; color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-.bench-error { margin:0; padding:12px 14px; border-left:3px solid var(--sk-red); border-radius:var(--sk-r-block); background:var(--sk-red-fill); color:var(--sk-red); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+.bench-error { margin:0; padding:12px 14px; border:1px solid var(--sk-red-border); border-radius:var(--sk-r-block); background:var(--sk-red-fill); color:var(--sk-red); font-size:14px; line-height:20px; }
 .bench-section { padding:18px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
 .bench-section-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 14px; margin-bottom:14px; }
 .bench-section-head h3 { margin:0; color:var(--sk-text-primary); font-size:17px; font-weight:600; line-height:25px; letter-spacing:-0.374px; }
@@ -316,10 +316,10 @@ onMounted(async () => {
 .bench-tag.is-term { background:var(--sk-fill-3); color:var(--sk-text-primary); }
 .is-hybrid-cell { color:var(--sk-text-primary); font-weight:600; }
 .bench-guards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-.bench-guard-card { padding:14px; border:1px solid var(--sk-line); border-left:3px solid var(--sk-green); border-radius:var(--sk-r-block); background:var(--sk-green-fill); }
-.bench-guard-card h4 { margin:0 0 6px; color:var(--sk-green); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
-.bench-guard-card p { margin:0; color:var(--sk-text-primary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-.bench-holdout { border-left:3px solid var(--sk-amber); background:var(--sk-amber-fill); }
+.bench-guard-card { padding:14px; border:1px solid var(--sk-verified-border); border-radius:var(--sk-r-block); background:var(--sk-verified-fill); }
+.bench-guard-card h4 { margin:0 0 6px; color:var(--sk-verified); font-size:14px; font-weight:600; line-height:20px; }
+.bench-guard-card p { margin:0; color:var(--sk-text-primary); font-size:14px; line-height:20px; }
+.bench-holdout { border-color:var(--sk-amber-border); background:var(--sk-amber-fill); }
 .bench-holdout-meta { margin:0 0 8px; color:var(--sk-text-primary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .bench-holdout-boundary { margin:0; color:var(--sk-amber); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
 @media (max-width:760px) {

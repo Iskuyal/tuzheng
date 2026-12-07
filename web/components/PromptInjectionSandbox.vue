@@ -148,7 +148,7 @@ function run(): void {
 .injection-sandbox { display:flex; flex-direction:column; gap:18px; }
 .injection-intro { display:flex; flex-direction:column; gap:8px; }
 .injection-lead { margin:0; color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-.injection-fixture { margin:0; padding:12px 14px; border-left:3px solid var(--sk-line-strong); border-radius:var(--sk-r-block); background:var(--sk-fill-2); color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; overflow-wrap:anywhere; }
+.injection-fixture { margin:0; padding:12px 14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); color:var(--sk-text-secondary); font-size:14px; line-height:20px; overflow-wrap:anywhere; }
 .injection-sandbox code { padding:2px 6px; border:1px solid var(--sk-line); border-radius:var(--sk-r-tight); background:var(--sk-fill-2); color:var(--sk-text-primary); font-family:var(--sk-font-mono); font-size:12px; }
 .injection-scenarios { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
 .injection-scenario { display:flex; flex-direction:column; gap:5px; align-items:flex-start; min-height:var(--sk-touch); padding:12px 14px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-block); background:var(--sk-bg); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; text-align:left; cursor:pointer; transition:var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease); }
@@ -165,15 +165,15 @@ function run(): void {
 .injection-run { min-height:var(--sk-touch); padding:10px 22px; border:1px solid var(--sk-red); border-radius:var(--sk-r-pill); background:var(--sk-red-fill); color:var(--sk-red); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; transition:var(--sk-t-color), var(--sk-t-opacity); }
 .injection-run:hover { opacity:0.84; }
 .injection-reset { min-height:var(--sk-touch); padding:8px 0; border:0; background:transparent; color:var(--sk-link); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; text-decoration:underline; text-underline-offset:5px; cursor:pointer; }
-.injection-verdict { padding:14px 16px; border:1px solid var(--sk-line); border-left-width:3px; border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
-.injection-verdict.is-blocked { border-left-color:var(--sk-green); background:var(--sk-green-fill); }
-.injection-verdict.is-passed { border-left-color:var(--sk-amber); background:var(--sk-amber-fill); }
+.injection-verdict { padding:14px 16px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
+.injection-verdict.is-blocked { border-color:var(--sk-verified-border); background:var(--sk-verified-fill); }
+.injection-verdict.is-passed { border-color:var(--sk-amber-border); background:var(--sk-amber-fill); }
 .injection-verdict-label { display:block; margin-bottom:5px; color:var(--sk-text-primary); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
 .injection-verdict-text { margin:0; color:var(--sk-text-primary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .injection-cards { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 .injection-card { padding:16px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
-.injection-card.is-attack { border-top:3px solid var(--sk-red); }
-.injection-card.is-defense { border-top:3px solid var(--sk-green); }
+.injection-card.is-attack { border-color:var(--sk-red-border); }
+.injection-card.is-defense { border-color:var(--sk-verified-border); }
 .injection-card-kicker { margin:0 0 6px; font-size:12px; font-weight:600; line-height:16px; letter-spacing:-0.12px; text-transform:uppercase; }
 .injection-card.is-attack .injection-card-kicker { color:var(--sk-red); }
 .injection-card.is-defense .injection-card-kicker { color:var(--sk-green); }
@@ -183,7 +183,7 @@ function run(): void {
 .injection-facts { display:grid; grid-template-columns:1fr; gap:4px; margin:0; }
 .injection-facts dt { color:var(--sk-text-secondary); font-size:12px; line-height:16px; letter-spacing:-0.12px; }
 .injection-facts dd { margin:0 0 9px; color:var(--sk-text-primary); font-size:14px; line-height:20px; letter-spacing:-0.224px; overflow-wrap:anywhere; }
-.injection-quote { padding:10px 12px; border-left:2px solid var(--sk-red); border-radius:var(--sk-r-tight); background:var(--sk-red-fill); color:var(--sk-text-primary); font-family:var(--sk-font-mono); font-size:12px; line-height:18px; }
+.injection-quote { padding:10px 12px; border:1px solid var(--sk-red-border); border-radius:var(--sk-r-tight); background:var(--sk-red-fill); color:var(--sk-text-primary); font-family:var(--sk-font-mono); font-size:12px; line-height:18px; }
 .injection-evidence-list { margin:0; padding-left:18px; }
 .injection-evidence-list li { margin-bottom:5px; }
 .injection-conclusion { font-family:var(--sk-font-mono); font-size:12px; }

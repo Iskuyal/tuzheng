@@ -182,7 +182,7 @@ onBeforeUnmount(() => {
 .speech-readout-state { margin: 0; color: var(--sr-muted); font-size: 12px; line-height: 16px; letter-spacing: -0.12px; }
 .speech-readout-script {
   padding: 12px 14px;
-  border-left: 3px solid var(--sk-line-strong);
+  border: 1px solid var(--sk-line);
   border-radius: var(--sk-r-block);
   background: var(--sk-fill-2);
 }

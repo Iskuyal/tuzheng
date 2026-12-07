@@ -456,11 +456,11 @@ onMounted(() => {
 <style scoped>
 .settings-runtime {
   margin-top: 22px;
-  padding: 20px 22px;
+  padding: 18px 20px;
   border: 1px solid var(--sk-line);
-  border-left: 3px solid var(--sk-line-strong);
   border-radius: var(--sk-r-card);
   background: var(--sk-bg);
+  box-shadow: var(--sk-shadow-sm);
 }
 
 .settings-runtime-head {

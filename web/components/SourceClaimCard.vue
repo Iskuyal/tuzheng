@@ -46,6 +46,30 @@ const valueEvidence = computed(() => {
   return null;
 });
 
+const diffBars = computed(() => {
+  if (!valueEvidence.value || !props.conclusion || props.claim.value === null || props.conclusion.officialValue === null) {
+    return null;
+  }
+  const claimVal = Math.abs(props.claim.value);
+  const officialVal = Math.abs(props.conclusion.officialValue);
+  const maxVal = Math.max(claimVal, officialVal);
+  if (maxVal <= 0) return null;
+  return {
+    claimWidth: `${Math.max(8, Math.round((claimVal / maxVal) * 100))}%`,
+    officialWidth: `${Math.max(8, Math.round((officialVal / maxVal) * 100))}%`,
+  };
+});
+
+const diffDeltaText = computed(() => {
+  const diff = props.conclusion?.difference;
+  if (diff === null || diff === undefined) return "";
+  const unit = valueEvidence.value?.measure.unit ?? "";
+  const rounded = Math.round(Math.abs(diff) * 1000) / 1000;
+  if (rounded === 0) return "差值 0";
+  const sign = (props.claim.value ?? 0) >= (props.conclusion?.officialValue ?? 0) ? "+" : "−";
+  return unit === "%" ? `Δ ${sign}${rounded} 个百分点` : `Δ ${sign}${rounded}${unit}`;
+});
+
 function basisText(basis: SourceClaim["basis"]): string {
   if (basis) return BASIS_LABELS[basis];
   return props.claim.fromImage ? "图上未写比较方式" : "未说明比较方式";
@@ -84,24 +108,66 @@ const coverageText = computed(() => {
 
 <template>
   <article class="source-claim-card">
-    <p class="source-claim-text">「{{ claim.claimText }}」</p>
-    <div class="source-claim-tags">
-      <span class="source-kind-chip">{{ kindLabel }}</span>
-      <span v-if="conclusion" class="source-state-pill" :class="stateClass" data-testid="claim-source-status">
-        {{ statusLabel }}
-      </span>
+    <div class="source-claim-top">
+      <p class="source-claim-text">「{{ claim.claimText }}」</p>
+      <div class="source-claim-tags">
+        <span class="source-kind-chip">{{ kindLabel }}</span>
+        <span v-if="conclusion" class="source-state-pill" :class="stateClass" data-testid="claim-source-status">
+          {{ statusLabel }}
+        </span>
+      </div>
     </div>
 
     <p v-if="conclusion" class="source-conclusion-summary">{{ conclusion.summary }}</p>
+
     <div v-if="valueEvidence && conclusion" class="source-value-evidence" data-testid="value-evidence">
-      <p><strong>仅数值对照 · {{ claim.period }} · {{ conclusion.basisLabel }}</strong></p>
-      <p class="sr-only">原文 {{ claim.value }}{{ valueEvidence.measure.unit }} → 所引发布 {{ conclusion.officialValue }}{{ valueEvidence.measure.unit }}</p>
-      <div class="room-value-comparison" :class="{ 'is-mismatch': conclusion.status === 'source-mismatch' }">
-        <div><span>原文 · {{ conclusion.basisLabel }}</span><strong>{{ claim.value }}{{ valueEvidence.measure.unit }}</strong></div>
-        <div><span>适用来源 · {{ conclusion.basisLabel }}</span><strong>{{ conclusion.officialValue }}{{ valueEvidence.measure.unit }}</strong></div>
+      <div class="diff-rail">
+        <div class="diff-rail-head">
+          <span><strong>仅数值对照 · {{ claim.period }} · {{ conclusion.basisLabel }}</strong></span>
+          <span
+            v-if="diffDeltaText"
+            class="diff-delta-chip tabular-num"
+            :class="{ 'is-match': conclusion.status === 'source-match' }"
+          >
+            {{ diffDeltaText }}
+          </span>
+        </div>
+        <p class="sr-only">原文 {{ claim.value }}{{ valueEvidence.measure.unit }} → 所引发布 {{ conclusion.officialValue }}{{ valueEvidence.measure.unit }}</p>
+        <div class="room-value-comparison" :class="{ 'is-mismatch': conclusion.status === 'source-mismatch' }">
+          <div class="diff-col">
+            <span class="diff-col-label">原文 · {{ conclusion.basisLabel }}</span>
+            <strong class="diff-col-value tabular-num">{{ claim.value }}{{ valueEvidence.measure.unit }}</strong>
+          </div>
+          <div class="diff-col">
+            <span class="diff-col-label">适用来源 · {{ conclusion.basisLabel }}</span>
+            <strong class="diff-col-value tabular-num">{{ conclusion.officialValue }}{{ valueEvidence.measure.unit }}</strong>
+          </div>
+        </div>
+        <div v-if="diffBars" class="diff-ruler-strip" aria-hidden="true">
+          <div class="diff-bar-row">
+            <span>原文声称</span>
+            <div class="diff-bar-track">
+              <div
+                class="diff-bar-fill"
+                :class="conclusion.status === 'source-mismatch' ? 'claim' : 'source'"
+                :style="{ width: diffBars.claimWidth }"
+              ></div>
+            </div>
+            <span class="diff-bar-num tabular-num">{{ claim.value }}{{ valueEvidence.measure.unit }}</span>
+          </div>
+          <div class="diff-bar-row">
+            <span>适用来源</span>
+            <div class="diff-bar-track">
+              <div class="diff-bar-fill source" :style="{ width: diffBars.officialWidth }"></div>
+            </div>
+            <span class="diff-bar-num tabular-num">{{ conclusion.officialValue }}{{ valueEvidence.measure.unit }}</span>
+          </div>
+        </div>
       </div>
-      <p class="source-value-excerpt">依据原句：{{ valueEvidence.measure.excerpt }}</p>
-      <a :href="`#source-document-${valueEvidence.document.id}`">查看这条来源依据</a>
+      <div class="source-value-foot">
+        <p class="source-value-excerpt">依据原句：{{ valueEvidence.measure.excerpt }}</p>
+        <a class="source-value-jump" :href="`#source-document-${valueEvidence.document.id}`">查看这条来源依据</a>
+      </div>
     </div>
 
     <details class="source-claim-details">
@@ -111,7 +177,7 @@ const coverageText = computed(() => {
         <div><dt>指标</dt><dd>{{ claim.metric ?? (claim.fromImage ? "图上没写" : "未说明") }}</dd></div>
         <div><dt>范围</dt><dd>{{ claim.scope ?? (claim.fromImage ? "图上没写" : "未说明") }}</dd></div>
         <div><dt>月份</dt><dd>{{ claim.period ?? (claim.fromImage ? "图上没写" : "未说明") }}</dd></div>
-        <div><dt>数值</dt><dd>{{ claim.value ?? (claim.fromImage ? "图上没读清" : "未说明") }}</dd></div>
+        <div><dt>数值</dt><dd class="tabular-num">{{ claim.value ?? (claim.fromImage ? "图上没读清" : "未说明") }}</dd></div>
         <div><dt>比较方式</dt><dd>{{ basisText(claim.basis) }}</dd></div>
         <div v-if="claim.direction"><dt>断言方向</dt><dd>{{ claim.direction === "up" ? "上涨" : "下降" }}</dd></div>
         <div v-if="claim.fromImage && claim.imageExcerpt"><dt>图上抄录</dt><dd>「{{ claim.imageExcerpt }}」</dd></div>

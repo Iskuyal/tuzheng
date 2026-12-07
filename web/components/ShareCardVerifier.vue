@@ -160,10 +160,10 @@ function tamper(): void {
 .share-verifier-button.danger:hover:not(:disabled) { opacity:0.84; }
 .share-verifier-button:disabled { opacity:0.5; cursor:not-allowed; }
 .share-verifier-notice { margin:0; color:var(--sk-text-secondary); font-size:12px; line-height:16px; letter-spacing:-0.12px; }
-.share-verifier-result { display:flex; flex-direction:column; gap:12px; padding:16px 18px; border:1px solid var(--sk-line); border-left-width:3px; border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
-.share-verifier-result[data-status="valid"] { border-left-color:var(--sk-green); background:var(--sk-green-fill); }
-.share-verifier-result[data-status="tampered"] { border-left-color:var(--sk-red); background:var(--sk-red-fill); }
-.share-verifier-result[data-status="missing-fingerprint"] { border-left-color:var(--sk-amber); background:var(--sk-amber-fill); }
+.share-verifier-result { display:flex; flex-direction:column; gap:12px; padding:16px 18px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
+.share-verifier-result[data-status="valid"] { border-color:var(--sk-verified-border); background:var(--sk-verified-fill); }
+.share-verifier-result[data-status="tampered"] { border-color:var(--sk-red-border); background:var(--sk-red-fill); }
+.share-verifier-result[data-status="missing-fingerprint"] { border-color:var(--sk-amber-border); background:var(--sk-amber-fill); }
 .share-verifier-status { margin:0; color:var(--sk-text-primary); font-size:17px; font-weight:600; line-height:25px; letter-spacing:-0.374px; }
 .share-verifier-message { margin:0; color:var(--sk-text-primary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .share-verifier-fingerprints { display:grid; grid-template-columns:1fr 1fr; gap:10px; }

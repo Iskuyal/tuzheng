@@ -491,7 +491,7 @@ function applyConclusion(): void {
   gap: 8px;
   margin-top: 10px;
   padding: 10px 14px;
-  border-left: 3px solid var(--sk-line-strong);
+  border: 1px solid var(--sk-line);
   border-radius: var(--sk-r-block);
   background: var(--sk-fill-2);
   color: var(--sk-text-primary);

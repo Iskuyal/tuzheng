@@ -204,9 +204,9 @@ function applyToNote(): void {
 .dist-select-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; }
 .dist-select-grid label { display:flex; flex-direction:column; gap:5px; font-size:12px; line-height:16px; letter-spacing:-0.12px; color:var(--sk-text-secondary); }
 .dist-select-grid select, .dist-select-grid input { min-height:var(--sk-touch); padding:8px 10px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-tight); background:var(--sk-bg); color:var(--sk-text-primary); font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-.dist-verdict { margin:0; padding:12px 14px; border-left:3px solid var(--sk-line-strong); border-radius:var(--sk-r-block); background:var(--sk-fill-2); color:var(--sk-text-primary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-.dist-verdict.is-over-100, .dist-verdict.is-exaggerated, .dist-verdict.is-steepened { border-left-color:var(--sk-red); background:var(--sk-red-fill); color:var(--sk-red); }
-.dist-verdict.is-under-100, .dist-verdict.is-flattened, .dist-verdict.is-needs-confirmation, .dist-verdict.is-undecidable, .dist-verdict.is-invalid { border-left-color:var(--sk-amber); background:var(--sk-amber-fill); color:var(--sk-amber); }
+.dist-verdict { margin:0; padding:12px 14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); color:var(--sk-text-primary); font-size:14px; line-height:20px; }
+.dist-verdict.is-over-100, .dist-verdict.is-exaggerated, .dist-verdict.is-steepened { border-color:var(--sk-red-border); background:var(--sk-red-fill); color:var(--sk-red); }
+.dist-verdict.is-under-100, .dist-verdict.is-flattened, .dist-verdict.is-needs-confirmation, .dist-verdict.is-undecidable, .dist-verdict.is-invalid { border-color:var(--sk-amber-border); background:var(--sk-amber-fill); color:var(--sk-amber); }
 .dist-boundary { margin:0; color:var(--sk-text-secondary); font-size:12px; line-height:16px; letter-spacing:-0.12px; }
 .dist-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
 .dist-apply { min-height:var(--sk-touch); padding:8px 18px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-pill); background:var(--sk-bg); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; }

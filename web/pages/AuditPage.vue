@@ -2642,11 +2642,12 @@ onBeforeUnmount(() => {
 <style scoped>
 /* 端侧 OCR 交叉校对与图内增强区：全部使用 apple-system.css 的语义令牌。 */
 .edge-anchor {
-  margin-top: 21px;
-  padding: 22px;
+  margin-top: 18px;
+  padding: 18px 20px;
   border: 1px solid var(--sk-line);
   border-radius: var(--sk-r-card);
-  background: var(--sk-bg-alt);
+  background: var(--sk-bg);
+  box-shadow: var(--sk-shadow-sm);
 }
 
 .edge-anchor-head {
@@ -2740,26 +2741,24 @@ onBeforeUnmount(() => {
 
 .edge-anchor-notice {
   margin: 12px 0 0;
-  padding: 11px 14px;
+  padding: 10px 14px;
   border: 1px solid var(--sk-line);
-  border-left: 3px solid var(--sk-line-strong);
   border-radius: var(--sk-r-block);
   background: var(--sk-fill-2);
   font-size: 14px;
   line-height: 20px;
-  letter-spacing: -0.224px;
   color: var(--sk-text-primary);
 }
 
 .edge-anchor-notice.warn {
-  border-left-color: var(--sk-amber);
+  border-color: var(--sk-amber-border);
   background: var(--sk-amber-fill);
   color: var(--sk-text-primary);
 }
 
 .edge-anchor-notice.busy {
-  border-left-color: var(--sk-link);
-  background: var(--sk-fill-2);
+  border-color: var(--sk-accent-border);
+  background: var(--sk-accent-soft);
   color: var(--sk-text-primary);
 }
 
@@ -2867,14 +2866,12 @@ onBeforeUnmount(() => {
 .audit-paste-notice {
   margin: 12px 0 0;
   padding: 10px 14px;
-  border: 1px solid var(--sk-line);
-  border-left: 3px solid var(--sk-link);
+  border: 1px solid var(--sk-accent-border);
   border-radius: var(--sk-r-block);
-  background: var(--sk-fill-2);
+  background: var(--sk-accent-soft);
   color: var(--sk-text-primary);
   font-size: 14px;
   line-height: 20px;
-  letter-spacing: -0.224px;
 }
 
 .result-next-actions {
@@ -2966,11 +2963,11 @@ onBeforeUnmount(() => {
 
 .audit-extra-panel {
   margin: 16px 0 0;
-  padding: 14px 18px;
+  padding: 12px 18px;
   border: 1px solid var(--sk-line);
-  border-left: 3px solid var(--sk-line-strong);
   border-radius: var(--sk-r-card);
   background: var(--sk-bg);
+  box-shadow: var(--sk-shadow-sm);
 }
 
 .audit-batch-panel {
@@ -2980,22 +2977,39 @@ onBeforeUnmount(() => {
 .audit-extra-summary {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 12px;
   min-height: var(--sk-touch);
+  list-style: none;
   color: var(--sk-text-primary);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
-  letter-spacing: -0.224px;
   cursor: pointer;
+}
+
+.audit-extra-summary::-webkit-details-marker {
+  display: none;
+}
+
+.audit-extra-summary::after {
+  content: "›";
+  margin-left: auto;
+  color: var(--sk-text-secondary);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  transition: transform var(--sk-dur-color) var(--sk-ease);
+}
+
+.audit-extra-panel[open] > .audit-extra-summary::after {
+  transform: rotate(90deg);
 }
 
 .audit-extra-summary small {
   color: var(--sk-text-secondary);
   font-size: 12px;
   font-weight: 400;
-  line-height: 16px;
-  letter-spacing: -0.12px;
+  line-height: 18px;
 }
 </style>
