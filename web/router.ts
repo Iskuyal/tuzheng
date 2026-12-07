@@ -24,6 +24,11 @@ const router = createRouter({
       name: "settings",
       component: () => import("./pages/SettingsPage.vue"),
     },
+    {
+      path: "/beta",
+      name: "home-beta",
+      component: () => import("./pages/HomeBetaPage.vue"),
+    },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
   scrollBehavior(to) {
