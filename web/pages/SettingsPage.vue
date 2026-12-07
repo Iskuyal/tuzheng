@@ -457,10 +457,10 @@ onMounted(() => {
 .settings-runtime {
   margin-top: 22px;
   padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--ink);
-  border-radius: var(--sk-r-tight);
-  background: var(--paper);
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-r-card);
+  background: var(--sk-bg);
+  box-shadow: var(--sk-shadow-sm);
 }
 
 .settings-runtime-head {
@@ -474,18 +474,23 @@ onMounted(() => {
 
 .settings-runtime-head h3 {
   margin: 0;
-  color: var(--ink);
-  font-size: var(--sk-fs-17);
-  font-weight: var(--sk-w-semibold);  letter-spacing: var(--sk-ls-17);
+  color: var(--sk-text-primary);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 25px;
+  letter-spacing: -0.374px;
 }
 
 .settings-runtime-badge {
-  padding: 3px 10px;
-  border-radius: var(--sk-r-tight);
-  background: var(--teal-pale);
-  color: var(--ink);
-  font-size: var(--sk-fs-12);
-  font-weight: var(--sk-w-regular);  letter-spacing: var(--sk-ls-12);
+  padding: 4px 10px;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-fill-2);
+  color: var(--sk-text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.12px;
 }
 
 .settings-runtime-grid {
@@ -496,46 +501,52 @@ onMounted(() => {
 }
 
 .settings-runtime-grid > div {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--sk-r-tight);
-  background: var(--canvas);
+  padding: 12px 14px;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-r-block);
+  background: var(--sk-fill-2);
   min-width: 0;
 }
 
 .settings-runtime-grid dt {
-  color: var(--muted);
-  font-size: var(--sk-fs-12);  letter-spacing: var(--sk-ls-12);
+  color: var(--sk-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
 }
 
 .settings-runtime-grid dd {
   margin: 4px 0 0;
-  color: var(--ink);
-  font-size: var(--sk-fs-14);
-  font-weight: var(--sk-w-regular);
-  line-height: 1.55;
-  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-14);
+  color: var(--sk-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
+  overflow-wrap: anywhere;
 }
 
 .settings-runtime-links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
-  font-size: var(--sk-fs-14);  letter-spacing: var(--sk-ls-14);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
 }
 
 .settings-runtime-links a {
   display: inline-flex;
   align-items: center;
   min-height: var(--sk-touch);
-  color: var(--ink);
-  font-weight: var(--sk-w-regular);
-  text-underline-offset: 4px;
+  color: var(--sk-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 
 @media (max-width: 640px) {
   .settings-runtime {
-    padding: 15px 14px;
+    padding: 16px;
   }
 
   .settings-runtime-grid {

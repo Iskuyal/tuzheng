@@ -333,14 +333,21 @@ async function open(url, width, height = 1000) {
 
 async function save(page, name, locator) {
   const target = locator ? page.locator(locator).first() : page;
-  await target.scrollIntoViewIfNeeded();
+  if (locator) await target.scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
   await target.screenshot({ path: `${out}/${name}.png` });
   console.log("saved", name);
 }
 
-/** 替身核验：不进真实模型，只替换网络响应，页面与程序校验仍走真实实现。 */
+/** 替身核验：不进真实模型，禁用流式入口并替换一次性响应，页面与程序校验仍走真实实现。 */
+async function disableStream(page) {
+  await page.route("**/api/source-audit/investigate/stream", async (route) => {
+    await route.fulfill({ status: 404, json: { error: { code: "NOT_FOUND", message: "stub fallback" } } });
+  });
+}
+
 async function stubInvestigate(page, investigation) {
+  await disableStream(page);
   await page.route("**/api/source-audit/investigate", async (route) => {
     await route.fulfill({ status: 200, json: { investigation } });
   });
@@ -367,9 +374,12 @@ async function runSample(page) {
 
 const SECTION = (title) => `.source-section:has(h2:text-is("${title}"))`;
 
-// 1. 着陆页
+// 1. 着陆页（整页主区 + 1440×960 首屏横幅，供报告第 2 页与答辩封面展示）
 {
-  const page = await open("/", 1440, 1100);
+  const page = await open("/", 1440, 960);
+  await save(page, "home-hero-1440");
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.waitForTimeout(150);
   await save(page, "landing", "main");
   await page.close();
 }
@@ -448,6 +458,7 @@ const SECTION = (title) => `.source-section:has(h2:text-is("${title}"))`;
 // 7. 失败恢复：未配置密钥与上游失败（替身错误响应）
 {
   const page = await open("/source-audit", 1440, 1100);
+  await disableStream(page);
   await page.route("**/api/source-audit/investigate", async (route) => {
     await route.fulfill({
       status: 503,
@@ -472,6 +483,7 @@ const SECTION = (title) => `.source-section:has(h2:text-is("${title}"))`;
 
 {
   const page = await open("/source-audit", 1440, 1100);
+  await disableStream(page);
   await page.route("**/api/source-audit/investigate", async (route) => {
     await route.fulfill({
       status: 502,
@@ -504,6 +516,22 @@ const SECTION = (title) => `.source-section:has(h2:text-is("${title}"))`;
   await page.waitForTimeout(300);
   await save(page, "source-mobile-summary", RESULT_OVERVIEW);
   await save(page, "source-mobile-claims", SECTION("配文主张"));
+  await page.close();
+}
+
+// 10. 分享弹层（图片模式）与来源核验 1280 全景图（供 4 页介绍、赛事报告与答辩 PPT 使用）
+{
+  const page = await open("/source-audit", 1280, 980);
+  await stubInvestigate(page, FULL_INVESTIGATION);
+  await runSample(page);
+  await page.evaluate(() => window.scrollTo(0, 120));
+  await page.waitForTimeout(250);
+  await save(page, "source-overview-1280");
+  await page.getByTestId("open-share").click();
+  await page.getByTestId("share-format-image").click();
+  await page.getByTestId("share-image-preview").waitFor();
+  await page.waitForTimeout(300);
+  await save(page, "share-dialog-1280");
   await page.close();
 }
 

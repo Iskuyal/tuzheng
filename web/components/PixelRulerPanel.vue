@@ -459,19 +459,29 @@ function applyConclusion(): void {
 
 .pixel-ruler-manual-toggle {
   min-height: var(--sk-touch);
-  padding: 8px 13px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--sk-r-tight);
-  background: var(--paper);
-  color: var(--ink);
-  font-weight: var(--sk-w-regular); font-size: var(--sk-fs-14); line-height: 1.4; font-family: inherit;
-  cursor: pointer;  letter-spacing: var(--sk-ls-14);
+  padding: 8px 16px;
+  border: 1px solid var(--sk-line-strong);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+  font-family: var(--sk-font-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
+  cursor: pointer;
 }
 
 .pixel-ruler-manual-toggle:hover:not(:disabled) {
-  background: var(--teal-pale);
+  background: var(--sk-fill-2);
 }
 
+.pixel-ruler-manual-toggle:focus-visible,
+.pixel-ruler-crop-switch:focus-visible,
+.pixel-ruler-target-btn:focus-visible {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 3px;
+}
 
 .pixel-ruler-crop-bar {
   display: flex;
@@ -480,38 +490,45 @@ function applyConclusion(): void {
   justify-content: space-between;
   gap: 8px;
   margin-top: 10px;
-  padding: 8px 12px;
-  border-left: 3px solid var(--ink);
-  border-radius: var(--sk-r-tight);
-  background: var(--teal-pale);
-  color: var(--ink);
-  font-size: var(--sk-fs-12);  letter-spacing: var(--sk-ls-12);
+  padding: 10px 14px;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-r-block);
+  background: var(--sk-fill-2);
+  color: var(--sk-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
 }
 
 .pixel-ruler-crop-switch {
-  padding: 4px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--sk-r-tight);
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--sk-fs-12);
-  cursor: pointer;  letter-spacing: var(--sk-ls-12);
+  min-height: var(--sk-touch);
+  padding: 8px 14px;
+  border: 1px solid var(--sk-line-strong);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+  font-family: var(--sk-font-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
+  cursor: pointer;
 }
 
 .pixel-ruler-manual {
   margin-top: 14px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--sk-r-tight);
-  background: var(--canvas);
+  padding: 16px;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-r-block);
+  background: var(--sk-fill-2);
 }
 
 .pixel-ruler-manual-lead {
   margin: 0 0 10px;
-  color: var(--muted);
-  font-size: var(--sk-fs-12);
-  line-height: 1.6;  letter-spacing: var(--sk-ls-12);
+  color: var(--sk-text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
 }
 
 .pixel-ruler-manual-targets {
@@ -522,28 +539,32 @@ function applyConclusion(): void {
 }
 
 .pixel-ruler-target-btn {
-  min-height: 36px;
-  padding: 6px 11px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--sk-r-tight);
-  background: var(--paper);
-  color: var(--ink);
-  font-weight: var(--sk-w-regular); font-size: var(--sk-fs-12); line-height: 1.4; font-family: inherit;
-  cursor: pointer;  letter-spacing: var(--sk-ls-12);
+  min-height: var(--sk-touch);
+  padding: 8px 14px;
+  border: 1px solid var(--sk-line-strong);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+  font-family: var(--sk-font-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
+  cursor: pointer;
 }
 
 .pixel-ruler-target-btn.is-active {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #fffefa;
+  border-color: var(--sk-invert-bg);
+  background: var(--sk-invert-bg);
+  color: var(--sk-invert-text);
 }
 
 .pixel-ruler-manual-stage {
   position: relative;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--sk-r-tight);
+  border: 1px solid var(--sk-line-strong);
+  border-radius: var(--sk-r-media);
   overflow: hidden;
-  background: var(--paper);
+  background: var(--sk-bg);
   cursor: crosshair;
 }
 
@@ -560,16 +581,16 @@ function applyConclusion(): void {
 }
 
 .pixel-ruler-manual-line.is-base {
-  stroke: #79551f;
+  stroke: var(--sk-amber);
 }
 
 .pixel-ruler-manual-line.is-bar1 {
-  stroke: #a33e2e;
+  stroke: var(--sk-red);
   stroke-dasharray: 4 3;
 }
 
 .pixel-ruler-manual-line.is-bar2 {
-  stroke: #2b3551;
+  stroke: var(--sk-link);
   stroke-dasharray: 4 3;
 }
 
@@ -584,13 +605,16 @@ function applyConclusion(): void {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: var(--sk-fs-12);
-  color: var(--ink);  letter-spacing: var(--sk-ls-12);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
+  color: var(--sk-text-primary);
 }
 
 .pixel-ruler-manual-sliders input[type="range"] {
   width: 100%;
-  accent-color: var(--ink);
+  min-height: var(--sk-touch);
+  accent-color: var(--sk-link);
 }
 
 .pixel-ruler-manual-actions {

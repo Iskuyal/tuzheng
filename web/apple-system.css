@@ -1,178 +1,234 @@
-/* apple-system.css — 图证视觉系统底层真相
- * 唯一依据：D:\Z. Leon\Documents\apple-design-system.md（675 页 computed style 实测）
- * 适配层：Institutional 品牌叙事（大 hero + 软圆角容器；980 主容器 / 40 叙事容器 / 28 卡片 / 18 媒体 / 980 胶囊）
- * 导入顺序：web/main.ts 第 4 行，先于 style.css。
- * 约定：颜色只允许出现在本文件的变量里；组件规则内不写字面色值。
+/* apple-system.css：图证「光学审片台」Apple HIG 视觉令牌与基础层
+ * 导入顺序：web/main.ts 中位于 style.css 之后、evidence-room*.css 之前，
+ * 确保 :root 语义令牌与兼容层统一覆盖 style.css 的历史默认变量。
+ * 约束：中性冷雾灰画布（避免纯白刺眼与米黄偏色）、全站零绿色、
+ * 浅/深色与高对比度全量通过 WCAG AA/AAA 对比度校验。
  */
 
 :root {
   color-scheme: light dark;
 
-  /* ---------- 字体族：≥21px 用 Display，<21px 用 Text；34px H1 特例用 Text ---------- */
-  --sk-font-display: "SF Pro Display", "SF Pro Text", Arial, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --sk-font-text: "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* 字体族：保留 SF Pro 在 Apple 平台原生光学字号，Windows 衔接清晰无衬线中文字体，彻底淘汰宋体/Georgia */
+  --sk-font-display: "SF Pro Display", "SF Pro Text", "PingFang SC", "Segoe UI Variable", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --sk-font-text: "SF Pro Text", "PingFang SC", "Segoe UI Variable", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --sk-font-mono: "SF Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sk-font: var(--sk-font-text);
 
-  /* 等宽：只给数字 / 代码 / 哈希，全站唯一来源；组件里不要再写字族字面量 */
-  --sk-font-mono: ui-monospace, SFMono-Regular, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
-
-  /* ---------- 字重：全站只允许 400 / 600 ---------- */
+  /* 字重：全站统一 400 / 500 / 600 */
   --sk-w-regular: 400;
+  --sk-w-medium: 500;
   --sk-w-semibold: 600;
 
-  /* ---------- 15 档字号阶：96 80 72 64 56 48 40 34 32 28 24 21 17 14 12 ---------- */
-  --sk-fs-96: 96px; --sk-lh-96: 96px; --sk-ls-96: -1.44px;
-  --sk-fs-80: 80px; --sk-lh-80: 84px; --sk-ls-80: -1.2px;
-  --sk-fs-72: 72px; --sk-lh-72: 76px; --sk-ls-72: -0.864px;
-  --sk-fs-64: 64px; --sk-lh-64: 68px; --sk-ls-64: -0.576px;
-  --sk-fs-56: 56px; --sk-lh-56: 60px; --sk-ls-56: -0.28px;
-  --sk-fs-48: 48px; --sk-lh-48: 52px; --sk-ls-48: -0.144px;
-  --sk-fs-40: 40px; --sk-lh-40: 44px; --sk-ls-40: normal;
-  --sk-fs-34: 34px; --sk-lh-34: 50px; --sk-ls-34: -0.374px;
-  --sk-fs-32: 32px; --sk-lh-32: 36px; --sk-ls-32: -0.12px;
-  --sk-fs-28: 28px; --sk-lh-28: 32px; --sk-ls-28: 0.196px;
-  --sk-fs-24: 24px; --sk-lh-24: 28px; --sk-ls-24: 0.216px;
-  --sk-fs-21: 21px; --sk-lh-21: 29px; --sk-ls-21: 0.231px;
-  --sk-fs-17: 17px; --sk-lh-17: 25px; --sk-ls-17: -0.374px;
-  --sk-fs-14: 14px; --sk-lh-14: 20px; --sk-ls-14: -0.224px;
-  --sk-fs-12: 12px; --sk-lh-12: 16px; --sk-ls-12: -0.12px;
-  /* 44px 不是字号档：图上 44 只用于触控区与图标容器，故只保留几何令牌 */
+  /* 字号、行高与字距阶梯 */
+  --sk-fs-96: 64px; --sk-lh-96: 68px; --sk-ls-96: -0.03em;
+  --sk-fs-80: 52px; --sk-lh-80: 56px; --sk-ls-80: -0.028em;
+  --sk-fs-56: 42px; --sk-lh-56: 50px; --sk-ls-56: -0.025em;
+  --sk-fs-48: 38px; --sk-lh-48: 46px; --sk-ls-48: -0.022em;
+  --sk-fs-40: 32px; --sk-lh-40: 38px; --sk-ls-40: -0.02em;
+  --sk-fs-34: 28px; --sk-lh-34: 36px; --sk-ls-34: -0.02em;
+  --sk-fs-32: 26px; --sk-lh-32: 34px; --sk-ls-32: -0.018em;
+  --sk-fs-28: 22px; --sk-lh-28: 30px; --sk-ls-28: -0.015em;
+  --sk-fs-24: 20px; --sk-lh-24: 28px; --sk-ls-24: -0.012em;
+  --sk-fs-21: 18px; --sk-lh-21: 26px; --sk-ls-21: -0.01em;
+  --sk-fs-17: 15px; --sk-lh-17: 24px; --sk-ls-17: 0;
+  --sk-fs-14: 14px; --sk-lh-14: 21px; --sk-ls-14: 0;
+  --sk-fs-12: 12px; --sk-lh-12: 18px; --sk-ls-12: 0;
   --sk-touch: 44px;
 
-  /* ---------- 浅色：正文 #1d1d1f / 深灰 #333336 / 次级 #6e6e73 / 三级 #86868b ---------- */
-  --sk-text-primary: #1d1d1f;
-  --sk-text-strong: #333336;
-  --sk-text-secondary: #6e6e73;   /* 小字号正文最低一级，只用它 */
-  --sk-text-tertiary: #86868b;    /* 只做装饰点与非文本，不承载小字正文 */
-  --sk-link: #0066cc;
-  --sk-button-solid: #0071e3;
-  --sk-button-solid-hover: #0066cc;
+  /* 浅色光学审片台令牌（对比度均经数学校验） */
+  --sk-text-primary: #141820;     /* on #fff 17.78:1 / on #eceef2 15.30:1 */
+  --sk-text-strong: #242b38;
+  --sk-text-secondary: #4b5565;   /* on #fff 7.54:1 / on #eceef2 6.49:1 */
+  --sk-text-tertiary: #4b5565;
+
+  /* 唯一品牌强调色：精密钴蓝 Precision Cobalt */
+  --sk-link: #1648d1;             /* on #fff 7.29:1 / on #eceef2 6.27:1 */
+  --sk-button-solid: #1648d1;     /* white on #1648d1 7.29:1 */
+  --sk-button-solid-hover: #103bb2;
   --sk-on-accent: #ffffff;
+  --sk-accent-soft: #eaf0ff;
+  --sk-accent-ink: #1b44b8;       /* on #eaf0ff 7.17:1 */
+  --sk-accent-border: #bccdf8;
+
+  /* 表面阶梯：中性冷雾灰画布 + 纯净审片白卡片 + 光学点阵底板 */
   --sk-bg: #ffffff;
-  --sk-bg-alt: #fafafc;
-  --sk-bg-surface: #f5f5f7;
-  --sk-fill-2: #f5f5f7;
-  --sk-fill-3: #e8e8ed;
-  --sk-line: #e8e8ed;
-  --sk-line-strong: #d2d2d7;
-  --sk-footer-bg: #f5f5f7;
-  --sk-footer-text: #6e6e73;
-  --sk-invert-bg: #1d1d1f;
-  --sk-invert-text: #f5f5f7;
-  --sk-invert-secondary: #86868b;
-  --sk-invert-link: #2997ff;
-  --sk-overlay: rgba(250, 250, 252, 0.8);
-  --sk-scrim: rgba(0, 0, 0, 0.8);
+  --sk-bg-alt: #eceef2;
+  --sk-bg-surface: #f4f6fa;
+  --sk-fill-2: #f4f6fa;
+  --sk-fill-3: #e6ebf3;
+  --sk-mat: #f3f5f8;
+  --sk-mat-dot: #c9d1de;
+  --sk-line: #d5dbe4;
+  --sk-line-soft: #e5e9f0;
+  --sk-line-strong: #7a8499;      /* on #fff 3.76:1，满足 WCAG 1.4.11 >= 3:1 */
+  --sk-control-bg: #ffffff;
 
-  /* ---------- 状态色：只做区分（冲突 / 待定），不承载大面积底色 ---------- */
-  /* 强调色单页只有一个，状态色只占徽标、左侧细线与数字；对比度均按 4.5:1 实测取值。 */
-  --sk-red: #d70015;              /* on #fff 5.38 / on #fdf0ef 4.84 */
-  --sk-red-fill: #fdf0ef;
-  --sk-amber: #8a5300;            /* on #fdf5e6 5.84 */
-  --sk-amber-fill: #fdf5e6;
-  --sk-focus: #0071e3;
+  /* 主动作与悬浮 HUD */
+  --sk-invert-bg: #1648d1;
+  --sk-invert-text: #ffffff;
+  --sk-hud-bg: #141820;
+  --sk-hud-text: #f2f4f8;
 
-  /* ---------- 暗色：底 #000 / 正文 #f5f5f7 / 次级 #86868b / 填充 2 #161617 / 填充 3 #1d1d1f ---------- */
-  /* 见下方 prefers-color-scheme: dark */
+  /* Liquid Glass 仅用于顶栏与审片台悬浮工具条 */
+  --sk-overlay: rgba(246, 247, 250, 0.84);
+  --sk-glass-border: rgba(20, 24, 32, 0.08);
+  --sk-glass-pill: rgba(20, 24, 32, 0.06);
+  --sk-scrim: rgba(17, 19, 24, 0.62);
+  --sk-crop-fill: rgba(138, 79, 0, 0.14);
 
-  /* ---------- 圆角：5 精密 / 12 信息块 / 18 媒体 / 28 卡片 / 40 叙事容器 / 980 胶囊 / 50% 圆点 ---------- */
-  --sk-r-tight: 5px;
-  --sk-r-block: 12px;
-  --sk-r-media: 18px;
-  --sk-r-card: 28px;
-  --sk-r-panel: 40px;
-  --sk-r-pill: 980px;
+  /* 三态语义色（零绿色）：矛盾猩红 / 待核对琥珀 / 已验证靛蓝 */
+  --sk-red: #a61827;              /* on #fdecef 6.62:1 / on #fff 7.45:1 */
+  --sk-red-strong: #b91c2c;
+  --sk-red-fill: #fdecef;
+  --sk-red-border: #ecc0c7;
+  --sk-amber: #8a4f00;            /* on #fdf3df 5.96:1 / on #fff 6.59:1 */
+  --sk-amber-fill: #fdf3df;
+  --sk-amber-border: #e6cca0;
+  --sk-verified: #1b44b8;         /* on #eaf0ff 7.17:1 / on #fff 8.07:1 */
+  --sk-verified-fill: #eaf0ff;
+  --sk-verified-border: #bccdf8;
+  /* 历史 --sk-green* 别名统一映射至精密靛蓝，全站杜绝绿色回流 */
+  --sk-green: var(--sk-verified);
+  --sk-green-fill: var(--sk-verified-fill);
+  --sk-focus: #1648d1;
+
+  /* 轻柔阴影阶梯 */
+  --sk-shadow-sm: 0 1px 2px rgba(20, 24, 32, 0.05);
+  --sk-shadow-md: 0 1px 2px rgba(20, 24, 32, 0.04), 0 6px 20px rgba(20, 24, 32, 0.045);
+  --sk-shadow-float: 0 4px 16px rgba(20, 24, 32, 0.1), 0 1px 3px rgba(20, 24, 32, 0.06);
+
+  /* 精密仪器圆角阶梯（替代旧版 28px/40px/980px 气泡圆角） */
+  --sk-r-tight: 6px;
+  --sk-r-block: 9px;
+  --sk-r-media: 11px;
+  --sk-r-card: 12px;
+  --sk-r-panel: 14px;
+  --sk-r-pill: 8px;
   --sk-r-round: 50%;
 
-  /* ---------- 动效：一条主曲线 + 一条辅曲线，五档时长 ---------- */
-  --sk-ease: cubic-bezier(0.4, 0, 0.6, 1);
-  --sk-ease-alt: cubic-bezier(0.28, 0.11, 0.32, 1);
-  --sk-dur-tap: 0.02s;
-  --sk-dur-fast: 0.1s;
-  --sk-dur-mid: 0.24s;
-  --sk-dur-color: 0.32s;
-  --sk-dur-fill: 0.344s;
-  /* 只动 color / background-color / fill / opacity / transform，布局属性一律不参与过渡 */
-  --sk-t-color: color var(--sk-dur-color) var(--sk-ease), background-color var(--sk-dur-color) var(--sk-ease), fill var(--sk-dur-color) var(--sk-ease);
+  /* 克制动效：仅短过渡颜色与透明度 */
+  --sk-ease: cubic-bezier(0.2, 0, 0, 1);
+  --sk-dur-tap: 0.08s;
+  --sk-dur-color: 0.16s;
+  --sk-t-color: color var(--sk-dur-color) var(--sk-ease), background-color var(--sk-dur-color) var(--sk-ease), border-color var(--sk-dur-color) var(--sk-ease), fill var(--sk-dur-color) var(--sk-ease);
   --sk-t-opacity: opacity var(--sk-dur-color) var(--sk-ease);
   --sk-t-tap: transform var(--sk-dur-tap) var(--sk-ease);
   --sk-t-link: color var(--sk-dur-color) var(--sk-ease), opacity var(--sk-dur-color) var(--sk-ease);
 
-  /* ---------- 毛玻璃：全站只有三档；本页只启用顶栏一档 ---------- */
-  --sk-blur: blur(20px);
-  --sk-glass-nav: saturate(1.8) blur(20px);
-  --sk-glass-panel: blur(7px);
+  /* 顶栏毛玻璃与工作台版面尺度 */
+  --sk-glass-nav: saturate(1.4) blur(20px);
+  --sk-nav-height: 56px;
+  --sk-gutter: 24px;
+  --sk-content-max: 1240px;
 
-  /* ---------- 浮层阴影：全站唯一形态，不做通用卡片投影 ---------- */
-  --sk-shadow-overlay: 0 3px 30px 5px rgba(0, 0, 0, 0.22);
-
-  /* ---------- 版面尺度 ---------- */
-  --sk-nav-height: 44px;
-  --sk-hero-h: 580px;
-  --sk-gutter: 12px;
-  --sk-content-max: 980px;
-  --sk-nav-pad: 22px;
-  --sk-radius-0: 0;
-
-  /* 兼容层：旧组件仍引用这些名字，全部指向新令牌 */
+  /* 历史变量兼容层 */
   --ink: var(--sk-text-primary);
   --muted: var(--sk-text-secondary);
-  --quiet: var(--sk-text-tertiary);
+  --quiet: var(--sk-text-secondary);
   --paper: var(--sk-bg);
-  --canvas: var(--sk-bg-surface);
+  --canvas: var(--sk-bg-alt);
   --line: var(--sk-line);
   --line-strong: var(--sk-line-strong);
   --surface-tint: var(--sk-fill-2);
-  --teal: var(--sk-text-primary);
-  --teal-dark: var(--sk-text-primary);
+  --teal: var(--sk-verified);
+  --teal-dark: var(--sk-button-solid-hover);
   --teal-pale: var(--sk-fill-2);
-  --amber: var(--sk-text-secondary);
-  --amber-pale: var(--sk-fill-2);
-  --red: var(--sk-text-primary);
-  --red-pale: var(--sk-fill-2);
+  --amber: var(--sk-amber);
+  --amber-pale: var(--sk-amber-fill);
+  --red: var(--sk-red);
+  --red-pale: var(--sk-red-fill);
   --pixel-ink: var(--sk-text-primary);
-  --pixel-blue: var(--sk-text-primary);
-  --pixel-coral: var(--sk-text-secondary);
-  --pixel-citron: var(--sk-fill-3);
-  --pixel-mint: var(--sk-fill-3);
+  --pixel-blue: var(--sk-button-solid);
+  --pixel-coral: var(--sk-red);
+  --pixel-citron: var(--sk-fill-2);
+  --pixel-mint: var(--sk-fill-2);
   --mono: var(--sk-font-mono);
+
+  /* 覆写 style.css :root 的旧全局字族与画布色 */
+  font-family: var(--sk-font-text);
+  color: var(--sk-text-primary);
+  background: var(--sk-bg-alt);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --sk-text-primary: #f5f5f7;
-    --sk-text-strong: #f5f5f7;
-    --sk-text-secondary: #86868b;
-    --sk-text-tertiary: #86868b;
-    --sk-link: #2997ff;
-    --sk-button-solid: #0071e3;
-    --sk-button-solid-hover: #0066cc;
-    --sk-bg: #000000;
-    --sk-bg-alt: #161617;
-    --sk-bg-surface: #161617;
-    --sk-fill-2: #161617;
-    --sk-fill-3: #1d1d1f;
-    --sk-line: #1d1d1f;
-    --sk-line-strong: #333336;
-    --sk-footer-bg: #161617;
-    --sk-footer-text: #86868b;
-    --sk-invert-bg: #1d1d1f;
-    --sk-invert-text: #f5f5f7;
-    --sk-invert-secondary: #86868b;
-    --sk-invert-link: #2997ff;
-    --sk-overlay: rgba(0, 0, 0, 0.8);
-    --sk-scrim: rgba(0, 0, 0, 0.8);
+    --sk-text-primary: #f2f4f8;     /* on #111318 16.87:1 / on #1a1d24 15.32:1 */
+    --sk-text-strong: #f2f4f8;
+    --sk-text-secondary: #a0a9b8;   /* on #1a1d24 7.12:1 / on #111318 7.84:1 */
+    --sk-text-tertiary: #a0a9b8;
+
+    --sk-link: #75a2ff;             /* on #1a1d24 6.72:1 / on #111318 7.40:1 */
+    --sk-button-solid: #2557e0;     /* white on #2557e0 5.97:1 */
+    --sk-button-solid-hover: #3567f0;
     --sk-on-accent: #ffffff;
-    --sk-paper-ink: #f5f5f7;
-    --sk-red: #ff453a;            /* on #2a1214 5.16 */
-    --sk-red-fill: #2a1214;
-    --sk-amber: #ff9f0a;          /* on #2a1f10 7.85 */
-    --sk-amber-fill: #2a1f10;
-    --sk-focus: #2997ff;
+    --sk-accent-soft: #172544;
+    --sk-accent-ink: #8eb4ff;       /* on #172544 7.31:1 */
+    --sk-accent-border: #2c467f;
+
+    --sk-bg: #1a1d24;
+    --sk-bg-alt: #111318;
+    --sk-bg-surface: #222631;
+    --sk-fill-2: #222631;
+    --sk-fill-3: #292f3d;
+    --sk-mat: #14171e;
+    --sk-mat-dot: #2b3140;
+    --sk-line: #2d3340;
+    --sk-line-soft: #252a36;
+    --sk-line-strong: #6e788e;      /* on #1a1d24 3.81:1 */
+    --sk-control-bg: #13161d;
+
+    --sk-invert-bg: #2557e0;
+    --sk-invert-text: #ffffff;
+    --sk-hud-bg: #292f3d;
+    --sk-hud-text: #f2f4f8;
+
+    --sk-overlay: rgba(24, 27, 34, 0.84);
+    --sk-glass-border: rgba(255, 255, 255, 0.1);
+    --sk-glass-pill: rgba(255, 255, 255, 0.08);
+    --sk-scrim: rgba(0, 0, 0, 0.78);
+    --sk-crop-fill: rgba(247, 194, 102, 0.2);
+
+    --sk-red: #ff8a95;              /* on #36151b 7.28:1 */
+    --sk-red-strong: #ff7b88;
+    --sk-red-fill: #36151b;
+    --sk-red-border: #6a2b36;
+    --sk-amber: #f7c266;            /* on #302310 9.36:1 */
+    --sk-amber-fill: #302310;
+    --sk-amber-border: #634921;
+    --sk-verified: #8eb4ff;         /* on #172544 7.31:1 */
+    --sk-verified-fill: #172544;
+    --sk-verified-border: #2c467f;
+    --sk-focus: #75a2ff;
+
+    --sk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --sk-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.28), 0 10px 28px rgba(0, 0, 0, 0.22);
+    --sk-shadow-float: 0 6px 22px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
   }
 }
 
-/* ---------- 基础层 ---------- */
+@media (prefers-contrast: more) {
+  :root {
+    --sk-line: #7a8499;
+    --sk-line-strong: #141820;
+    --sk-overlay: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sk-line: #6e788e;
+      --sk-line-strong: #f2f4f8;
+      --sk-overlay: #1a1d24;
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --sk-glass-nav: none;
+    --sk-overlay: var(--sk-bg);
+  }
+}
+
+/* 基础层 */
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -180,12 +236,14 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: var(--sk-bg);
+  background: var(--sk-bg-alt);
 }
 
 body {
   margin: 0;
-  background: var(--sk-bg);
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--sk-bg-alt);
   color: var(--sk-text-primary);
   font-family: var(--sk-font-text);
   font-size: var(--sk-fs-17);
@@ -196,13 +254,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: var(--sk-w-semibold); }
-p { margin: 0; }
-/* 字重只有 400 与 600：strong/b 默认收到 600，避免回落 UA 的 700 */
-strong, b { font-weight: var(--sk-w-semibold); }
+h1, h2, h3, h4, h5, h6 { margin-top: 0; font-weight: var(--sk-w-semibold); }
+p { margin-top: 0; }
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
-/* 下拉分组标题在 UA 里是 bolder（700），一并收到 600：全站字重只留 400/600 */
-optgroup, option { font-weight: var(--sk-w-semibold); }
 img, svg, video, canvas { max-width: 100%; }
 img { border: 0; }
 
@@ -211,61 +265,18 @@ a {
   text-decoration: none;
   transition: var(--sk-t-link);
 }
-a:hover { opacity: 0.72; }
+a:hover { opacity: 0.78; }
 
-::selection { background: var(--sk-fill-3); color: var(--sk-text-primary); }
+::selection { background: var(--sk-accent-soft); color: var(--sk-text-primary); }
 
-/* 焦点环：只在键盘导航时出现，h1 由路由 focus 时不画框 */
-:focus-visible { outline: 2px solid var(--sk-focus); outline-offset: 2px; }
+/* 焦点环：仅键盘导航出现，路由切换聚焦到 h1[tabindex="-1"] 时不画框 */
+:is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 2px;
+}
 :focus:not(:focus-visible) { outline: none; }
 [tabindex="-1"]:focus,
 [tabindex="-1"]:focus-visible { outline: none; }
-
-/* ---------- 字号阶梯工具类：字号 / 行高 / 字距 / 族成套绑定，不单拆 ---------- */
-.sk-type-96 { font-family: var(--sk-font-display); font-size: var(--sk-fs-96); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-96); letter-spacing: var(--sk-ls-96); }
-.sk-type-80 { font-family: var(--sk-font-display); font-size: var(--sk-fs-80); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-80); letter-spacing: var(--sk-ls-80); }
-.sk-type-72 { font-family: var(--sk-font-display); font-size: var(--sk-fs-72); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-72); letter-spacing: var(--sk-ls-72); }
-.sk-type-64 { font-family: var(--sk-font-display); font-size: var(--sk-fs-64); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-64); letter-spacing: var(--sk-ls-64); }
-.sk-type-56 { font-family: var(--sk-font-display); font-size: var(--sk-fs-56); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-56); letter-spacing: var(--sk-ls-56); }
-.sk-type-48 { font-family: var(--sk-font-display); font-size: var(--sk-fs-48); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-48); letter-spacing: var(--sk-ls-48); }
-.sk-type-40 { font-family: var(--sk-font-display); font-size: var(--sk-fs-40); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-40); letter-spacing: var(--sk-ls-40); }
-.sk-type-34 { font-family: var(--sk-font-text); font-size: var(--sk-fs-34); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-34); letter-spacing: var(--sk-ls-34); }
-.sk-type-32 { font-family: var(--sk-font-display); font-size: var(--sk-fs-32); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-32); letter-spacing: var(--sk-ls-32); }
-.sk-type-28 { font-family: var(--sk-font-display); font-size: var(--sk-fs-28); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-28); letter-spacing: var(--sk-ls-28); }
-.sk-type-24 { font-family: var(--sk-font-display); font-size: var(--sk-fs-24); font-weight: var(--sk-w-regular); line-height: var(--sk-lh-24); letter-spacing: var(--sk-ls-24); }
-.sk-type-24-em { font-family: var(--sk-font-display); font-size: var(--sk-fs-24); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-24); letter-spacing: var(--sk-ls-24); }
-.sk-type-21 { font-family: var(--sk-font-display); font-size: var(--sk-fs-21); font-weight: var(--sk-w-regular); line-height: var(--sk-lh-21); letter-spacing: var(--sk-ls-21); }
-.sk-type-21-em { font-family: var(--sk-font-display); font-size: var(--sk-fs-21); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-21); letter-spacing: var(--sk-ls-21); }
-.sk-type-17 { font-family: var(--sk-font-text); font-size: var(--sk-fs-17); font-weight: var(--sk-w-regular); line-height: var(--sk-lh-17); letter-spacing: var(--sk-ls-17); }
-.sk-type-17-em { font-family: var(--sk-font-text); font-size: var(--sk-fs-17); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-17); letter-spacing: var(--sk-ls-17); }
-.sk-type-14 { font-family: var(--sk-font-text); font-size: var(--sk-fs-14); font-weight: var(--sk-w-regular); line-height: var(--sk-lh-14); letter-spacing: var(--sk-ls-14); }
-.sk-type-14-em { font-family: var(--sk-font-text); font-size: var(--sk-fs-14); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-14); letter-spacing: var(--sk-ls-14); }
-.sk-type-12 { font-family: var(--sk-font-text); font-size: var(--sk-fs-12); font-weight: var(--sk-w-regular); line-height: var(--sk-lh-12); letter-spacing: var(--sk-ls-12); }
-.sk-type-12-em { font-family: var(--sk-font-text); font-size: var(--sk-fs-12); font-weight: var(--sk-w-semibold); line-height: var(--sk-lh-12); letter-spacing: var(--sk-ls-12); }
-
-/* ---------- 按钮：只有 980px 胶囊，17px / 400，padding 11px 21px ---------- */
-.sk-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--sk-r-pill);
-  padding: 11px 21px;
-  font-family: var(--sk-font-text);
-  font-size: var(--sk-fs-17);
-  font-weight: var(--sk-w-regular);
-  line-height: var(--sk-lh-17);
-  letter-spacing: var(--sk-ls-17);
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition: var(--sk-t-color), var(--sk-t-tap);
-}
-.sk-button--solid { border: 1px solid var(--sk-button-solid); background: var(--sk-button-solid); color: var(--sk-on-accent); }
-.sk-button--solid:hover { background: var(--sk-button-solid-hover); border-color: var(--sk-button-solid-hover); opacity: 1; }
-.sk-button--outline { border: 1px solid var(--sk-link); background: transparent; color: var(--sk-link); }
-.sk-button--outline:hover { background: var(--sk-link); border-color: var(--sk-link); color: var(--sk-on-accent); opacity: 1; }
-.sk-button--small { padding: 8px 15px; font-size: var(--sk-fs-14); line-height: var(--sk-lh-14); letter-spacing: var(--sk-ls-14); }
-.sk-button:active { transform: scale(0.985); }
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -274,5 +285,18 @@ a:hover { opacity: 0.72; }
     transition: none !important;
     animation: none !important;
   }
-  .sk-button:active { transform: none; }
+}
+
+/* 共享光学审片底板与等宽数字工具类 */
+.optical-mat {
+  position: relative;
+  background-color: var(--sk-mat);
+  background-image: radial-gradient(var(--sk-mat-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-r-media);
+}
+.tabular-num {
+  font-family: var(--sk-font-mono);
+  font-variant-numeric: tabular-nums;
 }

@@ -313,21 +313,22 @@ const replayButtonLabel = computed(() => {
 
 <style scoped>
 .live-timeline {
-  --lt-ink: var(--ink);
-  --lt-muted: var(--muted);
-  --lt-line: var(--line);
-  --lt-paper: var(--paper);
-  --lt-red: var(--red);
-  --lt-teal-pale: var(--teal-pale);
+  --lt-ink: var(--sk-text-primary);
+  --lt-muted: var(--sk-text-secondary);
+  --lt-line: var(--sk-line);
+  --lt-paper: var(--sk-bg);
+  --lt-red: var(--sk-red);
+  --lt-teal-pale: var(--sk-fill-2);
   display: grid;
   gap: 12px;
   padding: 20px 22px;
   border: 1px solid var(--lt-line);
-  border-radius: var(--sk-r-tight);
+  border-radius: var(--sk-r-card);
   background: var(--lt-paper);
-  color: #343c4e;
-  font-size: var(--sk-fs-14);
-  line-height: 1.7;  letter-spacing: var(--sk-ls-14);
+  color: var(--lt-ink);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
 }
 
 .live-timeline-head {
@@ -341,37 +342,41 @@ const replayButtonLabel = computed(() => {
 .live-timeline-kicker {
   margin: 0;
   color: var(--lt-muted);
-  font-size: var(--sk-fs-14);
-  letter-spacing: var(--sk-ls-14);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
 }
 .live-timeline-title {
   margin: 0;
   color: var(--lt-ink);
-  font-size: var(--sk-fs-17);
-  font-weight: var(--sk-w-semibold);
-  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-17);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 25px;
+  letter-spacing: -0.374px;
+  overflow-wrap: anywhere;
 }
 .live-timeline-budget-text {
   margin: 0;
   color: var(--lt-muted);
-  font-size: var(--sk-fs-14);
-  white-space: nowrap;  letter-spacing: var(--sk-ls-14);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
+  white-space: nowrap;
 }
 .live-timeline.is-busy .live-timeline-title { color: var(--lt-ink); }
 
 .live-timeline-budget {
   position: relative;
   height: 6px;
-  border-radius: var(--sk-r-tight);
-  background: #e3dac9;
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-fill-3);
   overflow: hidden;
 }
 .live-timeline-budget-fill {
   display: block;
   height: 100%;
-  border-radius: var(--sk-r-tight);
-  background: var(--lt-ink);
-  transition: width 240ms ease-out;
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-link);
 }
 
 .live-timeline-stages {
@@ -386,8 +391,10 @@ const replayButtonLabel = computed(() => {
   position: relative;
   padding: 5px 4px 5px 14px;
   color: var(--lt-muted);
-  font-size: var(--sk-fs-14);
-  white-space: nowrap;  letter-spacing: var(--sk-ls-14);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
+  white-space: nowrap;
 }
 .live-timeline-stage::before {
   content: "";
@@ -397,7 +404,7 @@ const replayButtonLabel = computed(() => {
   width: 6px;
   height: 6px;
   margin-top: -3px;
-  border: 1px solid var(--lt-line);
+  border: 1px solid var(--sk-line-strong);
   border-radius: var(--sk-r-round);
   background: transparent;
 }
@@ -416,30 +423,38 @@ const replayButtonLabel = computed(() => {
   margin: 0;
 }
 .live-timeline-button {
-  min-height: 44px;
+  min-height: var(--sk-touch);
   padding: 9px 18px;
-  border: 1px solid var(--lt-ink);
-  border-radius: var(--sk-r-tight);
-  background: var(--lt-ink);
-  color: #fffefa;
-  font-weight: var(--sk-w-regular); font-size: var(--sk-fs-14); line-height: 1.5; font-family: inherit;
-  cursor: pointer;  letter-spacing: var(--sk-ls-14);
+  border: 1px solid var(--sk-invert-bg);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-invert-bg);
+  color: var(--sk-invert-text);
+  font-family: var(--sk-font-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
+  cursor: pointer;
+  transition: var(--sk-t-color), var(--sk-t-opacity);
 }
-.live-timeline-button:hover { background: #3b496c; }
+.live-timeline-button:hover { opacity: 0.84; }
 .live-timeline-button.secondary {
-  border-color: var(--lt-line);
-  background: transparent;
+  border-color: var(--sk-line-strong);
+  background: var(--sk-bg);
   color: var(--lt-ink);
 }
-.live-timeline-button.secondary:hover { background: var(--lt-teal-pale); }
-.live-timeline-replay-note { color: var(--lt-muted); font-size: var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
+.live-timeline-button.secondary:hover { opacity: 1; background: var(--lt-teal-pale); }
+.live-timeline-button:focus-visible { outline: 2px solid var(--sk-focus); outline-offset: 3px; }
+.live-timeline-replay-note { color: var(--lt-muted); font-size: 12px; line-height: 16px; letter-spacing: -0.12px; }
 
 .live-timeline-log { min-height: 0; }
 .live-timeline-empty {
   margin: 0;
   padding: 10px 0;
   color: var(--lt-muted);
-  font-size: var(--sk-fs-14);  letter-spacing: var(--sk-ls-14);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
 }
 .live-timeline-steps {
   display: grid;
@@ -453,7 +468,7 @@ const replayButtonLabel = computed(() => {
   grid-template-columns: 20px minmax(0, 1fr);
   gap: 10px;
   padding: 8px 0;
-  border-top: 1px solid rgba(193, 196, 206, 0.6);
+  border-top: 1px solid var(--lt-line);
 }
 .live-timeline-step:first-child { border-top: 0; }
 
@@ -463,15 +478,15 @@ const replayButtonLabel = computed(() => {
   place-items: center;
   width: 18px;
   height: 18px;
-  margin-top: 4px;
-  border: 1.5px solid var(--lt-line);
+  margin-top: 2px;
+  border: 1.5px solid var(--sk-line-strong);
   border-radius: var(--sk-r-round);
-  color: #fffefa;
-  font-size: var(--sk-fs-14);
-  line-height: 1;  letter-spacing: var(--sk-ls-14);
+  color: var(--sk-invert-text);
+  font-size: 12px;
+  line-height: 1;
 }
-.live-timeline-step.is-done .live-timeline-dot { border-color: var(--lt-ink); background: var(--lt-ink); }
-.live-timeline-step.is-error .live-timeline-dot { border-color: var(--lt-red); background: var(--lt-red); }
+.live-timeline-step.is-done .live-timeline-dot { border-color: var(--sk-invert-bg); background: var(--sk-invert-bg); color: var(--sk-invert-text); }
+.live-timeline-step.is-error .live-timeline-dot { border-color: var(--lt-red); background: var(--sk-red-fill); color: var(--lt-red); }
 .live-timeline-step.is-active .live-timeline-dot { border-color: var(--lt-ink); }
 .live-timeline-step.is-active .live-timeline-dot::after {
   content: "";
@@ -492,26 +507,29 @@ const replayButtonLabel = computed(() => {
   align-items: baseline;
   margin: 0;
 }
-.live-timeline-step-label { color: var(--lt-ink); font-size: var(--sk-fs-14); font-weight: var(--sk-w-regular); overflow-wrap: anywhere; letter-spacing: var(--sk-ls-14); }
-.live-timeline-step-time { color: var(--lt-muted); font-size: var(--sk-fs-14); font-variant-numeric: tabular-nums; letter-spacing: var(--sk-ls-14); }
+.live-timeline-step-label { color: var(--lt-ink); font-size: 14px; font-weight: 600; line-height: 20px; letter-spacing: -0.224px; overflow-wrap: anywhere; }
+.live-timeline-step-time { color: var(--lt-muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
 .live-timeline-step-detail {
   margin: 0;
-  color: #4a5265;
-  font-size: var(--sk-fs-14);
-  line-height: 1.65;
-  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-14);
+  color: var(--lt-muted);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
+  overflow-wrap: anywhere;
 }
-.live-timeline-step-duration { margin: 0; color: var(--lt-muted); font-size: var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
+.live-timeline-step-duration { margin: 0; color: var(--lt-muted); font-size: 12px; line-height: 16px; letter-spacing: -0.12px; }
 
 .live-timeline-error {
   margin: 0;
   padding: 10px 12px;
-  border-left: 3px solid var(--lt-red);
-  background: var(--red-pale);
+  border: 1px solid var(--sk-red-border);
+  border-radius: var(--sk-r-block);
+  background: var(--sk-red-fill);
   color: var(--lt-red);
-  font-size: var(--sk-fs-14);  letter-spacing: var(--sk-ls-14);
+  font-size: 14px;
+  line-height: 20px;
 }
-.live-timeline-error-code { color: var(--lt-muted); font-size: var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
+.live-timeline-error-code { color: var(--lt-muted); font-size: 12px; }
 
 .live-timeline-foot {
   display: flex;
@@ -529,27 +547,34 @@ const replayButtonLabel = computed(() => {
 }
 .live-timeline-summary {
   margin: 0;
-  padding: 6px 10px;
+  padding: 6px 12px;
   border: 1px solid var(--lt-line);
   border-radius: var(--sk-r-pill);
   color: var(--lt-ink);
-  font-size: var(--sk-fs-14);
-  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-14);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
+  overflow-wrap: anywhere;
 }
-/* 折叠开关做成链接样式：它不是主操作，不该和「取消这次核验」抢注意力。 */
 .live-timeline-link {
-  min-height: 44px;
+  min-height: var(--sk-touch);
   padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--lt-red);
+  color: var(--sk-link);
   font: inherit;
-  font-size: var(--sk-fs-14);
+  font-size: 14px;
+  font-weight: 600;
   text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;  letter-spacing: var(--sk-ls-14);
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
 .live-timeline-link:hover { color: var(--lt-ink); }
+.live-timeline-link:focus-visible {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 2px;
+  border-radius: var(--sk-r-tight);
+}
 
 @keyframes live-timeline-pulse {
   0% { transform: scale(0.8); opacity: 0.55; }
@@ -558,13 +583,12 @@ const replayButtonLabel = computed(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .live-timeline-step.is-active .live-timeline-dot::after { animation: none; opacity: 0.35; }
-  .live-timeline-budget-fill { transition: none; }
 }
 
 @media (max-width: 479px) {
   .live-timeline { padding: 16px 14px; }
   .live-timeline-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-  .live-timeline-stage { font-size: var(--sk-fs-14); padding-left: 12px; letter-spacing: var(--sk-ls-14); }
+  .live-timeline-stage { font-size: 12px; padding-left: 12px; }
   .live-timeline-button { width: 100%; }
 }
 </style>

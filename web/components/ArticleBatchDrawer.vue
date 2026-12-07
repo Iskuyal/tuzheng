@@ -240,33 +240,34 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .batch-drawer { display:flex; flex-direction:column; gap:12px; padding-top:10px; }
-.batch-lead { margin:0; color:var(--muted); font-size:var(--sk-fs-14); line-height:1.7; letter-spacing: var(--sk-ls-14); }
+.batch-lead { margin:0; color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .batch-top-row { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 14px; }
-.batch-title-field { flex:1 1 220px; display:flex; flex-direction:column; gap:4px; font-size:var(--sk-fs-12); color:var(--muted); letter-spacing: var(--sk-ls-12); }
-.batch-title-field input { min-height:38px; padding:6px 10px; border:1px solid var(--line-strong); border-radius:var(--sk-r-tight); background:#fffefa; color:var(--ink); font:inherit; font-size:var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
+.batch-title-field { flex:1 1 220px; display:flex; flex-direction:column; gap:5px; font-size:12px; line-height:16px; letter-spacing:-0.12px; color:var(--sk-text-secondary); }
+.batch-title-field input { min-height:var(--sk-touch); padding:8px 12px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-tight); background:var(--sk-bg); color:var(--sk-text-primary); font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .batch-controls { display:flex; flex-wrap:wrap; gap:8px; }
-.batch-btn { display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:7px 13px; border:1px solid var(--line-strong); border-radius:var(--sk-r-tight); background:var(--paper); color:var(--ink); font-weight: var(--sk-w-regular); font-size: var(--sk-fs-12); line-height: 1.4; font-family: inherit; cursor:pointer; letter-spacing: var(--sk-ls-12); }
-.batch-btn.primary { border-color:var(--ink); background:var(--ink); color:#fffefa; }
-.batch-btn:hover { background:var(--teal-pale); }
-.batch-btn.primary:hover { background:#3b496c; }
-.batch-stats { display:flex; flex-wrap:wrap; gap:8px 14px; padding:8px 12px; border:1px solid var(--line); border-radius:var(--sk-r-tight); background:var(--canvas); font-size:var(--sk-fs-12); color:var(--ink); letter-spacing: var(--sk-ls-12); }
-.batch-stats .is-conflict { color:var(--red); font-weight:var(--sk-w-semibold); }
-.batch-stats .is-warn { color:var(--amber); font-weight:var(--sk-w-semibold); }
+.batch-btn { display:inline-flex; align-items:center; justify-content:center; min-height:var(--sk-touch); padding:8px 16px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-pill); background:var(--sk-bg); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; transition:var(--sk-t-color), var(--sk-t-opacity); }
+.batch-btn.primary { border-color:var(--sk-invert-bg); background:var(--sk-invert-bg); color:var(--sk-invert-text); }
+.batch-btn:hover { background:var(--sk-fill-2); }
+.batch-btn.primary:hover { background:var(--sk-invert-bg); opacity:0.84; }
+.batch-stats { display:flex; flex-wrap:wrap; gap:8px 14px; padding:10px 14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--sk-text-primary); }
+.batch-stats .is-conflict { color:var(--sk-red); font-weight:600; }
+.batch-stats .is-warn { color:var(--sk-amber); font-weight:600; }
 .batch-list { display:flex; flex-direction:column; gap:10px; margin:0; padding:0; list-style:none; }
-.batch-item { display:flex; gap:12px; padding:11px; border:1px solid var(--line); border-radius:var(--sk-r-tight); background:#fffefa; }
-.batch-thumb { width:72px; height:54px; object-fit:contain; border:1px solid var(--line); border-radius:var(--sk-r-tight); background:var(--paper); flex:none; }
-.batch-item-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.batch-item { display:flex; gap:12px; padding:14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-bg); }
+.batch-thumb { width:72px; height:54px; object-fit:contain; border:1px solid var(--sk-line); border-radius:var(--sk-r-tight); background:var(--sk-fill-2); flex:none; }
+.batch-item-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
 .batch-item-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
-.batch-item-head strong { color:var(--ink); font-size:var(--sk-fs-14); overflow-wrap:anywhere; letter-spacing: var(--sk-ls-14); }
-.batch-status-select { min-height:30px; padding:3px 8px; border:1px solid var(--line-strong); border-radius:var(--sk-r-tight); background:var(--paper); color:var(--ink); font-weight: var(--sk-w-regular); font-size: var(--sk-fs-12); line-height: 1.4; font-family: inherit; letter-spacing: var(--sk-ls-12); }
-.batch-item-summary { margin:0; color:#343c4e; font-size:var(--sk-fs-12); line-height:1.55; letter-spacing: var(--sk-ls-12); }
-.batch-item-formula { margin:0; padding:3px 7px; border-radius:var(--sk-r-tight); background:var(--teal-pale); color:var(--ink); font-weight: var(--sk-w-regular); font-size: var(--sk-fs-12); line-height: 1.5; font-family: var(--sk-font-mono); overflow-wrap:anywhere; letter-spacing: var(--sk-ls-12); }
-.batch-note-input { width:100%; min-height:32px; padding:4px 8px; border:1px solid var(--line); border-radius:var(--sk-r-tight); background:var(--paper); color:var(--ink); font-weight: var(--sk-w-regular); font-size: var(--sk-fs-12); line-height: 1.4; font-family: inherit; letter-spacing: var(--sk-ls-12); }
+.batch-item-head strong { color:var(--sk-text-primary); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; overflow-wrap:anywhere; }
+.batch-status-select { min-height:var(--sk-touch); padding:6px 10px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-tight); background:var(--sk-bg); color:var(--sk-text-primary); font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+.batch-item-summary { margin:0; color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+.batch-item-formula { margin:0; padding:6px 10px; border-radius:var(--sk-r-tight); background:var(--sk-fill-2); color:var(--sk-text-primary); font:12px/18px var(--sk-font-mono); overflow-wrap:anywhere; }
+.batch-note-input { width:100%; min-height:var(--sk-touch); padding:8px 10px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-tight); background:var(--sk-bg); color:var(--sk-text-primary); font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .batch-item-actions { display:flex; flex-wrap:wrap; gap:8px; }
-.batch-mini-btn { min-height:30px; padding:4px 10px; border:1px solid var(--line-strong); border-radius:var(--sk-r-tight); background:var(--paper); color:var(--ink); font-weight: var(--sk-w-regular); font-size: var(--sk-fs-12); line-height: 1.4; font-family: inherit; cursor:pointer; letter-spacing: var(--sk-ls-12); }
-.batch-mini-btn.is-danger { border-color:var(--red); color:var(--red); }
+.batch-mini-btn { min-height:var(--sk-touch); padding:8px 14px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-pill); background:var(--sk-bg); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; }
+.batch-mini-btn:hover { background:var(--sk-fill-2); }
+.batch-mini-btn.is-danger { border-color:var(--sk-red); background:var(--sk-red-fill); color:var(--sk-red); }
 .batch-export-row { display:flex; flex-wrap:wrap; gap:10px; }
-.batch-notice { margin:0; padding:8px 11px; border-left:3px solid #2f6b4f; border-radius:var(--sk-r-tight); background:#eef4ea; color:#215b3f; font-size:var(--sk-fs-12); letter-spacing: var(--sk-ls-12); }
+.batch-notice { margin:0; padding:10px 14px; border:1px solid var(--sk-verified-border); border-radius:var(--sk-r-block); background:var(--sk-verified-fill); color:var(--sk-verified); font-size:14px; line-height:20px; }
 @media (max-width:520px) {
   .batch-item { flex-direction:column; }
   .batch-thumb { width:100%; height:90px; }

@@ -69,21 +69,10 @@ function uploadScreenshot(event: Event, destination: "audit" | "source-audit" = 
   void router.push({ name: destination });
 }
 
-function sampleTone(id: string): string {
-  return samplePresentation[id]?.tone ?? "grouped";
-}
-
 function sampleKind(id: string): string {
   return samplePresentation[id]?.kind ?? "团队自制";
 }
 
-/**
- * 首屏「本轮新增能力」证据条。
- *
- * 四张卡各自指向仓库里真能点开的页面：前两张是图内检查的确定性样例（不碰模型、不要密钥），
- * 后两张进来源核验，卡上如实写「需密钥」——不假装免 Key。
- * 文案只说这一轮多出来的能力解决了什么，不写实现名词。
- */
 interface CapabilityCard {
   slug: string;
   title: string;
@@ -137,43 +126,111 @@ onMounted(loadSamples);
     <main class="room-container">
       <section class="room-hero">
         <div class="room-hero-copy">
-          <p class="room-kicker">图表、主张与它们的依据</p>
-          <h1>看见数字，<br />也看见依据。</h1>
-          <p class="room-hero-description">把图表与配文放在一起，看看哪里值得再问一句。<br class="room-desktop-break" />从图内矛盾，到适用来源，每一步都说明为什么。</p>
-          <div class="room-hero-actions">
-            <RouterLink class="room-button" to="/source-audit?sample=cpi-2025-12" @click="event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) requestLandingSourceSample(); }">试用 CPI 来源核验样例 <span aria-hidden="true">→</span></RouterLink>
-            <RouterLink class="room-inline-link" data-testid="open-source-replay" to="/source-audit?replay=product-live-2026-10-13">看一份真实核验记录（历史回放） ↗</RouterLink>
-            <RouterLink class="room-inline-link" to="/audit">只有截图？先做图内检查 ↗</RouterLink>
+          <h1>核对图表与配文，<br />让每条结论有据可查</h1>
+          <p class="room-hero-description">把图表截图与配文放在一起，先查图内数字是否自洽、坐标轴是否放大差异，再对照适用公开来源逐条核验。</p>
+          <div class="entry-workbench-card">
+            <label class="room-upload" for="landing-source-upload">
+              <span class="room-upload-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </span>
+              <span>
+                <strong>上传图表截图，进入来源核验</strong>
+                <small>支持 PNG / JPG / WebP（最大 5 MB）· 选图后不自动调用模型</small>
+              </span>
+              <span class="room-upload-arrow" aria-hidden="true">→</span>
+              <input id="landing-source-upload" type="file" accept="image/png,image/jpeg,image/webp" @change="uploadScreenshot($event, 'source-audit')" />
+            </label>
+            <div class="room-hero-actions">
+              <RouterLink class="room-button" to="/source-audit?sample=cpi-2025-12" @click="event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) requestLandingSourceSample(); }">试用 CPI 来源核验样例 <span aria-hidden="true">→</span></RouterLink>
+              <RouterLink class="room-inline-link" data-testid="open-source-replay" to="/source-audit?replay=product-live-2026-10-13">看一份真实核验记录（历史回放） ↗</RouterLink>
+              <RouterLink class="room-inline-link is-quiet" to="/audit">只有截图？先做图内检查 ↗</RouterLink>
+            </div>
+            <p class="room-coverage">当前收录 CPI、社会消费品零售等公开资料，不覆盖时保留待核对。<RouterLink to="/source-audit#source-library">查看资料库 ↗</RouterLink></p>
           </div>
-          <p class="room-support">载入团队自制 CPI 样例，点击运行后才调用模型；历史回放直接看归档，不调用模型。</p>
-          <label class="room-upload" for="landing-source-upload">
-            <span class="room-upload-icon" aria-hidden="true">＋</span>
-            <span><strong>图表＋配文：进入来源核验</strong><small>只查收录资料 · PNG / JPG / WebP，最大 5 MB</small></span><span class="room-upload-arrow" aria-hidden="true">→</span>
-            <input id="landing-source-upload" type="file" accept="image/png,image/jpeg,image/webp" @change="uploadScreenshot($event, 'source-audit')" />
-          </label>
-          <p class="room-coverage">当前收录 CPI、社会消费品零售等少量公开资料；不覆盖时保留待核对。<RouterLink to="/source-audit#source-library">查看范围 ↗</RouterLink></p>
           <p v-if="uploadError" class="landing-error" role="alert">{{ uploadError }}</p>
         </div>
+
         <div class="room-specimen" aria-label="静态来源示意，自制图，不是模型运行结果">
-          <div class="room-specimen-inner">
-            <div class="room-specimen-top"><span class="room-tag">示例预览</span><span>团队自制 · 非运行结果</span></div>
-            <h2>2025 年 12 月 · 全国 CPI</h2>
-            <p class="room-big-number">0.8<span>%</span></p>
-            <p class="room-support">图上没有标明：与什么时候比较？</p>
-            <div class="room-specimen-claim"><span>配文说</span><p>“<u>比上月</u>上涨 0.8%”</p><span class="room-tag conflict">比较方式有疑点</span></div>
-            <p class="room-support">来源中的两种比较</p>
-            <div class="room-comparisons"><div><strong>同比 0.8%</strong><span>与去年同月比较</span></div><div><strong>环比 0.2%</strong><span>与上个月比较</span></div></div>
+          <div class="room-specimen-top">
+            <strong class="specimen-heading">校准对照示例 · CPI 口径混淆</strong>
+            <span class="room-tag">界面预览 · 非运行结果</span>
+          </div>
+          <div class="optical-mat specimen-mat">
+            <span class="optical-corner tl" aria-hidden="true"></span>
+            <span class="optical-corner tr" aria-hidden="true"></span>
+            <span class="optical-corner bl" aria-hidden="true"></span>
+            <span class="optical-corner br" aria-hidden="true"></span>
+
+            <div class="specimen-mini-chart">
+              <div class="specimen-mini-meta">
+                <span class="specimen-mini-label">图上标题与读数</span>
+                <h2>2025 年 12 月全国 CPI 上涨 0.8%</h2>
+                <span class="specimen-mini-warn">? 图上未标明比较基准（同比或环比）</span>
+              </div>
+              <div class="specimen-mini-value">
+                <p class="room-big-number tabular-num">0.8<span>%</span></p>
+                <span>团队自制示意图</span>
+              </div>
+            </div>
+
+            <div class="room-specimen-claim">
+              <div>
+                <span class="specimen-claim-label">配文声称</span>
+                <p>“<u>比上月</u>上涨 0.8%”</p>
+              </div>
+              <span class="room-tag conflict">× 比较方式有疑点</span>
+            </div>
+
+            <div class="diff-rail">
+              <div class="diff-rail-head">
+                <span>口径校准 · 2025-12 全国 CPI 环比</span>
+                <span class="diff-delta-chip tabular-num">Δ +0.6 个百分点</span>
+              </div>
+              <div class="diff-rail-grid room-comparisons">
+                <div class="diff-col">
+                  <span class="diff-col-label">配文口径（环比）</span>
+                  <strong class="diff-col-value is-mismatch tabular-num">0.8%</strong>
+                  <span class="diff-col-meta">将同比数值误作环比</span>
+                </div>
+                <div class="diff-rail-divider" aria-hidden="true"></div>
+                <div class="diff-col">
+                  <span class="diff-col-label">统计局公报（环比）</span>
+                  <strong class="diff-col-value tabular-num">0.2%</strong>
+                  <span class="diff-col-meta">原文同比 0.8% · 环比 0.2%</span>
+                </div>
+              </div>
+              <div class="diff-ruler-strip" aria-hidden="true">
+                <div class="diff-bar-row">
+                  <span>配文声称</span>
+                  <div class="diff-bar-track"><div class="diff-bar-fill claim" style="width: 80%"></div></div>
+                  <span class="diff-bar-num tabular-num">0.8%</span>
+                </div>
+                <div class="diff-bar-row">
+                  <span>公开来源</span>
+                  <div class="diff-bar-track"><div class="diff-bar-fill source" style="width: 20%"></div></div>
+                  <span class="diff-bar-num tabular-num">0.2%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="specimen-footer-row">
             <a class="room-specimen-source" href="https://www.stats.gov.cn/sj/zxfb/202601/t20260109_1962273.html" target="_blank" rel="noopener noreferrer">来源：国家统计局 · 2026-01-09 ↗</a>
+            <RouterLink class="specimen-open-link" to="/source-audit?replay=product-live-2026-10-13">查看归档完整核验 →</RouterLink>
           </div>
         </div>
       </section>
+
       <section class="room-showcase-band" aria-label="免 Key 体验与新增能力">
         <JudgeDemoBar variant="landing" />
         <section class="landing-upgrade" aria-labelledby="landing-upgrade-title">
           <div class="landing-upgrade-head">
             <p class="landing-upgrade-kicker">本轮新增</p>
             <h2 id="landing-upgrade-title" class="landing-upgrade-title">这一轮多出来的四件事</h2>
-            <p class="landing-upgrade-lead">点开即看，卡上写明要不要模型密钥。</p>
+            <p class="landing-upgrade-lead">点开即看，每张卡均标明是否需要配置模型密钥。</p>
           </div>
           <ul class="landing-capability-grid">
             <li v-for="card in capabilityCards" :key="card.slug" class="landing-capability-item">
@@ -197,19 +254,26 @@ onMounted(loadSamples);
           </p>
         </section>
       </section>
+
       <section id="how-it-works" class="room-how">
-        <h2>从一个疑问，走到一条可复查的结论。</h2>
-        <ol><li><span>01</span><div><h3>放入图表与配文</h3><p>一张截图就能开始。没有来源时，<br />结论停留在图内检查。</p></div></li><li><span>02</span><div><h3>逐条看清依据</h3><p>把说法、数值与适用来源对应，<br />区分矛盾、风险和仍待确认的部分。</p></div></li><li><span>03</span><div><h3>带着依据继续</h3><p>核对修改建议，或补一条关键信息，<br />再看看判断如何变化。</p></div></li></ol>
+        <h2>核验流程与证据边界</h2>
+        <ol>
+          <li><span class="how-step-num tabular-num">1</span><div><h3>放入图表与配文</h3><p>一张截图就能开始。没有公开来源时，结论严格停留在图内检查。</p></div></li>
+          <li><span class="how-step-num tabular-num">2</span><div><h3>逐条校准数值与依据</h3><p>把说法、读数与适用公开来源并置对照，区分矛盾、视觉风险与待核对项。</p></div></li>
+          <li><span class="how-step-num tabular-num">3</span><div><h3>带着证据修正或补证</h3><p>人工确认修改建议或补充口径后重新核验，每一步留存可复查记录。</p></div></li>
+        </ol>
       </section>
+
       <details id="sample-dock" class="room-samples">
-        <summary>只有截图？浏览 {{ samples.length }} 个团队自制图内样例 <span aria-hidden="true">＋</span></summary>
+        <summary>只有截图？浏览 {{ samples.length }} 个团队自制图内样例 <span aria-hidden="true">▾</span></summary>
         <p class="room-support">只检查截图内的关系，不将其当作来源核验。</p>
         <label class="room-button secondary" for="landing-upload">上传截图做图内检查<input id="landing-upload" class="room-file-input" type="file" accept="image/png,image/jpeg,image/webp" @change="uploadScreenshot($event)" /></label>
         <div v-if="loadError" class="landing-error" role="alert">{{ loadError }} <button type="button" @click="loadSamples">重新载入</button></div>
         <p v-else-if="samplesLoading" role="status">正在载入图内样例…</p>
         <div v-else class="room-sample-grid"><button v-for="item in samples" :key="item.id" type="button" class="room-sample" @click="openSample(item.id)"><img :src="item.imageUrl" :alt="item.name" loading="lazy" /><span class="room-tag">{{ sampleKind(item.id) }}</span><strong>{{ item.name }}</strong><span>{{ item.description }}</span></button></div>
       </details>
-      <footer class="room-footer"><span>图证 · 每一项判断，都留下依据。</span><a href="#how-it-works">了解检查范围与用法 ↑</a></footer>
+
+      <footer class="room-footer"><span>图证 · 无公开来源时结论仅限图内信息，不作真实世界定论</span><a href="#how-it-works">了解检查范围与用法 ↑</a></footer>
     </main>
   </div>
 </template>

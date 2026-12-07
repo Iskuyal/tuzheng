@@ -2640,13 +2640,14 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* 端侧 OCR 交叉校对：只作用于本页新增区块，全部使用 apple-system.css 的语义令牌。 */
+/* 端侧 OCR 交叉校对与图内增强区：全部使用 apple-system.css 的语义令牌。 */
 .edge-anchor {
-  margin-top: 21px;
-  padding: 22px;
+  margin-top: 18px;
+  padding: 18px 20px;
   border: 1px solid var(--sk-line);
   border-radius: var(--sk-r-card);
-  background: var(--sk-bg-alt);
+  background: var(--sk-bg);
+  box-shadow: var(--sk-shadow-sm);
 }
 
 .edge-anchor-head {
@@ -2665,19 +2666,19 @@ onBeforeUnmount(() => {
 .edge-anchor-heading h2 {
   margin: 0 0 5px;
   font-family: var(--sk-font-text);
-  font-size: var(--sk-fs-21);
-  font-weight: var(--sk-w-semibold);
-  line-height: var(--sk-lh-21);
-  letter-spacing: var(--sk-ls-21);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 25px;
+  letter-spacing: -0.374px;
   color: var(--sk-text-primary);
 }
 
 .edge-anchor-heading p {
   margin: 0;
   max-width: 46em;
-  font-size: var(--sk-fs-14);
-  line-height: var(--sk-lh-14);
-  letter-spacing: var(--sk-ls-14);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
   color: var(--sk-text-secondary);
 }
 
@@ -2690,9 +2691,9 @@ onBeforeUnmount(() => {
   background: var(--sk-bg);
   color: var(--sk-text-primary);
   font: inherit;
-  font-size: var(--sk-fs-14);
-  font-weight: var(--sk-w-semibold);
-  letter-spacing: var(--sk-ls-14);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.224px;
   cursor: pointer;
   transition: var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease);
 }
@@ -2702,6 +2703,10 @@ onBeforeUnmount(() => {
   border-color: var(--sk-text-secondary);
 }
 
+.edge-anchor-toggle:focus-visible {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 3px;
+}
 
 .edge-anchor-toggle[aria-pressed="true"] {
   background: var(--sk-invert-bg);
@@ -2719,14 +2724,14 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 5px 12px;
   margin: 12px 0 0;
-  font-size: var(--sk-fs-12);
-  line-height: var(--sk-lh-12);
-  letter-spacing: var(--sk-ls-12);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   color: var(--sk-text-secondary);
 }
 
 .edge-anchor-caps > span:first-child {
-  font-weight: var(--sk-w-semibold);
+  font-weight: 600;
   color: var(--sk-text-primary);
 }
 
@@ -2736,26 +2741,24 @@ onBeforeUnmount(() => {
 
 .edge-anchor-notice {
   margin: 12px 0 0;
-  padding: 11px 14px;
+  padding: 10px 14px;
   border: 1px solid var(--sk-line);
-  border-left: 3px solid var(--sk-line-strong);
   border-radius: var(--sk-r-block);
   background: var(--sk-fill-2);
-  font-size: var(--sk-fs-14);
-  line-height: var(--sk-lh-14);
-  letter-spacing: var(--sk-ls-14);
+  font-size: 14px;
+  line-height: 20px;
   color: var(--sk-text-primary);
 }
 
 .edge-anchor-notice.warn {
-  border-left-color: var(--sk-amber);
+  border-color: var(--sk-amber-border);
   background: var(--sk-amber-fill);
   color: var(--sk-text-primary);
 }
 
 .edge-anchor-notice.busy {
-  border-left-color: var(--sk-link);
-  background: var(--sk-fill-2);
+  border-color: var(--sk-accent-border);
+  background: var(--sk-accent-soft);
   color: var(--sk-text-primary);
 }
 
@@ -2768,14 +2771,14 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  font-size: var(--sk-fs-12);
-  line-height: var(--sk-lh-12);
-  letter-spacing: var(--sk-ls-12);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   color: var(--sk-text-secondary);
 }
 
 .edge-anchor-summary-total {
-  font-weight: var(--sk-w-semibold);
+  font-weight: 600;
   color: var(--sk-text-primary);
 }
 
@@ -2812,9 +2815,9 @@ onBeforeUnmount(() => {
   gap: 5px 8px;
   align-items: baseline;
   margin-top: 12px;
-  font-size: var(--sk-fs-14);
-  line-height: var(--sk-lh-14);
-  letter-spacing: var(--sk-ls-14);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
   color: var(--sk-text-primary);
   cursor: pointer;
 }
@@ -2827,20 +2830,24 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
+.edge-anchor-demo input:focus-visible {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 3px;
+}
 
 .edge-anchor-demo small {
   flex: 1 1 100%;
-  font-size: var(--sk-fs-12);
-  line-height: var(--sk-lh-12);
-  letter-spacing: var(--sk-ls-12);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   color: var(--sk-text-secondary);
 }
 
 .edge-anchor-fallback {
   margin: 12px 0 0;
-  font-size: var(--sk-fs-12);
-  line-height: var(--sk-lh-12);
-  letter-spacing: var(--sk-ls-12);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
   color: var(--sk-text-secondary);
 }
 
@@ -2852,20 +2859,20 @@ onBeforeUnmount(() => {
 
   .edge-anchor-toggle {
     flex: 1 1 100%;
+    min-height: var(--sk-touch);
   }
 }
 
 /* 合并 main 新增区块（粘贴提示、升级来源、报告导出、批量核查）统一到 apple-system 令牌。 */
 .audit-paste-notice {
-  margin: 10px 0 0;
-  padding: 9px 12px;
-  border: 1px solid var(--sk-line);
-  border-radius: var(--sk-r-tight);
-  background: var(--sk-bg-alt);
-  color: var(--sk-text-secondary);
-  font-size: var(--sk-fs-14);
-  line-height: var(--sk-lh-14);
-  letter-spacing: var(--sk-ls-14);
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--sk-accent-border);
+  border-radius: var(--sk-r-block);
+  background: var(--sk-accent-soft);
+  color: var(--sk-text-primary);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .result-next-actions {
@@ -2879,16 +2886,18 @@ onBeforeUnmount(() => {
 .upgrade-source-button {
   min-height: var(--sk-touch);
   margin-top: 8px;
-  padding: 8px 17px;
+  padding: 8px 18px;
   border: 1px solid var(--sk-line-strong);
   border-radius: var(--sk-r-pill);
   background: var(--sk-bg);
   color: var(--sk-text-primary);
-  font: inherit;
-  font-size: var(--sk-fs-14);
-  letter-spacing: var(--sk-ls-14);
+  font-family: var(--sk-font-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
   cursor: pointer;
-  transition: var(--sk-t-color);
+  transition: var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease);
 }
 
 .result-next-actions .upgrade-source-button { margin-top: 0; }
@@ -2896,6 +2905,11 @@ onBeforeUnmount(() => {
 .upgrade-source-button:hover:not(:disabled) {
   background: var(--sk-fill-2);
   border-color: var(--sk-text-secondary);
+}
+
+.upgrade-source-button:focus-visible {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 3px;
 }
 
 
@@ -2911,21 +2925,23 @@ onBeforeUnmount(() => {
   align-items: center;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--sk-line);
+  border-top: 1px dashed var(--sk-line);
 }
 
 .audit-export-button {
   min-height: var(--sk-touch);
-  padding: 8px 17px;
+  padding: 8px 16px;
   border: 1px solid var(--sk-line-strong);
   border-radius: var(--sk-r-pill);
   background: var(--sk-bg);
   color: var(--sk-text-primary);
-  font: inherit;
-  font-size: var(--sk-fs-14);
-  letter-spacing: var(--sk-ls-14);
+  font-family: var(--sk-font-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
   cursor: pointer;
-  transition: var(--sk-t-color);
+  transition: var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease);
 }
 
 .audit-export-button:hover {
@@ -2933,20 +2949,25 @@ onBeforeUnmount(() => {
   border-color: var(--sk-text-secondary);
 }
 
+.audit-export-button:focus-visible {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 3px;
+}
 
 .audit-export-status {
   color: var(--sk-text-secondary);
-  font-size: var(--sk-fs-12);
-  line-height: var(--sk-lh-12);
-  letter-spacing: var(--sk-ls-12);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.12px;
 }
 
 .audit-extra-panel {
   margin: 16px 0 0;
-  padding: 12px 15px;
+  padding: 12px 18px;
   border: 1px solid var(--sk-line);
-  border-radius: var(--sk-r-tight);
-  background: var(--sk-bg-alt);
+  border-radius: var(--sk-r-card);
+  background: var(--sk-bg);
+  box-shadow: var(--sk-shadow-sm);
 }
 
 .audit-batch-panel { margin: 0 0 18px; }
@@ -2954,20 +2975,39 @@ onBeforeUnmount(() => {
 .audit-extra-summary {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 12px;
   min-height: var(--sk-touch);
+  list-style: none;
   color: var(--sk-text-primary);
-  font-size: var(--sk-fs-17);
-  font-weight: var(--sk-w-semibold);
-  letter-spacing: var(--sk-ls-17);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
   cursor: pointer;
+}
+
+.audit-extra-summary::-webkit-details-marker {
+  display: none;
+}
+
+.audit-extra-summary::after {
+  content: "›";
+  margin-left: auto;
+  color: var(--sk-text-secondary);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  transition: transform var(--sk-dur-color) var(--sk-ease);
+}
+
+.audit-extra-panel[open] > .audit-extra-summary::after {
+  transform: rotate(90deg);
 }
 
 .audit-extra-summary small {
   color: var(--sk-text-secondary);
-  font-size: var(--sk-fs-12);
-  font-weight: var(--sk-w-regular);
-  letter-spacing: var(--sk-ls-12);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
 }
 </style>

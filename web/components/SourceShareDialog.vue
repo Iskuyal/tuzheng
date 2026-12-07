@@ -261,5 +261,5 @@ onBeforeUnmount(close);
 </template>
 
 <style scoped>
-.room-share-export { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.room-share-export { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--sk-line); }
 </style>

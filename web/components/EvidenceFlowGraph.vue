@@ -520,27 +520,28 @@ function onNodeKeydown(event: KeyboardEvent, node: GraphNode): void {
 
 <style scoped>
 .evidence-flow {
-  --ef-ink: var(--ink);
-  --ef-muted: var(--muted);
-  --ef-line: var(--line);
-  --ef-paper: var(--paper);
-  --ef-red: var(--red);
-  --ef-amber: var(--amber);
+  --ef-ink: var(--sk-text-primary);
+  --ef-muted: var(--sk-text-secondary);
+  --ef-line: var(--sk-line);
+  --ef-paper: var(--sk-bg);
+  --ef-red: var(--sk-red);
+  --ef-amber: var(--sk-amber);
   display: grid;
   gap: 10px;
   padding: 20px 22px;
   border: 1px solid var(--ef-line);
-  border-radius: var(--sk-r-tight);
+  border-radius: var(--sk-r-card);
   background: var(--ef-paper);
-  color: #343c4e;
-  font-size: var(--sk-fs-14);
-  line-height: 1.7;
-  min-width: 0;  letter-spacing: var(--sk-ls-14);
+  color: var(--ef-ink);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
+  min-width: 0;
 }
-.evidence-flow-head { display: grid; gap: 2px; }
-.evidence-flow-title { margin: 0; color: var(--ef-ink); font-size: var(--sk-fs-17); font-weight: var(--sk-w-semibold); letter-spacing: var(--sk-ls-17); }
-.evidence-flow-caption { margin: 0; color: var(--ef-muted); font-size: var(--sk-fs-14); line-height: 1.65; letter-spacing: var(--sk-ls-14); }
-.evidence-flow-empty { margin: 0; padding: 14px 0; color: var(--ef-muted); font-size: var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
+.evidence-flow-head { display: grid; gap: 4px; }
+.evidence-flow-title { margin: 0; color: var(--ef-ink); font-size: 17px; font-weight: 600; line-height: 25px; letter-spacing: -0.374px; }
+.evidence-flow-caption { margin: 0; color: var(--ef-muted); font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
+.evidence-flow-empty { margin: 0; padding: 14px 0; color: var(--ef-muted); font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
 
 .evidence-flow-canvas { width: 100%; min-width: 0; }
 .evidence-flow-svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -549,10 +550,10 @@ function onNodeKeydown(event: KeyboardEvent, node: GraphNode): void {
   fill: none;
   stroke: var(--ef-ink);
   stroke-width: 1.6;
-  transition: opacity 160ms ease-out, stroke-width 160ms ease-out;
+  transition: var(--sk-t-opacity);
 }
 .evidence-flow-edge.is-dashed path {
-  stroke: #858b9c;
+  stroke: var(--sk-text-secondary);
   stroke-width: 1.3;
   stroke-dasharray: 5 5;
   opacity: 0.75;
@@ -563,41 +564,40 @@ function onNodeKeydown(event: KeyboardEvent, node: GraphNode): void {
 
 .evidence-flow-node { cursor: pointer; }
 .evidence-flow-box {
-  fill: #fdfaf3;
-  stroke: var(--ef-line);
+  fill: var(--sk-bg);
+  stroke: var(--sk-line-strong);
   stroke-width: 1.4;
-  transition: fill 160ms ease-out, stroke 160ms ease-out;
+  transition: var(--sk-t-color), stroke var(--sk-dur-color) var(--sk-ease);
 }
 .evidence-flow-node.is-claim .evidence-flow-box { stroke: var(--ef-ink); }
-.evidence-flow-node.tone-match .evidence-flow-box { stroke: #2f6b4f; }
+.evidence-flow-node.tone-match .evidence-flow-box { stroke: var(--sk-green); }
 .evidence-flow-node.tone-mismatch .evidence-flow-box { stroke: var(--ef-red); }
 .evidence-flow-node.tone-pending .evidence-flow-box { stroke: var(--ef-amber); }
 .evidence-flow-node.tone-excluded .evidence-flow-box {
-  stroke: #858b9c;
+  stroke: var(--sk-text-secondary);
   stroke-dasharray: 4 4;
-  fill: #f2efe8;
+  fill: var(--sk-fill-2);
 }
-.evidence-flow-node.is-active .evidence-flow-box { fill: #f3ecdd; stroke-width: 2.4; }
+.evidence-flow-node.is-active .evidence-flow-box { fill: var(--sk-fill-3); stroke-width: 2.4; }
 .evidence-flow-node.is-dimmed { opacity: 0.42; }
 .evidence-flow-node:focus { outline: none; }
-/* SVG 里的 outline 在部分浏览器不渲染，所以焦点态同时改描边：两层都到位才敢说看得见。 */
+/* SVG 里的 outline 在部分浏览器不渲染，焦点态同时改描边。 */
 .evidence-flow-svg .evidence-flow-node:focus-visible .evidence-flow-box {
-
-
-  stroke: #8a2f22;
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 2px;
+  stroke: var(--sk-focus);
   stroke-width: 3.2;
 }
 
 .evidence-flow-text {
-  fill: #343c4e;
+  fill: var(--ef-ink);
   font-family: var(--sk-font-text);
-  /* 窄屏 viewBox 与容器等宽，13px 就是屏幕上的 13px；宽屏 700→714px 只放大 2%，同样安全。 */
-  font-size: var(--sk-fs-14);  letter-spacing: var(--sk-ls-14);
+  font-size: 14px;
 }
-.evidence-flow-node.is-status .evidence-flow-text { fill: var(--ef-ink); font-size: var(--sk-fs-14); font-weight: var(--sk-w-semibold); letter-spacing: var(--sk-ls-14); }
+.evidence-flow-node.is-status .evidence-flow-text { fill: var(--ef-ink); font-size: 14px; font-weight: 600; }
 
-.evidence-flow-more { margin: 0; color: var(--ef-muted); font-size: var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
-.evidence-flow-legend { margin: 0; color: var(--ef-muted); font-size: var(--sk-fs-14); line-height: 1.65; overflow-wrap: anywhere; letter-spacing: var(--sk-ls-14); }
+.evidence-flow-more { margin: 0; color: var(--ef-muted); font-size: 14px; line-height: 20px; letter-spacing: -0.224px; }
+.evidence-flow-legend { margin: 0; color: var(--ef-muted); font-size: 12px; line-height: 16px; letter-spacing: -0.12px; overflow-wrap: anywhere; }
 
 @media (prefers-reduced-motion: reduce) {
   .evidence-flow-edge path,
