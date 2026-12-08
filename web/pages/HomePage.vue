@@ -3,23 +3,16 @@ import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import { queueLandingUpload } from "../upload-transfer.js";
-
-type CardPhase = "idle" | "open" | "folded";
+import { SOURCE_CPI_SAMPLE } from "../../shared/cpi-sample.js";
 
 const router = useRouter();
 
-const cardEl = ref<HTMLElement | null>(null);
-const verdictEl = ref<HTMLElement | null>(null);
+const stageEl = ref<HTMLElement | null>(null);
 const fileInput = ref<HTMLInputElement | null>(null);
 
-const phase = ref<CardPhase>("idle");
-const shownFrames = ref(0);
+// 滚动推进到第几帧（1–3）。三帧叠在同一格里，只切换可见的那一帧，卡片高度全程不变。
+const frameStep = ref(1);
 const pickError = ref("");
-
-const FRAME_FIRST = 260;
-const FRAME_STEP = 220;
-
-const timers: number[] = [];
 
 const sparkBars = [0.34, 0.42, 0.38, 0.47, 0.5, 0.45, 0.53, 0.52, 0.58, 0.61, 0.59, 0.66];
 
@@ -76,119 +69,45 @@ function toggleDemo(key: string): void {
   openDemo.value = openDemo.value === key ? null : key;
 }
 
-let manualUsed = false;
-let armed = false;
-let autoStarted = false;
-let autoStartedAt = 0;
-let autoDone = false;
-let cardObserver: IntersectionObserver | null = null;
 let revealObserver: IntersectionObserver | null = null;
+let ticking = false;
+let listening = false;
 
 function reduced(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function clearTimers(): void {
-  while (timers.length > 0) {
-    const id = timers.pop();
-    if (id !== undefined) window.clearTimeout(id);
-  }
-}
-
-function later(fn: () => void, delay: number): void {
-  timers.push(window.setTimeout(fn, delay));
-}
-
-function headerBottom(): number {
-  const node = document.querySelector<HTMLElement>(".site-topbar");
-  return node ? Math.round(node.getBoundingClientRect().height) : 56;
-}
-
-// 展开后决定滚到哪：矮视口与「卡头会被顶没」两种情形，把卡顶停在页头下方；
-// 其余情形仍然优先让结论行落进视口（390×844 这类稍矮但放得下卡头的屏）。
-function settleExpandedCard(): void {
-  if (reduced()) return;
-  // 桌面演示态整卡在视口内，不允许再滚动页面（页头不能被推走）。
-  if (window.innerWidth >= 1081) return;
-  const delay = FRAME_FIRST + FRAME_STEP * 2 + 320;
-  later(() => {
-    const node = cardEl.value;
-    if (!node) return;
-    const box = node.getBoundingClientRect();
-    const headH = headerBottom();
-    const limit = window.innerHeight - 16;
-    const verdict = verdictEl.value ? verdictEl.value.getBoundingClientRect() : null;
-    const towardVerdict = verdict && verdict.bottom > limit ? Math.round(verdict.bottom - limit) : 0;
-    // 卡片顶边的识别信息（徽标、缩略图与配文）一旦被顶出视口，刚点的那一条就从眼前消失了。
-    const identify = node.querySelector<HTMLElement>(".beta-card-top");
-    const identifyOffset = identify ? Math.round(identify.getBoundingClientRect().top - box.top) : 66;
-    const projectedTop = box.top - towardVerdict;
-    // 矮视口一律先把卡顶停稳；其余屏只在「对齐结论行会切掉卡片识别区」时才改成锚定卡顶。
-    const anchorHead = window.innerHeight <= 700 || projectedTop + identifyOffset < 12;
-    if (anchorHead) {
-      const dy = Math.round(box.top - (headH + 12));
-      if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: "smooth" });
-      return;
-    }
-    if (towardVerdict > 0) window.scrollBy({ top: towardVerdict, behavior: "smooth" });
-  }, delay);
-}
-
-function playFrames(): void {
-  clearTimers();
-  shownFrames.value = 0;
+// 进度 = 首屏那段 220vh 里已经滚过多少。滚回则原样倒退，不留播放记忆。
+function syncProgress(): void {
+  const stage = stageEl.value;
+  if (!stage) return;
   if (reduced()) {
-    shownFrames.value = 3;
+    frameStep.value = 3;
     return;
   }
-  later(() => { shownFrames.value = 1; }, FRAME_FIRST);
-  later(() => { shownFrames.value = 2; }, FRAME_FIRST + FRAME_STEP);
-  later(() => { shownFrames.value = 3; }, FRAME_FIRST + FRAME_STEP * 2);
-}
-
-function openCard(): void {
-  if (phase.value !== "idle") return;
-  manualUsed = true;
-  phase.value = "open";
-  playFrames();
-  settleExpandedCard();
-}
-
-function onCardClick(event: MouseEvent): void {
-  const target = event.target as HTMLElement | null;
-  if (target && target.closest("button, a, input, label")) return;
-  if (phase.value === "idle") {
-    openCard();
+  const span = stage.offsetHeight - window.innerHeight;
+  if (span <= 0) {
+    frameStep.value = 3;
     return;
   }
-  if (phase.value === "folded") backToIdle();
+  const passed = -stage.getBoundingClientRect().top;
+  const p = Math.min(1, Math.max(0, passed / span));
+  frameStep.value = p < 0.24 ? 1 : p < 0.52 ? 2 : 3;
 }
 
+function scheduleProgress(): void {
+  if (ticking) return;
+  ticking = true;
+  window.requestAnimationFrame(() => {
+    ticking = false;
+    syncProgress();
+  });
+}
+
+// 主按钮进工作台，就地不动画：这一步是「去做事」，不是「看演示」。
 function onValidate(): void {
-  if (phase.value === "open") {
-    manualUsed = true;
-    playFrames();
-    return;
-  }
-  openCard();
-}
-
-function onReplay(): void {
-  clearTimers();
-  if (phase.value === "folded") {
-    phase.value = "open";
-    playFrames();
-    return;
-  }
-  phase.value = "folded";
-  shownFrames.value = 3;
-}
-
-function backToIdle(): void {
-  clearTimers();
-  phase.value = "idle";
-  shownFrames.value = 0;
+  void router.push({ path: "/source-audit", query: { sample: SOURCE_CPI_SAMPLE.id } });
 }
 
 function onSwap(): void {
@@ -214,76 +133,6 @@ function onPickFile(event: Event): void {
   }
   queueLandingUpload(file, "audit");
   void router.push({ name: "audit" });
-}
-
-function flushFrames(): void {
-  clearTimers();
-  shownFrames.value = 3;
-}
-
-function cardVisibleRatio(): number {
-  const node = cardEl.value;
-  if (!node) return 0;
-  const box = node.getBoundingClientRect();
-  if (box.height <= 0) return 0;
-  const top = Math.max(box.top, 0);
-  const bottom = Math.min(box.bottom, window.innerHeight);
-  const seen = Math.max(0, bottom - top);
-  return Math.min(1, seen / box.height);
-}
-
-function autoStart(): void {
-  autoStarted = true;
-  autoStartedAt = Date.now();
-  phase.value = "open";
-  playFrames();
-  settleExpandedCard();
-  later(finishIfVisible, 900);
-}
-
-function autoFinish(): void {
-  autoDone = true;
-  flushFrames();
-}
-
-function finishIfVisible(): void {
-  if (autoDone) return;
-  if (Date.now() - autoStartedAt < 600) return;
-  if (cardVisibleRatio() >= 0.7) autoFinish();
-}
-
-function advanceCard(): void {
-  if (!armed) return;
-  const ratio = cardVisibleRatio();
-  if (ratio >= 0.3 && !autoStarted && !manualUsed && phase.value === "idle") {
-    autoStart();
-    return;
-  }
-  if (ratio >= 0.7 && autoStarted && !autoDone) finishIfVisible();
-}
-
-function onScroll(): void {
-  if (!armed) armed = true;
-  advanceCard();
-}
-
-function setupCardObserver(): void {
-  const node = cardEl.value;
-  if (!node) return;
-  if (reduced()) {
-    phase.value = "open";
-    shownFrames.value = 3;
-    autoDone = true;
-    return;
-  }
-  cardObserver = new IntersectionObserver(
-    () => {
-      advanceCard();
-    },
-    { threshold: [0, 0.3, 0.5, 0.7, 0.9, 1] }
-  );
-  cardObserver.observe(node);
-  window.addEventListener("scroll", onScroll, { passive: true });
 }
 
 function setupReveal(): void {
@@ -312,16 +161,21 @@ function setupReveal(): void {
 
 onMounted(() => {
   void nextTick(() => {
-    setupCardObserver();
+    syncProgress();
+    window.addEventListener("scroll", scheduleProgress, { passive: true });
+    window.addEventListener("resize", scheduleProgress);
+    listening = true;
     setupReveal();
   });
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener("scroll", onScroll);
+  if (listening) {
+    window.removeEventListener("scroll", scheduleProgress);
+    window.removeEventListener("resize", scheduleProgress);
+    listening = false;
+  }
   document.documentElement.classList.remove("beta-reveal");
-  clearTimers();
-  cardObserver?.disconnect();
   revealObserver?.disconnect();
 });
 </script>
@@ -330,99 +184,94 @@ onBeforeUnmount(() => {
   <div class="beta-page evidence-room">
     <SiteHeader />
     <main class="beta-main">
-      <section class="beta-hero" aria-labelledby="beta-title">
-        <div class="beta-col beta-hero-inner">
-          <div class="beta-hero-grid" :class="{ 'is-demo': phase === 'open' }">
-            <div class="beta-hero-head">
-              <h1 id="beta-title" class="beta-h1">
-                <span class="beta-h1-line">核对图表与配文</span>
-                <span class="beta-h1-line">找出对不上的地方</span>
-              </h1>
-              <p class="beta-lead">一张截图就能开始：先查读数与口径，再对照公开来源。</p>
-            </div>
+      <section ref="stageEl" class="beta-stage" aria-labelledby="beta-title">
+        <div class="beta-stage-pin">
+          <div class="beta-col beta-hero-inner">
+            <div class="beta-hero-grid">
+              <div class="beta-hero-head">
+                <h1 id="beta-title" class="beta-h1">
+                  <span class="beta-h1-line">核对图表与配文</span>
+                  <span class="beta-h1-line">找出对不上的地方</span>
+                </h1>
+                <p class="beta-lead">一张截图就能开始：先查读数与口径，再对照公开来源。</p>
+                <p class="beta-cue-line">往下滚，这条配文会被一步步核对</p>
+              </div>
 
-            <div class="beta-hero-side">
-              <div
-                ref="cardEl"
-                class="beta-card"
-                :class="{ 'is-open': phase !== 'idle', 'is-folded': phase === 'folded' }"
-                role="group"
-                aria-labelledby="beta-claim"
-                @click="onCardClick"
-              >
-                <p class="beta-badge">免 Key 示例</p>
+              <div class="beta-hero-side">
+                <div ref="cardEl" class="beta-card" role="group" aria-labelledby="beta-claim">
+                  <p class="beta-badge">免 Key 示例</p>
 
-                <div class="beta-card-top">
-                  <div class="beta-thumb">
-                    <svg viewBox="0 0 56 56" role="img" aria-label="极简柱状图，两根柱子，右边那根明显偏矮">
-                      <rect class="beta-thumb-frame" x="0" y="0" width="56" height="56" rx="6" />
-                      <rect class="beta-thumb-bar" x="14" y="18" width="10" height="24" rx="2" />
-                      <rect class="beta-thumb-bar is-short" x="32" y="31" width="10" height="11" rx="2" />
-                      <rect class="beta-thumb-base" x="12" y="43" width="32" height="1" />
-                    </svg>
-                    <span class="beta-thumb-note">团队自制</span>
+                  <div class="beta-card-top">
+                    <div class="beta-thumb">
+                      <svg viewBox="0 0 56 56" role="img" aria-label="极简柱状图，两根柱子，右边那根明显偏矮">
+                        <rect class="beta-thumb-frame" x="0" y="0" width="56" height="56" rx="6" />
+                        <rect class="beta-thumb-bar" x="14" y="18" width="10" height="24" rx="2" />
+                        <rect class="beta-thumb-bar is-short" x="32" y="31" width="10" height="11" rx="2" />
+                        <rect class="beta-thumb-base" x="12" y="43" width="32" height="1" />
+                      </svg>
+                      <span class="beta-thumb-note">团队自制</span>
+                    </div>
+
+                    <div class="beta-copy">
+                      <p id="beta-claim" class="beta-claim">“比上月上涨 0.8%”</p>
+                      <p class="beta-read">图上读数：2025 年 12 月 · 全国 CPI，0.8%</p>
+                      <p class="beta-src">来源 国家统计局 · 2026-01-09</p>
+                    </div>
                   </div>
 
-                  <div class="beta-copy">
-                    <p id="beta-claim" class="beta-claim">“比上月上涨 0.8%”</p>
-                    <p class="beta-read">图上读数：2025 年 12 月 · 全国 CPI，0.8%</p>
-                    <p class="beta-src">来源 国家统计局 · 2026-01-09</p>
+                  <div class="beta-actions">
+                    <button type="button" class="beta-primary" @click="onValidate">核对这一条</button>
+                    <button type="button" class="beta-link" @click="onSwap">换成我的图</button>
+                    <input
+                      ref="fileInput"
+                      class="beta-file"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      @change="onPickFile"
+                    />
                   </div>
-                </div>
+                  <p v-if="pickError" class="beta-error">{{ pickError }}</p>
 
-                <div class="beta-actions">
-                  <button type="button" class="beta-primary" @click="onValidate">核对这一条</button>
-                  <button type="button" class="beta-link" @click="onSwap">换成我的图</button>
-                  <input
-                    ref="fileInput"
-                    class="beta-file"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    @change="onPickFile"
-                  />
-                </div>
-                <p v-if="pickError" class="beta-error">{{ pickError }}</p>
-
-                <div class="beta-body" :aria-hidden="phase === 'idle' ? 'true' : 'false'">
-                  <div class="beta-body-inner">
-                    <ol class="beta-frames">
-                      <li class="beta-frame" :class="{ 'is-in': shownFrames >= 1 }">
-                        <p class="beta-frame-head"><span class="beta-frame-num">1</span>读出图上唯一的数字</p>
-                        <div class="beta-readout">
-                          <p class="beta-readout-num">0.8<span class="beta-readout-unit">%</span></p>
-                          <svg class="beta-spark" viewBox="0 0 132 48" role="img" aria-label="十二个月的柱子，最后一个月最高">
-                            <rect v-for="(bar, i) in sparkBars" :key="i" class="beta-spark-bar" :class="{ 'is-mark': i === sparkBars.length - 1 }" :x="i * 11" :y="48 - bar * 48" width="6" :height="bar * 48" rx="1" />
-                          </svg>
-                        </div>
-                      </li>
-                      <li class="beta-frame" :class="{ 'is-in': shownFrames >= 2 }">
-                        <p class="beta-frame-head"><span class="beta-frame-num">2</span>找图上缺的那一句</p>
-                        <p class="beta-ring">比上月上涨 0.8%</p>
-                        <span class="beta-annot">图上没有标明跟什么时候比</span>
-                      </li>
-                      <li class="beta-frame" :class="{ 'is-in': shownFrames >= 3 }">
-                        <p class="beta-frame-head"><span class="beta-frame-num">3</span>把两个口径并排放</p>
-                        <div class="beta-cmp">
-                          <div class="beta-cmp-row is-claim">
-                            <span class="beta-cmp-key">同比</span>
-                            <span class="beta-cmp-bar"><i style="width: 80%" /></span>
-                            <span class="beta-cmp-value">0.8%</span>
+                  <div class="beta-body">
+                    <div class="beta-body-inner">
+                      <ol class="beta-frames">
+                        <li class="beta-frame" :class="{ 'is-in': frameStep === 1 }">
+                          <p class="beta-frame-head"><span class="beta-frame-num">1</span>读出图上唯一的数字</p>
+                          <div class="beta-readout">
+                            <p class="beta-readout-num">0.8<span class="beta-readout-unit">%</span></p>
+                            <svg class="beta-spark" viewBox="0 0 132 48" role="img" aria-label="十二个月的柱子，最后一个月最高">
+                              <rect v-for="(bar, i) in sparkBars" :key="i" class="beta-spark-bar" :class="{ 'is-mark': i === sparkBars.length - 1 }" :x="i * 11" :y="48 - bar * 48" width="6" :height="bar * 48" rx="1" />
+                            </svg>
                           </div>
-                          <div class="beta-cmp-row">
-                            <span class="beta-cmp-key">环比</span>
-                            <span class="beta-cmp-bar"><i style="width: 20%" /></span>
-                            <span class="beta-cmp-value">0.2%</span>
+                        </li>
+                        <li class="beta-frame" :class="{ 'is-in': frameStep === 2 }">
+                          <p class="beta-frame-head"><span class="beta-frame-num">2</span>找图上缺的那一句</p>
+                          <p class="beta-ring">比上月上涨 0.8%</p>
+                          <span class="beta-annot">图上没有标明跟什么时候比</span>
+                        </li>
+                        <li class="beta-frame" :class="{ 'is-in': frameStep === 3 }">
+                          <p class="beta-frame-head"><span class="beta-frame-num">3</span>把两个口径并排放</p>
+                          <div class="beta-cmp">
+                            <div class="beta-cmp-row is-claim">
+                              <span class="beta-cmp-key">同比</span>
+                              <span class="beta-cmp-bar"><i style="width: 80%" /></span>
+                              <span class="beta-cmp-value">0.8%</span>
+                            </div>
+                            <div class="beta-cmp-row">
+                              <span class="beta-cmp-key">环比</span>
+                              <span class="beta-cmp-bar"><i style="width: 20%" /></span>
+                              <span class="beta-cmp-value">0.2%</span>
+                            </div>
                           </div>
-                        </div>
-                        <p class="beta-cmp-note">公开来源里「比上月」的是 0.2%</p>
-                      </li>
-                    </ol>
+                          <p class="beta-cmp-note">公开来源里「比上月」的是 0.2%</p>
+                        </li>
+                      </ol>
+                    </div>
                   </div>
-                </div>
 
-                <div ref="verdictEl" class="beta-verdict" :class="{ 'is-on': shownFrames >= 3 }">
-                  <p class="beta-verdict-text">图上把同比说成了环比。</p>
-                  <button v-if="shownFrames >= 3" type="button" class="beta-link beta-replay" @click.stop="onReplay">再看一遍</button>
+                  <div class="beta-verdict" :class="{ 'is-on': frameStep >= 3 }">
+                    <p class="beta-verdict-text">图上把同比说成了环比。</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -700,11 +549,20 @@ onBeforeUnmount(() => {
   justify-content: flex-start;
 }
 
-/* 首屏高度由内容决定，不去撑满一屏；下一段因此能在 900 高视口里自然露头。 */
-.beta-hero {
-  display: flex;
-  flex-direction: column;
-  padding: 40px 0 56px;
+/* 首屏挂在一段 220vh 的滚动区间里：卡在区间内 sticky 停住，
+   滚过多少就亮到第几帧，滚回来原样倒退。 */
+.beta-stage {
+  position: relative;
+  height: 220vh;
+}
+
+.beta-stage-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding: 48px 0 56px;
 }
 
 .beta-hero-grid {
@@ -759,6 +617,23 @@ onBeforeUnmount(() => {
   color: var(--sk-text-secondary);
 }
 
+.beta-cue-line {
+  margin-top: 24px;
+  font-size: var(--sk-fs-14);
+  line-height: var(--sk-lh-14);
+  color: var(--sk-text-secondary);
+}
+
+.beta-cue-line::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: var(--sk-line-strong);
+}
+
 .beta-kicker {
   font-size: var(--sk-fs-14);
   line-height: var(--sk-lh-14);
@@ -781,12 +656,6 @@ onBeforeUnmount(() => {
   background: var(--sk-bg);
   box-shadow: var(--sk-shadow-sm);
   transition: border-color var(--sk-dur-color) var(--sk-ease), box-shadow var(--sk-dur-color) var(--sk-ease);
-}
-
-.beta-card.is-open,
-.beta-card.is-folded {
-  border-color: var(--sk-line-strong);
-  box-shadow: var(--sk-shadow-md);
 }
 
 .beta-badge {
@@ -938,39 +807,28 @@ onBeforeUnmount(() => {
 /* ---------- 展开体与三帧 ---------- */
 .beta-body {
   overflow: hidden;
-  max-height: 0;
-  opacity: 0;
-  transition: max-height 0.42s var(--sk-ease), opacity 0.24s var(--sk-ease);
-}
-
-.beta-card.is-open .beta-body {
-  max-height: 1200px;
-  opacity: 1;
-}
-
-/* 收起态回到两列构图：三帧收回，只留结论行与「再看一遍」。 */
-.beta-card.is-folded .beta-body {
-  max-height: 0;
-  opacity: 0;
 }
 
 .beta-body-inner {
   padding-top: 8px;
 }
 
+/* 三帧叠在同一格里：格子高度取最高的一帧，换帧时卡片高度不动。 */
 .beta-frames {
+  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .beta-frame {
+  grid-area: 1 / 1;
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--sk-line-soft);
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.28s var(--sk-ease), transform 0.28s var(--sk-ease);
+  transform: translateY(6px);
+  transition: opacity 0.32s var(--sk-ease), transform 0.32s var(--sk-ease);
 }
 
 .beta-frame.is-in {
@@ -1120,23 +978,22 @@ onBeforeUnmount(() => {
   color: var(--sk-red);
 }
 
+/* 结论行的高度一直占着，最后一帧亮起来时不再把卡片顶高。 */
 .beta-verdict {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 24px;
-  overflow: hidden;
-  max-height: 0;
-  opacity: 0;
-  transition: max-height 0.32s var(--sk-ease), opacity 0.24s var(--sk-ease);
-}
-
-.beta-verdict.is-on {
-  max-height: 96px;
+  min-height: 44px;
   margin-top: 24px;
   padding-top: 16px;
   border-top: 1px solid var(--sk-line);
+  opacity: 0;
+  transition: opacity 0.32s var(--sk-ease);
+}
+
+.beta-verdict.is-on {
   opacity: 1;
 }
 
@@ -1647,8 +1504,13 @@ onBeforeUnmount(() => {
    让「页头 + hero」至少比视口矮 48px，下一段露出头来。
    1440×900 / 1280×720 这类高视口不进入这一档，回归不受影响。 */
 @media (max-height: 760px) and (max-width: 1080px) {
-  .beta-hero {
-    padding: 16px 0;
+  .beta-stage {
+    height: 190vh;
+  }
+
+  .beta-stage-pin {
+    align-content: start;
+    padding: 12px 0;
   }
 
   .beta-hero-grid {
@@ -1671,11 +1533,43 @@ onBeforeUnmount(() => {
   .beta-actions {
     margin-top: 12px;
   }
+
+  /* 581 高这类窗口放不下 80px 大标题 + 整张卡：标题降到 34，三帧区收紧，
+     整块内容压进一屏，滚动时卡内不再被裁。 */
+  .beta-h1 {
+    font-size: var(--sk-fs-28);
+    line-height: var(--sk-lh-28);
+    letter-spacing: var(--sk-ls-28);
+  }
+
+  /* 581 高的窗口里，说明行只会把卡片顶出屏幕，直接让位给内容。 */
+  .beta-lead {
+    display: none;
+  }
+
+  .beta-cue-line {
+    display: none;
+  }
+
+  .beta-readout-num {
+    font-size: var(--sk-fs-56);
+  }
+
+  .beta-frame {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .beta-verdict {
+    margin-top: 12px;
+    padding-top: 10px;
+    min-height: 36px;
+  }
 }
 
 @media (min-width: 1081px) {
-  .beta-hero {
-    padding: 56px 0 120px;
+  .beta-stage-pin {
+    padding: 56px 0;
   }
 
   .beta-hero-grid {
@@ -1745,98 +1639,34 @@ onBeforeUnmount(() => {
   .beta-section {
     padding: 96px 0;
   }
-
-  /* ---- 演示态：卡片横跨内容宽，三帧并排，首屏不再滚动 ---- */
-  .beta-hero-grid.is-demo {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-
-  .beta-hero-grid.is-demo .beta-hero-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 16px;
-    max-width: none;
-  }
-
-  /* 标题退成一行小字：语义仍是 h1，视觉权重交还给演示。 */
-  .beta-hero-grid.is-demo .beta-h1 {
-    font-family: var(--sk-font-text);
-    font-size: var(--sk-fs-21);
-    line-height: var(--sk-lh-21);
-    letter-spacing: var(--sk-ls-21);
-    font-weight: var(--sk-w-regular);
-    color: var(--sk-text-secondary);
-  }
-
-  .beta-hero-grid.is-demo .beta-lead {
-    display: none;
-  }
-
-  .beta-hero-grid.is-demo .beta-h1-line {
-    display: inline;
-    white-space: nowrap;
-  }
-
-  .beta-hero-grid.is-demo .beta-h1-line + .beta-h1-line::before {
-    content: "·";
-    margin: 0 8px;
-    color: var(--sk-text-secondary);
-  }
-
-  .beta-hero-grid.is-demo .beta-hero-side {
-    grid-column: 1 / -1;
-  }
-
-  .beta-hero-grid.is-demo .beta-card {
-    max-width: none;
-  }
-
-  .beta-hero-grid.is-demo .beta-card-top {
-    gap: 24px;
-  }
-
-  /* 演示态把动作行移到卡片右上，头部因此只占一条横带。 */
-  .beta-hero-grid.is-demo .beta-actions {
-    position: absolute;
-    top: 40px;
-    right: 40px;
-    margin-top: 0;
-  }
-
-  .beta-hero-grid.is-demo .beta-copy {
-    flex: 1 1 auto;
-  }
-
-  /* 三帧并排，间距从竖向的 16 收成横向的 32。 */
-  .beta-hero-grid.is-demo .beta-frames {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px;
-    margin-top: 24px;
-  }
-
-  .beta-hero-grid.is-demo .beta-frame {
-    margin-top: 0;
-    padding-top: 16px;
-    border-top: 1px solid var(--sk-line-soft);
-  }
-
-  .beta-hero-grid.is-demo .beta-body-inner {
-    padding-top: 0;
-  }
-
-  .beta-hero-grid.is-demo .beta-readout {
-    margin-top: 16px;
-  }
-
-  .beta-hero-grid.is-demo .beta-verdict.is-on {
-    margin-top: 24px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* 不做滚动跟随：三帧一次摊开，结论行直接可见。 */
+  .beta-stage {
+    height: auto;
+  }
+
+  .beta-stage-pin {
+    position: static;
+    min-height: 0;
+  }
+
+  .beta-frames {
+    display: block;
+  }
+
+  .beta-frame {
+    grid-area: auto;
+    opacity: 1;
+    transform: none;
+  }
+
+  .beta-verdict {
+    min-height: 0;
+    opacity: 1;
+  }
+
   .beta-body,
   .beta-frame,
   .beta-verdict,
