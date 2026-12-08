@@ -7,7 +7,7 @@ const router = createRouter({
     {
       path: "/",
       name: "home",
-      component: () => import("./pages/LandingPage.vue"),
+      component: () => import("./pages/HomePage.vue"),
     },
     {
       path: "/audit",
@@ -23,11 +23,6 @@ const router = createRouter({
       path: "/settings",
       name: "settings",
       component: () => import("./pages/SettingsPage.vue"),
-    },
-    {
-      path: "/beta",
-      name: "home-beta",
-      component: () => import("./pages/HomeBetaPage.vue"),
     },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],

@@ -100,19 +100,38 @@ function later(fn: () => void, delay: number): void {
   timers.push(window.setTimeout(fn, delay));
 }
 
-function ensureVerdictVisible(): void {
+function headerBottom(): number {
+  const node = document.querySelector<HTMLElement>(".site-topbar");
+  return node ? Math.round(node.getBoundingClientRect().height) : 56;
+}
+
+// 展开后决定滚到哪：矮视口与「卡头会被顶没」两种情形，把卡顶停在页头下方；
+// 其余情形仍然优先让结论行落进视口（390×844 这类稍矮但放得下卡头的屏）。
+function settleExpandedCard(): void {
   if (reduced()) return;
   // 桌面演示态整卡在视口内，不允许再滚动页面（页头不能被推走）。
   if (window.innerWidth >= 1081) return;
   const delay = FRAME_FIRST + FRAME_STEP * 2 + 320;
   later(() => {
-    const node = verdictEl.value;
+    const node = cardEl.value;
     if (!node) return;
     const box = node.getBoundingClientRect();
+    const headH = headerBottom();
     const limit = window.innerHeight - 16;
-    if (box.bottom > limit) {
-      window.scrollBy({ top: box.bottom - limit, behavior: "smooth" });
+    const verdict = verdictEl.value ? verdictEl.value.getBoundingClientRect() : null;
+    const towardVerdict = verdict && verdict.bottom > limit ? Math.round(verdict.bottom - limit) : 0;
+    // 卡片顶边的识别信息（徽标、缩略图与配文）一旦被顶出视口，刚点的那一条就从眼前消失了。
+    const identify = node.querySelector<HTMLElement>(".beta-card-top");
+    const identifyOffset = identify ? Math.round(identify.getBoundingClientRect().top - box.top) : 66;
+    const projectedTop = box.top - towardVerdict;
+    // 矮视口一律先把卡顶停稳；其余屏只在「对齐结论行会切掉卡片识别区」时才改成锚定卡顶。
+    const anchorHead = window.innerHeight <= 700 || projectedTop + identifyOffset < 12;
+    if (anchorHead) {
+      const dy = Math.round(box.top - (headH + 12));
+      if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: "smooth" });
+      return;
     }
+    if (towardVerdict > 0) window.scrollBy({ top: towardVerdict, behavior: "smooth" });
   }, delay);
 }
 
@@ -133,7 +152,7 @@ function openCard(): void {
   manualUsed = true;
   phase.value = "open";
   playFrames();
-  ensureVerdictVisible();
+  settleExpandedCard();
 }
 
 function onCardClick(event: MouseEvent): void {
@@ -218,7 +237,7 @@ function autoStart(): void {
   autoStartedAt = Date.now();
   phase.value = "open";
   playFrames();
-  ensureVerdictVisible();
+  settleExpandedCard();
   later(finishIfVisible, 900);
 }
 
@@ -1613,6 +1632,44 @@ onBeforeUnmount(() => {
 
   .beta-demos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 641–1023 单列档：卡铺满内容宽，右侧不再留一条空带；
+   更高档位（≥1081）由下面的两列栅格把卡收回 560，不受影响。 */
+@media (min-width: 641px) and (max-width: 1080px) {
+  .beta-card {
+    max-width: none;
+  }
+}
+
+/* 矮视口（≤760 高）：只收紧首屏的上下留白、标题与卡片的间距，
+   让「页头 + hero」至少比视口矮 48px，下一段露出头来。
+   1440×900 / 1280×720 这类高视口不进入这一档，回归不受影响。 */
+@media (max-height: 760px) and (max-width: 1080px) {
+  .beta-hero {
+    padding: 16px 0;
+  }
+
+  .beta-hero-grid {
+    gap: 12px;
+  }
+
+  .beta-kicker {
+    margin-bottom: 10px;
+  }
+
+  .beta-lead {
+    margin-top: 8px;
+    margin-bottom: 10px;
+  }
+
+  .beta-card {
+    padding: 16px 18px;
+  }
+
+  .beta-actions {
+    margin-top: 12px;
   }
 }
 
