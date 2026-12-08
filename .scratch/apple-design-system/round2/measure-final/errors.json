@@ -1,0 +1,72 @@
+[
+ {
+  "scheme": "light",
+  "width": 320,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "light",
+  "width": 390,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "light",
+  "width": 640,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "light",
+  "width": 641,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "light",
+  "width": 833,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "light",
+  "width": 1024,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "light",
+  "width": 1440,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "dark",
+  "width": 320,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "dark",
+  "width": 390,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "dark",
+  "width": 640,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "dark",
+  "width": 641,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "dark",
+  "width": 833,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "dark",
+  "width": 1024,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "scheme": "dark",
+  "width": 1440,
+  "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ }
+]

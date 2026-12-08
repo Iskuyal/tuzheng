@@ -7,7 +7,7 @@ const router = createRouter({
     {
       path: "/",
       name: "home",
-      component: () => import("./pages/LandingPage.vue"),
+      component: () => import("./pages/HomePage.vue"),
     },
     {
       path: "/audit",

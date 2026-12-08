@@ -410,7 +410,7 @@ const replayButtonLabel = computed(() => {
 }
 .live-timeline-stage.is-past { color: var(--lt-ink); }
 .live-timeline-stage.is-past::before { border-color: var(--lt-ink); background: var(--lt-ink); }
-.live-timeline-stage.is-current { color: var(--lt-ink); font-weight: 600; }
+.live-timeline-stage.is-current { color: var(--lt-ink); font-weight: var(--sk-w-semibold); }
 .live-timeline-stage.is-current::before { border-color: var(--lt-ink); background: var(--lt-ink); }
 .live-timeline-stage.is-error { color: var(--lt-red); }
 .live-timeline-stage.is-error::before { border-color: var(--lt-red); background: var(--lt-red); }

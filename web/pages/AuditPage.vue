@@ -2863,6 +2863,7 @@ onBeforeUnmount(() => {
   }
 }
 
+/* 合并 main 新增区块（粘贴提示、升级来源、报告导出、批量核查）统一到 apple-system 令牌。 */
 .audit-paste-notice {
   margin: 12px 0 0;
   padding: 10px 14px;
@@ -2877,7 +2878,7 @@ onBeforeUnmount(() => {
 .result-next-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 16px;
+  gap: 10px 17px;
   align-items: center;
   margin-top: 12px;
 }
@@ -2899,9 +2900,7 @@ onBeforeUnmount(() => {
   transition: var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease);
 }
 
-.result-next-actions .upgrade-source-button {
-  margin-top: 0;
-}
+.result-next-actions .upgrade-source-button { margin-top: 0; }
 
 .upgrade-source-button:hover:not(:disabled) {
   background: var(--sk-fill-2);
@@ -2913,15 +2912,16 @@ onBeforeUnmount(() => {
   outline-offset: 3px;
 }
 
+
 .upgrade-source-button:disabled {
-  opacity: 0.6;
+  color: var(--sk-text-tertiary);
   cursor: wait;
 }
 
 .audit-report-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 10px;
+  gap: 8px 12px;
   align-items: center;
   margin-top: 12px;
   padding-top: 12px;
@@ -2970,9 +2970,7 @@ onBeforeUnmount(() => {
   box-shadow: var(--sk-shadow-sm);
 }
 
-.audit-batch-panel {
-  margin: 0 0 18px;
-}
+.audit-batch-panel { margin: 0 0 18px; }
 
 .audit-extra-summary {
   display: flex;

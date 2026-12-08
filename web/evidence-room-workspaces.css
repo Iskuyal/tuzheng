@@ -670,3 +670,196 @@
   .room-audit .pixel-ruler-start,
   .room-audit .pixel-ruler-apply { transition: none; }
 }
+
+/* ── 触控面补齐：旧样式表把这三个控件钉在 40–42px，低于 44px 触控标准。 */
+.room-audit :is(.cross-picker select,.cross-upload input,.mobile-sample-picker select,.claim-workspace-point-fields input,.point-fields input) { min-height:var(--sk-touch); }
+.room-settings :is(.settings-evidence > summary,.settings-evidence details summary) { min-height:var(--sk-touch); display:flex; align-items:center; }
+
+/* ── 数字录入三连（期间／数值／单位）在窄列里会被压到 24px 宽：
+   改成按 64px 起跳的自动列，空间不足时自然折行，保证每个输入都够 44px。 */
+.room-audit .claim-workspace-point-fields,
+.room-audit .point-fields { grid-template-columns:repeat(auto-fit, minmax(64px, 1fr)); }
+
+/* ── 模型设置页收尾（web/style.css:452-461、504-508、590-595）。
+   外壳宽度已由 .room-settings 接住，但 .settings-page 的旧画布底色、
+   移动端 disclosure 的深青字与 .primary-action 的 4px 硬投影还没压掉。 */
+.evidence-room.settings-page {
+  min-height:100vh;
+  background:var(--sk-bg-alt);
+  color:var(--sk-text-primary);
+}
+/* .room-settings 的 padding 覆盖了旧 .settings-shell 的 51px/35px，底部留白要补回来。 */
+.room-settings { padding:30px 0 40px; }
+.room-settings .settings-mobile-details > summary {
+  min-height:var(--sk-touch);
+  color:var(--sk-text-primary);
+  font-size:var(--sk-fs-14);
+  font-weight:var(--sk-w-semibold);
+  line-height:var(--sk-lh-14);
+  letter-spacing:var(--sk-ls-14);
+  cursor:pointer;
+}
+.room-settings .settings-mobile-details > summary .disclosure-cue {
+  margin-left:auto;
+  color:var(--sk-text-secondary);
+  font-size:var(--sk-fs-17);
+  line-height:1;  letter-spacing: var(--sk-ls-17);
+}
+.room-settings .settings-mobile-details[open] > summary { margin-bottom:8px; }
+/* 被折叠的整块说明在展开后仍沿用令牌面，避免又落回旧浅底。 */
+.room-settings .settings-mobile-details .settings-notes { color:var(--sk-text-secondary); }
+
+/* .primary-action 的旧像素投影（box-shadow 4px 4px 0 + hover translate）在设置页与
+   审计台都用同一个类；两处一起压掉，改用令牌实心按钮的按下反馈。 */
+.room-settings .pixel-button {
+  min-height:var(--sk-touch);
+  padding:0 21px;
+  border:1px solid var(--sk-line-strong);
+  border-radius:var(--sk-r-pill);
+  background:var(--sk-bg);
+  color:var(--sk-text-primary);
+  font-family:var(--sk-font-text);
+  font-size:var(--sk-fs-14);
+  font-weight:var(--sk-w-regular);
+  line-height:var(--sk-lh-14);
+  letter-spacing:var(--sk-ls-14);
+  box-shadow:none;
+  transition:var(--sk-t-color), var(--sk-t-opacity), var(--sk-t-tap);
+}
+.room-settings .pixel-button:hover {
+  transform:none;
+  box-shadow:none;
+  background:var(--sk-fill-2);
+}
+.room-settings .pixel-button span { font-family:inherit; font-size:inherit; }
+.room-settings .pixel-button.primary-action {
+  border-color:var(--sk-invert-bg);
+  background:var(--sk-invert-bg);
+  color:var(--sk-invert-text);
+  box-shadow:none;
+}
+.room-settings .pixel-button.primary-action:hover {
+  transform:none;
+  box-shadow:none;
+  background:var(--sk-text-strong);
+  color:var(--sk-invert-text);
+}
+.room-settings .pixel-button.primary-action:disabled {
+  opacity:.42;
+  cursor:not-allowed;
+}
+
+/* ── 审计台剩余旧色块（web/style.css 里写死浅面/彩字的几处）。
+   同样只保留两种状态语义色，其余走中性面与次级字。 */
+.room-audit .pending-crop-preview {
+  border:1px solid var(--sk-line);
+  border-radius:var(--sk-r-block);
+  background:var(--sk-fill-2);
+}
+.room-audit .pending-crop-preview img { background:var(--sk-bg); }
+.room-audit .pending-crop-preview span { color:var(--sk-text-secondary); font-size:var(--sk-fs-12); line-height:var(--sk-lh-12); letter-spacing:var(--sk-ls-12); }
+.room-audit .crop-error { margin:8px 0 0; color:var(--sk-red); font-size:var(--sk-fs-12); line-height:var(--sk-lh-12); letter-spacing:var(--sk-ls-12); }
+.room-audit .model-read-kicker { color:var(--sk-text-primary); font-size:var(--sk-fs-12); font-weight:var(--sk-w-semibold); line-height:var(--sk-lh-12); letter-spacing:var(--sk-ls-12); }
+.room-audit .model-read-request { color:var(--sk-text-secondary); font-family:var(--sk-font-text); font-size:var(--sk-fs-12); line-height:var(--sk-lh-12); letter-spacing:var(--sk-ls-12); }
+.room-audit .claim-observation-toggle {
+  display:inline-flex;
+  min-height:var(--sk-touch);
+  align-items:center;
+  color:var(--sk-link);
+  font-size:var(--sk-fs-14);
+  font-weight:var(--sk-w-regular);
+  letter-spacing:var(--sk-ls-14);
+  text-decoration:underline;
+  text-underline-offset:5px;
+}
+.room-audit .review-empty-mark {
+  width:44px;
+  height:44px;
+  border:1px solid var(--sk-line-strong);
+  color:var(--sk-text-secondary);
+  font-size:var(--sk-fs-17);  letter-spacing: var(--sk-ls-17);
+}
+.room-audit .unreadable-list { color:var(--sk-amber); font-size:var(--sk-fs-14); line-height:var(--sk-lh-14); letter-spacing:var(--sk-ls-14); }
+.room-audit :is(.evidence-locate-button,.evidence-jump,.ledger-summary-cue) {
+  color:var(--sk-link);
+  font-size:var(--sk-fs-14);
+  font-weight:var(--sk-w-regular);
+  letter-spacing:var(--sk-ls-14);
+  text-decoration:underline;
+  text-underline-offset:5px;
+}
+.room-audit .evidence-locate-button { min-height:var(--sk-touch); padding:0; border:0; background:transparent; cursor:pointer; }
+.room-audit .evidence-jump { min-height:var(--sk-touch); margin-top:5px; }
+.room-audit .crop-evidence-image img { background:var(--sk-bg); }
+.room-audit .crop-evidence-image figcaption { color:var(--sk-text-secondary); font-size:var(--sk-fs-12); line-height:var(--sk-lh-12); letter-spacing:var(--sk-ls-12); }
+.room-audit .spinner {
+  width:14px;
+  height:14px;
+  border:2px solid var(--sk-line-strong);
+  border-top-color:var(--sk-text-primary);
+}
+.room-audit .busy-message { color:var(--sk-text-secondary); font-size:var(--sk-fs-14); line-height:var(--sk-lh-14); letter-spacing:var(--sk-ls-14); }
+.room-audit :is(.result-kicker,.ledger-summary-note) { color:var(--sk-text-secondary); }
+.room-audit .newer-editor { border-left-color:var(--sk-line-strong); }
+
+@media (prefers-reduced-motion:reduce) {
+  .room-audit .spinner { animation:none; }
+  .room-settings .pixel-button,
+  .room-audit .pixel-button { transition:none; }
+}
+
+/* ---- 审计台收尾：旧表残留的浅色面板与深青描边（暗色下会整块发白） ---- */
+.room-audit .cross-lock-note {
+  padding:11px 13px;
+  border:1px solid var(--sk-line);
+  border-left:3px solid var(--sk-line-strong);
+  border-radius:var(--sk-r-block);
+  background:var(--sk-fill-2);
+  color:var(--sk-text-secondary);
+  font-size:var(--sk-fs-14);
+  line-height:var(--sk-lh-14);
+  letter-spacing:var(--sk-ls-14);
+}
+.room-audit .cross-thumb img {
+  border:1px solid var(--sk-line);
+  border-radius:var(--sk-r-block);
+  background:var(--sk-bg);
+}
+.room-audit .cross-thumb figcaption { color:var(--sk-text-secondary); font-size:var(--sk-fs-12); line-height:var(--sk-lh-12); letter-spacing:var(--sk-ls-12); }
+.room-audit .cross-picker select {
+  border:1px solid var(--sk-line-strong);
+  border-radius:var(--sk-r-tight);
+  background:var(--sk-bg);
+  color:var(--sk-text-primary);
+  font-size:var(--sk-fs-14);
+  letter-spacing:var(--sk-ls-14);
+}
+.room-audit :is(.cross-elements-head,.cross-element) { border-bottom:1px solid var(--sk-line); }
+.room-audit .cross-elements-head { color:var(--sk-text-secondary); }
+.room-audit .cross-element-value { color:var(--sk-text-primary); }
+.room-audit .cross-elements-head,
+.room-audit .cross-element { font-size:var(--sk-fs-12); letter-spacing:var(--sk-ls-12); }
+/* 旧表 #e2e9e5 的三条分隔线：ledger 竖线之外，.cross-section / .axis-section 的 border-top
+   一直没人接管，暗色下是一条发亮的浅灰横线。分隔线一律交回 --sk-line。 */
+.room-audit :is(.cross-section,.axis-section) { border-top-color:var(--sk-line); }
+/* 同族 #52646b 的三处直文本（旧表只在暗色媒体块里被接管，浅色仍是旧青灰）：
+   审计步骤条的禁用步数字、观察要点引文、对照上传的文件名。统一到次级文字令牌。 */
+.room-audit :is(.audit-step-nav > span span,.audit-mobile-step-picker,.mobile-sample-current small,.claim-observation-point blockquote,.cross-upload input) { color:var(--sk-text-secondary); }
+.room-audit .ledger-entry { border-right:1px solid var(--sk-line); }
+.room-audit .ledger-entry:last-child { border-right:0; }
+.room-audit .ledger-summary:focus-visible { outline:2px solid var(--sk-focus); outline-offset:-2px; }
+
+@media (max-width:860px) {
+  .room-audit .ledger-entry { border-right:0; border-bottom:1px solid var(--sk-line); }
+  .room-audit .ledger-entry:last-child { border-bottom:0; }
+}
+
+/* 设置页输入框与下拉框仍带着旧像素风的 3px 焦点圈，这里统一到 2px 令牌焦点色。 */
+.room-settings .settings-field :is(input,select):focus {
+  border-color: var(--sk-text-secondary);
+}
+.room-settings .settings-field :is(input,select):disabled {
+  border-color: var(--sk-line);
+  background: var(--sk-fill-2);
+  color: var(--sk-text-secondary);
+}

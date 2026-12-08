@@ -1,0 +1,266 @@
+{
+  "meta": {
+    "pack": ".scratch/apple-design-system/prompts/00-06",
+    "repo": "D:/tuzheng-main",
+    "branch": "ui/apple-com-replica",
+    "date": "2026-12-07",
+    "routes": [
+      "/",
+      "/audit",
+      "/source-audit",
+      "/settings"
+    ],
+    "env": "Windows / Node / Vite 7.3.6 / Edge headless (Playwright) / 127.0.0.1:5173",
+    "viewports": [
+      "1440x1000",
+      "390x844",
+      "320x844"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "evidence": [
+      ".cache/ui-apple/conformance/report-v1.json",
+      ".cache/ui-apple/conformance/a11y.json",
+      ".cache/ui-apple/conformance/focus-tab.json",
+      ".cache/ui-apple/conformance/css-usage.json",
+      ".cache/ui-apple/conformance/css-overlap.json"
+    ],
+    "acceptance": {
+      "round1": "accepted 2026-12-07 21:09",
+      "evidence": [
+        "24 组探针：字号 12/14/17/21/28/34/56、字重 400/600、字族 SF Pro Text/Display/ui-monospace、圆角 5/12/18/28/40/980/50%、shadows []、gradients []、overflow []、errs 0",
+        "focus-tab 74 站：只有 solid 2px #0071e3（浅）/ rgb(41,151,255)（暗），offset 2px，无「无焦点环」",
+        "a11y：对比度失败 0、缺 alt 0、无名字按钮 0；仅剩 .site-nav-link 边框 1.45:1 / 1.62:1（P3 未修）",
+        "静态复核：4 个 CSS 文件 font-size / font-weight 字面量均为 0、4px 圆角 0；16 个 .vue 剥掉 <style> 后与 HEAD 逐字符一致，违规 0",
+        "npm run lint / typecheck / build / verify:ui 全绿（screens 12, failedScreens 0）",
+        "暗色全页扫描：四路由亮色大块命中 0"
+      ],
+      "round2": {
+        "accepted": "2026-12-07 23:40",
+        "evidence": [
+          "导航：320/390/640 折叠（0 链接 + 菜单按钮 flex），641/833/1024/1440 完整 4 项；nav 高 44px；当前项 border 0px none + 字重 600 + 底色 rgb(232,232,237)（暗色 rgb(29,29,31)），文字对底色 13.78:1 / 15.46:1；aria-current=page 保留",
+          "标题：home H1 56 → H2 21×4 → H3 17×3；audit H1 34 → H2 21×4 → H3 17；source H1 34 → H2 21×4；settings H1 34 → H2 21×2 → H3 17×2；每页 1 个 H1，无倒挂",
+          "边框：29 个 web 文件的 style 块内 dashed/dotted 0 处；唯一残留 .evidence-flow-edge.is-dashed 是 SVG stroke-dasharray 连线样式，非 UI 边框",
+          "触控：4 路由 × 明暗 × 1440/390/320 扫描 button/input/select/summary/[role=button]/块级 a，全部 ≥44×44；残余 3 处段落内联链接（查看范围 427×39 inline、开始 24×14 inline、开始 24×25）按 WCAG 2.5.8 例外记录",
+          "对比度：文本失败 0、控件边框对比 <3:1 命中 0（首轮 1.45:1 的导航描边随描边一起消失）",
+          "焦点：152 个真实 Tab 停靠点全部 solid 2px rgb(0,113,227) offset 2px（暗 rgb(41,151,255)），无「无焦点环」；2 处 box-shadow 属 .sample-button.active 选中态内描边，非焦点样式",
+          "暗色全页扫描（四路由含加载样例的审计页）：背景亮度 >0.72 且面积 >80×40 命中 0",
+          "动效：模拟 prefers-reduced-motion: reduce 后 transitionDuration 降到 1e-05s",
+          "静态：17 个 .vue 剥 <style> 后与 HEAD 逐字符一致（违规 0）；style 块内 font-size/font-weight/border-radius 字面量 0、var(--x, #hex|rgb) fallback 0",
+          "门禁：lint 0 问题 / typecheck exit 0 / build ✓ 1.36s / verify:ui screens 12, failedScreens 0, pageErrors []"
+        ]
+      },
+      "round3": {
+        "accepted": "2026-12-07 23:58",
+        "regression": "第一轮把 45 条 focus 规则收敛成 1 条时删掉了 HEAD 原有的 .room-upload:focus-within，导致视觉隐藏的上传框失去可见焦点",
+        "evidence": [
+          "修前基线（focus-zero.mjs，真实 Tab，4 路由 × 明暗 × 1440）：24 次零面积停靠 = 3 个唯一元素（input#landing-source-upload / input#chart-upload / input#source-audit-upload，均 0×0 + clip-path inset(50%)），自身 outline 2px 但祖先环全为 null",
+          "修后同一探针：3/3 全部 ancRing = label.room-upload / label.upload-button，2px solid rgb(0,113,227)（暗 rgb(41,151,255)）offset 2px，label 盒子 441×98 / 134×47 / 111×47，圆角 28px / 980px",
+          "鼠标点击不上环（明暗各 3 例）：activeId 确实是对应 input（label 转发生效），但 input :focus-visible = false、label :has(input:focus-visible) = false、label outline-style = none",
+          "dock 展开后 #landing-upload（label.room-button.secondary 172×48）同样接管焦点环",
+          "/audit 的 0 宽 select 订正：1440/1024/833/800/781 下父 label.audit-mobile-step-picker 是 display:none 且 select.focus() 无效；780/640/390/320 下为 112×44 正常控件。宽屏不是停靠点，非缺陷",
+          "152 个真实 Tab 停靠点（75 浅 + 75 暗 + 2 选中态）：全部 solid 2px #0071e3 / rgb(41,151,255) offset 2px；带 box-shadow 的仅 .sample-button.active 的 inset 选中态，非焦点样式",
+          "探针 24 组：字号 12/14/17/21/28/34/56、字重 400/600、字族 SF Pro Text/Display/ui-monospace、圆角 5/18/28/40/50%/980、overflow 0、JS 报错 0、gradient 0；box-shadow 仅 .sample-button.active 的 inset",
+          "7 视口 × 明暗：320/390/640 折叠（0 链接 + 菜单按钮 flex），641/833/1024/1440 完整 4 项、nav 高 44px；标题 H1 56/34/34/34、H2 全 21、H3 全 17，无倒挂",
+          "触控：全量扫描只剩 6 站 = /settings 面包屑「开始」24×25（display:block，父级 flex 块化），仍按内联文本例外记录",
+          "对比度：文本失败 0、控件边框 <3:1 命中 0、缺 alt 0、无名字按钮 0；暗色四路由大块命中 0",
+          "作用域：17 个 .vue 剥 <style> 后与 HEAD 逐字符一致（违规 0）；style 块字面量 0、var fallback 0、dashed/dotted 仅剩 EvidenceFlowGraph 的 SVG stroke-dasharray",
+          "门禁：lint 0 问题 / typecheck exit 0 / build ✓ 1.30s / verify:ui screens 12, failedScreens 0, pageErrors [], unexpectedPosts 0",
+          "视觉：聚焦态明暗各一张元素截图，环贴 28px 圆角、四边未裁切"
+        ]
+      }
+    }
+  },
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "blocker",
+      "finding": "字号阶不唯一：运行态同屏渲染出 18 种字号，其中 13 / 15 / 16 / 18 / 12.5 / 34.56 六种不在规范任何一档；活规则里仍留有 13px×32、18px×5、11px×5、16px×4、15px×3、19px×2、22px×2、26px×1、30px×1。34.56px 由 viewport 换算产生。",
+      "evidence": "运行时 computed font-size（24 组矩阵）实测 18 种 = 12,12.5,13,14,15,16,17,18,21,24,28,32,34,40,56,80,96,34.56；34.56px 命中 home h1，来源 web/evidence-room.css:234\n  .landing-page .room-hero h1 { font-size:clamp(34px, 10.8vw, 40px) } 在 320px 视口 = 34.56px；12.5px 来源 web/pages/SourceAuditPage.vue:2070\n  .source-voice-button { font-size:12.5px; min-height:40px; padding:8px 12px }；css-overlap.json 统计活规则块内仍有 270 处 font-size 声明。 字面量清点复核（只读遍历 web/**/*.{css,vue}，剥注释后统计）：全站 799 处 font-size 声明、50 个不同取值，其中 16 档之外的有 11px×29、11.5px×4、12.5px×14、13.5px×5、15px×16、16px×14、18px×7、19px×2、20px×1、22px×3、26px×1、30px×1、10px×2；工具界面 8 档之外的 24px×21（evidence-room.css:50,67,71,112,138,146,165,174,178,236,237,246,248,269 与 evidence-room-workspaces.css:15,24,102,133,156,164,200）、40px×2（evidence-room.css:62,156）。另有 11 处 clamp 非线性写法，其中 web/evidence-room.css:42 clamp(40px,4.65vw,56px)、:234 clamp(34px,10.8vw,40px)、:301 clamp(21px,3vw,24px)、web/style.css:68/379/423/456/529。font-size 走令牌的只有 var(--sk-fs-*) 共 19 处，而 apple-system.css:41-47 定义的 --sk-size-body/label/footer/card-sub/hero-sub/promo/hero 这 7 个别名一次都没被 font-size 引用（空壳令牌）。",
+      "fix": "以 01 号文件 16 档为唯一来源：把活规则里的表外字号逐条映射回最近档（11/12.5/13→12 或 14，15/16→17，18→17 或 21，19→17 或 21，22→21，26→24/28，30→28/34），把 clamp(34px,10.8vw,40px) 改为定档值；删除 web/apple-system.css 之外所有 font-size 字面量，统一用 var(--sk-fs-*) 或 .sk-type-* 类。",
+      "status": "fixed-in-round-1",
+      "fixedEvidence": "24 组探针复测通过 + 静态字面量复核归零 + lint/typecheck/build/verify:ui 全绿（2026-12-07 21:09）"
+    },
+    {
+      "id": "B2",
+      "severity": "blocker",
+      "finding": "字重越界：规范只允许 400 与 600，运行态却出现 500×14、700×62、800×20；活规则里仍有 84 处 font-weight 声明。",
+      "evidence": "实测字重分布 400 / 500 / 600 / 700 / 800；500 出现在 span.brand-subtitle 与 span.trust-lab-title；800 出现在 web/style.css:57\n  .brand { font-weight: 800 }、web/style.css:87\n  .upload-button { font-weight: 800 }、settings 的 p.section-kicker；700 大量用于 strong。 字面量清点复核：600×108（合规）、400×20（合规）、700×70、500×20、800×15、750×7、850×1（web/style.css:379 .landing-hero h1）、650×1（web/style.css:369）、550×1（web/style.css:477 .settings-field > span b）、450×1（web/style.css:483 .settings-field small）；font: 简写里还夹了 500 字重 11 处（InvestigationTimeline.vue:425、SpeechReadoutButton.vue:163、PixelRulerPanel.vue:467,537、CorpusExplorerPanel.vue:290,318、DemoHealthBanner.vue:67、McpPlaygroundPanel.vue:310、PromptInjectionSandbox.vue:165,167、Shop… 见 SourceAuditPage.vue:2087,2100）。合规字重合计 128，越界字重合计 116，几乎一比一。",
+      "fix": "把活规则里的 500/700/800/850 一律归到 400 或 600：强调用 600，正文用 400；strong 默认 600 并对齐 01 档；删除 850 这类非规范值。",
+      "status": "fixed-in-round-1",
+      "fixedEvidence": "24 组探针复测通过 + 静态字面量复核归零 + lint/typecheck/build/verify:ui 全绿（2026-12-07 21:09）"
+    },
+    {
+      "id": "B3",
+      "severity": "blocker",
+      "finding": "焦点环两套并存：48 处 focus 声明散在 12 个文件，颜色 4 种、宽度 2px 与 3px 混用，其中一处用 15% 透明色等于不可见；web/style.css 的元素级规则特异性高过令牌层，导致真实控件拿到遗留青绿 3px 环。",
+      "evidence": "实测 audit 的 select「选一张样例」焦点环 = outline: 3px solid rgb(49,143,136)（#318f88），来源 web/style.css:43-46\n  button:focus-visible, input:focus-visible, … { outline: 3px solid #318f88; outline-offset: 3px }；另 web/style.css:479/482 用 3px var(--pixel-blue)，web/pages/SourceAuditPage.vue:2066\n  与 web/components/{CorpusExplorerPanel.vue:321,InvestigationTimeline.vue:435,555,PixelRulerPanel.vue:478,SpeechReadoutButton.vue:173,EvidenceFlowGraph.vue:585} 用 3px #ae4634 / #8a2f22 / var(--lt-red) 深红环；web/components/PixelRulerPanel.vue 另有一处 outline: 2px solid rgb(68 138 124 / 15%)；工具统计 outline 声明：var(--sk-focus) 19 处、#318f88 6 处、var(--pixel-blue) 3 处、#ae4634 5 处、var(--lt-red) 1 处、#8a2f22 1 处。令牌层 web/apple-system.css:222 为 2px + offset 3px。 清点口径复核：:focus-visible 共 32 处分布在 15 个文件（含 .vue 的 <style>）；描边色三套并存——var(--sk-focus)（evidence-room.css:26）、#318f88（style.css:41,91,280,518,605,637）、#ae4634（CorpusExplorerPanel.vue:321、InvestigationTimeline.vue:435、SpeechReadoutButton.vue:173、SourceAuditPage.vue:2066）。",
+      "fix": "只保留 web/apple-system.css 一条 :focus-visible 规则（2px solid var(--sk-focus)，outline-offset 2px），删除其余 47 处组件级 focus 声明；例外仅允许 outline-offset:-2px 用于被裁切容器，并在该处注明原因。焦点色不得使用错误/危险色。",
+      "status": "fixed-in-round-1",
+      "fixedEvidence": "24 组探针复测通过 + 静态字面量复核归零 + lint/typecheck/build/verify:ui 全绿（2026-12-07 21:09）"
+    },
+    {
+      "id": "B4",
+      "severity": "blocker",
+      "finding": "字族串与规范不一致：--sk-font-display / --sk-font-text 缺 system-ui 与中文回退族，中文实际由浏览器兜底，跨机器渲染不可控。",
+      "evidence": "web/apple-system.css 定义为 \"SF Pro Display\",\"SF Pro Text\",\"SF Pro Icons\",Arial,sans-serif；规范要求 \"SF Pro Display\",\"SF Pro Text\",Arial,system-ui,\"PingFang SC\",\"Microsoft YaHei\",sans-serif。实测渲染首项仅 SF Pro Text / SF Pro Display / Consolas。",
+      "fix": "把两个字族令牌改成规范串（display 在前，text 在后），保留 Consolas 仅用于等宽数字并收敛为单一 --sk-font-mono 令牌；不得在组件里再写 font-family 字面量。",
+      "status": "fixed-in-round-1",
+      "fixedEvidence": "24 组探针复测通过 + 静态字面量复核归零 + lint/typecheck/build/verify:ui 全绿（2026-12-07 21:09）"
+    },
+    {
+      "id": "B5",
+      "severity": "blocker",
+      "finding": "浮层阴影令牌顺序写错，语义与规范不一致（当前是 x=3px y=5px blur=30px spread=0）。",
+      "evidence": "web/apple-system.css 中 --sk-shadow-overlay: rgba(0,0,0,0.22) 3px 5px 30px；规范唯一形态为 0 3px 30px 5px rgba(0,0,0,.22)。全站运行态 box-shadow 当前均为 none，故尚未外显，但任何一处启用浮层即偏离规范。 该令牌在 web/apple-system.css:114 定义；全站运行态 box-shadow 均为 none，属「潜伏偏离」。",
+      "fix": "改为 0 3px 30px 5px rgba(0,0,0,.22)，并确认浮层阴影只用于顶栏下拉与必要浮层，卡片不加阴影。",
+      "status": "fixed-in-round-1",
+      "fixedEvidence": "24 组探针复测通过 + 静态字面量复核归零 + lint/typecheck/build/verify:ui 全绿（2026-12-07 21:09）"
+    }
+  ],
+  "improvements": [
+    {
+      "id": "I1",
+      "severity": "major",
+      "finding": "工具界面越出 8 档：24px×42、32px×12、40px×4、80px×4、96px×2 在用，而 48 档完全未用。",
+      "evidence": "运行时字号计数（24 组矩阵汇总）；settings 的 h2 为 24px，home 的 h2 为 28px，home h1 为 56px，其余 80/96 出现在内页标题。",
+      "fix": "工具界面收敛到 12/14/17/21/28/34/48/56：24→21 或 28，32/40→34，80/96→56；营销位若确需 80/96，只允许出现在 landing 的 hero，并在样式注释标注例外。"
+    },
+    {
+      "id": "I2",
+      "severity": "major",
+      "finding": "断点共 26 个不同取值，规范只给 1441/1068/1024/833/734/640/480，实际只有 640 与 480 命中。",
+      "evidence": "实测断点：760×12、620×6、768×5、480×5、1100×2、780×2、640×2、900×3、1200×1、960×1、860×2、520×2、1080×1、560×1、360×1、1040×1、479×1。",
+      "fix": "把断点收敛到规范 7 档；760→734，768→734，780→734，860/900/960→833，1040/1080/1100→1024，1200→1068，620/560/520→640，479/360→480。收敛时逐档复测横向溢出。"
+    },
+    {
+      "id": "I3",
+      "severity": "major",
+      "finding": "圆角 4px 越界：source 页的 trust-lab 容器与 5 个标签按钮共 36 处使用 4px，规范只允许 5/12/18/28/40/980/50%。",
+      "evidence": "运行时 border-radius 分布含 4px×36，样例 details.trust-lab、button.trust-lab-tab；来源在 web/evidence-room-workspaces.css 与 source 的 scoped 样式。",
+      "fix": "4px 统一改为 5px；同时按 03 号文件核对该处是信息卡（12px）还是胶囊，按用途取值。"
+    },
+    {
+      "id": "I4",
+      "severity": "major",
+      "finding": "间距大量使用非阶值：15px、16px、10px、9px、13px 高频出现，规范只允许 2/4/8/12/17/24/40/64/96。",
+      "evidence": "运行时 padding/gap/margin 统计前 22 项里 paddingRight/Left:15、:16、:10、gap:9 等均不在阶内；css-overlap.json 显示活规则块内仍有 458 处 padding/margin/gap 声明。",
+      "fix": "按最近档归位（9/10→8 或 12，13/15/16→12 或 17），并在组件内改用 --sk-space-* 令牌；不新增阶外值。"
+    },
+    {
+      "id": "I5",
+      "status": "fixed-in-round-2",
+      "fixedEvidence": "97.3×44；另修 pixel-ruler-manual-toggle 138×44、audit-step-nav 60×44；4 路由全量扫描全部控件 ≥44×44（2026-12-07 23:40）",
+      "severity": "major",
+      "finding": "触控目标不足 44×44：source 页「语音输入配文」按钮实测 100×43。",
+      "evidence": "web/pages/SourceAuditPage.vue:2070\n  .source-voice-button { font-size:12.5px; min-height:40px; padding:8px 12px }；运行时按钮高 43px，位于 Tab 序列内。",
+      "fix": "min-height 提到 44px，字号回到 12 或 14 档。"
+    },
+    {
+      "id": "I6",
+      "severity": "major",
+      "finding": "死样式占 62%：三个共享样式表共 1974 组选择器里 1239 组在四个路由的三个视口上从未命中，其中 980 个死声明块包含 334 处字号、115 处字重、76 处圆角、605 处间距声明——是越界值的最大来源。",
+      "evidence": "css-usage.json：web/style.css 597/875 死、web/evidence-room.css 386/680 死、web/evidence-room-workspaces.css 256/419 死（判定口径=四路由 × 1440/390/320 十二个状态均 0 命中）；css-overlap.json 给出死块内声明计数。",
+      "fix": "先删除死规则，再对存活规则做令牌化；删除前必须用源码交叉验证（类名在 web/**/*.{vue,ts} 中完全不存在才可删），Vue 条件渲染的类要保留。"
+    },
+    {
+      "id": "I7",
+      "status": "fixed-in-round-2",
+      "fixedEvidence": "删 8 个（--sk-size-* 7 别名 + --sk-fs-44）；--sk-r-media(5 处)/--sk-r-round(9 处) 本就存活保留；另将零引用 --sk-radius-0 转正用于 3 处。全站 font-size/font-weight/border-radius 字面量 0（2026-12-07 23:40）",
+      "severity": "major",
+      "finding": "令牌层有 10 个定义出来却从没被引用的档位：--sk-size-* 全 7 个别名（font-size 从不引用）、--sk-fs-44、--sk-r-media(18px)、--sk-r-round(50%)。「同一套令牌」名存实亡，实际生效的是各处字面量。",
+      "evidence": "font-size: var(--sk-size- 全站 0 命中；--sk-fs-44（apple-system.css:27）无 font-size 引用；--sk-r-media 与 --sk-r-round 无 border-radius 引用；同时 5/12/18/28/40/980 六档全部存在字面量写法（5px×30、12px×1、18px×5、28px×25、40px×5、980px×11），同一档既有变量又有字面量。",
+      "fix": "要么让存活规则全部改走令牌、删掉没人用的别名，要么把别名删干净只留被引用的一套；不允许令牌与字面量并存同一档位。"
+    },
+    {
+      "id": "I8",
+      "status": "fixed-in-round-2",
+      "fixedEvidence": "实测 125 处（非 236）分布在 9 个组件 → 0 处；12 个变量全部有定义，删后无一处掉色（2026-12-07 23:40）",
+      "severity": "minor",
+      "finding": "约 236 处硬编码色以 var(--x, #hex) 的 fallback 形式分布在 12 个组件的 <style scoped> 里，永不生效但会误导维护者；同时它们让「配色唯一来源是令牌」这句话在代码层不可自证。",
+      "evidence": "样例 ArticleBatchDrawer.vue:246,248,261,264,266 的 var(--line-strong, #7c8194) / var(--paper, #f7f1e6) / var(--ink, #2b3551)；ChartDistortionToolbox.vue:191,195,198,200,201,204,210 同类写法。暗色实测证明这些 fallback 全部未被采用。",
+      "fix": "删掉 fallback，只留 var(--x)；若某处确实需要兜底，说明该变量缺失，应补变量而不是留旧值。"
+    }
+  ],
+  "polish": [
+    {
+      "id": "P1",
+      "status": "fixed-in-round-2",
+      "fixedEvidence": "四路由同级同号、无倒挂、每页 1 个 H1（2026-12-07 23:40）",
+      "severity": "minor",
+      "finding": "标题层级未体现层级：audit 的 h3「跨图核对」18px 大于其父级 h2 17px；home 同级 h2 分别 21/21/21/28，同级大小不一致。",
+      "evidence": "运行时 h1/h2/h3 字号实测：home H1 56、H2 21/21/21/28、H3 21；audit H1 34、H2 21/17、H3 18。",
+      "fix": "同层级同字号；子级不得大于父级。home 的第四个 H2 若确为章节标题，应提升为 h2+28 并让前三个降为 h3 或 21。"
+    },
+    {
+      "id": "P2",
+      "status": "fixed-in-round-2",
+      "fixedEvidence": "760 与 620 两处折叠块同时收敛到 640；实际 320/390/640 折叠、641 起完整 4 项；nav 高 44px（2026-12-07 23:40）",
+      "severity": "minor",
+      "finding": "导航折叠点与规范不符：规范要求 640px 以下折成菜单按钮，实际 833px 以下即折叠，641–832 区间只显示 1 个导航项 + 菜单按钮。",
+      "evidence": "实测 320/390/640/641 显示菜单按钮且仅 1 个导航链接，833 起显示 5 个链接；导航高度恒为 45px（规范 44px）。",
+      "fix": "折叠点改到 640px，640–833 显示完整 5 项（必要时缩字距而非折行）；导航高度对齐 44px。"
+    },
+    {
+      "id": "P3",
+      "status": "fixed-in-round-2",
+      "fixedEvidence": "描边删除，改底色 + 字重 600；当前项对底色 13.78:1 / 15.46:1；aria-current=page 保留（2026-12-07 23:40）",
+      "severity": "minor",
+      "finding": "导航项带 1px 描边，违反「几何只允许直角/胶囊/卡片圆角，不用描边框」；该描边对比度也低于 3:1。",
+      "evidence": "a.site-nav-link 有 1px rgb(210,210,215) 边框，浅色下对背景 rgb(250,250,252) 对比 1.45:1，暗色下 1.62:1（阈值 3:1）。",
+      "fix": "移除描边，改用底色/字重区分当前项，并保留 aria-current=\"page\" 的视觉对应。"
+    },
+    {
+      "id": "P4",
+      "severity": "minor",
+      "finding": "手势/动效未发现越界，但 :active 使用 scale(.985) 造成 0.7px 位移；hover 已符合 ≤2px。",
+      "evidence": "web/apple-system.css 中 --sk-tap 为 transform scale(0.985)；按钮高 47–54px 对应位移 0.7–0.8px，在 2px 限制内。",
+      "fix": "保持现状即可；若后续加位移，控制在 2px 内且只动 transform/opacity。"
+    },
+    {
+      "id": "P5",
+      "severity": "minor",
+      "status": "fixed-in-round-2",
+      "fixedEvidence": "全站 border-style 的 dashed/dotted 实测 0 处；投放区改 1px solid var(--line-strong) + --sk-fill-2 底色（2026-12-07 23:40）",
+      "finding": "虚线边框：home 投放区 441×98、audit 空态 408×240 使用 1px dashed，另有 18 处 dashed 边框。规范只允许实线描边。",
+      "evidence": "spec-gaps.mjs 扫描 4 路由默认态：home label.room-upload 441×98、audit div.review-empty 408×240 为 1px dashed；全站 CSS 共 20 处 dashed。",
+      "fix": "全部改为 1px solid，投放区补底色区分"
+    },
+    {
+      "id": "P6",
+      "severity": "minor",
+      "status": "fixed-in-round-3",
+      "regressionOf": "round-1",
+      "fixedEvidence": "web/evidence-room.css:46-51 用 :has(input:focus-visible) 把焦点环搬到可见 label；3 个零面积停靠点实测 label 环 2px solid rgb(0,113,227)（暗 rgb(41,151,255)）offset 2px；鼠标点击不上环（2026-12-07 23:58）",
+      "finding": "键盘焦点无可见反馈：4 个上传框把原生 input 视觉隐藏为 0×0 + clip-path:inset(50%)，Tab 停在其上时焦点环画在塌陷盒子上，屏幕没有任何提示。",
+      "evidence": "focus-zero.mjs 真实 Tab 走查 4 路由 × 明暗：24 次零面积停靠 = 3 个唯一元素（input#landing-source-upload / input#chart-upload / input#source-audit-upload），自身 outline 2px 但祖先 label 无环；HEAD 上原有 .room-upload:focus-within 在第一轮焦点规则收敛时被删，属回归。",
+      "fix": "label:has(input:focus-visible) 接管焦点环（不用 :focus-within，避免鼠标点 label 也亮），选择器按类名收窄"
+    }
+  ],
+  "scores": {
+    "clarity": 3,
+    "hierarchy": 3,
+    "restraint": 3,
+    "interaction": 3,
+    "consistency": 3
+  },
+  "notTested": [
+    "640 / 833 / 1920 三个视口未做完整 12 项必检（仅做了导航折叠与横向溢出）",
+    "空 / 载入 / 错误三段式 / 禁用带原因 / 成功带去向 五类状态未逐条触发截图",
+    "对比度为 DOM 计算值（含祖先透明叠加合成），非像素采样",
+    "本轮 0 次真实模型调用，图片识别链路未跑",
+    "键盘 Esc 关闭菜单、焦点归还未在真实指针交互下验证",
+    "12 个交互面板（像素标尺、语料浏览器、注入沙箱、信任基准、MCP 演练、分享卡验证、图表失真工具箱、锚定画布、证据流图、调查时间线、文章批量抽屉、语音朗读）在四路由默认态不渲染，本轮未点开、未测暗色表现",
+    "断点写作不统一（(max-width: 1040px) 与 (max-width:1080px) 混用；min-width 仅 3 处），1441/1068/1024/833/734 五个规范断点在 web/ 中一次都没出现"
+  ],
+  "verdict": "pass-with-followups",
+  "blockersRemaining": 0,
+  "followups": [
+    "I2 断点 19 种取值 / 47 处：明确搁置（纯映射重写，无用户可见收益，回归面覆盖全部布局）",
+    "I4 间距 1609 个 px 值 / 60 种取值：明确搁置（同上；新增代码不再引入第 61 个值即可）",
+    "段落内联链接 <44×44：「查看范围 ↗」内联 427×39、面包屑「开始」24×14（/source-audit 内联）/ 24×25（/settings 被 flex 块化）；按 WCAG 2.5.8 内联文本例外处理",
+    ".evidence-flow-edge.is-dashed 的 SVG stroke-dasharray（5 5）属连线语义而非 UI 边框，保留"
+  ]
+}

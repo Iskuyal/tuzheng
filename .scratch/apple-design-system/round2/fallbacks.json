@@ -1,0 +1,627 @@
+[
+ {
+  "f": "web\\components\\AnchoredImageCanvas.vue",
+  "line": 3,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\AnchoredImageCanvas.vue",
+  "line": 4,
+  "expr": "var(--muted, #596174)"
+ },
+ {
+  "f": "web\\components\\AnchoredImageCanvas.vue",
+  "line": 5,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\components\\AnchoredImageCanvas.vue",
+  "line": 6,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\AnchoredImageCanvas.vue",
+  "line": 7,
+  "expr": "var(--teal-pale, #dfe2eb)"
+ },
+ {
+  "f": "web\\components\\AnchoredImageCanvas.vue",
+  "line": 12,
+  "expr": "var(--amber, #79551f)"
+ },
+ {
+  "f": "web\\components\\AnchoredImageCanvas.vue",
+  "line": 14,
+  "expr": "var(--amber-pale, #ecdfbf)"
+ },
+ {
+  "f": "web\\components\\AnchoredImageCanvas.vue",
+  "line": 16,
+  "expr": "var(--muted, #596174)"
+ },
+ {
+  "f": "web\\components\\AnchoredImageCanvas.vue",
+  "line": 342,
+  "expr": "var(--teal-pale, #dfe2eb)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 3,
+  "expr": "var(--muted, #596174)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 5,
+  "expr": "var(--muted, #596174)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 6,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 6,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 8,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 8,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 8,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 9,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 9,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 10,
+  "expr": "var(--teal-pale, #dfe2eb)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 12,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 12,
+  "expr": "var(--canvas, #e9e2d5)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 12,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 13,
+  "expr": "var(--red, #a33e2e)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 14,
+  "expr": "var(--amber, #79551f)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 16,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 17,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 17,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 20,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 21,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 21,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 21,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 23,
+  "expr": "var(--teal-pale, #dfe2eb)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 23,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 24,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 24,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 24,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 26,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 26,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 26,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 27,
+  "expr": "var(--red, #a33e2e)"
+ },
+ {
+  "f": "web\\components\\ArticleBatchDrawer.vue",
+  "line": 27,
+  "expr": "var(--red, #a33e2e)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 4,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 4,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 4,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 5,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 5,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 8,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 8,
+  "expr": "var(--canvas, #e9e2d5)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 8,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 11,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 11,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 13,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 13,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 14,
+  "expr": "var(--red, #a33e2e)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 14,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 14,
+  "expr": "var(--red, #a33e2e)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 16,
+  "expr": "var(--muted, #596174)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 17,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 17,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 18,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 18,
+  "expr": "var(--teal-pale, #dfe2eb)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 18,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 19,
+  "expr": "var(--red, #a33e2e)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 19,
+  "expr": "var(--red-pale, #f2dfd1)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 19,
+  "expr": "var(--red, #a33e2e)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 20,
+  "expr": "var(--amber, #79551f)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 20,
+  "expr": "var(--amber-pale, #ecdfbf)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 20,
+  "expr": "var(--amber, #79551f)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 21,
+  "expr": "var(--muted, #596174)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 23,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 23,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 23,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\ChartDistortionToolbox.vue",
+  "line": 24,
+  "expr": "var(--teal-pale, #dfe2eb)"
+ },
+ {
+  "f": "web\\components\\EvidenceFlowGraph.vue",
+  "line": 3,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\EvidenceFlowGraph.vue",
+  "line": 4,
+  "expr": "var(--muted, #596174)"
+ },
+ {
+  "f": "web\\components\\EvidenceFlowGraph.vue",
+  "line": 5,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\components\\EvidenceFlowGraph.vue",
+  "line": 6,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\EvidenceFlowGraph.vue",
+  "line": 7,
+  "expr": "var(--red, #a33e2e)"
+ },
+ {
+  "f": "web\\components\\EvidenceFlowGraph.vue",
+  "line": 8,
+  "expr": "var(--amber, #79551f)"
+ },
+ {
+  "f": "web\\components\\InvestigationTimeline.vue",
+  "line": 3,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\InvestigationTimeline.vue",
+  "line": 4,
+  "expr": "var(--muted, #596174)"
+ },
+ {
+  "f": "web\\components\\InvestigationTimeline.vue",
+  "line": 5,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\components\\InvestigationTimeline.vue",
+  "line": 6,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\InvestigationTimeline.vue",
+  "line": 7,
+  "expr": "var(--red, #a33e2e)"
+ },
+ {
+  "f": "web\\components\\InvestigationTimeline.vue",
+  "line": 8,
+  "expr": "var(--teal-pale, #dfe2eb)"
+ },
+ {
+  "f": "web\\components\\InvestigationTimeline.vue",
+  "line": 197,
+  "expr": "var(--red-pale, #f2dfd1)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 12,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 14,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 15,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 21,
+  "expr": "var(--teal-pale, #dfe2eb)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 33,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 35,
+  "expr": "var(--teal-pale, #dfe2eb)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 36,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 42,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 44,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 45,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 54,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 56,
+  "expr": "var(--canvas, #e9e2d5)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 61,
+  "expr": "var(--muted, #596174)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 76,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 78,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 79,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 85,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 86,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 92,
+  "expr": "var(--line-strong, #7c8194)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 95,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 137,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\PixelRulerPanel.vue",
+  "line": 142,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\SourceShareDialog.vue",
+  "line": 2,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\components\\SpeechReadoutButton.vue",
+  "line": 3,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\components\\SpeechReadoutButton.vue",
+  "line": 4,
+  "expr": "var(--muted, #596174)"
+ },
+ {
+  "f": "web\\components\\SpeechReadoutButton.vue",
+  "line": 5,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\components\\SpeechReadoutButton.vue",
+  "line": 6,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\components\\SpeechReadoutButton.vue",
+  "line": 7,
+  "expr": "var(--teal-pale, #dfe2eb)"
+ },
+ {
+  "f": "web\\pages\\SettingsPage.vue",
+  "line": 5,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\pages\\SettingsPage.vue",
+  "line": 6,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\pages\\SettingsPage.vue",
+  "line": 8,
+  "expr": "var(--paper, #f7f1e6)"
+ },
+ {
+  "f": "web\\pages\\SettingsPage.vue",
+  "line": 22,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\pages\\SettingsPage.vue",
+  "line": 30,
+  "expr": "var(--teal-pale, #dfe2eb)"
+ },
+ {
+  "f": "web\\pages\\SettingsPage.vue",
+  "line": 31,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\pages\\SettingsPage.vue",
+  "line": 45,
+  "expr": "var(--line, #c1c4ce)"
+ },
+ {
+  "f": "web\\pages\\SettingsPage.vue",
+  "line": 47,
+  "expr": "var(--canvas, #e9e2d5)"
+ },
+ {
+  "f": "web\\pages\\SettingsPage.vue",
+  "line": 52,
+  "expr": "var(--muted, #596174)"
+ },
+ {
+  "f": "web\\pages\\SettingsPage.vue",
+  "line": 58,
+  "expr": "var(--ink, #2b3551)"
+ },
+ {
+  "f": "web\\pages\\SettingsPage.vue",
+  "line": 73,
+  "expr": "var(--ink, #2b3551)"
+ }
+]

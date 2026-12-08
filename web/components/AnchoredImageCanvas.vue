@@ -308,7 +308,7 @@ function emitSelect(id: string): void {
   line-height: 20px;
   letter-spacing: -0.224px;
   color: var(--aoc-muted);
-  min-width: 0;
+  min-width: 0;  letter-spacing: var(--sk-ls-14);
 }
 
 .aoc-empty strong {
@@ -320,7 +320,7 @@ function emitSelect(id: string): void {
 .aoc-empty-mark {
   font-size: 21px;
   line-height: 1;
-  color: var(--aoc-match);
+  color: var(--aoc-match);  letter-spacing: var(--sk-ls-17);
 }
 
 .aoc-grid {
@@ -512,7 +512,7 @@ function emitSelect(id: string): void {
   letter-spacing: -0.12px;
   color: var(--aoc-quiet);
   padding: 0 8px;
-  text-align: center;
+  text-align: center;  letter-spacing: var(--sk-ls-12);
 }
 
 .aoc-magnifier-note {
@@ -521,7 +521,7 @@ function emitSelect(id: string): void {
   line-height: 16px;
   letter-spacing: -0.12px;
   color: var(--aoc-quiet);
-  overflow-wrap: anywhere;
+  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-12);
 }
 
 .aoc-list {
@@ -619,7 +619,7 @@ function emitSelect(id: string): void {
   line-height: 16px;
   letter-spacing: -0.12px;
   color: var(--aoc-muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-12);
 }
 
 .aoc-item-note {
@@ -628,7 +628,7 @@ function emitSelect(id: string): void {
   line-height: 16px;
   letter-spacing: -0.12px;
   color: var(--aoc-quiet);
-  overflow-wrap: anywhere;
+  overflow-wrap: anywhere;  letter-spacing: var(--sk-ls-12);
 }
 
 @media (min-width: 900px) {
