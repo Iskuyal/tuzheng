@@ -1,10 +1,14 @@
+import OpenAI from "openai";
 import multer, { MulterError } from "multer";
 import type { Express, NextFunction, Request, Response } from "express";
+import { createAnthropicMessagesRequester } from "./anthropic-messages.js";
 import {
   AnthropicSourceInvestigationDriver,
+  REQUEST_TIMEOUT_MS,
   ResponsesSourceInvestigationDriver,
   SourceInvestigationError,
   runSourceInvestigation,
+  type ResponsesRequester,
   type SourceInvestigationDriver,
   type ToolLoopReply,
   type ToolResultPayload,
@@ -207,6 +211,7 @@ interface PendingToolCall {
 export function createStreamingDriverWrapper(
   inner: SourceInvestigationDriver,
   emit: (event: SourceStreamEvent) => void,
+  signal?: AbortSignal,
 ): SourceInvestigationDriver {
   const pending = new Map<string, PendingToolCall>();
   let used = 0;
@@ -271,6 +276,12 @@ export function createStreamingDriverWrapper(
     });
   }
 
+  const ensureActive = (): void => {
+    if (signal?.aborted) {
+      throw new SourceInvestigationError("timeout", { cause: signal.reason });
+    }
+  };
+
   return {
     get model(): string {
       return inner.model;
@@ -279,6 +290,7 @@ export function createStreamingDriverWrapper(
       return inner.requestRecords;
     },
     async start(): Promise<ToolLoopReply> {
+      ensureActive();
       round = 0;
       emitStage("planning", 0);
       const reply = await inner.start();
@@ -286,18 +298,21 @@ export function createStreamingDriverWrapper(
       return reply;
     },
     async resume(message: string): Promise<ToolLoopReply> {
+      ensureActive();
       emitStage("clarifying", round + 1);
       const reply = await inner.resume(message);
       noteReply(reply);
       return reply;
     },
     async continue(results: ToolResultPayload[]): Promise<ToolLoopReply> {
+      ensureActive();
       noteResults(results);
       const reply = await inner.continue(results);
       noteReply(reply);
       return reply;
     },
     async finalize(reason: string): Promise<ToolLoopReply> {
+      ensureActive();
       emitStage("verifying", round + 1);
       const reply = await inner.finalize(reason);
       noteReply(reply);
@@ -425,8 +440,13 @@ export function registerSourceStreamRoute(app: Express, deps: SourceStreamDeps =
     }
 
     let closed = false;
-    request.on("close", () => {
-      closed = true;
+    const abortController = new AbortController();
+    // Node 18+/24 下 request.close 在请求体读完即触发；必须监听 response.close 并区分是否已正常结束。
+    response.on("close", () => {
+      if (!response.writableEnded) {
+        closed = true;
+        abortController.abort(new Error("client-disconnected"));
+      }
     });
 
     response.status(200);
@@ -443,25 +463,61 @@ export function registerSourceStreamRoute(app: Express, deps: SourceStreamDeps =
         response.write(frameOf(event));
       } catch {
         closed = true;
+        abortController.abort(new Error("response-write-failed"));
       }
     };
 
+    let streamSignal: AbortSignal | undefined = abortController.signal;
     try {
+      const createAbortableAnthropic = () => (body: Parameters<ReturnType<typeof createAnthropicMessagesRequester>>[0]) =>
+        createAnthropicMessagesRequester(config, {
+          timeoutMs: REQUEST_TIMEOUT_MS,
+          fetchImpl: (input, init) => {
+            const signal = streamSignal && init?.signal
+              ? AbortSignal.any([init.signal, streamSignal])
+              : (streamSignal ?? init?.signal);
+            return fetch(input, { ...init, redirect: "error", signal });
+          },
+        })(body);
+      const createAbortableResponses = (): ResponsesRequester => {
+        const client = new OpenAI({
+          apiKey: config.apiKey,
+          baseURL: config.baseUrl,
+          timeout: REQUEST_TIMEOUT_MS,
+          maxRetries: 0,
+        });
+        return (parameters) => client.responses.create(
+          parameters,
+          streamSignal ? { signal: streamSignal } : undefined,
+        );
+      };
       const baseDriver: SourceInvestigationDriver = deps.investigationDriverFactory
         ? deps.investigationDriverFactory(settings, image, caption)
         : provider === "anthropic"
-          ? new AnthropicSourceInvestigationDriver(config, image, caption, SOURCE_INVESTIGATION_PROMPT)
-          : new ResponsesSourceInvestigationDriver(config, image, caption, SOURCE_INVESTIGATION_PROMPT);
-      const driver = createStreamingDriverWrapper(baseDriver, emit);
+          ? new AnthropicSourceInvestigationDriver(
+            config,
+            image,
+            caption,
+            SOURCE_INVESTIGATION_PROMPT,
+            createAbortableAnthropic(),
+          )
+          : new ResponsesSourceInvestigationDriver(
+            config,
+            image,
+            caption,
+            SOURCE_INVESTIGATION_PROMPT,
+            createAbortableResponses(),
+          );
+      const driver = createStreamingDriverWrapper(baseDriver, emit, abortController.signal);
 
       const investigation: SourceInvestigationResult = await runSourceInvestigation(driver, {
         caption,
         search: sourceSearch(),
       });
 
-      // 与既有 investigate 一致落会话：追问要能续在同一段对话上。
+      // 会话只保存无响应闭包的 baseDriver，防止已关闭 HTTP Response 滞留内存 30 分钟。
       const fingerprint = inputFingerprint(image.buffer, caption);
-      const investigationId = sessionStore.create({ fingerprint, driver, result: investigation });
+      const investigationId = sessionStore.create({ fingerprint, driver: baseDriver, result: investigation });
       investigation.investigationId = investigationId;
       investigation.inputFingerprint = fingerprint;
 
@@ -475,10 +531,12 @@ export function registerSourceStreamRoute(app: Express, deps: SourceStreamDeps =
       });
       emit(finalEvent);
     } catch (error) {
+      if (closed || response.writableEnded) return;
       console.warn("流式来源调查失败。");
       const failure = describeFailure(error);
       emit({ type: "error", at: Date.now(), code: failure.code, message: failure.message });
     } finally {
+      streamSignal = undefined;
       if (!response.writableEnded) response.end();
     }
   });

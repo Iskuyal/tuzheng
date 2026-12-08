@@ -277,6 +277,10 @@
   border-color: var(--sk-text-secondary);
   transform: none;
 }
+.room-audit .upload-button:focus-within {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 2px;
+}
 .room-audit .cross-remove { border-color: var(--sk-red-border); color: var(--sk-red); background: var(--sk-red-fill); }
 
 /* 紧凑样例胶囊条：把旧版 320px 11 格文本墙压为轻量胶囊栏，图表审片台直接置顶 */
@@ -406,7 +410,7 @@
 }
 .room-audit .claim-observation-card { border-radius: var(--sk-r-card); }
 .room-audit .point-editor,
-.room-audit .claim-observation-point { background: var(--sk-fill-2); border-color: var(--sk-line-soft); }
+.room-audit .claim-observation-point { background: var(--sk-fill-2); border: 1px solid var(--sk-line-soft); border-left-width: 1px; }
 .room-audit .claim-observation-summary { padding: 14px 16px; gap: 10px; }
 .room-audit .claim-observation-title { font-family: var(--sk-font-display); font-size: 16px; font-weight: 600; line-height: 24px; }
 .room-audit .claim-observation-body { padding: 0 16px 16px; }
@@ -427,9 +431,21 @@
 .room-audit :is(.field-block input, .axis-input input) { height: auto; min-height: var(--sk-touch); padding: 8px 10px; font-family: var(--sk-font-mono); font-variant-numeric: tabular-nums; }
 .room-audit .claim-workspace-point-fields input { font-size: 13.5px; }
 .room-audit :is(.title-field textarea, .evidence-field input):read-only { color: var(--sk-text-secondary); background: var(--sk-fill-2); }
-.room-audit :is(.field-block input, .title-field textarea):focus-visible { outline: 2px solid var(--sk-focus); outline-offset: 2px; background: var(--sk-control-bg); }
-.room-audit :is(.model-read, .claim-audit-bar, .reset-notice) { background: var(--sk-fill-2); border-color: var(--sk-line); border-radius: var(--sk-r-block); color: var(--sk-text-primary); }
-.room-audit .model-read { border-left: 1px solid var(--sk-line); }
+.room-audit :is(.field-block input, .title-field textarea, .cross-section select, .axis-input input):focus {
+  border-color: var(--sk-focus);
+  background: var(--sk-control-bg);
+  outline: 2px solid color-mix(in srgb, var(--sk-focus) 26%, transparent);
+  outline-offset: 0;
+}
+.room-audit :is(.field-block input, .title-field textarea, .cross-section select, .axis-input input):focus-visible {
+  border-color: var(--sk-focus);
+  background: var(--sk-control-bg);
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 2px;
+}
+.room-audit :is(.model-read, .claim-audit-bar, .reset-notice) { background: var(--sk-fill-2); border: 1px solid var(--sk-line); border-radius: var(--sk-r-block); color: var(--sk-text-primary); }
+.room-audit .model-read,
+.room-audit .reset-notice { border-left: 1px solid var(--sk-line); }
 .room-audit :is(.model-read-note, .model-read-model, .model-read-facts, .claim-audit-bar > span, .claim-audit-change, .claim-audit-log summary) { color: var(--sk-text-secondary); }
 .room-audit .claim-audit-log > summary { min-height: var(--sk-touch); display: flex; align-items: center; }
 .room-audit .model-read-raw pre { color: var(--sk-text-primary); background: var(--sk-bg); border-color: var(--sk-line); }
@@ -582,7 +598,7 @@
 .room-audit .spinner { width: 14px; height: 14px; border: 2px solid var(--sk-line-strong); border-top-color: var(--sk-button-solid); }
 .room-audit .busy-message { color: var(--sk-text-secondary); font-size: 13.5px; }
 .room-audit :is(.result-kicker, .ledger-summary-note) { color: var(--sk-text-secondary); }
-.room-audit .newer-editor { border-left-color: var(--sk-line-strong); }
+.room-audit .newer-editor { border-left-width: 1px; border-left-color: var(--sk-line); }
 .room-audit .cross-lock-note { padding: 10px 14px; border: 1px solid var(--sk-line); border-radius: var(--sk-r-block); background: var(--sk-fill-2); color: var(--sk-text-secondary); font-size: 13.5px; }
 .room-audit .cross-thumb img { border: 1px solid var(--sk-line); border-radius: var(--sk-r-block); background: var(--sk-bg); }
 .room-audit .cross-thumb figcaption { color: var(--sk-text-secondary); font-size: 12px; }

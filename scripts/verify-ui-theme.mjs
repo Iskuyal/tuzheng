@@ -7,7 +7,7 @@ import { resolve, join } from "node:path";
 import { chromium } from "@playwright/test";
 
 const baseURL = process.env.UI_BASE_URL ?? "http://127.0.0.1:5173";
-const output = resolve(process.argv.find((arg) => arg.startsWith("--output="))?.slice(9) ?? "docs/evidence/apple-design-2026-12-06/current");
+const output = resolve(process.argv.find((arg) => arg.startsWith("--output="))?.slice(9) ?? "docs/evidence/optical-workbench-2026-12-08/current");
 const routeSource = await readFile("web/router.ts", "utf8");
 const routes = [...routeSource.matchAll(/path:\s*"([^"]+)"/g)].map((match) => match[1]).filter((path) => !path.includes(":"));
 const names = { "/": "home", "/audit": "audit", "/source-audit": "source", "/settings": "settings" };
@@ -180,7 +180,10 @@ async function runDomAudit(page, scheme) {
     }
     const touchViolations = [];
     for (const container of roots) {
-      for (const control of container.querySelectorAll("button, select, summary, input:not([type='hidden']):not([type='checkbox']):not([type='radio'])")) {
+      const selector = container === header
+        ? "a, button, select, summary, input:not([type='hidden']):not([type='checkbox']):not([type='radio'])"
+        : "button, select, summary, input:not([type='hidden']):not([type='checkbox']):not([type='radio'])";
+      for (const control of container.querySelectorAll(selector)) {
         if (isHidden(control)) continue;
         const rect = control.getBoundingClientRect();
         if (rect.height < 43.5) {

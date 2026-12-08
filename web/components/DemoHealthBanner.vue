@@ -40,7 +40,7 @@ onMounted(async () => {
     <div class="demo-health-actions">
       <button
         type="button"
-        class="demo-health-button secondary"
+        class="demo-health-button"
         data-testid="demo-health-open-corpus"
         @click="emit('open-corpus')"
       >
@@ -48,7 +48,7 @@ onMounted(async () => {
       </button>
       <button
         type="button"
-        class="demo-health-button secondary"
+        class="demo-health-button"
         data-testid="demo-health-open-replay"
         @click="emit('open-replay')"
       >

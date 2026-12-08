@@ -102,7 +102,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
+  min-height: var(--sk-touch);
   padding: 0 16px;
   border: 1px solid transparent;
   border-radius: 7px;
@@ -138,13 +138,6 @@
   border-color: var(--sk-line);
   background: var(--sk-bg);
   color: var(--sk-text-primary);
-}
-.nav-settings-pip {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sk-link);
-  flex: none;
 }
 .room-header .mobile-menu-button {
   display: none;
@@ -220,14 +213,13 @@
   position: absolute;
   width: 10px;
   height: 10px;
-  border-color: var(--sk-line-strong);
-  opacity: 0.6;
+  opacity: 0.72;
   pointer-events: none;
 }
-.optical-corner.tl { top: 8px; left: 8px; border-top: 1.5px solid; border-left: 1.5px solid; }
-.optical-corner.tr { top: 8px; right: 8px; border-top: 1.5px solid; border-right: 1.5px solid; }
-.optical-corner.bl { bottom: 8px; left: 8px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
-.optical-corner.br { bottom: 8px; right: 8px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+.optical-corner.tl { top: 8px; left: 8px; border-top: 1.5px solid var(--sk-line-strong); border-left: 1.5px solid var(--sk-line-strong); }
+.optical-corner.tr { top: 8px; right: 8px; border-top: 1.5px solid var(--sk-line-strong); border-right: 1.5px solid var(--sk-line-strong); }
+.optical-corner.bl { bottom: 8px; left: 8px; border-bottom: 1.5px solid var(--sk-line-strong); border-left: 1.5px solid var(--sk-line-strong); }
+.optical-corner.br { bottom: 8px; right: 8px; border-bottom: 1.5px solid var(--sk-line-strong); border-right: 1.5px solid var(--sk-line-strong); }
 
 /* 签名组件：证据校准对照轨（Evidence Diff Rail） */
 .diff-rail {
@@ -252,12 +244,17 @@
 .diff-delta-chip {
   padding: 2px 8px;
   border-radius: var(--sk-r-tight);
-  background: var(--sk-red-fill);
-  border: 1px solid var(--sk-red-border);
-  color: var(--sk-red);
+  background: var(--sk-bg);
+  border: 1px solid var(--sk-line);
+  color: var(--sk-text-primary);
   font-size: 12px;
   font-weight: 600;
   line-height: 18px;
+}
+.diff-delta-chip.is-mismatch {
+  background: var(--sk-red-fill);
+  border-color: var(--sk-red-border);
+  color: var(--sk-red);
 }
 .diff-delta-chip.is-match {
   background: var(--sk-verified-fill);
@@ -973,7 +970,7 @@
 
 /* 结果态：桌面端左右分栏，左侧审片台黏性固定 */
 .room-source.has-result .room-source-layout { grid-template-columns: minmax(320px, 410px) minmax(0, 1fr); }
-.room-source.has-result .source-input-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.room-source.has-result .source-input-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; position: sticky; top: 16px; }
 .room-source.has-result .source-image-stage { min-height: 0; padding: 14px; }
 .room-source.has-result .source-panel { padding: 18px; }
 .room-source.has-result .room-intro h1 { padding-right: 170px; }
@@ -1811,10 +1808,14 @@
   .room-share-image-preview { max-height: 44dvh; }
 }
 
+@media (max-width: 960px) {
+  .room-source.has-result .source-input-grid { position: static; }
+}
+
 @media (max-width: 480px) {
   .room-source .source-trace li { padding: 12px 13px; }
   .room-source .trace-head { gap: 6px 8px; }
-  .diff-bar-row { grid-template-columns: 56px minmax(0, 1fr) 44px; gap: 6px; }
+  .diff-bar-row { grid-template-columns: 56px minmax(0, 1fr) minmax(48px, auto); gap: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -50,13 +50,20 @@ const diffBars = computed(() => {
   if (!valueEvidence.value || !props.conclusion || props.claim.value === null || props.conclusion.officialValue === null) {
     return null;
   }
-  const claimVal = Math.abs(props.claim.value);
-  const officialVal = Math.abs(props.conclusion.officialValue);
-  const maxVal = Math.max(claimVal, officialVal);
+  const rawClaim = props.claim.value;
+  const rawOfficial = props.conclusion.officialValue;
+  // 正负号相反时不画同向零起点比例条，避免把一正一负画成等长柱条误导读者。
+  if ((rawClaim > 0 && rawOfficial < 0) || (rawClaim < 0 && rawOfficial > 0)) {
+    return null;
+  }
+  const claimMag = Math.abs(rawClaim);
+  const officialMag = Math.abs(rawOfficial);
+  const maxVal = Math.max(claimMag, officialMag);
   if (maxVal <= 0) return null;
+  const widthOf = (mag: number): string => (mag <= 0 ? "0%" : `${Math.max(4, Math.round((mag / maxVal) * 100))}%`);
   return {
-    claimWidth: `${Math.max(8, Math.round((claimVal / maxVal) * 100))}%`,
-    officialWidth: `${Math.max(8, Math.round((officialVal / maxVal) * 100))}%`,
+    claimWidth: widthOf(claimMag),
+    officialWidth: widthOf(officialMag),
   };
 });
 
@@ -127,7 +134,10 @@ const coverageText = computed(() => {
           <span
             v-if="diffDeltaText"
             class="diff-delta-chip tabular-num"
-            :class="{ 'is-match': conclusion.status === 'source-match' }"
+            :class="{
+              'is-mismatch': conclusion.status === 'source-mismatch',
+              'is-match': conclusion.status === 'source-match',
+            }"
           >
             {{ diffDeltaText }}
           </span>

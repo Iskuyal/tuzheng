@@ -118,12 +118,58 @@ describe("公网演示限流", () => {
     expect(second.status).toBe(429);
   });
 
-  it("开启 TRUST_PROXY 时取 X-Forwarded-For 首段并 trim", () => {
-    const requestLike = {
+  it("开启 TRUST_PROXY 时跳过内网代理跳数取真实公网 IP 并防首段伪造", () => {
+    const multiInternalProxy = {
       headers: { "x-forwarded-for": "  203.0.113.5 , 10.0.0.1, 10.0.0.2" },
       socket: { remoteAddress: "127.0.0.1" },
     } as never;
-    expect(resolveClientIp(requestLike, true)).toBe("203.0.113.5");
+    expect(resolveClientIp(multiInternalProxy, true)).toBe("203.0.113.5");
+
+    const spoofedLeftmost = {
+      headers: { "x-forwarded-for": "1.1.1.1, 198.51.100.99" },
+      socket: { remoteAddress: "127.0.0.1" },
+    } as never;
+    expect(resolveClientIp(spoofedLeftmost, true)).toBe("198.51.100.99");
+
+    const spoofedWithInternalHop = {
+      headers: { "x-forwarded-for": "1.1.1.1, 198.51.100.99, 10.0.0.1" },
+      socket: { remoteAddress: "127.0.0.1" },
+    } as never;
+    expect(resolveClientIp(spoofedWithInternalHop, true)).toBe("198.51.100.99");
+  });
+
+  it("非 POST 请求不消耗限流与每日额度", async () => {
+    const clock = createManualClock(BASE_TIME);
+    const { app, quota } = demoApp({ clock, quota: { limit: 1 }, rateLimit: { limit: 1 } });
+    await request(app).get("/api/source-audit/investigate");
+    await request(app).get("/api/settings/test-connection");
+    expect(quota.status()).toEqual({ remaining: 1, limit: 1, used: 0 });
+  });
+
+  it("公网测连接口 /api/settings/test-connection 受限流与每日额度约束", async () => {
+    const clock = createManualClock(BASE_TIME);
+    const { app } = demoApp({ clock, quota: { limit: 0 } });
+    const blocked = await request(app).post("/api/settings/test-connection").send({});
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe("DEMO_QUOTA_EXCEEDED");
+  });
+
+  it("海量不同 IP 访问时限流桶受上限约束不会无限膨胀", () => {
+    const clock = createManualClock(BASE_TIME);
+    const limiter = createDemoRateLimiter({ limit: 5, trustProxy: true, clock });
+    const response = { setHeader: () => {}, status: () => ({ json: () => {} }), json: () => {} };
+    for (let i = 0; i < 2105; i += 1) {
+      const fakeRequest = {
+        method: "POST",
+        path: "/api/audit/image",
+        headers: { "x-forwarded-for": `198.51.${Math.floor(i / 256)}.${i % 256}` },
+        socket: { remoteAddress: "127.0.0.1" },
+      };
+      limiter(fakeRequest as never, response as never, () => {});
+    }
+    // 最早期入桶的键应已被容量上限淘汰，当前窗口最近插入的键仍保留计数。
+    expect(limiter.usedCount("198.51.0.0")).toBe(0);
+    expect(limiter.usedCount("198.51.8.56")).toBe(1);
   });
 
   it("拿不到地址时落 unknown 桶而不是全放行", async () => {

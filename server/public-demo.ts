@@ -17,6 +17,7 @@ import { createApp, type AppOptions } from "./app.js";
 /** 高成本路径（会真正打模型）：限流与额度都只统计这几条。 */
 export const DEMO_HIGH_COST_PATHS: readonly string[] = [
   "/api/audit/image",
+  "/api/settings/test-connection",
   "/api/source-audit/investigate",
   "/api/source-audit/investigate/stream",
   "/api/source-audit/resume",
@@ -105,19 +106,52 @@ export function isAlwaysAllowedDemoPath(rawPath: string): boolean {
   return ALWAYS_ALLOWED_SET.has(normalizeDemoPath(rawPath));
 }
 
+const MAX_RATE_LIMIT_BUCKETS = 2048;
+
+function normalizeIpLiteral(raw: string): string {
+  const trimmed = raw.trim().toLowerCase();
+  if (trimmed.startsWith("::ffff:")) return trimmed.slice(7);
+  return trimmed;
+}
+
+/** 判定内网、回环或链路本地地址，便于在多跳内部反代后向右定位真实公网客户端 IP。 */
+function isNonPublicProxyIp(raw: string): boolean {
+  const ip = normalizeIpLiteral(raw);
+  if (!ip) return true;
+  if (ip === "::1" || ip === "localhost" || ip.startsWith("fe80:") || ip.startsWith("fc") || ip.startsWith("fd")) {
+    return true;
+  }
+  const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip);
+  if (!ipv4) return false;
+  const a = Number(ipv4[1]);
+  const b = Number(ipv4[2]);
+  if (a === 10 || a === 127 || a === 0) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  return false;
+}
+
 /**
  * 客户端 IP：
- * - 只有显式 TRUST_PROXY=true 才看 X-Forwarded-For，取首段（最左侧才是客户端本身）；
+ * - 只有显式 TRUST_PROXY=true 才看 X-Forwarded-For；从右向左跳过内网代理跳数，
+ *   防止客户端在追加式反代前伪造最左侧首段绕过限流，同时兼容多跳内网反代；
  * - 其余情况一律用 socket 地址，避免客户端伪造头把限流桶打散；
  * - 拿不到地址时统一落入 "unknown" 桶——不能因为解析失败就整站放行。
  */
 export function resolveClientIp(request: Request, trustProxy: boolean): string {
   if (trustProxy) {
     const header = request.headers["x-forwarded-for"];
-    const raw = Array.isArray(header) ? header[0] : header;
+    const raw = Array.isArray(header) ? header.join(",") : header;
     if (typeof raw === "string") {
-      const first = raw.split(",")[0]?.trim();
-      if (first) return first;
+      const hops = raw.split(",").map((entry) => entry.trim()).filter((entry) => entry.length > 0);
+      if (hops.length > 0) {
+        for (let i = hops.length - 1; i >= 0; i -= 1) {
+          if (!isNonPublicProxyIp(hops[i])) return hops[i];
+        }
+        return hops[hops.length - 1];
+      }
     }
   }
   const socketAddress = request.socket?.remoteAddress?.trim();
@@ -160,6 +194,10 @@ export function createDemoRateLimiter(options: DemoRateLimiterOptions = {}): Dem
   }
 
   function middleware(request: Request, response: Response, next: NextFunction): void {
+    if (request.method && request.method.toUpperCase() !== "POST") {
+      next();
+      return;
+    }
     if (!isHighCostDemoPath(request.path)) {
       next();
       return;
@@ -180,10 +218,16 @@ export function createDemoRateLimiter(options: DemoRateLimiterOptions = {}): Dem
     }
 
     stamps.push(now);
+    buckets.delete(ip);
     buckets.set(ip, stamps);
-    // 长期运行后桶会只增不减：超过阈值时顺手把过期的 IP 清掉。
-    if (buckets.size > 2048) {
+    // 长期运行或遭遇海量伪造来源时严格限制内存上限：先清理过期桶，仍超限时淘汰最久未活跃桶。
+    if (buckets.size > MAX_RATE_LIMIT_BUCKETS) {
       for (const key of [...buckets.keys()]) prune(key, now);
+      while (buckets.size > MAX_RATE_LIMIT_BUCKETS) {
+        const oldestKey = buckets.keys().next().value;
+        if (oldestKey === undefined) break;
+        buckets.delete(oldestKey);
+      }
     }
     next();
   }
@@ -250,6 +294,10 @@ export function createDailyQuotaGuard(options: DemoQuotaGuardOptions = {}): Demo
   }
 
   function middleware(request: Request, response: Response, next: NextFunction): void {
+    if (request.method && request.method.toUpperCase() !== "POST") {
+      next();
+      return;
+    }
     const requestPath = normalizeDemoPath(request.path);
     if (!HIGH_COST_SET.has(requestPath)) {
       // 白名单与未知路径都不计入额度；白名单在额度耗尽后仍必须可用。

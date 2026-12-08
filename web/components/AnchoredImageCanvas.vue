@@ -545,7 +545,6 @@ function emitSelect(id: string): void {
   min-height: var(--sk-touch);
   padding: 10px 12px;
   border: 1px solid var(--aoc-line);
-  border-left-width: 3px;
   border-radius: var(--sk-r-block);
   background: var(--sk-bg);
   color: var(--aoc-ink);
@@ -557,15 +556,15 @@ function emitSelect(id: string): void {
 }
 
 .aoc-item.is-matched .aoc-item-button {
-  border-left-color: var(--aoc-match);
+  border-color: var(--sk-verified-border);
 }
 
 .aoc-item.is-conflict .aoc-item-button {
-  border-left-color: var(--aoc-conflict);
+  border-color: var(--sk-red-border);
 }
 
 .aoc-item.is-unanchored .aoc-item-button {
-  border-left-color: var(--aoc-line);
+  border-color: var(--aoc-line);
   background: var(--aoc-surface-sunken);
 }
 

@@ -25,9 +25,16 @@ function resolvePortOrExit(): number {
   return resolved.port;
 }
 
-/** 配置源只在启动时判定一次：非 env 不是致命错误，但要喊到足够醒目的程度。 */
-function resolveSettingsStore(): ModelSettingsStore {
+function isLoopbackBindHost(host: string): boolean {
+  const normalized = host.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (normalized === "localhost" || normalized === "::1" || normalized === "::ffff:127.0.0.1") return true;
+  return /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(normalized);
+}
+
+/** 配置源只在启动时判定一次：非回环监听且非 env 默认拒绝启动，避免暴露本机可写密钥配置。 */
+function resolveSettingsStore(host: string): ModelSettingsStore {
   const requested = process.env.MODEL_CONFIG_SOURCE?.trim() || "file";
+  const allowUnsafeFile = process.env.PUBLIC_DEMO_ALLOW_FILE_CONFIG?.trim().toLowerCase() === "true";
   let store: ModelSettingsStore;
   try {
     store = createModelSettingsStore();
@@ -37,7 +44,12 @@ function resolveSettingsStore(): ModelSettingsStore {
   }
   const { source } = settingsSource(store);
   if (source !== "env") {
-    // 不退出：本地 / 内网演示仍然要能跑起来，但不能让部署者误以为密钥没落在磁盘上。
+    if (!isLoopbackBindHost(host) && !allowUnsafeFile) {
+      console.error("[public-demo] 拒绝启动：非回环地址（" + host + "）禁止使用可写文件配置源（" + source + "）。");
+      console.error("  请设置 MODEL_CONFIG_SOURCE=env 并通过环境变量提供模型四件套，");
+      console.error("  或仅监听 127.0.0.1 进行本机预演（详见 docs/DEPLOY-PUBLIC-DEMO.md）。");
+      process.exit(1);
+    }
     console.warn("=========================================================");
     console.warn("  [public-demo] 警告：MODEL_CONFIG_SOURCE 不是 env，当前模型配置来源是「" + source + "」。");
     console.warn("  公网部署必须设置 MODEL_CONFIG_SOURCE=env，并只用环境变量提供");
@@ -57,7 +69,7 @@ const host = process.env.PUBLIC_DEMO_HOST?.trim() || DEFAULT_PUBLIC_HOST;
 const staticDir = process.env.PUBLIC_DEMO_STATIC_DIR?.trim() || path.resolve(process.cwd(), STATIC_DIR_NAME);
 const trustProxy = process.env.TRUST_PROXY?.trim().toLowerCase() === "true";
 
-const settingsStore = resolveSettingsStore();
+const settingsStore = resolveSettingsStore(host);
 const sessionStore = new SourceSessionStore();
 
 // 流式调查路由已由 createApp() 自己挂载（server/app.ts）；这里再挂一次会让同一路由注册两次。
@@ -79,7 +91,7 @@ server.on("listening", () => {
   console.log(
     `每日额度：${status.limit === 0 ? "0（纯静态演示，高成本接口全部降级为历史回放）" : `${status.limit} 次`}`
   );
-  console.log(`代理头信任（TRUST_PROXY）：${trustProxy ? "开启，按 X-Forwarded-For 首段限流" : "关闭，按连接地址限流"}`);
+  console.log(`代理头信任（TRUST_PROXY）：${trustProxy ? "开启，按 X-Forwarded-For 最右公网跳限流" : "关闭，按连接地址限流"}`);
   console.log("提示：本进程只打印端口、额度与配置来源，不会回显任何密钥或模型地址。");
 });
 

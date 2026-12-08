@@ -18,18 +18,18 @@ const loadError = ref("");
 const samplesLoading = ref(true);
 const uploadError = ref("");
 
-const samplePresentation: Record<string, { tone: string; kind: string }> = {
-  conflict: { tone: "contradictory", kind: "图内矛盾" },
-  consistent: { tone: "consistent", kind: "图内一致" },
-  unclear: { tone: "needs-confirmation", kind: "需要确认" },
-  "multi-claims": { tone: "grouped", kind: "多条主张" },
-  "cross-a-revenue": { tone: "grouped", kind: "跨图基准" },
-  "cross-b-consistent": { tone: "grouped", kind: "跨图对照" },
-  "cross-b-conflict": { tone: "grouped", kind: "跨图对照" },
-  "cross-b-scope-mismatch": { tone: "grouped", kind: "跨图对照" },
-  "axis-zero-based": { tone: "grouped", kind: "纵轴对照" },
-  "axis-truncated": { tone: "grouped", kind: "纵轴对照" },
-  "axis-unknown-start": { tone: "grouped", kind: "纵轴对照" },
+const samplePresentation: Record<string, { kind: string }> = {
+  conflict: { kind: "图内矛盾" },
+  consistent: { kind: "图内一致" },
+  unclear: { kind: "需要确认" },
+  "multi-claims": { kind: "多条主张" },
+  "cross-a-revenue": { kind: "跨图基准" },
+  "cross-b-consistent": { kind: "跨图对照" },
+  "cross-b-conflict": { kind: "跨图对照" },
+  "cross-b-scope-mismatch": { kind: "跨图对照" },
+  "axis-zero-based": { kind: "纵轴对照" },
+  "axis-truncated": { kind: "纵轴对照" },
+  "axis-unknown-start": { kind: "纵轴对照" },
 };
 
 async function loadSamples(): Promise<void> {
@@ -188,7 +188,7 @@ onMounted(loadSamples);
             <div class="diff-rail">
               <div class="diff-rail-head">
                 <span>口径校准 · 2025-12 全国 CPI 环比</span>
-                <span class="diff-delta-chip tabular-num">Δ +0.6 个百分点</span>
+                <span class="diff-delta-chip is-mismatch tabular-num">Δ +0.6 个百分点</span>
               </div>
               <div class="diff-rail-grid room-comparisons">
                 <div class="diff-col">

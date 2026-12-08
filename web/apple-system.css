@@ -210,13 +210,19 @@
   :root {
     --sk-line: #7a8499;
     --sk-line-strong: #141820;
+    --sk-glass-nav: none;
     --sk-overlay: #ffffff;
+    --sk-glass-border: #7a8499;
+    --sk-glass-pill: #e6ebf3;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --sk-line: #6e788e;
       --sk-line-strong: #f2f4f8;
+      --sk-glass-nav: none;
       --sk-overlay: #1a1d24;
+      --sk-glass-border: #6e788e;
+      --sk-glass-pill: #2a303c;
     }
   }
 }
@@ -225,6 +231,8 @@
   :root {
     --sk-glass-nav: none;
     --sk-overlay: var(--sk-bg);
+    --sk-glass-border: var(--sk-line);
+    --sk-glass-pill: var(--sk-fill-3);
   }
 }
 

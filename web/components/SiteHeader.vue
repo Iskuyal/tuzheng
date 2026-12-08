@@ -43,10 +43,7 @@ function closeMenuWithEscape(): void {
         <RouterLink class="site-nav-link" active-class="active" to="/audit" @click="closeMenu">审计工作台</RouterLink>
         <RouterLink class="site-nav-link" active-class="active" to="/source-audit" @click="closeMenu">来源核验</RouterLink>
       </div>
-      <RouterLink class="site-nav-link site-nav-settings" active-class="active" to="/settings" @click="closeMenu">
-        <span class="nav-settings-pip" aria-hidden="true"></span>
-        <span>模型设置</span>
-      </RouterLink>
+      <RouterLink class="site-nav-link site-nav-settings" active-class="active" to="/settings" @click="closeMenu">模型设置</RouterLink>
     </nav>
   </header>
 </template>

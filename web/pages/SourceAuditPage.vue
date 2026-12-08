@@ -838,6 +838,18 @@ async function streamInvestigation(form: FormData, cancelMessage: string): Promi
     });
     if (seq !== requestSeq) return { kind: "stale" };
     const contentType = response.headers.get("content-type") ?? "";
+    if (response.status === 429) {
+      const body = await response.json().catch(() => null) as
+        | { error?: { code?: string; message?: string; fallbackReplayId?: string } }
+        | null;
+      if (seq !== requestSeq) return { kind: "stale" };
+      return {
+        kind: "error",
+        code: body?.error?.code ?? "RATE_LIMIT_EXCEEDED",
+        message: body?.error?.message ?? "当前请求过于频繁或公网额度已用完，请稍后重试或查看历史真实回放。",
+        fallbackReplayId: body?.error?.fallbackReplayId,
+      };
+    }
     if (response.status === 404 || !contentType.includes("text/event-stream") || !response.body || !response.ok) {
       keepBusy = true;
       return { kind: "fallback" };

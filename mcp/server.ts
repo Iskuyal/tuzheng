@@ -8,30 +8,43 @@
  *
  * 本文件只做接线：解析、分发、退出。方法实现见 ./protocol.ts，工具见 ./tools.ts。
  */
-import { handleInputChunk, createMcpDispatcher, encodeMessage, errorResponse, JSON_RPC_ERROR_CODES } from "./protocol.js";
+import { createMcpDispatcher, encodeMessage, errorResponse, JSON_RPC_ERROR_CODES, parseMessages } from "./protocol.js";
 import { MCP_RESOURCES, MCP_TOOLS } from "./tools.js";
 
+const MAX_STDIN_BUFFER_BYTES = 10 * 1024 * 1024;
 const dispatcher = createMcpDispatcher({ tools: MCP_TOOLS, resources: MCP_RESOURCES });
 
 function log(line: string): void {
   process.stderr.write(`[tuzheng-mcp] ${line}\n`);
 }
 
-function writeAll(text: string): void {
-  if (!text) return;
-  process.stdout.write(text);
+function writeAll(text: string): Promise<void> {
+  if (!text) return Promise.resolve();
+  return new Promise((resolve) => {
+    const flushed = process.stdout.write(text, () => resolve());
+    if (flushed) resolve();
+  });
 }
 
 let buffer = "";
 let closed = false;
+let queue: Promise<void> = Promise.resolve();
+
+function enqueue(task: () => Promise<void>): void {
+  queue = queue.then(task).catch((error: unknown) => {
+    log(`处理输入失败：${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+    return writeAll(encodeMessage(errorResponse(null, JSON_RPC_ERROR_CODES.internalError, "服务端处理失败，详见 stderr。")));
+  });
+}
 
 async function shutdown(reason: string, code = 0): Promise<void> {
   if (closed) return;
   closed = true;
   log(`退出：${reason}`);
-  // 未回包的错误不能吞掉：EOF 时若缓冲区里有残帧，至少让客户端看到一条 -32700。
+  // 等待所有已入队帧处理并写完 stdout 再检查残帧并退出，避免截断在途回包。
+  await queue;
   if (buffer.trim()) {
-    writeAll(encodeMessage(errorResponse(null, JSON_RPC_ERROR_CODES.parseError, `输入结束时仍有未完整的消息：${buffer.slice(0, 200)}`)));
+    await writeAll(encodeMessage(errorResponse(null, JSON_RPC_ERROR_CODES.parseError, `输入结束时仍有未完整的消息：${buffer.slice(0, 200)}`)));
     buffer = "";
   }
   process.exit(code);
@@ -39,17 +52,28 @@ async function shutdown(reason: string, code = 0): Promise<void> {
 
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk: string) => {
+  if (closed) return;
   buffer += chunk;
-  void (async () => {
-    try {
-      const { output, rest } = await handleInputChunk(dispatcher, buffer);
-      buffer = rest;
-      writeAll(output);
-    } catch (error) {
-      log(`处理输入失败：${error instanceof Error ? error.stack ?? error.message : String(error)}`);
-      writeAll(encodeMessage(errorResponse(null, JSON_RPC_ERROR_CODES.internalError, "服务端处理失败，详见 stderr。")));
+  if (Buffer.byteLength(buffer, "utf8") > MAX_STDIN_BUFFER_BYTES) {
+    buffer = "";
+    enqueue(() => writeAll(encodeMessage(errorResponse(null, JSON_RPC_ERROR_CODES.invalidRequest, "单条消息超过 10 MB 上限，已清空缓冲区。"))));
+    return;
+  }
+  // 同步切帧并立刻更新 buffer，避免后续 chunk 到达时与在途异步工具产生竞态或重复解析。
+  const parsed = parseMessages(buffer);
+  buffer = parsed.rest;
+  if (parsed.errors.length === 0 && parsed.messages.length === 0) return;
+  enqueue(async () => {
+    const lines: string[] = [];
+    for (const error of parsed.errors) {
+      lines.push(encodeMessage(errorResponse(null, JSON_RPC_ERROR_CODES.parseError, `${error.message}（原始帧：${error.raw.slice(0, 200)}）`)));
     }
-  })();
+    for (const message of parsed.messages) {
+      const response = await dispatcher.handle(message);
+      if (response) lines.push(encodeMessage(response));
+    }
+    await writeAll(lines.join(""));
+  });
 });
 
 process.stdin.on("end", () => {

@@ -711,5 +711,91 @@ describe("服务端事件与前端解析器的跨层契约", () => {
         event?.type === "tool-call" || event?.type === "tool-result");
     expect(toolFrames.map((event) => event.tool)).toEqual(["search_source_library", "search_source_library"]);
   });
+
+  it("会话仅保存无响应闭包的原始 driver，且客户端在下一轮前断连时中止后续模型调用", async () => {
+    const storedDrivers: SourceInvestigationDriver[] = [];
+    const baseDriver: SourceInvestigationDriver = {
+      model: "stub-source-model",
+      start: async () => sourceReply({ calls: [REPORT_CALL] }),
+      continue: async () => sourceReply({}),
+      resume: async () => sourceReply({}),
+      finalize: async () => sourceReply({}),
+    };
+    const store = new SourceSessionStore();
+    vi.spyOn(store, "create").mockImplementation((record) => {
+      storedDrivers.push(record.driver);
+      return "inv-clean";
+    });
+    const app = express();
+    registerSourceStreamRoute(app, {
+      settingsStore: memorySettingsStore("anthropic", { apiKey: "sk-test" }),
+      investigationDriverFactory: () => baseDriver,
+      sessionStore: store,
+    });
+    await sendStream(app).expect(200);
+    expect(storedDrivers).toHaveLength(1);
+    expect(storedDrivers[0]).toBe(baseDriver);
+
+    // 客户端在第一轮结束前断开后，服务端通过 response.close 中止信号阻止继续发起后续轮次。
+    let releaseRound1!: () => void;
+    const round1Gate = new Promise<void>((resolve) => { releaseRound1 = resolve; });
+    let continueCalls = 0;
+    const abortableDriver: SourceInvestigationDriver = {
+      model: "stub-source-model",
+      start: async () => {
+        await round1Gate;
+        return sourceReply({ calls: [SEARCH_CALL] });
+      },
+      continue: async () => {
+        continueCalls += 1;
+        return sourceReply({ calls: [REPORT_CALL] });
+      },
+      resume: async () => sourceReply({}),
+      finalize: async () => sourceReply({}),
+    };
+    const abortApp = express();
+    registerSourceStreamRoute(abortApp, {
+      settingsStore: memorySettingsStore("anthropic", { apiKey: "sk-test" }),
+      investigationDriverFactory: () => abortableDriver,
+      sessionStore: new SourceSessionStore(),
+    });
+    const server = abortApp.listen(0);
+    await once(server, "listening");
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    try {
+      const boundary = "----tuzhengAbortTest";
+      const body = Buffer.concat([
+        Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n${CAPTION}\r\n`, "utf8"),
+        Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="image"; filename="cpi.png"\r\nContent-Type: image/png\r\n\r\n`, "utf8"),
+        PNG_HEADER,
+        Buffer.from(`\r\n--${boundary}--\r\n`, "utf8"),
+      ]);
+      const client = http.request({
+        port,
+        path: SOURCE_STREAM_PATH,
+        method: "POST",
+        headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": body.length },
+      });
+      client.on("error", () => {});
+      await new Promise<void>((resolve) => {
+        client.on("response", (res) => {
+          res.on("error", () => {});
+          res.once("data", () => {
+            client.destroy();
+            setTimeout(() => {
+              releaseRound1();
+              resolve();
+            }, 60);
+          });
+        });
+        client.end(body);
+      });
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      expect(continueCalls).toBe(0);
+    } finally {
+      server.close();
+    }
+  });
 });
 
