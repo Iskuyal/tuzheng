@@ -254,7 +254,7 @@ onBeforeUnmount(() => {
 .batch-stats .is-warn { color:var(--sk-amber); font-weight:600; }
 .batch-list { display:flex; flex-direction:column; gap:10px; margin:0; padding:0; list-style:none; }
 .batch-item { display:flex; gap:12px; padding:14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-bg); }
-.batch-thumb { width:72px; height:54px; object-fit:contain; border:1px solid var(--sk-line); border-radius:var(--sk-r-tight); background:var(--sk-fill-2); flex:none; }
+.batch-thumb { width:72px; height:54px; object-fit:contain; border:1px solid var(--sk-line); border-radius:var(--sk-r-media); background:var(--sk-fill-2); flex:none; }
 .batch-item-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
 .batch-item-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
 .batch-item-head strong { color:var(--sk-text-primary); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; overflow-wrap:anywhere; }

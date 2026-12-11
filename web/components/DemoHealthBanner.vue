@@ -2,9 +2,13 @@
 /**
  * 公网演示额度轻提示条。
  * 仅在服务端挂载 /api/health（公网演示模式）时展示，本机开发环境返回 404 则完全隐藏。
+ *
+ * 两个动作是玻璃按钮：形状与光影由 liquid-glass 画，这里只交代取色底色。
+ * 玻璃 host 是 React 渲染的，拿不到 Vue 的 scoped 属性，样式一律走 :deep()。
  */
 import { computed, onMounted, ref } from "vue";
 import { fetchDemoHealth, type DemoHealthStatus } from "../demo-health.js";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
 
 const emit = defineEmits<{
   "open-replay": [];
@@ -38,22 +42,24 @@ onMounted(async () => {
       </p>
     </div>
     <div class="demo-health-actions">
-      <button
-        type="button"
+      <GlassButtonIsland
         class="demo-health-button"
         data-testid="demo-health-open-corpus"
-        @click="emit('open-corpus')"
-      >
-        体验 37 份语料检索
-      </button>
-      <button
+        label="体验 37 份语料检索"
         type="button"
+        size="lg"
+        material="tinted"
+        @click="emit('open-corpus')"
+      />
+      <GlassButtonIsland
         class="demo-health-button"
         data-testid="demo-health-open-replay"
+        label="看历史真实回放"
+        type="button"
+        size="lg"
+        material="tinted"
         @click="emit('open-replay')"
-      >
-        看历史真实回放
-      </button>
+      />
     </div>
   </aside>
 </template>
@@ -98,23 +104,22 @@ onMounted(async () => {
 .demo-health-banner.is-exhausted .demo-health-dot { background: var(--sk-amber); }
 .demo-health-note { margin: 0; color: var(--sk-text-secondary); font-size: 12px; line-height: 18px; }
 .demo-health-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.demo-health-button {
-  min-height: var(--sk-touch);
-  padding: 8px 14px;
-  border: 1px solid var(--sk-line-strong);
-  border-radius: var(--sk-r-pill);
+
+/* 玻璃只取色：次操作用「纸底 + 主文字色」，高度交给 size="lg"（48px）。 */
+.demo-health-actions :deep(.demo-health-button) {
   background: var(--sk-bg);
   color: var(--sk-text-primary);
   font-family: var(--sk-font-text);
   font-size: 13px;
   font-weight: 600;
-  line-height: 18px;
-  cursor: pointer;
-  transition: var(--sk-t-color);
+  padding: 0 16px;
 }
-.demo-health-button:hover { background: var(--sk-fill-2); border-color: var(--sk-text-secondary); }
+.demo-health-actions :deep(.demo-health-button:hover) {
+  background: var(--sk-fill-2);
+  color: var(--sk-text-primary);
+}
 @media (max-width: 760px) {
   .demo-health-actions { width: 100%; }
-  .demo-health-button { flex: 1 1 auto; }
+  .demo-health-actions :deep(.demo-health-button) { flex: 1 1 auto; }
 }
 </style>

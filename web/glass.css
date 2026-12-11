@@ -1,0 +1,72 @@
+/*
+ * Liquid Glass 的 Tailwind 层。
+ *
+ * 只引 theme 与 utilities，刻意跳过 preflight：仓库自建了同名 reset 层
+ * （apple-system.css 的 *,body,h1,button/input/img 规则），preflight 会再叠一层元素级
+ * reset（border:0、img/svg display:block、ul/ol list-style:none…），在 226 KB 自建 CSS
+ * 之上做全局重排，且没有作用域可退。
+ *
+ * 层序声明是硬要求：只有 tailwindcss/index.css 带这行，单独的 utilities.css 不带。
+ * 玻璃的 GLASS_CSS 写的是 @layer components，靠这行才能让绝对定位工具类压过它的 relative。
+ *
+ * source(none) + 两个 @source：类名只在玻璃组件与 island 桥接目录里生成，
+ * 不去扫 .vue 与旧 CSS 里的伪类名（避免整站体积与误命中）。
+ */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "./components/liquid-glass";
+@source "./components/glass";
+
+/*
+ * 引擎的绘制前置条件：host 的填充必须是它能读懂的。
+ * 浏览器给 <button> 的 UA 样式是 `border: 2px outset`，glass-layer.tsx 的
+ * `cannot = backgroundImage !== 'none' || (borderTopStyle !== 'solid' && borderTopStyle !== 'none')`
+ * 会因此判定 unpaintable，整块玻璃直接不画（画布停在 300×150 的默认尺寸）。
+ *
+ * 放进 base 层：优先级高于 UA 样式、低于各页未分层的作者规则 —— 已经自带
+ * 1px solid 边框的旧按钮（.beta-link、.mobile-menu-button）不受影响。
+ */
+@layer base {
+  [data-glass-host] {
+    border: 0 solid transparent;
+  }
+}
+
+/*
+ * 实心主操作玻璃：底色必须留在 host 上。
+ *
+ * kit 在 `[data-glass-host][data-glass-ready]` 里用 `background:transparent!important`
+ * 抹掉 host 底色（画布负责上色）。但对比度门禁只读 CSS 背景、看不见画布，
+ * 于是「深色玻璃 + 白字」会被算成白字压在页面白底上（1:1）。
+ *
+ * 这里用更高特异性（2 个属性 + 2 个类）把真实底色留给门禁；画布仍然盖在上面，
+ * 观感不变，只是底色不再依赖画布是否已绘制。
+ */
+[data-glass-host][data-glass-ready]:is(
+  .glass-solid,
+  .read-image-button,
+  .confirm-button,
+  .speech-readout-button:not(.secondary)
+) {
+  background: var(--sk-button-solid) !important;
+  border-color: transparent !important;
+}
+/*
+ * 窄屏防溢出：画布比 host 大（kit 为投影/折射在四边留白，glass-layer.tsx:890 的 beside、
+ * :944-947 的 left/top/width）。玻璃输入框带软投影时留白可达 60px 以上，而画布是
+ * absolute 子元素 —— 在 320/390 这类窄屏上，靠右的输入框会把文档滚动宽度顶到 419 > 390，
+ * E2E 与 verify:ui 的「横向溢出 ≤1px」当场失败（实测 overflow:clip 的 clip-margin
+ * 仍然计入可滚动区域，只有 0 才归零）。
+ *
+ * 所以只在窄屏把 clip 收到 0（牺牲输入框两侧的柔光投影，换掉横向滚动条）；
+ * 桌面宽度下页面本来就够宽，投影与折射完全保留。
+ */
+@media (max-width: 430px) {
+  [data-glass-host] {
+    overflow: clip;
+    overflow-clip-margin: 0px;
+  }
+}

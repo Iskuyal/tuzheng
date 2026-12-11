@@ -9,8 +9,12 @@ import { chromium } from "@playwright/test";
 const baseURL = process.env.UI_BASE_URL ?? "http://127.0.0.1:5173";
 const output = resolve(process.argv.find((arg) => arg.startsWith("--output="))?.slice(9) ?? "docs/evidence/optical-workbench-2026-12-08/current");
 const routeSource = await readFile("web/router.ts", "utf8");
-const routes = [...routeSource.matchAll(/path:\s*"([^"]+)"/g)].map((match) => match[1]).filter((path) => !path.includes(":"));
 const names = { "/": "home", "/audit": "audit", "/source-audit": "source", "/settings": "settings" };
+// 只测登记过的四个交付路由：实验性页面（例如本地未推送的 /beta 原型）不参与提交材料的视觉契约，
+// 否则会对未登记路由生成前导横线的截图文件名（\"-beta-320.png\"），把原型混进提交证据里。
+const routes = [...routeSource.matchAll(/path:\s*"([^"]+)"/g)].map((match) => match[1]).filter((path) => !path.includes(":") && path in names);
+const untrackedRoutes = [...routeSource.matchAll(/path:\s*"([^"]+)"/g)].map((match) => match[1]).filter((path) => !path.includes(":") && !(path in names));
+if (untrackedRoutes.length) console.log("跳过未登记路由（不参与视觉契约与提交材料）：" + untrackedRoutes.join("、"));
 const queries = { "/audit": "?sample=multi-claims", "/source-audit": "?sample=cpi-2025-12" };
 const fakeSettings = { settings: { activeProvider: "openai-responses", providers: {
   "openai-responses": { baseUrl: "https://ui-fixture.example/v1", model: "vision-ui-fixture", hasApiKey: true },

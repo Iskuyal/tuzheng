@@ -8,6 +8,7 @@
  * 关掉动画（prefers-reduced-motion）也读得懂。
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
 
 import {
   STAGE_LABELS,
@@ -237,17 +238,20 @@ const replayButtonLabel = computed(() => {
     </ol>
 
     <p v-if="mode === 'replay' && replaySteps > 0" class="live-timeline-replay-actions">
-      <button type="button" class="live-timeline-button" @click="togglePlay">
-        {{ replayButtonLabel }}
-      </button>
-      <button
-        type="button"
+      <GlassButtonIsland
+        class="live-timeline-button"
+        material="tinted"
+        :label="replayButtonLabel"
+        size="lg"
+        @click="togglePlay"
+      />
+      <GlassButtonIsland
         class="live-timeline-button secondary"
         :disabled="playingDone && !playing"
+        label="立即展示全貌"
+        size="lg"
         @click="replayAll"
-      >
-        立即展示全貌
-      </button>
+      />
       <span v-if="playingDone && !playing" class="live-timeline-replay-note" role="status">演播完毕</span>
       <span v-else-if="playing" class="live-timeline-replay-note" role="status">
         正在演播，{{ playedCount }} / {{ replaySteps }} 步
@@ -300,13 +304,21 @@ const replayButtonLabel = computed(() => {
     <footer class="live-timeline-foot">
       <div v-if="state.final" class="live-timeline-foot-summary">
         <p class="live-timeline-summary">{{ summary }}</p>
-        <button v-if="canCollapse" type="button" class="live-timeline-link" @click="collapsed = !collapsed">
-          {{ collapsed ? "展开完整过程" : "收起过程明细" }}
-        </button>
+        <GlassButtonIsland
+          v-if="canCollapse"
+          class="live-timeline-link"
+          :label="collapsed ? '展开完整过程' : '收起过程明细'"
+          size="lg"
+          @click="collapsed = !collapsed"
+        />
       </div>
-      <button v-if="showCancel" type="button" class="live-timeline-button secondary" @click="emit('cancel')">
-        取消这次核验
-      </button>
+      <GlassButtonIsland
+        v-if="showCancel"
+        class="live-timeline-button secondary"
+        label="取消这次核验"
+        size="lg"
+        @click="emit('cancel')"
+      />
     </footer>
   </section>
 </template>

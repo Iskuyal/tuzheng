@@ -4,10 +4,14 @@
  *
  * 设计要点：能念就念，念不了就把话交回给文字稿——按钮永远不报错，
  * 也永远不因为设备不支持就把用户堵在一条走不通的路上。
+ *
+ * 三个动作都是玻璃按钮（朗读 / 停止 / 复制文稿）。玻璃 host 由 React 渲染，
+ * 拿不到 Vue 的 scoped 属性，所以取色样式一律写在 :deep() 里。
  */
 import { computed, onBeforeUnmount, ref } from "vue";
 
 import { createSpeechReadout, isSupported, type SpeechReadoutStatus } from "../speech-readout.js";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
 
 const props = withDefaults(defineProps<{ script: string; supported?: boolean }>(), {
   supported: undefined,
@@ -86,25 +90,25 @@ onBeforeUnmount(() => {
     <template v-if="canSpeak">
       <p class="speech-readout-hint">一段一百多字的白话，慢速念一遍，听完就明白这条核验说了什么。</p>
       <div class="speech-readout-actions">
-        <button
-          type="button"
+        <GlassButtonIsland
           class="speech-readout-button"
-          :aria-label="playLabel + '这条核验的白话解读'"
-          @click="togglePlay"
-        >
-          <span class="speech-readout-icon" aria-hidden="true">{{ isSpeaking ? "❚❚" : "▶" }}</span>
-          <span>{{ playLabel }}</span>
-        </button>
-        <button
-          v-if="isSpeaking || isPaused"
           type="button"
+          :label="playLabel"
+          :aria-label="playLabel + '这条核验的白话解读'"
+          size="lg"
+          material="tinted"
+          @click="togglePlay"
+        />
+        <GlassButtonIsland
+          v-if="isSpeaking || isPaused"
           class="speech-readout-button secondary"
+          type="button"
+          label="停止"
           aria-label="停止朗读"
+          size="lg"
+          material="tinted"
           @click="stop"
-        >
-          <span class="speech-readout-icon" aria-hidden="true">■</span>
-          <span>停止</span>
-        </button>
+        />
       </div>
       <p v-if="isSpeaking" class="speech-readout-state" role="status">正在朗读，可以随时暂停。</p>
       <p v-else-if="isPaused" class="speech-readout-state" role="status">已暂停，点「继续朗读」接着听。</p>
@@ -117,10 +121,14 @@ onBeforeUnmount(() => {
         <p>{{ script }}</p>
       </div>
       <div v-if="hasScript" class="speech-readout-actions">
-        <button type="button" class="speech-readout-button secondary" @click="copyScript">
-          <span class="speech-readout-icon" aria-hidden="true">⧉</span>
-          <span>复制文稿</span>
-        </button>
+        <GlassButtonIsland
+          class="speech-readout-button secondary"
+          type="button"
+          label="复制文稿"
+          size="lg"
+          material="tinted"
+          @click="copyScript"
+        />
         <span v-if="copyState === 'done'" class="speech-readout-state" role="status">已复制</span>
       </div>
     </template>
@@ -150,34 +158,31 @@ onBeforeUnmount(() => {
 .speech-readout-fallback { color: var(--sr-ink); }
 
 .speech-readout-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.speech-readout-button {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--sk-touch);
-  padding: 10px 18px;
-  border: 1px solid var(--sk-invert-bg);
-  border-radius: var(--sk-r-pill);
-  background: var(--sk-invert-bg);
-  color: var(--sk-invert-text);
+
+/* 玻璃自己画形状与光影；这里只交代「取色底色 + 可读文字色」。
+   tinted 材料会临时摘掉 data-glass-ready 读 host 的 background-color，
+   所以底色写在这两个类上；不写渐变、不设圆角与高度。 */
+.speech-readout-actions :deep(.speech-readout-button) {
+  background: var(--sk-button-solid);
+  color: var(--sk-on-accent);
   font-family: var(--sk-font-text);
   font-size: 14px;
   font-weight: 600;
-  line-height: 20px;
-  letter-spacing: -0.224px;
-  cursor: pointer;
-  transition: var(--sk-t-color), var(--sk-t-opacity);
+  padding: 0 20px;
 }
-.speech-readout-button:hover { opacity: 0.84; }
-.speech-readout-button.secondary {
-  border-color: var(--sk-line-strong);
+.speech-readout-actions :deep(.speech-readout-button:hover) {
+  background: var(--sk-button-solid);
+  color: var(--sk-on-accent);
+}
+.speech-readout-actions :deep(.speech-readout-button.secondary) {
   background: var(--sk-bg);
-  color: var(--sr-ink);
+  color: var(--sk-text-primary);
+  padding: 0 18px;
 }
-.speech-readout-button.secondary:hover { opacity: 1; background: var(--sr-teal-pale); }
-.speech-readout-button:focus-visible { outline: 2px solid var(--sk-focus); outline-offset: 3px; }
-.speech-readout-icon { font-size: 14px; line-height: 1; }
+.speech-readout-actions :deep(.speech-readout-button.secondary:hover) {
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+}
 
 .speech-readout-state { margin: 0; color: var(--sr-muted); font-size: 12px; line-height: 16px; letter-spacing: -0.12px; }
 .speech-readout-script {
@@ -191,6 +196,6 @@ onBeforeUnmount(() => {
 @media (max-width: 480px) {
   .speech-readout { padding: 16px 14px; }
   .speech-readout-actions { width: 100%; }
-  .speech-readout-button { width: 100%; }
+  .speech-readout-actions :deep(.speech-readout-button) { width: 100%; }
 }
 </style>

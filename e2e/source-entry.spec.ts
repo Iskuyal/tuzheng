@@ -28,14 +28,19 @@ test("首页来源主入口载入 CPI 输入，刷新保留入口语义且不自
 });
 
 test("来源输入、原生文件选择、技术展开与取消可用键盘完成，焦点和反馈清晰", async ({ page }) => {
-  let requests = 0;
+  // 一次「运行」可能先打到流式通道、再回退到一次性接口，两条都算同一次提交。
+  // 两条都挂住不回应：取消发生在探测途中，页面既不会重复提交也不会真连服务端，
+  // 计数就与机器快慢无关（此前只打桩一次性接口，取消常抢在回退之前，计数会抖成 0）。
+  let submissions = 0;
   let finish: () => void = () => {};
   const pending = new Promise<void>((resolve) => { finish = resolve; });
-  await page.route("**/api/source-audit/investigate", async (route) => {
-    requests += 1;
+  const holdUntilFinish = async (route: import("@playwright/test").Route) => {
+    submissions += 1;
     await pending;
     await route.fulfill({ status: 503, json: { error: { message: "替身响应" } } }).catch(() => {});
-  });
+  };
+  await page.route("**/api/source-audit/investigate/stream", holdUntilFinish);
+  await page.route("**/api/source-audit/investigate", holdUntilFinish);
   await gotoSourceAudit(page);
   const mechanism = page.locator(".source-mechanism summary");
   await tabTo(page, mechanism);
@@ -65,7 +70,7 @@ test("来源输入、原生文件选择、技术展开与取消可用键盘完�
   await expect(page.getByRole("alert")).toContainText("已取消");
   await expect(run).toBeFocused();
   await expect(caption).toHaveValue("比上月上涨 0.8%");
-  expect(requests).toBe(1);
+  expect(submissions).toBe(1);
   finish();
 });
 

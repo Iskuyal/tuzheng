@@ -1,5 +1,8 @@
 import "dotenv/config";
+import { fileURLToPath } from "node:url";
 import vue from "@vitejs/plugin-vue";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { DEFAULT_API_PORT, DEFAULT_WEB_PORT, resolvePort } from "../shared/ports.js";
 
@@ -10,7 +13,15 @@ if (!webPort.ok) throw new Error(webPort.message);
 
 export default defineConfig({
   root: "web",
-  plugins: [vue()],
+  // Vue 是宿主；liquid-glass 的组件是逐字安装的 React 19 源码，所以同一个构建里也要有 React。
+  // Tailwind 只为玻璃与 island 目录生成类名（见 web/glass.css 的 source(none) + @source）。
+  plugins: [vue(), react(), tailwindcss()],
+  resolve: {
+    alias: {
+      // liquid-glass 的组件按 @/components/liquid-glass/... 互相引用。
+      "@": fileURLToPath(new URL("../web", import.meta.url)),
+    },
+  },
   server: {
     host: "127.0.0.1",
     port: webPort.port,

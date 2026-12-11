@@ -1,7 +1,7 @@
 {
   "kind": "defense-timing-estimate",
-  "measuredAt": "2026-12-03T03:53:42.923Z",
-  "gitHead": "5613d5b",
+  "measuredAt": "2026-12-08T03:23:50.099Z",
+  "gitHead": "0ce3363",
   "rate": 3.9,
   "countingRule": {
     "mode": "han",
@@ -37,7 +37,7 @@
           "seconds": 32.3,
           "plannedSeconds": 32,
           "deltaSeconds": 0.3,
-          "sharePercent": 10.9
+          "sharePercent": 10.8
         },
         {
           "index": 2,
@@ -51,27 +51,27 @@
           "seconds": 118.2,
           "plannedSeconds": 118,
           "deltaSeconds": 0.2,
-          "sharePercent": 39.9
+          "sharePercent": 39.4
         },
         {
           "index": 3,
           "title": "技术实现与边界",
-          "headingRaw": "段 3｜技术实现与边界（约 90 秒）",
+          "headingRaw": "段 3｜技术实现与边界（约 93 秒）",
           "line": 25,
-          "hanChars": 349,
-          "digitChars": 30,
+          "hanChars": 362,
+          "digitChars": 37,
           "latinChars": 19,
-          "spokenChars": 349,
-          "seconds": 89.5,
-          "plannedSeconds": 90,
-          "deltaSeconds": -0.5,
-          "sharePercent": 30.2
+          "spokenChars": 362,
+          "seconds": 92.8,
+          "plannedSeconds": 93,
+          "deltaSeconds": -0.2,
+          "sharePercent": 31
         },
         {
           "index": 4,
           "title": "验证与局限",
           "headingRaw": "段 4｜验证与局限（约 43 秒）",
-          "line": 35,
+          "line": 37,
           "hanChars": 166,
           "digitChars": 36,
           "latinChars": 0,
@@ -79,13 +79,13 @@
           "seconds": 42.6,
           "plannedSeconds": 43,
           "deltaSeconds": -0.4,
-          "sharePercent": 14.4
+          "sharePercent": 14.2
         },
         {
           "index": 5,
           "title": "收尾",
           "headingRaw": "段 5｜收尾（约 14 秒）",
-          "line": 47,
+          "line": 49,
           "hanChars": 54,
           "digitChars": 0,
           "latinChars": 0,
@@ -93,22 +93,22 @@
           "seconds": 13.8,
           "plannedSeconds": 14,
           "deltaSeconds": -0.2,
-          "sharePercent": 4.7
+          "sharePercent": 4.6
         }
       ],
       "totals": {
-        "hanChars": 1156,
-        "digitChars": 98,
-        "spokenChars": 1156,
-        "seconds": 296.4,
-        "hanSeconds": 296.4,
-        "spokenSeconds": 321.5,
-        "plannedSeconds": 297
+        "hanChars": 1169,
+        "digitChars": 105,
+        "spokenChars": 1169,
+        "seconds": 299.7,
+        "hanSeconds": 299.7,
+        "spokenSeconds": 326.7,
+        "plannedSeconds": 300
       },
       "documentedTotal": {
-        "seconds": 296.4,
-        "chars": 1156,
-        "raw": "| 合计 | 296.4 秒（1156 字，3.9 字/秒；分段取整后相加为 297 秒） | 待填 |"
+        "seconds": 299.7,
+        "chars": 1169,
+        "raw": "| 合计 | 299.7 秒（1169 字，3.9 字/秒；分段取整后相加为 300 秒） | 待填 |"
       },
       "documentedDelta": {
         "seconds": 0,
@@ -116,7 +116,7 @@
       },
       "verdict": "pass",
       "strictVerdict": "pass",
-      "marginSeconds": 33.6,
+      "marginSeconds": 30.3,
       "issues": []
     },
     {
@@ -223,9 +223,9 @@
     }
   ],
   "totals": {
-    "seconds": 477.2,
-    "hanChars": 1861,
-    "digitChars": 157
+    "seconds": 480.5,
+    "hanChars": 1874,
+    "digitChars": 164
   },
   "verdict": "pass",
   "strictVerdict": "pass",

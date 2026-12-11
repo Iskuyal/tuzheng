@@ -64,7 +64,7 @@
 .room-settings .settings-notes { gap: 10px; padding-left: 18px; }
 .room-settings .settings-notes li { color: var(--sk-text-secondary); font-size: 13.5px; line-height: 21px; overflow-wrap: anywhere; }
 .room-settings .settings-notes strong { color: var(--sk-text-primary); font-weight: 600; }
-.room-settings .settings-protocol { border: 1px solid var(--sk-line); border-radius: var(--sk-r-block); background: var(--sk-fill-2); color: var(--sk-text-primary); line-height: 1.7; overflow-wrap: anywhere; }
+.room-settings .settings-protocol { border: 1px solid var(--sk-line); border-radius: var(--sk-r-pill); background: var(--sk-fill-2); color: var(--sk-text-primary); line-height: 1.7; overflow-wrap: anywhere; }
 .room-settings .protocol-led { background: var(--sk-verified); flex: none; }
 
 .room-settings .settings-panel-heading { display: flex; align-items: stretch; padding: 0 0 18px; margin-bottom: 20px; gap: 12px; border-color: var(--sk-line-soft); }
@@ -287,7 +287,7 @@
 .room-audit .sample-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   padding: 10px 12px;
   margin-bottom: 14px;
   border: 1px solid var(--sk-line);
@@ -353,7 +353,7 @@
 .room-audit .chart-frame img {
   background: var(--sk-bg);
   border: 1px solid var(--sk-line);
-  border-radius: var(--sk-r-tight);
+  border-radius: var(--sk-r-media);
 }
 .room-audit .sample-caption { color: var(--sk-text-secondary); border-color: var(--sk-line-soft); padding: 10px 14px; gap: 10px; flex-wrap: wrap; background: var(--sk-bg); }
 .room-audit .sample-caption span:first-child { color: var(--sk-text-primary); font-weight: 600; }
@@ -862,4 +862,29 @@
   border-color: var(--sk-line);
   background: var(--sk-fill-2);
   color: var(--sk-text-secondary);
+}
+/* ── 暗色档历史变量兜底（2026-12-08「光学审片台」回退返修）────────────────
+   apple-system.css:124-131 的「历史变量兼容层」写在 :root，而 web/main.ts:4 与 :6
+   对同一份 apple-system.css 各 import 一次；打包与 dev 都会去重，实际只在第一处
+   生效，也就是落在 style.css 之前。结果是 style.css:1-30 的旧色字面值在两种主题下
+   都成了最终值：暗色里 --ink #142b41 / --muted #566b78 / --quiet #586d74 会把一批
+   旧类（.intro-copy、.claim-observation-number、.claim-observation-title、
+   .source-section-note、.source-claim-meta dt/dd、.claim-audit-log-count、
+   .settings-security-note strong 等）连同它们依赖的底色一起带进暗色，形成实测
+   1.03-3.41:1 的对比度失败。这里在最后导入的样式表里把兼容层补齐：暗色档把旧变量
+   重新指到 --sk-* 令牌，浅色档一个像素不动。*/
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: var(--sk-text-primary);
+    --muted: var(--sk-text-secondary);
+    --quiet: var(--sk-text-secondary);
+    --paper: var(--sk-bg);
+    --canvas: var(--sk-bg-alt);
+  }
+  /* .source-image-stage 的底色是字面浅色 #f7f9f8（style.css:641），并不走 --paper；
+     暗色档要显式换成光学底，否则继承来的浅色文字压在上面只有 1.03:1。*/
+  .room-source .source-image-stage {
+    border-color: var(--sk-line);
+    background: var(--sk-mat);
+  }
 }

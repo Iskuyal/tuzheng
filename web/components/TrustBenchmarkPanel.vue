@@ -8,6 +8,7 @@
  * 3. 12 题独立冻结预留集完整性锁与诚实状态声明（在线整组付费评测待授权，不混用）。
  */
 import { computed, onMounted, ref } from "vue";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
 
 interface RagArmMetric {
   arm: "no-retrieval" | "legacy" | "hybrid";
@@ -213,18 +214,34 @@ onMounted(async () => {
         </div>
 
         <div class="bench-case-controls" role="group" aria-label="筛选 30 道消融对照题">
-          <button type="button" class="bench-filter" :class="{ 'is-active': filter === 'hybrid-wins' }" data-testid="bench-filter-wins" @click="filter = 'hybrid-wins'">
-            仅看混合检索胜出项
-          </button>
-          <button type="button" class="bench-filter" :class="{ 'is-active': filter === 'contradicted' }" data-testid="bench-filter-contradicted" @click="filter = 'contradicted'">
-            口径冲突题（5）
-          </button>
-          <button type="button" class="bench-filter" :class="{ 'is-active': filter === 'unanswerable' }" data-testid="bench-filter-unanswerable" @click="filter = 'unanswerable'">
-            库外应留空负例（5）
-          </button>
-          <button type="button" class="bench-filter" :class="{ 'is-active': filter === 'all' }" data-testid="bench-filter-all" @click="filter = 'all'">
-            全部 {{ data.ragAblation.caseCount }} 题
-          </button>
+          <GlassButtonIsland
+            class="bench-filter"
+            :class="{ 'is-active': filter === 'hybrid-wins' }"
+            data-testid="bench-filter-wins"
+            label="仅看混合检索胜出项"
+            @click="filter = 'hybrid-wins'"
+          />
+          <GlassButtonIsland
+            class="bench-filter"
+            :class="{ 'is-active': filter === 'contradicted' }"
+            data-testid="bench-filter-contradicted"
+            label="口径冲突题（5）"
+            @click="filter = 'contradicted'"
+          />
+          <GlassButtonIsland
+            class="bench-filter"
+            :class="{ 'is-active': filter === 'unanswerable' }"
+            data-testid="bench-filter-unanswerable"
+            label="库外应留空负例（5）"
+            @click="filter = 'unanswerable'"
+          />
+          <GlassButtonIsland
+            class="bench-filter"
+            :class="{ 'is-active': filter === 'all' }"
+            data-testid="bench-filter-all"
+            :label="`全部 ${data.ragAblation.caseCount} 题`"
+            @click="filter = 'all'"
+          />
         </div>
 
         <div class="bench-table-wrap">
@@ -302,8 +319,8 @@ onMounted(async () => {
 .bench-bar-fill.is-alert { background:var(--sk-red); }
 .bench-bar-value { text-align:right; color:var(--sk-text-primary); font-family:var(--sk-font-mono); font-size:12px; }
 .bench-case-controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
-.bench-filter { min-height:var(--sk-touch); padding:8px 14px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-pill); background:var(--sk-bg); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; }
-.bench-filter.is-active { border-color:var(--sk-invert-bg); background:var(--sk-invert-bg); color:var(--sk-invert-text); }
+.bench-filter { color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
+:deep(.bench-filter.is-active) { box-shadow:inset 0 0 0 2px var(--sk-button-solid); color:var(--sk-text-primary); }
 .bench-table-wrap { overflow-x:auto; }
 .bench-table { width:100%; border-collapse:collapse; font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--sk-text-primary); }
 .bench-table th, .bench-table td { padding:10px 12px; border:1px solid var(--sk-line); text-align:left; vertical-align:top; overflow-wrap:anywhere; }

@@ -4,6 +4,8 @@ import { useRoute, useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import AuditRecordList from "../components/AuditRecordList.vue";
 import AuditSessionBar from "../components/AuditSessionBar.vue";
+import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
+import GlassSurfaceIsland from "../components/glass/GlassSurfaceIsland.vue";
 import { attachPasteListener, createPasteHandler } from "../clipboard-paste.js";
 import { assessAxisRisk } from "../../shared/axis-risk.js";
 import { axisBarPercent, axisRangeText as rangeTextOf, crossStateLabel } from "../cross-image-view.js";
@@ -1717,12 +1719,14 @@ onBeforeUnmount(() => {
           <span v-else aria-disabled="true"><span>03</span> 待计算</span>
         <label class="audit-mobile-step-picker">
           <span>当前步骤</span>
-          <select aria-label="跳转到审计步骤" :value="activeAuditStep" @change="jumpToAuditStep">
-            <option value="image">01 · 图表</option>
-            <option value="review">02 · 核对</option>
-            <option v-if="hasAnyAuditResult" value="result">03 · 结论</option>
-            <option v-else value="result" disabled>03 · 计算后查看</option>
-          </select>
+          <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
+            <select aria-label="跳转到审计步骤" :value="activeAuditStep" @change="jumpToAuditStep">
+              <option value="image">01 · 图表</option>
+              <option value="review">02 · 核对</option>
+              <option v-if="hasAnyAuditResult" value="result">03 · 结论</option>
+              <option v-else value="result" disabled>03 · 计算后查看</option>
+            </select>
+          </GlassSurfaceIsland>
         </label>
       </nav>
 
@@ -1752,30 +1756,39 @@ onBeforeUnmount(() => {
               <p class="eyebrow">选择检查对象</p>
               <h2 id="image-section-title">图表截图</h2>
             </div>
-            <label class="upload-button" for="chart-upload">
-              <span aria-hidden="true">＋</span> 上传我的截图
-              <input
-                id="chart-upload"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                @change="prepareUpload"
-              />
-            </label>
+            <GlassSurfaceIsland class="upload-glass" material="tinted" :tint="0.7">
+              <label class="upload-button" for="chart-upload">
+                <span aria-hidden="true">＋</span> 上传我的截图
+                <input
+                  id="chart-upload"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  @change="prepareUpload"
+                />
+              </label>
+            </GlassSurfaceIsland>
           </div>
 
           <div class="sample-list" aria-label="团队自制样例">
-            <button
+            <GlassSurfaceIsland
               v-for="sample in samples"
               :key="sample.id"
-              class="sample-button"
-              :class="{ active: activeSampleId === sample.id }"
-              :aria-pressed="activeSampleId === sample.id"
-              :title="sample.description"
-              @click="loadSample(sample.id)"
+              class="sample-pill"
+              :class="{ 'is-active': activeSampleId === sample.id }"
+              material="tinted"
+              :tint="0.7"
             >
-              <span class="sample-button-name">{{ sample.name }}</span>
-              <span class="sample-button-detail">{{ sample.description }}</span>
-            </button>
+              <button
+                class="sample-button"
+                :class="{ active: activeSampleId === sample.id }"
+                :aria-pressed="activeSampleId === sample.id"
+                :title="sample.description"
+                @click="loadSample(sample.id)"
+              >
+                <span class="sample-button-name">{{ sample.name }}</span>
+                <span class="sample-button-detail">{{ sample.description }}</span>
+              </button>
+            </GlassSurfaceIsland>
           </div>
 
           <div v-if="samples.length" class="mobile-sample-picker">
@@ -1784,10 +1797,12 @@ onBeforeUnmount(() => {
               <strong>{{ activeSample?.name ?? (selectedFileName ? "你的截图" : "尚未选择") }}</strong>
             </div>
             <label for="mobile-sample-select">切换自制样例</label>
-            <select id="mobile-sample-select" :value="activeSampleId ?? ''" @change="selectSample">
-              <option v-if="!activeSampleId" value="" disabled>选择一张样例</option>
-              <option v-for="sample in samples" :key="sample.id" :value="sample.id">{{ sample.name }}</option>
-            </select>
+            <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
+              <select id="mobile-sample-select" :value="activeSampleId ?? ''" @change="selectSample">
+                <option v-if="!activeSampleId" value="" disabled>选择一张样例</option>
+                <option v-for="sample in samples" :key="sample.id" :value="sample.id">{{ sample.name }}</option>
+              </select>
+            </GlassSurfaceIsland>
           </div>
 
           <figure ref="imageStage" class="image-stage">
@@ -1796,16 +1811,15 @@ onBeforeUnmount(() => {
               <span v-if="activeSample" class="image-filename">来源：团队自制样例</span>
               <span v-else-if="selectedFileName" class="image-filename">{{ selectedFileName }}</span>
               <span v-else class="image-filename">PNG · JPG · WebP，最大 5 MB</span>
-              <button
+              <GlassButtonIsland
                 class="crop-toggle"
                 type="button"
+                :label="cropMode ? '取消框选' : cropPreview ? '重新框选' : '框选证据区域'"
                 :disabled="!imageUrl"
                 :aria-pressed="cropMode"
                 @click="toggleCropMode"
-              >
-                {{ cropMode ? "取消框选" : cropPreview ? "重新框选" : "框选证据区域" }}
-              </button>
-              <button v-if="imageUrl" class="zoom-image-button" type="button" @click="openImageViewer">放大查看</button>
+              />
+              <GlassButtonIsland v-if="imageUrl" class="zoom-image-button" type="button" label="放大查看" @click="openImageViewer" />
             </div>
             <div v-if="imageUrl" class="chart-frame">
               <div class="chart-image-wrap">
@@ -1875,16 +1889,16 @@ onBeforeUnmount(() => {
                 <h2 id="image-viewer-title">放大核对图表</h2>
                 <p>放大后可左右滚动查看两侧，也可用方向按钮移动。</p>
               </div>
-              <button type="button" class="image-viewer-close" @click="closeImageViewer">关闭</button>
+              <GlassButtonIsland type="button" class="image-viewer-close" material="tinted" label="关闭" @click="closeImageViewer" />
               <div class="image-viewer-controls">
                 <div class="image-viewer-control-group" role="group" aria-label="图表缩放">
-                  <button type="button" aria-label="缩小图表" :disabled="imageZoom <= 1" @click="changeImageZoom(-0.5)">−</button>
+                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="tinted" aria-label="缩小图表" label="−" :disabled="imageZoom <= 1" @click="changeImageZoom(-0.5)" />
                   <output>{{ Math.round(imageZoom * 100) }}%</output>
-                  <button type="button" aria-label="放大图表" :disabled="imageZoom >= 3" @click="changeImageZoom(0.5)">＋</button>
+                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="tinted" aria-label="放大图表" label="＋" :disabled="imageZoom >= 3" @click="changeImageZoom(0.5)" />
                 </div>
                 <div v-if="imageZoom > 1" class="image-viewer-control-group" role="group" aria-label="移动图表">
-                  <button type="button" aria-label="向左查看图表" @click="panImageViewer(-1)">←</button>
-                  <button type="button" aria-label="向右查看图表" @click="panImageViewer(1)">→</button>
+                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="tinted" aria-label="向左查看图表" label="←" @click="panImageViewer(-1)" />
+                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="tinted" aria-label="向右查看图表" label="→" @click="panImageViewer(1)" />
                 </div>
               </div>
             </div>
@@ -1902,10 +1916,13 @@ onBeforeUnmount(() => {
             <span>当前选区预览 · 读取时只发送此区域</span>
           </div>
           <div v-if="pendingUpload" class="upload-read-action">
-            <button class="read-image-button" :disabled="Boolean(busyMessage)" @click="analyzePendingUpload">
-              {{ uploadErrorCode ? "重试读取" : "读取" }}{{ cropPreview ? "选中区域" : "整张图片" }}
-            </button>
-            <button v-if="busyMessage === '正在请求模型读取图表文字…'" type="button" class="read-cancel-button" @click="cancelUploadRead">取消读取</button>
+            <GlassButtonIsland
+              class="read-image-button"
+              :label="(uploadErrorCode ? '重试读取' : '读取') + (cropPreview ? '选中区域' : '整张图片')"
+              :disabled="Boolean(busyMessage)"
+              @click="analyzePendingUpload"
+            />
+            <GlassButtonIsland v-if="busyMessage === '正在请求模型读取图表文字…'" type="button" class="read-cancel-button" label="取消读取" @click="cancelUploadRead" />
             <span>{{ cropPreview ? "只会把框选区域发送给已配置的模型服务。" : "点击后把图片发送给已配置的模型服务读取。" }}</span>
           </div>
           <p v-if="cropError" class="crop-error" role="alert">{{ cropError }}</p>
@@ -1921,16 +1938,15 @@ onBeforeUnmount(() => {
                 <h2 id="edge-anchor-title">端侧 OCR 交叉校对</h2>
                 <p>预留端侧 OCR 适配层，把图上坐标与记录逐条对照并局部放大；本机未装离线模型权重时自动降级，可用内置样例坐标演示或回到人工框选。</p>
               </div>
-              <button
+              <GlassButtonIsland
                 type="button"
                 class="edge-anchor-toggle"
-                data-testid="edge-anchor-toggle"
+                testid="edge-anchor-toggle"
+                :label="edgeAnchorEnabled ? '收起端侧校对' : '端侧 OCR 交叉校对与坐标定位'"
                 :aria-pressed="edgeAnchorEnabled"
                 :disabled="edgeAnchorBusy"
                 @click="toggleEdgeAnchor"
-              >
-                {{ edgeAnchorEnabled ? "收起端侧校对" : "端侧 OCR 交叉校对与坐标定位" }}
-              </button>
+              />
             </div>
 
             <p v-if="edgeAnchorCapabilities" class="edge-anchor-caps" data-testid="edge-anchor-caps">
@@ -2035,13 +2051,15 @@ onBeforeUnmount(() => {
                 <label class="field-block claim-workspace-growth">
                   <span class="field-label">标题声称增长</span>
                   <span class="input-with-suffix">
-                    <input
-                      :value="entry.draftValues.claimedGrowthPercent ?? ''"
-                      type="number"
-                      step="any"
-                      :disabled="busyClaimId === entry.observation.id"
-                      @input="editWorkspaceGrowth($event, entry.observation.id)"
-                    />
+                    <GlassSurfaceIsland class="glass-plate glass-number" material="tinted" :tint="0.72">
+                      <input
+                        :value="entry.draftValues.claimedGrowthPercent ?? ''"
+                        type="number"
+                        step="any"
+                        :disabled="busyClaimId === entry.observation.id"
+                        @input="editWorkspaceGrowth($event, entry.observation.id)"
+                      />
+                    </GlassSurfaceIsland>
                     <span>%</span>
                   </span>
                   <small>图上原文：{{ entry.observation.claimText || "尚未读清" }}</small>
@@ -2059,15 +2077,21 @@ onBeforeUnmount(() => {
                     <div class="claim-workspace-point-fields">
                       <label class="field-block">
                         <span class="field-label">核对时间</span>
-                        <input :value="entry.draftValues.older.period ?? ''" maxlength="80" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'older', 'period', $event)" />
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
+                          <input :value="entry.draftValues.older.period ?? ''" maxlength="80" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'older', 'period', $event)" />
+                        </GlassSurfaceIsland>
                       </label>
                       <label class="field-block">
                         <span class="field-label">核对数值</span>
-                        <input :value="entry.draftValues.older.value ?? ''" type="number" step="any" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'older', 'value', $event)" />
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
+                          <input :value="entry.draftValues.older.value ?? ''" type="number" step="any" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'older', 'value', $event)" />
+                        </GlassSurfaceIsland>
                       </label>
                       <label class="field-block">
                         <span class="field-label">单位</span>
-                        <input :value="entry.draftValues.older.unit ?? ''" maxlength="40" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'older', 'unit', $event)" />
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
+                          <input :value="entry.draftValues.older.unit ?? ''" maxlength="40" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'older', 'unit', $event)" />
+                        </GlassSurfaceIsland>
                       </label>
                     </div>
                     <blockquote><span class="claim-evidence-label">图内证据</span>{{ entry.observation.older.evidenceText || "缺少图中文字依据" }}</blockquote>
@@ -2084,15 +2108,21 @@ onBeforeUnmount(() => {
                     <div class="claim-workspace-point-fields">
                       <label class="field-block">
                         <span class="field-label">核对时间</span>
-                        <input :value="entry.draftValues.newer.period ?? ''" maxlength="80" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'newer', 'period', $event)" />
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
+                          <input :value="entry.draftValues.newer.period ?? ''" maxlength="80" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'newer', 'period', $event)" />
+                        </GlassSurfaceIsland>
                       </label>
                       <label class="field-block">
                         <span class="field-label">核对数值</span>
-                        <input :value="entry.draftValues.newer.value ?? ''" type="number" step="any" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'newer', 'value', $event)" />
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
+                          <input :value="entry.draftValues.newer.value ?? ''" type="number" step="any" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'newer', 'value', $event)" />
+                        </GlassSurfaceIsland>
                       </label>
                       <label class="field-block">
                         <span class="field-label">单位</span>
-                        <input :value="entry.draftValues.newer.unit ?? ''" maxlength="40" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'newer', 'unit', $event)" />
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
+                          <input :value="entry.draftValues.newer.unit ?? ''" maxlength="40" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'newer', 'unit', $event)" />
+                        </GlassSurfaceIsland>
                       </label>
                     </div>
                     <blockquote><span class="claim-evidence-label">图内证据</span>{{ entry.observation.newer.evidenceText || "缺少图中文字依据" }}</blockquote>
@@ -2101,9 +2131,12 @@ onBeforeUnmount(() => {
                 <ul v-if="entry.observation.unreadableItems.length" class="unreadable-list" aria-label="无法辨认内容">
                   <li v-for="item in entry.observation.unreadableItems" :key="item">暂时无法辨认：{{ item }}</li>
                 </ul>
-                <button class="confirm-button" :disabled="busyClaimId !== null" @click="confirmWorkspaceClaim(entry.observation.id)">
-                  {{ busyClaimId === entry.observation.id ? "正在计算…" : entry.confirmationState === "confirmed" ? "重新计算此主张" : "确认并计算此主张" }}
-                </button>
+                <GlassButtonIsland
+                  class="confirm-button"
+                  :label="busyClaimId === entry.observation.id ? '正在计算…' : entry.confirmationState === 'confirmed' ? '重新计算此主张' : '确认并计算此主张'"
+                  :disabled="busyClaimId !== null"
+                  @click="confirmWorkspaceClaim(entry.observation.id)"
+                />
                 <p class="confirm-hint">此操作只更新当前主张；其他主张的确认状态与结果保持不变。</p>
                 <div v-if="claimErrors[entry.observation.id]" class="error-message" role="alert">{{ claimErrors[entry.observation.id] }}</div>
                 <section v-if="entry.result" class="result-sheet claim-result-sheet" :aria-label="`${entry.observation.claimText || '主张'}的图内结果`">
@@ -2120,14 +2153,13 @@ onBeforeUnmount(() => {
                     <li v-for="reason in entry.result.reasons" :key="reason">{{ reason }}</li>
                   </ul>
                   <p class="result-boundary">这只说明已确认的图内观察与主张是否一致，不代表现实数据已核实。</p>
-                  <button
+                  <GlassButtonIsland
                     type="button"
                     class="upgrade-source-button"
+                    :label="upgradingToSource ? '正在带入来源核验…' : '带此主张与图表去查官方来源 →'"
                     :disabled="upgradingToSource"
                     @click="upgradeToSourceAudit(entry.observation.claimText)"
-                  >
-                    {{ upgradingToSource ? "正在带入来源核验…" : "带此主张与图表去查官方来源 →" }}
-                  </button>
+                  />
                 </section>
                 <AuditRecordList
                   v-if="claimAuditRows[entry.observation.id]?.length"
@@ -2146,29 +2178,33 @@ onBeforeUnmount(() => {
 
             <label class="field-block title-field">
               <span class="field-label">图表标题 · 原图摘录 · 只读</span>
-              <textarea
-                ref="titleOriginalInput"
-                data-testid="field-titleOriginal"
-                :value="observation.titleOriginal ?? ''"
-                rows="2"
-                maxlength="240"
-                placeholder="图片中的标题尚未读清"
-                readonly
-              ></textarea>
+              <GlassSurfaceIsland class="glass-plate glass-textarea" material="tinted" :tint="0.72">
+                <textarea
+                  ref="titleOriginalInput"
+                  data-testid="field-titleOriginal"
+                  :value="observation.titleOriginal ?? ''"
+                  rows="2"
+                  maxlength="240"
+                  placeholder="图片中的标题尚未读清"
+                  readonly
+                ></textarea>
+              </GlassSurfaceIsland>
             </label>
 
             <label class="field-block claim-field">
               <span class="field-label">标题声称增长</span>
               <span class="input-with-suffix">
-                <input
-                  ref="claimedGrowthInput"
-                  data-testid="field-claimedGrowthPercent"
-                  :value="observation.claimedGrowthPercent ?? ''"
-                  type="number"
-                  step="any"
-                  placeholder="未提取"
-                  @input="editClaim"
-                />
+                <GlassSurfaceIsland class="glass-plate glass-number" material="tinted" :tint="0.72">
+                  <input
+                    ref="claimedGrowthInput"
+                    data-testid="field-claimedGrowthPercent"
+                    :value="observation.claimedGrowthPercent ?? ''"
+                    type="number"
+                    step="any"
+                    placeholder="未提取"
+                    @input="editClaim"
+                  />
+                </GlassSurfaceIsland>
                 <span>%</span>
               </span>
             </label>
@@ -2181,45 +2217,53 @@ onBeforeUnmount(() => {
               <div class="point-fields">
                 <label class="field-block period-field">
                   <span class="field-label">年份 / 类别</span>
-                  <input
-                    :value="observation.older.period ?? ''"
-                    maxlength="80"
-                    placeholder="如：2024 年"
-                    @input="editPoint('older', 'period', $event)"
-                  />
+                  <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
+                    <input
+                      :value="observation.older.period ?? ''"
+                      maxlength="80"
+                      placeholder="如：2024 年"
+                      @input="editPoint('older', 'period', $event)"
+                    />
+                  </GlassSurfaceIsland>
                 </label>
                 <label class="field-block number-field">
                     <span class="field-label">数值 · 可核对</span>
-                  <input
-                    ref="olderValueInput"
-                    data-testid="field-older-value"
-                    :value="observation.older.value ?? ''"
-                    type="number"
-                    step="any"
-                    placeholder="未读清"
-                    @input="editPoint('older', 'value', $event)"
-                  />
+                  <GlassSurfaceIsland class="glass-plate glass-number" material="tinted" :tint="0.72">
+                    <input
+                      ref="olderValueInput"
+                      data-testid="field-older-value"
+                      :value="observation.older.value ?? ''"
+                      type="number"
+                      step="any"
+                      placeholder="未读清"
+                      @input="editPoint('older', 'value', $event)"
+                    />
+                  </GlassSurfaceIsland>
                 </label>
                 <label class="field-block unit-field">
                   <span class="field-label">单位</span>
-                  <input
-                    :value="observation.older.unit ?? ''"
-                    maxlength="40"
-                    placeholder="如：万元"
-                    @input="editPoint('older', 'unit', $event)"
-                  />
+                  <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
+                    <input
+                      :value="observation.older.unit ?? ''"
+                      maxlength="40"
+                      placeholder="如：万元"
+                      @input="editPoint('older', 'unit', $event)"
+                    />
+                  </GlassSurfaceIsland>
                 </label>
               </div>
               <div class="field-block evidence-field">
                 <div class="evidence-field-head">
                   <label class="field-label" for="older-evidence">原图上的数字 · 只读</label>
-                  <button class="evidence-locate-button" type="button" aria-label="回到原图核对较早数值" @click="returnToImage">回看原图</button>
+                  <GlassButtonIsland class="evidence-locate-button" type="button" aria-label="回到原图核对较早数值" label="回看原图" @click="returnToImage" />
                 </div>
-                <input
-                  id="older-evidence"
-                  :value="observation.older.evidenceText ?? ''"
-                  readonly
-                />
+                <GlassSurfaceIsland class="glass-plate glass-readonly" material="tinted" :tint="0.72">
+                  <input
+                    id="older-evidence"
+                    :value="observation.older.evidenceText ?? ''"
+                    readonly
+                  />
+                </GlassSurfaceIsland>
               </div>
             </div>
 
@@ -2231,45 +2275,53 @@ onBeforeUnmount(() => {
               <div class="point-fields">
                 <label class="field-block period-field">
                   <span class="field-label">年份 / 类别</span>
-                  <input
-                    :value="observation.newer.period ?? ''"
-                    maxlength="80"
-                    placeholder="如：2025 年"
-                    @input="editPoint('newer', 'period', $event)"
-                  />
+                  <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
+                    <input
+                      :value="observation.newer.period ?? ''"
+                      maxlength="80"
+                      placeholder="如：2025 年"
+                      @input="editPoint('newer', 'period', $event)"
+                    />
+                  </GlassSurfaceIsland>
                 </label>
                 <label class="field-block number-field">
                     <span class="field-label">数值 · 可核对</span>
-                  <input
-                    ref="newerValueInput"
-                    data-testid="field-newer-value"
-                    :value="observation.newer.value ?? ''"
-                    type="number"
-                    step="any"
-                    placeholder="未读清"
-                    @input="editPoint('newer', 'value', $event)"
-                  />
+                  <GlassSurfaceIsland class="glass-plate glass-number" material="tinted" :tint="0.72">
+                    <input
+                      ref="newerValueInput"
+                      data-testid="field-newer-value"
+                      :value="observation.newer.value ?? ''"
+                      type="number"
+                      step="any"
+                      placeholder="未读清"
+                      @input="editPoint('newer', 'value', $event)"
+                    />
+                  </GlassSurfaceIsland>
                 </label>
                 <label class="field-block unit-field">
                   <span class="field-label">单位</span>
-                  <input
-                    :value="observation.newer.unit ?? ''"
-                    maxlength="40"
-                    placeholder="如：万元"
-                    @input="editPoint('newer', 'unit', $event)"
-                  />
+                  <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
+                    <input
+                      :value="observation.newer.unit ?? ''"
+                      maxlength="40"
+                      placeholder="如：万元"
+                      @input="editPoint('newer', 'unit', $event)"
+                    />
+                  </GlassSurfaceIsland>
                 </label>
               </div>
               <div class="field-block evidence-field">
                 <div class="evidence-field-head">
                   <label class="field-label" for="newer-evidence">原图上的数字 · 只读</label>
-                  <button class="evidence-locate-button" type="button" aria-label="回到原图核对较新数值" @click="returnToImage">回看原图</button>
+                  <GlassButtonIsland class="evidence-locate-button" type="button" aria-label="回到原图核对较新数值" label="回看原图" @click="returnToImage" />
                 </div>
-                <input
-                  id="newer-evidence"
-                  :value="observation.newer.evidenceText ?? ''"
-                  readonly
-                />
+                <GlassSurfaceIsland class="glass-plate glass-readonly" material="tinted" :tint="0.72">
+                  <input
+                    id="newer-evidence"
+                    :value="observation.newer.evidenceText ?? ''"
+                    readonly
+                  />
+                </GlassSurfaceIsland>
               </div>
             </div>
 
@@ -2277,9 +2329,12 @@ onBeforeUnmount(() => {
               <li v-for="item in observation.unreadableItems" :key="item">暂时无法辨认：{{ item }}</li>
             </ul>
 
-            <button class="confirm-button" :disabled="Boolean(busyMessage)" @click="confirmAndCalculate">
-              {{ observation.confirmed ? "确认读数并重新计算" : "确认读数并计算" }}
-            </button>
+            <GlassButtonIsland
+              class="confirm-button"
+              :label="observation.confirmed ? '确认读数并重新计算' : '确认读数并计算'"
+              :disabled="Boolean(busyMessage)"
+              @click="confirmAndCalculate"
+            />
             <p class="confirm-hint">
               {{ observation.confirmed ? "读数已确认；更改任一字段后，需要重新确认并更新结论。" : "确认前不输出确定的数值结论，请先核对图中读数。" }}
             </p>
@@ -2331,26 +2386,19 @@ onBeforeUnmount(() => {
             <p class="result-boundary">这只说明标题与已确认的图中文字是否一致；没有原始数据来源，不能核实真实数据。</p>
             <div class="result-next-actions">
               <a class="evidence-jump" href="#evidence-details">查看完整证据摘录</a>
-              <button
+              <GlassButtonIsland
                 type="button"
                 class="upgrade-source-button"
-                data-testid="upgrade-to-source-audit"
+                testid="upgrade-to-source-audit"
+                :label="upgradingToSource ? '正在带入来源核验…' : '有配文或想查官方口径？带图进入来源核验 →'"
                 :disabled="upgradingToSource"
                 @click="upgradeToSourceAudit(observation.titleOriginal)"
-              >
-                {{ upgradingToSource ? "正在带入来源核验…" : "有配文或想查官方口径？带图进入来源核验 →" }}
-              </button>
+              />
             </div>
             <div class="audit-report-actions" data-testid="audit-report-actions">
-              <button type="button" class="audit-export-button" data-testid="audit-copy-summary" @click="copyAuditSummary">
-                复制图内核对摘要
-              </button>
-              <button type="button" class="audit-export-button" data-testid="audit-export-md" @click="downloadAuditReport('md')">
-                导出 Markdown 核对单
-              </button>
-              <button type="button" class="audit-export-button" data-testid="audit-export-html" @click="downloadAuditReport('html')">
-                导出可视化 HTML 核稿卡
-              </button>
+              <GlassButtonIsland type="button" class="audit-export-button" testid="audit-copy-summary" label="复制图内核对摘要" @click="copyAuditSummary" />
+              <GlassButtonIsland type="button" class="audit-export-button" testid="audit-export-md" label="导出 Markdown 核对单" @click="downloadAuditReport('md')" />
+              <GlassButtonIsland type="button" class="audit-export-button" testid="audit-export-html" label="导出可视化 HTML 核稿卡" @click="downloadAuditReport('html')" />
               <span v-if="auditReportStatus" class="audit-export-status" role="status" data-testid="audit-export-status">{{ auditReportStatus }}</span>
             </div>
           </section>
@@ -2400,10 +2448,12 @@ onBeforeUnmount(() => {
             <div class="axis-input">
               <label>
                 <span>纵轴最小值{{ axisRisk.axisMin === null ? "" : `（当前 ${axisRisk.axisMin}）` }}</span>
-                <input v-model="axisMinInput" type="number" step="any" placeholder="如：80" />
+                <GlassSurfaceIsland class="glass-plate glass-number glass-axis" material="tinted" :tint="0.72">
+                  <input v-model="axisMinInput" type="number" step="any" placeholder="如：80" />
+                </GlassSurfaceIsland>
               </label>
-              <button class="cross-confirm-button" type="button" @click="applyAxisMin">按这个起点重新判断</button>
-              <button v-if="axisMinOverride !== null" class="cross-confirm-button" type="button" @click="clearAxisMin">恢复图上读数</button>
+              <GlassButtonIsland class="cross-confirm-button" type="button" label="按这个起点重新判断" @click="applyAxisMin" />
+              <GlassButtonIsland v-if="axisMinOverride !== null" class="cross-confirm-button" type="button" label="恢复图上读数" @click="clearAxisMin" />
             </div>
 
             <p class="result-boundary">「可能误读」说的是呈现方式，不是造假判断；这张图也可能只是排版选择。对照图按已确认的读数重画，不经过模型。</p>
@@ -2427,10 +2477,12 @@ onBeforeUnmount(() => {
               <div class="cross-picker-row">
                 <label class="cross-picker">
                   <span>选择对照图</span>
-                  <select :value="referenceSampleId ?? ''" :disabled="mainImageLoading" @change="selectReferenceSample">
+                  <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
+                    <select :value="referenceSampleId ?? ''" :disabled="mainImageLoading" @change="selectReferenceSample">
                     <option value="" disabled>选一张样例</option>
                     <option v-for="sample in samples" :key="sample.id" :value="sample.id">{{ sample.name }}</option>
-                  </select>
+                    </select>
+                  </GlassSurfaceIsland>
                 </label>
                 <label class="cross-picker cross-upload">
                   <span>或上传一张</span>
@@ -2439,9 +2491,12 @@ onBeforeUnmount(() => {
               </div>
               <div v-if="referenceFile" class="cross-read-action">
                 <span>{{ referenceFile.name }}</span>
-                <button class="read-image-button" :disabled="referenceBusy || mainImageLoading" @click="readReferenceImage">
-                  {{ referenceBusy ? "正在读取…" : referenceErrorCode ? "重试读取这张对照图" : "读取这张对照图" }}
-                </button>
+                <GlassButtonIsland
+                  class="read-image-button"
+                  :label="referenceBusy ? '正在读取…' : referenceErrorCode ? '重试读取这张对照图' : '读取这张对照图'"
+                  :disabled="referenceBusy || mainImageLoading"
+                  @click="readReferenceImage"
+                />
               </div>
             </div>
 
@@ -2454,20 +2509,24 @@ onBeforeUnmount(() => {
               <div class="cross-picker-row">
                 <label class="cross-picker">
                   <span>当前图主张</span>
-                  <select :value="crossCurrentClaimId ?? ''" :disabled="mainImageLoading" @change="selectCurrentClaim">
-                    <option v-for="claim in chartObservation?.claims ?? []" :key="claim.id" :value="claim.id">
-                      {{ claim.claimText || claim.id }}
-                    </option>
-                  </select>
+                  <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
+                    <select :value="crossCurrentClaimId ?? ''" :disabled="mainImageLoading" @change="selectCurrentClaim">
+                      <option v-for="claim in chartObservation?.claims ?? []" :key="claim.id" :value="claim.id">
+                        {{ claim.claimText || claim.id }}
+                      </option>
+                    </select>
+                  </GlassSurfaceIsland>
                 </label>
                 <label class="cross-picker">
                   <span>对照图主张</span>
-                  <select :value="referenceClaimId ?? ''" :disabled="mainImageLoading" @change="selectReferenceClaim">
-                    <option value="" disabled>选择要比较的主张</option>
-                    <option v-for="claim in referenceObservation.claims" :key="claim.id" :value="claim.id">
-                      {{ claim.claimText || claim.id }}
-                    </option>
-                  </select>
+                  <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
+                    <select :value="referenceClaimId ?? ''" :disabled="mainImageLoading" @change="selectReferenceClaim">
+                      <option value="" disabled>选择要比较的主张</option>
+                      <option v-for="claim in referenceObservation.claims" :key="claim.id" :value="claim.id">
+                        {{ claim.claimText || claim.id }}
+                      </option>
+                    </select>
+                  </GlassSurfaceIsland>
                 </label>
               </div>
 
@@ -2478,9 +2537,13 @@ onBeforeUnmount(() => {
               <p v-else class="cross-side-note">
                 <template v-if="!referenceConfirmed">
                   对照图的读数还没确认；未确认的读数不参与比较。
-                  <button class="cross-confirm-button" type="button" :disabled="referenceBusy || mainImageLoading" @click="confirmReferenceClaim">
-                    {{ referenceBusy ? "正在计算…" : "确认对照图读数" }}
-                  </button>
+                  <GlassButtonIsland
+                    class="cross-confirm-button"
+                    type="button"
+                    :label="referenceBusy ? '正在计算…' : '确认对照图读数'"
+                    :disabled="referenceBusy || mainImageLoading"
+                    @click="confirmReferenceClaim"
+                  />
                 </template>
                 <template v-else-if="referenceEntry?.result">
                   对照图读数已确认，其图内结论为 <strong>{{ auditStatusLabel(referenceEntry.result.status) }}</strong>。
@@ -2501,15 +2564,14 @@ onBeforeUnmount(() => {
                   <span class="cross-element-value">{{ element.left ?? "未读到" }}</span>
                   <span class="cross-element-value">{{ element.right ?? "未读到" }}</span>
                   <span class="cross-element-state">{{ crossStateLabel(element.state) }}</span>
-                  <button
+                  <GlassButtonIsland
                     v-if="element.state === 'missing'"
                     class="cross-confirm-button"
                     type="button"
+                    label="确认一致"
                     :disabled="mainImageLoading"
                     @click="confirmCrossElement(element.key)"
-                  >
-                    确认一致
-                  </button>
+                  />
                   <span v-else></span>
                 </div>
               </div>
@@ -2548,12 +2610,14 @@ onBeforeUnmount(() => {
               <div class="cross-actions">
                 <label class="cross-picker cross-swap">
                   <span>更换对照图</span>
-                  <select :value="referenceSampleId ?? ''" :disabled="mainImageLoading" @change="selectReferenceSample">
+                  <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
+                    <select :value="referenceSampleId ?? ''" :disabled="mainImageLoading" @change="selectReferenceSample">
                     <option value="" disabled>选一张样例</option>
                     <option v-for="sample in samples" :key="sample.id" :value="sample.id">{{ sample.name }}</option>
-                  </select>
+                    </select>
+                  </GlassSurfaceIsland>
                 </label>
-                <button class="cross-remove" type="button" @click="removeReference">移除对照图</button>
+                <GlassButtonIsland class="cross-remove" type="button" label="移除对照图" @click="removeReference" />
               </div>
             </div>
             <p v-if="referenceError" class="error-message" role="alert">
@@ -3010,4 +3074,236 @@ onBeforeUnmount(() => {
   font-weight: 400;
   line-height: 18px;
 }
+
+/* —— 玻璃控件（liquid glass）：只做在按钮／输入／下拉／文本域上，面板与卡片保持普通元素 —— */
+.room-audit :deep(.glass-plate) {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-control-bg);
+  color: var(--sk-text-primary);
+}
+
+.room-audit :deep(.glass-plate.glass-textarea) {
+  height: auto;
+  min-height: 78px;
+  padding: 10px 14px;
+  border-radius: var(--sk-r-field);
+}
+
+.room-audit :deep(.glass-plate.glass-textarea textarea) {
+  border-radius: var(--sk-r-field);
+}
+
+.room-audit .glass-plate :deep(input),
+.room-audit .glass-plate :deep(textarea),
+.room-audit .glass-plate :deep(select) {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: 14.5px;
+  line-height: 22px;
+}
+
+.room-audit .glass-plate :deep(input),
+.room-audit .glass-plate :deep(textarea) {
+  font-family: var(--sk-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.room-audit .glass-plate :deep(select) {
+  font-family: var(--sk-font-text);
+  appearance: auto;
+  cursor: pointer;
+}
+
+.room-audit .glass-plate :deep(textarea) {
+  resize: vertical;
+  line-height: 21px;
+  letter-spacing: -0.224px;
+}
+
+.room-audit .glass-plate :deep(input::placeholder),
+.room-audit .glass-plate :deep(textarea::placeholder) {
+  color: var(--sk-text-secondary);
+}
+
+.room-audit .glass-plate :deep(:read-only) {
+  color: var(--sk-text-secondary);
+}
+
+.room-audit .glass-plate :deep(input:focus-visible),
+.room-audit .glass-plate :deep(textarea:focus-visible),
+.room-audit .glass-plate :deep(select:focus-visible) {
+  outline: none;
+  background: transparent;
+}
+
+.room-audit :deep(.glass-plate:has(:focus-visible)) {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 2px;
+}
+
+/* 带 % 后缀的数字框：给后缀让出位置 */
+.room-audit .input-with-suffix :deep(.glass-plate) {
+  padding-right: 32px;
+}
+
+/* 宽度由上下文决定的两处 */
+.room-audit .axis-input :deep(.glass-plate) {
+  width: 132px;
+}
+
+.room-audit .audit-mobile-step-picker :deep(.glass-plate) {
+  width: 140px;
+  flex: 0 0 auto;
+}
+
+/* 玻璃 host 自带的 1px 描边压成透明：绘制前不再露出一圈方框，宽度保留不影响画布判定 */
+.room-audit :deep(button[data-glass-host]) {
+  border-color: transparent;
+}
+
+/* 玻璃按钮：形状与圆角交给 kit，这里只把配色收进 --sk-* 令牌 */
+.room-audit :deep(.crop-toggle),
+.room-audit :deep(.zoom-image-button),
+.room-audit :deep(.read-cancel-button),
+.room-audit :deep(.edge-anchor-toggle),
+.room-audit :deep(.image-viewer-close),
+.room-audit :deep(.image-viewer-zoom),
+.room-audit :deep(.evidence-locate-button),
+.room-audit :deep(.upgrade-source-button),
+.room-audit :deep(.audit-export-button),
+.room-audit :deep(.cross-confirm-button) {
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+  font-family: var(--sk-font-text);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.224px;
+}
+
+.room-audit :deep(.confirm-button),
+.room-audit :deep(.read-image-button) {
+  background: var(--sk-button-solid);
+  color: var(--sk-on-accent);
+  font-family: var(--sk-font-text);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.224px;
+}
+
+.room-audit :deep(.cross-remove) {
+  background: var(--sk-red-fill);
+  color: var(--sk-red);
+  font-family: var(--sk-font-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 紧凑的图标/文字按钮：高度仍是 kit 的 lg 档 48px，只收窄左右内边距 */
+.room-audit :deep(.image-viewer-zoom),
+.room-audit :deep(.evidence-locate-button) {
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+.room-audit :deep(.edge-anchor-toggle) {
+  padding: 0 20px;
+}
+
+.room-audit :deep(.crop-toggle),
+.room-audit :deep(.zoom-image-button),
+.room-audit :deep(.read-cancel-button),
+.room-audit :deep(.cross-confirm-button),
+.room-audit :deep(.audit-export-button),
+.room-audit :deep(.upgrade-source-button) {
+  padding: 0 18px;
+}
+
+/* 样例胶囊：玻璃当底板，内层仍是原来的 <button>（aria-pressed / title / 点击全不动） */
+.room-audit .sample-list :deep(.sample-pill) {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--sk-bg);
+  color: var(--sk-text-secondary);
+}
+
+.room-audit .sample-list :deep(.sample-pill.is-active) {
+  background: var(--sk-accent-soft);
+  color: var(--sk-accent-ink);
+}
+
+.room-audit .sample-list :deep(.sample-pill .sample-button) {
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+.room-audit .sample-list :deep(.sample-pill .sample-button:hover) {
+  background: transparent;
+  color: inherit;
+}
+
+.room-audit .sample-list :deep(.sample-pill:has(.sample-button:focus-visible)) {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 2px;
+}
+
+.room-audit .sample-list :deep(.sample-pill .sample-button:focus-visible) {
+  outline: none;
+}
+
+/* 上传按钮：<label for> 语义与隐藏 input 原样保留，玻璃只做底板 */
+.room-audit :deep(.upload-glass) {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+}
+
+.room-audit :deep(.upload-glass .upload-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 玻璃按钮之间的最小间距 ≥ 8px */
+.room-audit :deep(.image-viewer-control-group) { gap: 8px; }
+.room-audit .upload-read-action { gap: 8px 12px; }
+.room-audit .cross-actions { gap: 10px 12px; }
+.room-audit .result-next-actions { gap: 10px 12px; }
+.room-audit .axis-input { gap: 9px 12px; }
+.room-audit .audit-report-actions { gap: 8px 12px; }
 </style>

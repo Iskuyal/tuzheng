@@ -5,8 +5,12 @@
  * 前三张走 POST /api/audit/sample 与 POST /api/audit/check —— 两条都是确定性路由，
  * 不碰模型、不要密钥，所以卡上就写「0 次模型调用」。
  * 第四张进来源核验，确实要模型密钥，卡上照实标注，不能让人以为它也免 Key。
+ *
+ * 来源核验那一侧只剩一个动作，用玻璃按钮；说明文字留在按钮上方当静态文案，
+ * 这样「此卡需要模型密钥」这句实话既是可见文字，也是按钮的可达名的一部分。
  */
 import { computed } from "vue";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
 
 type DemoCard = {
   id: string;
@@ -98,16 +102,53 @@ const sourceCard = CARDS[CARDS.length - 1] as DemoCard;
         这张卡会把图文接到收录资料上，运行前先调用模型读图与解析主张。没有密钥时请先在设置页配置；只想看结果，可以回首页看历史回放。
       </p>
     </div>
-    <button
-      type="button"
-      class="judge-demo-card judge-demo-card-button"
-      data-testid="judge-demo-card-source-sample"
-      :aria-label="ariaOf(sourceCard)"
-      @click="emit('load-sample')"
-    >
-      <span class="judge-demo-card-title">{{ sourceCard.title }}</span>
-      <span class="judge-demo-card-what">{{ sourceCard.what }}</span>
-      <span class="judge-demo-card-tag is-key">此卡需要模型密钥 · 点此载入样例</span>
-    </button>
+    <div class="judge-demo-sample">
+      <p class="judge-demo-card-title">{{ sourceCard.title }}</p>
+      <p class="judge-demo-card-what">{{ sourceCard.what }}</p>
+      <GlassButtonIsland
+        class="judge-demo-sample-button"
+        data-testid="judge-demo-card-source-sample"
+        :aria-label="ariaOf(sourceCard)"
+        label="此卡需要模型密钥 · 点此载入样例"
+        type="button"
+        size="lg"
+        material="tinted"
+        @click="emit('load-sample')"
+      />
+    </div>
   </aside>
 </template>
+
+<style scoped>
+/* 来源核验那一侧：文案在上，动作在下，宽度跟原件一样收在 360px 以内。 */
+.judge-demo-sample {
+  display: flex;
+  flex: 0 1 360px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.judge-demo-sample .judge-demo-card-title { margin: 0; }
+.judge-demo-sample .judge-demo-card-what { margin: 0 0 6px; }
+
+/* 玻璃 host 是 React 画的，拿不到 scoped 属性：取色样式必须走 :deep()。
+   次操作按配方用「纸底 + 主文字色」，高度交给 size="lg"（48px），不写渐变。 */
+.judge-demo-sample :deep(.judge-demo-sample-button) {
+  align-self: flex-start;
+  max-width: 100%;
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+  font-family: var(--sk-font-text);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 16px;
+}
+.judge-demo-sample :deep(.judge-demo-sample-button:hover) {
+  background: var(--sk-fill-2);
+  color: var(--sk-text-primary);
+}
+@media (max-width: 560px) {
+  .judge-demo-sample { flex: 1 1 100%; }
+  .judge-demo-sample :deep(.judge-demo-sample-button) { align-self: stretch; }
+}
+</style>

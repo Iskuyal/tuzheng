@@ -1,5 +1,7 @@
 {
   "generatedAt": "2026-11-28T03:36:00+08:00",
+  "latestRefreshAt": "2026-12-08T11:07:00+08:00",
+  "latestRefreshNote": "2026-12-08 在失败态工具轨迹与暗色档对比度返修后，于生产构建（127.0.0.1:4173）重冻结 36 张主题截图、重编三份 PDF 并同步赛事报告正文；逐文件复算见 pdf-rebuild-2026-12-08.json。",
   "generatedBy": "lead（root 代理，人工核对）",
   "candidateCommit": "cdd2df6",
   "branch": "main",
@@ -8,7 +10,7 @@
   "refreshedNote": "2026-12-06 在 cdd2df6 上重编三份 Apple 视觉版 PDF 并同步 docs/submission/README.md 后，使用 node crypto 逐项复算全部 9 个交付文件（checked 9 ok 9 bad 0）。",
   "pdfRebuiltAt": "2026-12-06T15:30:00+08:00",
   "pdfRebuildNote": "2026-12-06 在最新源文提交 cdd2df6 下升级 Apple 视觉样式、刷新 36 张状态截图与 23 张提交配图并同步 12 页答辩 PPT 后重出三份 PDF：赛事报告 18 页 / 1357627 字节 / e167582e…，作品介绍 4 页 / 627849 字节 / 0504b262…，开发技术报告 25 页 / 1310700 字节 / 72a19d1b…。",
-  "pdfRebuildRecord": "docs/evidence/national-finals-2026/03-materials/pdf-rebuild-2026-12-06.json",
+  "pdfRebuildRecord": "docs/evidence/national-finals-2026/03-materials/pdf-rebuild-2026-12-08.json",
   "verifier": {
     "npm run verify:materials": "通过：已核对 157 项；正式视频 398.233 秒、至少 1080p、1 条音轨；0 次模型请求",
     "npm run docs:check": "2026-12-06 复核通过（0 缺失，份数与链接数以提交前最后一次运行输出为准）"
@@ -16,9 +18,9 @@
   "files": [
     {
       "path": "docs/submission/tuzheng-project-introduction.pdf",
-      "bytes": 627849,
+      "bytes": 628348,
       "pages": 4,
-      "sha256": "0504b262642f3ebe6b0b6f001c902a748a941812c5a07c53f202b2cc5acb2fb6"
+      "sha256": "c9151f545e626e6b5544c97f14a9a3c7a1c5639982c5ee1cf169ed0d3eb986b0"
     },
     {
       "path": "docs/submission/technical-report.html",
@@ -27,20 +29,20 @@
     },
     {
       "path": "docs/submission/competition-report.html",
-      "bytes": 53401,
-      "sha256": "0be8be4da3b15a948b66561f0797d6fc91e344060e85c520e055a32a931b122f"
+      "bytes": 53836,
+      "sha256": "80c21b37118c6658152015408f5ff87b8a91ab8c0687435dde89521f0e033eb8"
     },
     {
       "path": "docs/submission/web-match-technical-report.pdf",
-      "bytes": 1310700,
+      "bytes": 1310704,
       "pages": 25,
-      "sha256": "72a19d1ba096afd355ef5561170f5cf93fdc4c19c3040019766e2a3f0406c653"
+      "sha256": "5cf557ac28715f3bf833f27e479d2cf16fbecc9f07562358026c90de4807aa60"
     },
     {
       "path": "docs/submission/web-match-competition-report.pdf",
-      "bytes": 1357627,
+      "bytes": 1358327,
       "pages": 18,
-      "sha256": "e167582ef72449f8d6c17058466829f67635f94b81ef1767b840e13398886b8e"
+      "sha256": "44dd21af24b9a01b7996462e1ff426075734279c3c3a63717607004bbde50905"
     },
     {
       "path": "docs/submission/tuzheng-project-manual.pdf",
@@ -59,10 +61,10 @@
     },
     {
       "path": "docs/submission/README.md",
-      "bytes": 12688,
-      "sha256": "3bf7bb0b99e8c31747ef97ef34e8fd1d42525b0537429343e47d4ba11adce6f1",
-      "rehashedAt": "2026-12-06T15:58:14+08:00",
-      "rehashedNote": "2026-12-06 同步 Apple 视觉版三份 PDF、12 页 PPT 与 36 张刷新截图记录后重算"
+      "bytes": 13306,
+      "sha256": "e02135a21f3145c6c7ed6678eaa2dbf8b93e89e5f242ca4ad4e96e3bbea6a6b7",
+      "rehashedAt": "2026-12-08T11:20:00+08:00",
+      "rehashedNote": "2026-12-08 同步失败态工具轨迹、暗色对比度 4.69/5.89、三份 PDF 重建与本日说明段后重算"
     }
   ],
   "notIncluded": [

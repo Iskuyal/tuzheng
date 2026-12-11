@@ -21,11 +21,18 @@ import type { SourceReplayMeta, SourceReplayRecord } from "../../shared/source-r
 import type { ParagraphHit } from "../../shared/source-retrieval.js";
 import InvestigationTimeline from "../components/InvestigationTimeline.vue";
 import SpeechReadoutButton from "../components/SpeechReadoutButton.vue";
+import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
+import GlassInputIsland from "../components/glass/GlassInputIsland.vue";
+import GlassSurfaceIsland from "../components/glass/GlassSurfaceIsland.vue";
 import {
   DEFAULT_TOOL_BUDGET,
+  STAGE_LABELS,
   createTimelineState,
   parseSseBuffer,
   reduceTimeline,
+  type SourceStreamStage,
+  type StreamTraceItem,
+  type StreamTraceStatus,
   type TimelineState,
 } from "../investigation-events.js";
 import { createPasteHandler, attachPasteListener } from "../clipboard-paste.js";
@@ -179,6 +186,22 @@ const libraryOpen = ref(false);
 const timelineState = ref<TimelineState>(createTimelineState());
 /** 真的拿到了 text/event-stream 才显示实时时间线；回退到一次性接口时收起，避免空时间线晃眼。 */
 const streaming = ref(false);
+/**
+ * 流式失败时服务端在 error 事件里带回的现场：走的哪条通道、最后观测到的阶段、失败前已经发出的调用。
+ *
+ * 档位由这份数据决定，不由错误码猜：有调用就列调用，没有调用就说清「一次都没发出」，
+ * 一次性回退通道则老实承认它不回传记录。没有这份数据时这里是 null，页面上不出现任何轨迹说明。
+ */
+interface FailureDetail {
+  channel: "stream" | "fallback";
+  code: string;
+  message: string;
+  phase: SourceStreamStage | null;
+  trace: StreamTraceItem[];
+  /** 失败时页面上已经渲染过的步骤数：服务端没回传 trace 时，用它避免「一次调用都没有」的错误说法。 */
+  stepsSeen: number;
+}
+const failureDetail = ref<FailureDetail | null>(null);
 /** 剪贴板贴图后的提示；纯文字粘贴永远不会写它。 */
 const pasteNotice = ref("");
 /** 浏览器原生语音输入配文状态；不支持或未授权时静默降级为手动输入。 */
@@ -581,9 +604,57 @@ const failureTraceNote = computed(
   () => Boolean(errorCode.value) && INVESTIGATION_FAILURE_CODES.includes(errorCode.value),
 );
 const errorGuide = computed<ErrorGuide | null>(() => resolveErrorGuide(errorCode.value));
+/**
+ * 只有「这份现场确实属于当前这次失败」时才认它：流式通道还要求错误文案逐字一致，
+ * 避免上一次失败的调用记录贴到这一次的提示旁边。
+ */
+const activeFailure = computed<FailureDetail | null>(() => {
+  const detail = failureDetail.value;
+  if (!detail || !errorMessage.value) return null;
+  if (detail.channel === "stream") return detail.message === errorMessage.value ? detail : null;
+  return detail;
+});
+const failureChannel = computed<"" | "stream" | "fallback">(() => activeFailure.value?.channel ?? "");
+const failureTraceList = computed<StreamTraceItem[]>(() => activeFailure.value?.trace ?? []);
+const failureTraceCount = computed(() => failureTraceList.value.length);
+const failureStepsSeen = computed(() => activeFailure.value?.stepsSeen ?? 0);
+/** 服务端确实回传了调用：如实列出来，并说明它们是失败之前真实发生过的。 */
+const failureTraceVisible = computed(() => failureTraceCount.value > 0);
+/** 流式通道一条都没回传，界面上也没出现过步骤：才能说「在发出任何调用之前就中断了」。 */
+const failureTraceEmpty = computed(
+  () => failureChannel.value === "stream" && failureTraceCount.value === 0 && failureStepsSeen.value === 0,
+);
+/** 界面上出现过步骤、服务端却没回传明细：只描述看到的事实，不解释成「一次都没调用」。 */
+const failureTraceGap = computed(
+  () => failureChannel.value === "stream" && failureTraceCount.value === 0 && failureStepsSeen.value > 0,
+);
+/** 一次性回退通道的失败响应体里没有调用记录：这是通道限制，不是这次没调用过工具。 */
+const failureTraceChannelLimit = computed(
+  () => failureTraceNote.value && failureChannel.value === "fallback" && failureTraceCount.value === 0,
+);
+const failurePhaseLabel = computed(() => {
+  const phase = activeFailure.value?.phase ?? null;
+  return phase ? STAGE_LABELS[phase] : "";
+});
 
 function formatDuration(ms: number): string {
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} 秒` : `${ms} 毫秒`;
+}
+
+/**
+ * 失败前调用的状态徽标。既有 traceStatusLabel 只有三种结局（成功结果才有三种），
+ * 这里把「中断」单列：那是我方发出后没等到结果，不是工具报错，两者不能混成一句「失败」。
+ */
+function failureTraceStatusLabel(status: StreamTraceStatus): string {
+  if (status === "ok") return "已执行";
+  if (status === "rejected") return "未执行";
+  if (status === "interrupted") return "中断";
+  return "工具报错";
+}
+
+/** 没等到结果的调用没有耗时可言，返回空串让模板整块省掉。 */
+function failureTraceDuration(item: StreamTraceItem): string {
+  return typeof item.durationMs === "number" ? formatDuration(item.durationMs) : "";
 }
 
 /** 引用角色决定这份材料能支持哪一类判断，复查时要看得到。 */
@@ -747,6 +818,7 @@ type PostOutcome =
  */
 async function postInvestigation(path: string, form: FormData, cancelMessage: string): Promise<PostOutcome> {
   const seq = ++requestSeq;
+  failureDetail.value = null;
   busy.value = true;
   startTimer();
   controller = new AbortController();
@@ -796,6 +868,17 @@ function applyOutcome(outcome: PostOutcome): boolean {
     errorCode.value = outcome.code;
     errorMessage.value = outcome.message;
     fallbackReplayId.value = outcome.fallbackReplayId ?? "";
+    // 一次性回退通道的响应体里没有调用记录：记下通道本身，文案才敢说「这是通道限制」。
+    if (!failureDetail.value) {
+      failureDetail.value = {
+        channel: "fallback",
+        code: outcome.code,
+        message: outcome.message,
+        phase: null,
+        trace: [],
+        stepsSeen: 0,
+      };
+    }
     return false;
   }
   return true;
@@ -824,6 +907,7 @@ async function streamInvestigation(form: FormData, cancelMessage: string): Promi
   busy.value = true;
   startTimer();
   timelineState.value = createTimelineState();
+  failureDetail.value = null;
   // 先不摆面板：确认拿到事件流后才显示，回退路径上不会闪一下又收起。
   streaming.value = false;
   controller = new AbortController();
@@ -860,7 +944,7 @@ async function streamInvestigation(form: FormData, cancelMessage: string): Promi
     const decoder = new TextDecoder();
     let buffer = "";
     let streamed: SourceInvestigationResult | null = null;
-    let failure: { code: string; message: string } | null = null;
+    let failure: { code: string; message: string; phase: SourceStreamStage | null; trace: StreamTraceItem[] } | null = null;
 
     while (streamed === null && failure === null) {
       const chunk = await reader.read();
@@ -876,7 +960,18 @@ async function streamInvestigation(form: FormData, cancelMessage: string): Promi
         sawEvent = true;
         timelineState.value = reduceTimeline(timelineState.value, event);
         if (event.type === "final") streamed = event.investigation;
-        if (event.type === "error") failure = { code: event.code, message: event.message };
+        if (event.type === "error") {
+          failure = { code: event.code, message: event.message, phase: event.phase, trace: event.trace };
+          // 现场就地记下：之后无论谁读 errorMessage，都能对上这一次的调用记录。
+          failureDetail.value = {
+            channel: "stream",
+            code: event.code,
+            message: event.message,
+            phase: event.phase,
+            trace: event.trace,
+            stepsSeen: timelineState.value.steps.length,
+          };
+        }
       }
     }
     if (seq !== requestSeq) return { kind: "stale" };
@@ -921,6 +1016,7 @@ function cancelInvestigation(): void {
   streaming.value = false;
   stopTimer();
   timelineState.value = createTimelineState();
+  failureDetail.value = null;
   errorMessage.value = "";
   errorCode.value = "";
   void nextTick(() => document.querySelector<HTMLButtonElement>('[data-testid="run-source-audit"]')?.focus());
@@ -1190,7 +1286,7 @@ function adoptSuggestion(): void {
         <p class="room-breadcrumb"><RouterLink to="/">开始</RouterLink> / 来源核验 <span v-if="result"> / 阅读结果</span></p>
         <h1><template v-if="result">每一项判断，<br class="room-mobile-break" />都回到依据。</template><template v-else>先把图表与配文<br class="room-mobile-break" />放在一起。</template></h1>
         <p>逐条核对说法，把适用来源和仍待确认的部分分开。</p>
-        <button v-if="result" type="button" class="room-button secondary room-back" @click="focusMaterials">← 回到材料</button>
+        <GlassButtonIsland v-if="result" class="room-button secondary room-back" label="← 回到材料" size="lg" @click="focusMaterials" />
       </section>
       <DemoHealthBanner @open-corpus="openCorpusExplorer" @open-replay="loadReplay('product-live-2026-10-13')" />
       <JudgeDemoBar v-if="!result" variant="source" @load-sample="loadSampleImage" />
@@ -1200,23 +1296,28 @@ function adoptSuggestion(): void {
           <span class="source-replay-shelf-note">0 次模型调用 · 含口径纠错、推论辨析、补证翻转与库外停机</span>
         </summary>
         <div class="source-replay-switcher-grid">
-          <button
+          <GlassSurfaceIsland
             v-for="item in replayCatalog"
             :key="item.id"
-            type="button"
-            class="source-replay-pill"
-            :data-testid="`replay-shelf-${item.id}`"
-            :disabled="replayLoading"
-            @click="loadReplay(item.id)"
+            class="glass-pill"
+            swell
           >
-            <strong>{{ item.title || item.id }}</strong>
-            <span v-if="item.focus">{{ item.focus }}</span>
-          </button>
+            <button
+              type="button"
+              class="source-replay-pill"
+              :data-testid="`replay-shelf-${item.id}`"
+              :disabled="replayLoading"
+              @click="loadReplay(item.id)"
+            >
+              <strong>{{ item.title || item.id }}</strong>
+              <span v-if="item.focus">{{ item.focus }}</span>
+            </button>
+          </GlassSurfaceIsland>
         </div>
       </details>
       <aside v-if="errorMessage || adoptedNotice" class="room-state-overview" :class="{ 'is-error': errorMessage }" aria-label="当前任务状态">
         <strong>{{ adoptedNotice ? "配文已更新，等待重新核验。" : "本次未形成新结论，材料已保留。" }}</strong>
-        <button type="button" class="room-inline-button" @click="focusMaterials">{{ adoptedNotice ? "查看配文并重新核验 ↓" : "返回材料，重试或编辑 ↓" }}</button>
+        <GlassButtonIsland class="room-inline-button" :label="adoptedNotice ? '查看配文并重新核验 ↓' : '返回材料，重试或编辑 ↓'" size="lg" @click="focusMaterials" />
       </aside>
       <ol v-if="!result" class="room-steps" aria-label="核验步骤"><li aria-current="step"><span>01</span> 整理材料</li><li><span>02</span> 核验主张</li><li><span>03</span> 阅读依据</li></ol>
 
@@ -1234,15 +1335,14 @@ function adoptSuggestion(): void {
             <span class="source-live-compact-label">本次结果已出</span>
             <span class="source-live-compact-file">{{ selectedFileName || "尚未选择图片" }}</span>
           </p>
-          <button
-            type="button"
+          <GlassButtonIsland
             class="source-live-compact-toggle"
+            :label="inputsCollapsed ? '修改输入' : '收起输入'"
             :aria-expanded="!inputsCollapsed"
             aria-controls="source-materials"
+            size="lg"
             @click="inputsCollapsed = !inputsCollapsed"
-          >
-            {{ inputsCollapsed ? "修改输入" : "收起输入" }}
-          </button>
+          />
         </div>
         <div class="source-panel">
           <div class="section-heading">
@@ -1272,17 +1372,16 @@ function adoptSuggestion(): void {
               <span>上传自制图表截图，或载入团队自制 CPI 样例。</span>
             </div>
           </div>
-          <div class="room-file-row"><p class="source-file-name">当前图片：{{ selectedFileName || "尚未选择" }}</p><button v-if="previewUrl" type="button" class="room-inline-button" @click="openImageViewer">放大查看原图</button></div>
+          <div class="room-file-row"><p class="source-file-name">当前图片：{{ selectedFileName || "尚未选择" }}</p><GlassButtonIsland v-if="previewUrl" class="room-inline-button" label="放大查看原图" size="lg" @click="openImageViewer" /></div>
           <div class="source-sample-row">
-            <button
-              type="button"
+            <GlassButtonIsland
               class="ghost-button"
               data-testid="load-source-sample"
               :disabled="sampleLoading || !sample"
+              :label="sampleLoading ? '正在载入 CPI 样例…' : '载入团队自制 CPI 样例'"
+              size="lg"
               @click="loadSampleImage"
-            >
-              {{ sampleLoading ? "正在载入 CPI 样例…" : "载入团队自制 CPI 样例" }}
-            </button>
+            />
             <span class="source-sample-note">团队自制示意图，不是国家统计局原图。用于展示口径核对；与公开来源的关系须运行后查看。</span>
           </div>
         </div>
@@ -1293,30 +1392,31 @@ function adoptSuggestion(): void {
               <p class="eyebrow">第二步</p>
               <h2>配文</h2>
             </div>
-            <button
-              type="button"
+            <GlassButtonIsland
               class="ghost-button source-voice-button"
               :class="{ 'is-listening': voiceListening }"
               data-testid="caption-voice-input"
               :disabled="!voiceSupported || busy"
               :aria-pressed="voiceListening"
               :title="voiceSupported ? '用浏览器原生语音识别听写普通话配文' : '当前浏览器不支持原生语音识别，请直接输入或粘贴配文'"
+              :label="voiceListening ? '停止听写' : voiceSupported ? '语音输入配文' : '语音输入（当前浏览器不支持）'"
+              size="lg"
               @click="toggleVoiceInput"
-            >
-              {{ voiceListening ? "停止听写" : voiceSupported ? "语音输入配文" : "语音输入（当前浏览器不支持）" }}
-            </button>
+            />
           </div>
           <p v-if="voiceNotice" class="source-voice-notice" role="status" data-testid="caption-voice-notice">{{ voiceNotice }}</p>
           <label class="source-caption-field" for="source-audit-caption">
             <span>要核对的配文（用户提供，可能与来源不一致）</span>
-            <textarea
-              id="source-audit-caption"
-              v-model="caption"
-              rows="4"
-              maxlength="400"
-              placeholder="例如：比上月上涨 0.8%"
-              aria-describedby="source-caption-hint"
-            ></textarea>
+            <GlassSurfaceIsland class="glass-textarea">
+              <textarea
+                id="source-audit-caption"
+                v-model="caption"
+                rows="4"
+                maxlength="400"
+                placeholder="例如：比上月上涨 0.8%"
+                aria-describedby="source-caption-hint"
+              ></textarea>
+            </GlassSurfaceIsland>
           </label>
           <p class="room-field-note">用户提供 · 点击运行后才向所配模型发送图片与配文。</p>
           <p id="source-caption-hint" class="source-caption-hint">
@@ -1342,20 +1442,63 @@ function adoptSuggestion(): void {
             </div>
             <p class="error-guide-hint" data-testid="error-guide-hint">{{ errorGuide.hint }}</p>
             <p class="error-guide-action" data-testid="error-guide-action">下一步：{{ errorGuide.action }}</p>
-            <button
+            <GlassButtonIsland
               v-if="errorCode === 'DEMO_QUOTA_EXCEEDED' || errorCode === 'RATE_LIMIT_EXCEEDED'"
-              type="button"
               class="room-button secondary"
               data-testid="fallback-replay-button"
+              label="改看历史真实核验回放（免费）"
+              size="lg"
               @click="loadReplay(fallbackReplayId || 'product-live-2026-10-13')"
-            >
-              改看历史真实核验回放（免费）
-            </button>
+            />
           </div>
-          <p v-if="failureTraceNote" class="source-trace-empty" data-testid="trace-empty-failure">
-            本次调查在停止前没有可展示的工具事件：服务端没有返回任何工具调用记录，所以这里不列轨迹，也没有可展开的调用详情。
+          <!-- 失败现场三档：有调用就列调用；一条都没有就说清没发出过；回退通道则承认它不回传。档位看数据，不看错误码。 -->
+          <section
+            v-if="failureTraceVisible"
+            class="failure-trace-summary"
+            data-testid="failure-trace-summary"
+            :data-trace-count="failureTraceCount"
+            aria-label="失败前已发生的工具调用"
+          >
+            <div class="failure-trace-head">
+              <p class="failure-trace-title" data-testid="failure-trace-title">失败前已发生的工具调用（{{ failureTraceCount }} 次）</p>
+              <span v-if="failurePhaseLabel" class="failure-trace-phase" data-testid="failure-trace-phase">最后阶段：{{ failurePhaseLabel }}</span>
+            </div>
+            <p class="failure-trace-boundary">以下是失败之前真实发生过的调用，不代表模型主动结束核验。</p>
+            <ol class="source-trace failure-trace-list">
+              <li
+                v-for="(item, index) in failureTraceList"
+                :key="`${item.round}-${item.order}-${index}`"
+                :class="`trace-${item.status}`"
+                :data-trace-status="item.status"
+                :data-trace-category="toolCategoryLabel(item.tool)"
+              >
+                <div class="trace-head">
+                  <span class="trace-round">第 {{ item.round }} 轮 · {{ item.order }}</span>
+                  <span class="trace-category">{{ toolCategoryLabel(item.tool) }}</span>
+                  <span class="trace-tool">{{ toolLabel(item.tool) }}</span>
+                  <span class="trace-status" data-testid="failure-trace-status">{{ failureTraceStatusLabel(item.status) }}</span>
+                  <span v-if="failureTraceDuration(item)" class="trace-duration">{{ failureTraceDuration(item) }}</span>
+                </div>
+                <p v-if="item.detail" class="trace-detail">{{ item.detail }}</p>
+                <p class="trace-io">输入：{{ item.inputSummary }}</p>
+                <p v-if="item.resultSummary" class="trace-io">结果：{{ item.resultSummary }}</p>
+                <p v-if="item.status === 'interrupted'" class="failure-trace-note">未等到结果：中断发生在工具返回之前，这条调用的结果未知。</p>
+                <p v-else-if="item.status === 'failed'" class="failure-trace-note is-failed">这条调用拿到了错误结果：工具本身执行失败，不是被中断。</p>
+                <p v-else-if="item.status === 'rejected'" class="failure-trace-note">这条调用没有执行。</p>
+              </li>
+            </ol>
+            <p class="failure-trace-retry">重试将重新开始，本次的调用记录不保留。</p>
+          </section>
+          <p v-else-if="failureTraceEmpty" class="source-trace-empty" data-testid="trace-empty-failure">
+            本次调查在发出任何工具调用之前就中断了：没有可展示的工具事件，也没有可展开的调用详情。重试将重新开始，本次的调用记录不保留。
           </p>
-          <div v-if="errorMessage" class="room-recovery"><button type="button" class="room-inline-button" @click="focusMaterials">返回材料，继续编辑</button><span>材料已保留；可修改后再运行。</span></div>
+          <p v-else-if="failureTraceGap" class="source-trace-empty" data-testid="trace-empty-failure">
+            这次核验在中断前界面上出现过 {{ failureStepsSeen }} 步过程，但失败的响应里没有带回工具调用明细：没有可展示的工具事件可列。重试将重新开始，本次的调用记录不保留。
+          </p>
+          <p v-else-if="failureTraceChannelLimit" class="source-trace-empty" data-testid="trace-empty-failure">
+            这次核验走的是回退通道：这条回退通道在失败时不回传工具调用记录，所以这里没有可展示的工具事件可列——这是通道限制，不代表本次没有调用过工具。重试将重新开始，本次的调用记录不保留。
+          </p>
+          <div v-if="errorMessage" class="room-recovery"><GlassButtonIsland class="room-inline-button" label="返回材料，继续编辑" size="lg" @click="focusMaterials" /><span>材料已保留；可修改后再运行。</span></div>
           <div v-if="adoptedNotice" class="source-adopted-notice" role="status" data-testid="adopted-notice"><strong>当前结果已失效</strong><p>{{ adoptedNotice }}</p><p>当前配文：{{ caption }}</p><a href="#source-history" @click.prevent="navigateSection('source-history')">查看上次结果（历史） ↓</a></div>
           <InvestigationTimeline
             v-if="showTimeline"
@@ -1368,16 +1511,16 @@ function adoptSuggestion(): void {
           />
           <p v-if="pasteNotice" class="source-live-paste-notice" role="status">{{ pasteNotice }}</p>
           <div class="source-run-row">
-            <button
-              type="button"
+            <GlassButtonIsland
               class="read-image-button"
+              material="tinted"
               data-testid="run-source-audit"
               :disabled="busy"
+              :label="busy ? `正在核验（${elapsedSeconds} 秒）` : errorMessage ? '重试核验' : adoptedNotice ? '重新核验' : '运行来源核验'"
+              size="lg"
               @click="runInvestigation"
-            >
-              {{ busy ? `正在核验（${elapsedSeconds} 秒）` : errorMessage ? "重试核验" : adoptedNotice ? "重新核验" : "运行来源核验" }}
-            </button>
-            <button v-if="busy" type="button" class="read-cancel-button" @click="cancelRun">取消核验</button>
+            />
+            <GlassButtonIsland v-if="busy" class="read-cancel-button" label="取消核验" size="lg" @click="cancelRun" />
             <span v-if="busy" class="source-run-note">{{ streaming ? "正在实时接收工具进度，期间可以取消。" : "工具记录在结果返回后展示，期间可以取消。" }}</span>
           </div>
           <p class="sr-only" role="status">{{ busy ? "正在等待模型核验，可取消。工具记录在响应返回后显示。" : result ? "核验已返回，请查看逐条结论与未解决项。" : "" }}</p>
@@ -1406,25 +1549,30 @@ function adoptSuggestion(): void {
         <div v-if="replayCatalog.length > 1" class="source-replay-switcher" data-testid="replay-switcher" role="group" aria-label="切换多场景真实历史回放">
           <p class="source-replay-switcher-label">切换其他真实归档场景（共 {{ replayCatalog.length }} 份 · 0 次模型调用）：</p>
           <div class="source-replay-switcher-grid">
-            <button
+            <GlassSurfaceIsland
               v-for="item in replayCatalog"
               :key="item.id"
-              type="button"
-              class="source-replay-pill"
-              :class="{ 'is-active': item.id === replayMeta.id }"
-              :aria-pressed="item.id === replayMeta.id"
-              :data-testid="`replay-switch-${item.id}`"
-              :disabled="replayLoading"
-              @click="loadReplay(item.id)"
+              class="glass-pill"
+              swell
             >
-              <strong>{{ item.title || item.id }}</strong>
-              <span v-if="item.focus">{{ item.focus }}</span>
-            </button>
+              <button
+                type="button"
+                class="source-replay-pill"
+                :class="{ 'is-active': item.id === replayMeta.id }"
+                :aria-pressed="item.id === replayMeta.id"
+                :data-testid="`replay-switch-${item.id}`"
+                :disabled="replayLoading"
+                @click="loadReplay(item.id)"
+              >
+                <strong>{{ item.title || item.id }}</strong>
+                <span v-if="item.focus">{{ item.focus }}</span>
+              </button>
+            </GlassSurfaceIsland>
           </div>
         </div>
         <p>图片与配文来自归档；本页未调用模型，也没有产生新的核验结论。修改配文或图片会退出回放。</p>
         <div class="source-replay-actions">
-          <button type="button" class="room-button secondary" data-testid="exit-source-replay" @click="exitReplay">退出回放，自己核验</button>
+          <GlassButtonIsland class="room-button secondary" data-testid="exit-source-replay" label="退出回放，自己核验" size="lg" @click="exitReplay" />
           <span>退出后需要重新上传图片或载入团队样例。</span>
         </div>
       </section>
@@ -1434,8 +1582,8 @@ function adoptSuggestion(): void {
         <p class="room-result-boundary">仅核对当前主张与适用的收录来源；未确认整张图、原始数据或制作过程的真实性。</p>
         <nav class="room-result-directory" aria-label="本页结果目录"><span>接下来</span><a href="#source-claims">查看依据 ↓</a><a href="#source-citations">引用来源 ↓</a><a v-if="result.captionSuggestion" href="#source-suggestions">查看修改建议 ↓</a><a v-if="result.clarification && !clarificationDeferred" href="#source-clarification">补充回答 ↓</a><a href="#source-process" @click.prevent="navigateSection('source-process')">核验过程 ↓</a></nav>
         <div class="room-share-entry">
-          <button type="button" class="room-button secondary" data-testid="open-share" @click="openShare">分享这次核验</button>
-          <button type="button" class="room-button secondary" data-testid="save-recent-audit" @click="saveCurrentToRecent(true)">收藏到本机核验夹</button>
+          <GlassButtonIsland class="room-button secondary" data-testid="open-share" label="分享这次核验" size="lg" @click="openShare" />
+          <GlassButtonIsland class="room-button secondary" data-testid="save-recent-audit" label="收藏到本机核验夹" size="lg" @click="saveCurrentToRecent(true)" />
           <span>可用文字、图片或离线 HTML 分享；收藏仅存当前浏览器纯文本摘要。</span>
           <span v-if="recentAuditNotice" class="recent-audit-feedback" role="status" data-testid="recent-audit-notice">{{ recentAuditNotice }}</span>
         </div>
@@ -1457,33 +1605,37 @@ function adoptSuggestion(): void {
             <span class="source-live-replay-count">{{ replayProgress }} / {{ replayTotal }} 步</span>
           </p>
           <div class="source-live-replay-actions">
-            <button
+            <GlassButtonIsland
               v-if="replayProgress === 0 && !replayPlaying"
-              type="button"
               class="room-button secondary source-live-replay-button"
               data-testid="replay-start"
+              label="开始演播"
+              size="lg"
               @click="playReplay"
-            >开始演播</button>
-            <button
+            />
+            <GlassButtonIsland
               v-else-if="!replayFinished"
-              type="button"
               class="room-button secondary source-live-replay-button"
               data-testid="replay-toggle"
+              :label="replayPlaying ? '暂停演播' : '继续演播'"
+              size="lg"
               @click="replayPlaying ? pauseReplay() : playReplay()"
-            >{{ replayPlaying ? "暂停演播" : "继续演播" }}</button>
-            <button
-              type="button"
+            />
+            <GlassButtonIsland
               class="room-button secondary source-live-replay-button"
               data-testid="replay-skip"
               :disabled="replayFinished"
+              label="跳过演播"
+              size="lg"
               @click="skipReplay"
-            >跳过演播</button>
-            <button
-              type="button"
+            />
+            <GlassButtonIsland
               class="room-button secondary source-live-replay-button"
               data-testid="replay-again"
+              label="重播"
+              size="lg"
               @click="playReplay"
-            >重播</button>
+            />
           </div>
         </div>
         <InvestigationTimeline
@@ -1518,27 +1670,29 @@ function adoptSuggestion(): void {
           </p>
           <label class="source-answer-field" for="source-clarification-answer">
             <span>补充回答（标为「用户提供」，只用于确定口径，不是官方来源）</span>
-            <textarea
-              id="source-clarification-answer"
-              v-model="clarificationAnswer"
-              rows="2"
-              maxlength="400"
-              :placeholder="`例如：${fieldLabel(result.clarification.field)}`"
-              data-testid="clarification-answer"
-            ></textarea>
+            <GlassSurfaceIsland class="glass-textarea">
+              <textarea
+                id="source-clarification-answer"
+                v-model="clarificationAnswer"
+                rows="2"
+                maxlength="400"
+                :placeholder="`例如：${fieldLabel(result.clarification.field)}`"
+                data-testid="clarification-answer"
+              ></textarea>
+            </GlassSurfaceIsland>
           </label>
-          <button
-            type="button"
+          <GlassButtonIsland
             class="read-image-button"
+            material="tinted"
             data-testid="submit-clarification"
             :disabled="busy"
+            :label="busy ? `正在恢复（${elapsedSeconds} 秒）` : '提交补充，继续核验'"
+            size="lg"
             @click="submitClarification"
-          >
-            {{ busy ? `正在恢复（${elapsedSeconds} 秒）` : "提交补充，继续核验" }}
-          </button><button type="button" class="room-inline-button room-defer" :disabled="busy" @click="clarificationDeferred = true">暂不补充，保留待核对</button>
+          /><GlassButtonIsland class="room-inline-button room-defer" :disabled="busy" label="暂不补充，保留待核对" size="lg" @click="clarificationDeferred = true" />
         </div>
 
-        <p v-if="result.clarification && clarificationDeferred" class="room-deferred" role="status">尚未补充，结论保持待核对。<button type="button" class="room-inline-button" @click="clarificationDeferred = false">继续补充</button></p>
+        <p v-if="result.clarification && clarificationDeferred" class="room-deferred" role="status">尚未补充，结论保持待核对。<GlassButtonIsland class="room-inline-button" label="继续补充" size="lg" @click="clarificationDeferred = false" /></p>
 
         <div v-if="result.supplement" class="source-supplement" data-testid="supplement-block">
           <p class="eyebrow">补证记录</p>
@@ -1754,14 +1908,14 @@ function adoptSuggestion(): void {
           <details class="room-suggestion-fingerprint"><summary>查看建议依据快照</summary><p class="source-suggestion-fingerprint">
             依据快照指纹 {{ result.captionSuggestion.fingerprint }}：输入、补证或引用一变，这条建议即失效并转入历史。
           </p></details>
-          <button
-            type="button"
+          <GlassButtonIsland
             class="read-image-button"
+            material="tinted"
             data-testid="adopt-suggestion"
+            label="采用这条建议（写入配文输入框）"
+            size="lg"
             @click="adoptSuggestion"
-          >
-            采用这条建议（写入配文输入框）
-          </button><p class="room-adopt-explainer">仅更新配文，旧结果转入历史；须再次主动运行，才有新结论。</p>
+          /><p class="room-adopt-explainer">仅更新配文，旧结果转入历史；须再次主动运行，才有新结论。</p>
         </div>
 
         <div
@@ -1931,15 +2085,15 @@ function adoptSuggestion(): void {
               </div>
               <p class="recent-audit-finding">{{ item.primaryFinding }}</p>
               <div class="recent-audit-actions">
-                <button type="button" class="recent-audit-btn" :data-testid="`recent-verify-${item.fingerprint}`" @click="sendRecentToVerifier(item)">送入指纹验真器</button>
-                <button type="button" class="recent-audit-btn" @click="copyRecentSummary(item)">复制摘要</button>
-                <button v-if="item.replayId" type="button" class="recent-audit-btn" @click="loadReplay(item.replayId)">打开对应回放</button>
-                <button type="button" class="recent-audit-btn is-danger" @click="deleteRecentRecord(item.fingerprint)">删除</button>
+                <GlassButtonIsland class="recent-audit-btn" :data-testid="`recent-verify-${item.fingerprint}`" label="送入指纹验真器" size="lg" @click="sendRecentToVerifier(item)" />
+                <GlassButtonIsland class="recent-audit-btn" label="复制摘要" size="lg" @click="copyRecentSummary(item)" />
+                <GlassButtonIsland v-if="item.replayId" class="recent-audit-btn" label="打开对应回放" size="lg" @click="loadReplay(item.replayId)" />
+                <GlassButtonIsland class="recent-audit-btn is-danger" material="tinted" label="删除" size="lg" @click="deleteRecentRecord(item.fingerprint)" />
               </div>
             </li>
           </ul>
           <div class="recent-audits-footer">
-            <button type="button" class="recent-audit-btn is-danger" data-testid="clear-recent-audits" @click="clearAllRecentRecords">清空本机核验夹</button>
+            <GlassButtonIsland class="recent-audit-btn is-danger" material="tinted" data-testid="clear-recent-audits" label="清空本机核验夹" size="lg" @click="clearAllRecentRecords" />
           </div>
         </div>
       </details>
@@ -1955,61 +2109,56 @@ function adoptSuggestion(): void {
           以及查看 30 题离线三臂消融与入库防幻觉门禁实测看板。全部 0 次模型调用。
         </p>
         <div class="trust-lab-tabs" role="tablist" aria-label="实验室分页">
-          <button
-            type="button"
+          <GlassButtonIsland
             role="tab"
             class="trust-lab-tab"
             :class="{ 'is-active': trustLabTab === 'injection' }"
             :aria-selected="trustLabTab === 'injection'"
             data-testid="trust-lab-tab-injection"
+            label="提示词注入攻防沙盒"
+            size="lg"
             @click="selectTrustLabTab('injection')"
-          >
-            提示词注入攻防沙盒
-          </button>
-          <button
-            type="button"
+          />
+          <GlassButtonIsland
             role="tab"
             class="trust-lab-tab"
             :class="{ 'is-active': trustLabTab === 'verify' }"
             :aria-selected="trustLabTab === 'verify'"
             data-testid="trust-lab-tab-verify"
+            label="摘要指纹验真器"
+            size="lg"
             @click="selectTrustLabTab('verify')"
-          >
-            摘要指纹验真器
-          </button>
-          <button
-            type="button"
+          />
+          <GlassButtonIsland
             role="tab"
             class="trust-lab-tab"
             :class="{ 'is-active': trustLabTab === 'corpus' }"
             :aria-selected="trustLabTab === 'corpus'"
             data-testid="trust-lab-tab-corpus"
+            label="37 份统计局语料检索"
+            size="lg"
             @click="selectTrustLabTab('corpus')"
-          >
-            37 份统计局语料检索
-          </button>
-          <button
-            type="button"
+          />
+          <GlassButtonIsland
             role="tab"
             class="trust-lab-tab"
             :class="{ 'is-active': trustLabTab === 'mcp' }"
             :aria-selected="trustLabTab === 'mcp'"
             data-testid="trust-lab-tab-mcp"
+            label="MCP 2.0 协议试跑台"
+            size="lg"
             @click="selectTrustLabTab('mcp')"
-          >
-            MCP 2.0 协议试跑台
-          </button>
-          <button
-            type="button"
+          />
+          <GlassButtonIsland
             role="tab"
             class="trust-lab-tab"
             :class="{ 'is-active': trustLabTab === 'benchmarks' }"
             :aria-selected="trustLabTab === 'benchmarks'"
             data-testid="trust-lab-tab-benchmarks"
+            label="评测与护栏可信度看板"
+            size="lg"
             @click="selectTrustLabTab('benchmarks')"
-          >
-            评测与护栏可信度看板
-          </button>
+          />
         </div>
         <div v-show="trustLabTab === 'injection'" class="trust-lab-pane" role="tabpanel" aria-label="提示词注入攻防沙盒">
           <PromptInjectionSandbox v-if="trustLabOpen && visitedTrustTabs.injection" />
@@ -2034,13 +2183,18 @@ function adoptSuggestion(): void {
             <p class="eyebrow">可复查</p>
             <h2>固定资料库（{{ library.length }} 条{{ libraryMode === "extended" ? " · 扩展模式" : " · 冻结基线" }}）</h2>
           </div>
-          <button type="button" class="ghost-button" :aria-expanded="libraryOpen" :disabled="!library.length" @click="libraryOpen = !libraryOpen">
-            {{ libraryOpen ? "收起资料库" : "展开资料库" }}
-          </button>
+          <GlassButtonIsland
+            class="ghost-button"
+            :aria-expanded="libraryOpen"
+            :disabled="!library.length"
+            :label="libraryOpen ? '收起资料库' : '展开资料库'"
+            size="lg"
+            @click="libraryOpen = !libraryOpen"
+          />
         </div>
         <p v-if="library.length && libraryMode === 'baseline'" class="source-section-note" data-testid="library-mode-note">
           当前核验默认启用 {{ library.length }} 份冻结基线库（用于稳定复现核心评测）；扩展官方库共收录 {{ extendedLibraryCount }} 份国家统计局公报，可在上方实验室免 Key 检索，或在服务端启用扩展模式。
-          <button type="button" class="room-inline-button" @click="openCorpusExplorer">打开 {{ extendedLibraryCount }} 份语料检索台 ↑</button>
+          <GlassButtonIsland class="room-inline-button" :label="`打开 ${extendedLibraryCount} 份语料检索台 ↑`" size="lg" @click="openCorpusExplorer" />
         </p>
         <p v-if="!library.length" class="source-section-note" role="status">{{ sampleLoading ? "正在载入资料库范围…" : "资料库清单暂不可用，核验时仍须有适用来源才能给出结论。" }}</p>
         <ul v-if="libraryOpen && library.length" class="source-library-list">
@@ -2120,11 +2274,34 @@ function adoptSuggestion(): void {
 .trust-lab-title { color: var(--sk-text-primary); font-size: 15px; font-weight: 600; line-height: 22px; }
 .trust-lab-note { color: var(--sk-text-secondary); font-size: 12px; line-height: 18px; }
 .trust-lab-intro { margin: 0; padding: 0 18px; color: var(--sk-text-secondary); font-size: 14px; line-height: 20px; }
-.trust-lab-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 18px 0; }
+.trust-lab-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px 0; }
 .trust-lab-tab { min-height: var(--sk-touch); padding: 9px 14px; border: 1px solid var(--sk-line); border-radius: var(--sk-r-pill); background: var(--sk-fill-2); color: var(--sk-text-secondary); font-family: var(--sk-font-text); font-size: 13.5px; font-weight: 600; line-height: 18px; cursor: pointer; transition: var(--sk-t-color); }
 .trust-lab-tab:hover { border-color: var(--sk-line-strong); color: var(--sk-text-primary); background: var(--sk-bg); }
 .trust-lab-tab.is-active { border-color: var(--sk-button-solid); background: var(--sk-button-solid); color: var(--sk-on-accent); }
 .trust-lab-pane { padding: 16px 18px 20px; }
+/* ── 玻璃控件：host 由 kit 拥有，这里只交代取色底色与可读文字色。
+   不写渐变、不设圆角与高度；选中态用内描边环（玻璃画上后 host 底色会被清空，
+   换底色做不出状态，环与文字色才是稳的）。── */
+.trust-lab-tab { background: var(--sk-bg); color: var(--sk-text-primary); }
+.trust-lab-tab:hover { background: var(--sk-bg); color: var(--sk-text-primary); }
+.trust-lab-tab.is-active { color: var(--sk-text-primary); box-shadow: inset 0 0 0 2px var(--sk-button-solid); }
+.recent-audit-btn.is-danger { color: var(--sk-red); }
+.recent-audit-btn.is-danger:hover { color: var(--sk-red); }
+
+/* 配文/补充回答的 textarea：原生控件保语义，玻璃只做底板。 */
+:deep(.glass-textarea) { display: block; width: 100%; border-radius: var(--sk-r-field); background: var(--sk-control-bg); }
+:deep(.glass-textarea textarea) { background: transparent; border-color: transparent; box-shadow: none; border-radius: var(--sk-r-field); }
+:deep(.glass-textarea textarea:focus-visible) { outline: none; }
+:deep(.glass-textarea:has(textarea:focus-visible)) { outline: 2px solid var(--sk-focus); outline-offset: 2px; }
+
+/* 两行内容的回放胶囊：内容两行不能进玻璃按钮的 label（单行 nowrap 会横向溢出），
+   所以原生按钮留着、玻璃做底板，按钮自己透明。 */
+:deep(.glass-pill) { display: block; width: 100%; border-radius: var(--sk-r-block); background: var(--sk-fill-2); }
+.source-replay-pill { background: transparent; border-color: transparent; }
+.source-replay-pill:hover { background: transparent; border-color: transparent; }
+.source-replay-pill:focus-visible { outline: none; }
+.source-replay-pill.is-active { box-shadow: inset 0 0 0 2px var(--sk-accent-border); }
+
 @media (max-width: 760px) {
   .source-replay-switcher-grid { grid-template-columns: minmax(0, 1fr); }
   .source-replay-shelf-summary { padding: 11px 14px; }

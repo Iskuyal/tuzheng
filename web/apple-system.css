@@ -97,13 +97,14 @@
   --sk-shadow-md: 0 1px 2px rgba(20, 24, 32, 0.04), 0 6px 20px rgba(20, 24, 32, 0.045);
   --sk-shadow-float: 0 4px 16px rgba(20, 24, 32, 0.1), 0 1px 3px rgba(20, 24, 32, 0.06);
 
-  /* 精密仪器圆角阶梯（替代旧版 28px/40px/980px 气泡圆角） */
-  --sk-r-tight: 6px;
-  --sk-r-block: 9px;
-  --sk-r-media: 11px;
-  --sk-r-card: 12px;
-  --sk-r-panel: 14px;
-  --sk-r-pill: 8px;
+  /* 胶囊圆角阶梯：控件一律药丸端头，容器用同族大圆头（短条自然成为胶囊，长面板不被压成椭圆） */
+  --sk-r-tight: 999px;
+  --sk-r-block: 20px;
+  --sk-r-media: 20px;
+  --sk-r-card: 28px;
+  --sk-r-panel: 28px;
+  --sk-r-pill: 999px;
+  --sk-r-field: 24px;
   --sk-r-round: 50%;
 
   /* 克制动效：仅短过渡颜色与透明度 */

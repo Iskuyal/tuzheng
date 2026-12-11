@@ -78,12 +78,38 @@ export interface FinalStreamEvent {
   investigation: SourceInvestigationResult;
 }
 
+/** 失败前一条调用的结局：ok 已执行 / rejected 未执行 / failed 工具报错 / interrupted 我方已发出但没等到结果。 */
+export type StreamTraceStatus = "ok" | "rejected" | "failed" | "interrupted";
+
+/**
+ * 失败前已经发出的工具调用，字段与服务端 SourceStreamTraceItem 逐字对齐。
+ *
+ * 这里刻意不复用 shared 的 ToolTraceEvent：那个是成功结果里的轨迹（有 stopReason 语义、
+ * 耗时必有值），而失败前的调用可能根本没等到结果，durationMs 为 null 才是真实情况。
+ */
+export interface StreamTraceItem {
+  round: number;
+  order: number;
+  tool: string;
+  label: string;
+  inputSummary: string;
+  detail: string;
+  status: StreamTraceStatus;
+  resultSummary: string;
+  /** 没等到结果时为 null：中断的调用没有耗时可言。 */
+  durationMs: number | null;
+}
+
 export interface ErrorStreamEvent {
   type: "error";
   at: number;
   code: string;
   message: string;
   httpStatus: number;
+  /** 中断时最后观测到的阶段；一次 stage 都没发过时为 null。 */
+  phase: SourceStreamStage | null;
+  /** 失败前已经发出的调用，按发出顺序；没有就是空数组（字段不省略）。 */
+  trace: StreamTraceItem[];
 }
 
 export type StreamEvent =
@@ -120,6 +146,50 @@ function asNumber(value: unknown, fallback = 0): number {
 function asBudget(value: unknown): number {
   const parsed = asNumber(value, DEFAULT_TOOL_BUDGET);
   return parsed > 0 ? Math.round(parsed) : DEFAULT_TOOL_BUDGET;
+}
+
+function asTraceStatus(value: unknown): StreamTraceStatus | null {
+  return value === "ok" || value === "rejected" || value === "failed" || value === "interrupted" ? value : null;
+}
+
+/** 阶段不认识就当没观测到：编一个阶段比留空更容易误导。 */
+function asPhase(value: unknown): SourceStreamStage | null {
+  return isStage(value) ? value : null;
+}
+
+/**
+ * 解析一条失败前的调用。tool 缺失或状态写了非法值就整条丢掉（宁可少一条，也不猜）；
+ * 状态字段干脆没给时按 interrupted——对方没等到结果，我方也不许说它成功。
+ */
+function asTraceItem(value: unknown): StreamTraceItem | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const tool = asString(record.tool);
+  if (!tool) return null;
+  const declared = record.status;
+  if (declared !== undefined && declared !== null && asTraceStatus(declared) === null) return null;
+  return {
+    round: Math.max(0, Math.round(asNumber(record.round, 0))),
+    order: Math.max(0, Math.round(asNumber(record.order, 0))),
+    tool,
+    label: asString(record.label) || TOOL_LABELS[tool] || tool,
+    inputSummary: asString(record.inputSummary),
+    detail: asString(record.detail),
+    status: asTraceStatus(declared) ?? "interrupted",
+    resultSummary: asString(record.resultSummary),
+    durationMs: typeof record.durationMs === "number" && Number.isFinite(record.durationMs) ? record.durationMs : null,
+  };
+}
+
+/** trace 永远拿到数组：非数组（含字段缺失）当空。 */
+function asTraceList(value: unknown): StreamTraceItem[] {
+  if (!Array.isArray(value)) return [];
+  const items: StreamTraceItem[] = [];
+  for (const entry of value) {
+    const item = asTraceItem(entry);
+    if (item) items.push(item);
+  }
+  return items;
 }
 
 /**
@@ -187,12 +257,15 @@ export function parseStreamEvent(raw: string): StreamEvent | null {
     return { type: "final", at, investigation: investigation as SourceInvestigationResult };
   }
 
+  // 逐字段重建：漏掉哪个字段，它就会在这里静默消失，服务端和单测都发现不了。
   return {
     type: "error",
     at,
     code: asString(record.code) || "SOURCE_INVESTIGATION_FAILED",
     message: asString(record.message) || "这次核验没有完成。",
     httpStatus: Math.round(asNumber(record.httpStatus, 500)),
+    phase: asPhase(record.phase),
+    trace: asTraceList(record.trace),
   };
 }
 
@@ -273,6 +346,10 @@ export interface TimelineError {
   code: string;
   message: string;
   httpStatus: number;
+  /** 中断时最后观测到的阶段；服务端没给就是 null。 */
+  phase: SourceStreamStage | null;
+  /** 失败前已经发出的调用；服务端没给这一项时是空数组。 */
+  trace: StreamTraceItem[];
 }
 
 export interface TimelineState {
@@ -437,7 +514,13 @@ export function reduceTimeline(state: TimelineState, event: StreamEvent): Timeli
     ...state,
     stage: "error",
     stageLabel: STAGE_LABELS.error,
-    error: { code: event.code, message: event.message, httpStatus: event.httpStatus },
+    error: {
+      code: event.code,
+      message: event.message,
+      httpStatus: event.httpStatus,
+      phase: event.phase,
+      trace: event.trace,
+    },
     steps: finishOpenSteps(state.steps, "error", event.at),
     startedAt,
     finishedAt: state.finishedAt ?? event.at,

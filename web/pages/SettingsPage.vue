@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
+import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
+import GlassInputIsland from "../components/glass/GlassInputIsland.vue";
+import GlassSurfaceIsland from "../components/glass/GlassSurfaceIsland.vue";
 import SiteHeader from "../components/SiteHeader.vue";
 import { useRoute } from "vue-router";
 const route = useRoute();
@@ -306,30 +309,34 @@ onMounted(() => {
           <form v-if="!(configuration?.readOnly && !activeDraft.hasApiKey)" class="settings-form" @submit.prevent="saveSettings">
             <label class="settings-field">
               <span>接口协议</span>
-              <select v-model="selectedProvider" :disabled="formLocked || testingConnection" @change="resetKeyDraft">
-                <option value="openai-responses">OpenAI Responses 兼容</option>
-                <option value="anthropic">Anthropic Messages 兼容</option>
-              </select>
+              <GlassSurfaceIsland class="glass-select" material="tinted" :tint="0.72">
+                <select v-model="selectedProvider" :disabled="formLocked || testingConnection" @change="resetKeyDraft">
+                  <option value="openai-responses">OpenAI Responses 兼容</option>
+                  <option value="anthropic">Anthropic Messages 兼容</option>
+                </select>
+              </GlassSurfaceIsland>
               <small>{{ configuration?.readOnly ? '当前启用协议由服务端环境指定，用于全部模型请求。' : '保存后用于图片读取；切换协议会带出该协议已保存的地址与模型，密钥留空会保留该协议已存密钥；预设列表随协议切换（同一家服务商只在支持该协议的端点上出现）。' }}</small>
             </label>
 
             <label class="settings-field">
               <span>常用模型预设 <b>图片模型候选；需按任务核验</b></span>
-              <select :value="''" :disabled="formLocked || testingConnection" @change="applyPreset">
-                <option value="">选择预设以填入地址与模型…</option>
-                <optgroup label="历史实测 · 仅所记录任务">
-                  <option v-for="preset in testedPresets" :key="preset.id" :value="preset.id">{{ preset.label }}（历史实测）</option>
-                </optgroup>
-                <optgroup label="文档预设 · 未完成在线验收">
-                  <option v-for="preset in documentedPresets" :key="preset.id" :value="preset.id">{{ preset.label }}（文档预设·未在线验收）</option>
-                </optgroup>
-              </select>
+              <GlassSurfaceIsland class="glass-select" material="tinted" :tint="0.72">
+                <select :value="''" :disabled="formLocked || testingConnection" @change="applyPreset">
+                  <option value="">选择预设以填入地址与模型…</option>
+                  <optgroup label="历史实测 · 仅所记录任务">
+                    <option v-for="preset in testedPresets" :key="preset.id" :value="preset.id">{{ preset.label }}（历史实测）</option>
+                  </optgroup>
+                  <optgroup label="文档预设 · 未完成在线验收">
+                    <option v-for="preset in documentedPresets" :key="preset.id" :value="preset.id">{{ preset.label }}（文档预设·未在线验收）</option>
+                  </optgroup>
+                </select>
+              </GlassSurfaceIsland>
               <small role="status">{{ configuration?.readOnly ? '环境模式的地址与模型由服务端环境指定，本页预设不可修改当前配置。' : presetHint || "选取后只填入当前协议的地址与模型，不自动测试或保存，密钥不受影响；也可手动填写。" }}</small>
             </label>
 
             <label class="settings-field">
               <span>接口地址 <b>{{ providerMeta.baseUrlLabel }}</b></span>
-              <input
+              <GlassInputIsland
                 v-model="activeDraft.baseUrl"
                 type="url"
                 inputmode="url"
@@ -343,15 +350,16 @@ onMounted(() => {
 
             <label class="settings-field">
               <span>模型名称</span>
-              <input v-model="activeDraft.model" type="text" autocomplete="off" :placeholder="providerMeta.defaultModel" required :disabled="formLocked || testingConnection" />
+              <GlassInputIsland v-model="activeDraft.model" type="text" autocomplete="off" :placeholder="providerMeta.defaultModel" required :disabled="formLocked || testingConnection" />
               <small>{{ configuration?.readOnly ? '当前模型名来自服务端环境配置，读图需要模型支持图片输入；本次连接测试只检查协议结构。' : providerMeta.modelHint }}</small>
             </label>
 
             <label class="settings-field key-field">
               <span>API 密钥 <b>{{ configuration?.readOnly ? "由服务端环境提供；不回显" : activeDraft.hasApiKey && !clearApiKey ? "已保存；留空会保留" : "必填后才能实时读取" }}</b></span>
-              <input
+              <GlassInputIsland
                 v-model="apiKey"
                 type="password"
+                :clearable="false"
                 autocomplete="new-password"
                 :placeholder="configuration?.readOnly ? '环境密钥不回显' : activeDraft.hasApiKey ? '输入新密钥以替换当前密钥' : '粘贴服务商 API 密钥'"
                 @input="clearApiKey = false"
@@ -361,21 +369,33 @@ onMounted(() => {
             </label>
 
             <div class="settings-actions">
-              <button class="pixel-button primary-action save-settings" type="submit" :disabled="formLocked || saving || testingConnection">
-                {{ saving ? "正在保存…" : "保存设置" }}
-              </button>
-              <button class="pixel-button test-connection" type="button" :disabled="saving || loading || testingConnection || configuration === null || (configuration.readOnly && !activeDraft.hasApiKey)" @click="testConnection">
-                {{ testingConnection ? "正在测试…" : "测试连接" }}
-              </button>
-              <button
-                v-if="!formLocked && activeDraft.hasApiKey && !clearApiKey"
-                class="clear-key-button"
+              <GlassButtonIsland
+                class="save-settings glass-primary"
+                :label="saving ? '正在保存…' : '保存设置'"
+                type="submit"
+                size="lg"
+                material="tinted"
+                :disabled="formLocked || saving || testingConnection"
+              />
+              <GlassButtonIsland
+                class="test-connection glass-secondary"
+                :label="testingConnection ? '正在测试…' : '测试连接'"
                 type="button"
+                size="lg"
+                material="tinted"
+                :disabled="saving || loading || testingConnection || configuration === null || (configuration.readOnly && !activeDraft.hasApiKey)"
+                @click="testConnection"
+              />
+              <GlassButtonIsland
+                v-if="!formLocked && activeDraft.hasApiKey && !clearApiKey"
+                class="glass-danger"
+                label="清除已保存 Key"
+                type="button"
+                size="lg"
+                material="tinted"
                 :disabled="saving || testingConnection"
                 @click="requestKeyRemoval"
-              >
-                清除已保存 Key
-              </button>
+              />
               <span v-else-if="clearApiKey" class="clear-key-pending">保存后清除 Key</span>
             </div>
           </form>
@@ -454,6 +474,110 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* 玻璃自己画形状与光影；这里只交代「取色底色 + 可读文字色」。
+   tinted 材料会临时摘掉 data-glass-ready 读 host 的 background-color，
+   verify 的对比度也按这个底色算，所以不写渐变、不设圆角与高度。 */
+.settings-actions :deep(.glass-primary) {
+  background: var(--sk-button-solid);
+  color: var(--sk-on-accent);
+}
+
+.settings-actions :deep(.glass-primary:hover) {
+  background: var(--sk-button-solid);
+  color: var(--sk-on-accent);
+}
+
+.settings-actions :deep(.glass-secondary) {
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+}
+
+.settings-actions :deep(.glass-secondary:hover) {
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+}
+
+.settings-actions :deep(.glass-danger) {
+  margin-left: auto;
+  background: var(--sk-red-fill);
+  color: var(--sk-red);
+}
+
+.settings-actions :deep(.glass-danger:hover) {
+  background: var(--sk-red-fill);
+  color: var(--sk-red);
+}
+/* 玻璃输入框：原件自己的 host 是 flex 行，内层 <input> 只负责文字。
+   全局 .room-settings .settings-field :is(input,select) 会按旧样式给内层 input 加高度/边框/底色，
+   这里用更高特异度把它们还原成「透明的一行字」，形状与光影全部交给玻璃。 */
+.room-settings .settings-field :deep(.glass-field) {
+  width: 100%;
+}
+
+.room-settings .settings-field :deep(.glass-field input) {
+  height: 100%;
+  min-height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-family: var(--sk-font-text);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.room-settings .settings-field :deep(.glass-field input::placeholder) {
+  color: var(--sk-text-secondary);
+}
+
+/* 焦点框画在玻璃药丸外面，不要套在内层那行字上（否则玻璃里再套一个方框）。 */
+.room-settings .settings-field :deep(.glass-field input:focus-visible) {
+  outline: none;
+}
+
+.room-settings .settings-field :deep(.glass-field:has(input:focus-visible)) {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 2px;
+}
+
+/* 原生 select 保语义，玻璃只做底板：底板提供尺寸/圆角/取色，select 自己透明。 */
+.room-settings .settings-field :deep(.glass-select) {
+  display: block;
+  width: 100%;
+  height: 48px;
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-control-bg);
+  color: var(--sk-text-primary);
+}
+
+.room-settings .settings-field :deep(.glass-select select) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-family: var(--sk-font-text);
+  font-size: 14.5px;
+  font-weight: 400;
+  appearance: auto;
+  cursor: pointer;
+}
+
+/* 焦点环画在 select 自己身上（内缩，读起来像药丸里的环）：
+   E2E 用 toHaveCSS("outline-style", "solid") 直接量这个元素，行内 outline:none 会被判掉。 */
+.room-settings .settings-field :deep(.glass-select select:focus-visible) {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: -5px;
+  border-radius: var(--sk-r-pill);
+}
+
 .settings-runtime {
   margin-top: 22px;
   padding: 18px 20px;

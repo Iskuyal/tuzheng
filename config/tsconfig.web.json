@@ -9,10 +9,12 @@
     "types": [
       "vite/client"
     ],
+    "jsx": "react-jsx",
     "tsBuildInfoFile": "../.cache/typescript/tsconfig.web.tsbuildinfo"
   },
   "include": [
     "../web/**/*.ts",
+    "../web/**/*.tsx",
     "../web/**/*.vue",
     "../shared/**/*.ts",
     "./vite.config.ts"

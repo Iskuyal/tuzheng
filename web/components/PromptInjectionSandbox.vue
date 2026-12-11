@@ -12,6 +12,8 @@ import {
   type InjectionReport,
   type InjectionScenarioId,
 } from "../injection-sandbox.js";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
+import GlassSurfaceIsland from "./glass/GlassSurfaceIsland.vue";
 
 const activeId = ref<InjectionScenarioId>(INJECTION_SCENARIOS[0].id);
 const payloads = ref<Record<string, string>>(
@@ -58,43 +60,57 @@ function run(): void {
     </div>
 
     <div class="injection-scenarios" role="tablist" aria-label="注入场景">
-      <button
+      <GlassSurfaceIsland
         v-for="scenario in INJECTION_SCENARIOS"
         :key="scenario.id"
-        type="button"
-        role="tab"
-        class="injection-scenario"
-        :class="{ 'is-active': scenario.id === activeId }"
-        :aria-selected="scenario.id === activeId"
-        :data-testid="`injection-scenario-${scenario.id}`"
-        @click="selectScenario(scenario.id)"
+        class="glass-preset"
+        material="tinted"
+        :tint="0.55"
+        swell
       >
-        <span class="injection-scenario-title">{{ scenario.title }}</span>
-        <span class="injection-scenario-guards">{{ scenario.guards.join(" / ") }}</span>
-      </button>
+        <button
+          type="button"
+          role="tab"
+          class="injection-scenario"
+          :class="{ 'is-active': scenario.id === activeId }"
+          :aria-selected="scenario.id === activeId"
+          :data-testid="`injection-scenario-${scenario.id}`"
+          @click="selectScenario(scenario.id)"
+        >
+          <span class="injection-scenario-title">{{ scenario.title }}</span>
+          <span class="injection-scenario-guards">{{ scenario.guards.join(" / ") }}</span>
+        </button>
+      </GlassSurfaceIsland>
     </div>
 
     <div class="injection-editor">
       <label class="injection-field" :for="`injection-payload-${active.id}`">
         <span class="injection-field-label">{{ active.payloadLabel }}</span>
-        <textarea
-          :id="`injection-payload-${active.id}`"
-          v-model="payload"
-          class="injection-textarea"
-          data-testid="injection-payload"
-          rows="3"
-          maxlength="400"
-          spellcheck="false"
-        ></textarea>
+        <GlassSurfaceIsland class="glass-textarea" material="tinted" :tint="0.5">
+          <textarea
+            :id="`injection-payload-${active.id}`"
+            v-model="payload"
+            class="injection-textarea"
+            data-testid="injection-payload"
+            rows="3"
+            maxlength="400"
+            spellcheck="false"
+          ></textarea>
+        </GlassSurfaceIsland>
       </label>
       <p class="injection-field-hint">
         改这段文字不会改任何规则：护栏读的是引用、数字、口径与改写内容本身。也可以只改其中的来源 ID 或百分比数值再跑一次。
       </p>
       <div class="injection-actions">
-        <button type="button" class="injection-run" data-testid="injection-run" @click="run">
-          立即发动攻击测试
-        </button>
-        <button type="button" class="injection-reset" @click="resetPayload">恢复预设攻击载荷</button>
+        <GlassButtonIsland
+          class="injection-run"
+          material="tinted"
+          data-testid="injection-run"
+          label="立即发动攻击测试"
+          size="lg"
+          @click="run"
+        />
+        <GlassButtonIsland class="injection-reset" label="恢复预设攻击载荷" size="lg" @click="resetPayload" />
       </div>
     </div>
 
@@ -188,6 +204,19 @@ function run(): void {
 .injection-evidence-list li { margin-bottom:5px; }
 .injection-conclusion { font-family:var(--sk-font-mono); font-size:12px; }
 .injection-empty { margin:0; padding:14px; border:1px dashed var(--sk-line-strong); border-radius:var(--sk-r-block); color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+/* ── 玻璃控件：host 由 kit 拥有，这里只交代取色底色与可读文字色。
+   选中态用内描边环：玻璃画上后 host 底色被清空，换底色做不出状态。── */
+:deep(.glass-preset) { display:block; border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
+.injection-scenario { background:transparent; border-color:transparent; }
+.injection-scenario:hover { background:transparent; border-color:transparent; }
+.injection-scenario:focus-visible { outline:none; }
+.injection-scenario.is-active { box-shadow:inset 0 0 0 2px var(--sk-text-primary); }
+.injection-run { color:var(--sk-red); }
+:deep(.glass-textarea) { display:block; width:100%; border-radius:var(--sk-r-block); background:var(--sk-bg); }
+:deep(.glass-textarea textarea) { background:transparent; border-color:transparent; box-shadow:none; }
+:deep(.glass-textarea textarea:focus-visible) { outline:none; }
+:deep(.glass-textarea:has(textarea:focus-visible)) { outline:2px solid var(--sk-focus); outline-offset:2px; }
+
 @media (max-width:760px) {
   .injection-cards { grid-template-columns:1fr; }
   .injection-run { width:100%; }

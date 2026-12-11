@@ -2,6 +2,8 @@
 import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
+import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
+import GlassSurfaceIsland from "../components/glass/GlassSurfaceIsland.vue";
 import { queueLandingUpload } from "../upload-transfer.js";
 import { SOURCE_CPI_SAMPLE } from "../../shared/cpi-sample.js";
 
@@ -220,8 +222,23 @@ onBeforeUnmount(() => {
                   </div>
 
                   <div class="beta-actions">
-                    <button type="button" class="beta-primary" @click="onValidate">核对这一条</button>
-                    <button type="button" class="beta-link" @click="onSwap">换成我的图</button>
+                    <GlassButtonIsland
+                      class="glass-cta glass-cta-primary"
+                      label="核对这一条"
+                      icon="arrow-right"
+                      size="lg"
+                      material="tinted"
+                      @click="onValidate"
+                    />
+                    <GlassButtonIsland
+                      class="beta-link glass-cta glass-cta-secondary"
+                      label="换成我的图"
+                      icon="upload"
+                      icon-position="start"
+                      size="lg"
+                      material="clear"
+                      @click="onSwap"
+                    />
                     <input
                       ref="fileInput"
                       class="beta-file"
@@ -344,6 +361,7 @@ onBeforeUnmount(() => {
               :class="{ 'is-open': openDemo === demo.key }"
               data-reveal
             >
+              <GlassSurfaceIsland class="beta-demo-surface" material="tinted" :tint="0.82">
               <button
                 type="button"
                 class="beta-demo-btn"
@@ -361,6 +379,7 @@ onBeforeUnmount(() => {
                 <span class="beta-demo-rule">{{ demo.rule }}</span>
                 <span class="beta-demo-result">{{ demo.result }}</span>
               </button>
+              </GlassSurfaceIsland>
               <div class="beta-demo-panel-wrap" :class="{ 'is-open': openDemo === demo.key }">
                 <div :id="`beta-demo-panel-${demo.key}`" class="beta-demo-panel" :aria-hidden="openDemo !== demo.key">
                   <div class="beta-demo-figure">
@@ -519,8 +538,12 @@ onBeforeUnmount(() => {
             <line class="dv-rule" x1="620" y1="118" x2="688" y2="118" />
           </svg>
           <div class="beta-tail-actions">
-            <RouterLink class="beta-primary" to="/source-audit">带来源核验一条</RouterLink>
-            <RouterLink class="beta-link" to="/audit">先只做图内检查</RouterLink>
+            <GlassSurfaceIsland class="beta-tail-surface beta-tail-primary" material="tinted" :tint="0.8">
+              <RouterLink class="beta-primary" to="/source-audit">带来源核验一条</RouterLink>
+            </GlassSurfaceIsland>
+            <GlassSurfaceIsland class="beta-tail-surface beta-tail-link" material="clear" :tint="0.5">
+              <RouterLink class="beta-link" to="/audit">先只做图内检查</RouterLink>
+            </GlassSurfaceIsland>
           </div>
         </div>
       </section>
@@ -793,6 +816,39 @@ onBeforeUnmount(() => {
   text-underline-offset: 3px;
 }
 
+/* ---------- Liquid Glass：hero 的两个动作 ----------
+   玻璃只做在控件上。host 自己的底色是给 tinted 取色用的，视觉由 canvas 画出来；
+   verify 的对比度按祖先合成底色算（看不见 canvas），所以这里用「浅底深字」而不是「蓝底白字」。 */
+.beta-actions :deep(.glass-cta) {
+  padding: 0 24px;
+}
+
+/* 玻璃自己画形状，这里只提供「取色用」的底色与可读的文字色：
+   tinted 材料会临时摘掉 data-glass-ready 读 host 的 background-color，
+   verify 的对比度也按这个底色算 —— 所以浅底配深字，不写渐变。 */
+.beta-actions :deep(.glass-cta-primary) {
+  background: var(--sk-accent-soft);
+  color: var(--sk-accent-ink);
+}
+
+.beta-actions :deep(.glass-cta-primary:hover) {
+  background: var(--sk-accent-soft);
+  color: var(--sk-accent-ink);
+}
+
+.beta-actions :deep(.glass-cta-secondary) {
+  border: 1px solid var(--sk-line);
+  background: var(--sk-bg);
+  color: var(--sk-link);
+}
+
+.beta-actions :deep(.glass-cta-secondary:hover) {
+  border-color: var(--sk-link);
+  background: var(--sk-bg);
+  color: var(--sk-link);
+  text-decoration: none;
+}
+
 .beta-file {
   display: none;
 }
@@ -900,7 +956,7 @@ onBeforeUnmount(() => {
   margin-top: 16px;
   padding: 8px 16px;
   border: 1px dashed var(--sk-red);
-  border-radius: var(--sk-r-block);
+  border-radius: var(--sk-r-pill);
   font-size: var(--sk-fs-17);
   line-height: var(--sk-lh-17);
   color: var(--sk-text-primary);
@@ -1130,6 +1186,50 @@ onBeforeUnmount(() => {
 }
 
 /* 卡片本身就是开关：整块可点、可 Tab、可 Enter/Space。 */
+/* 卡片自己不画边框与底色：交给玻璃底板（tinted 会读这里的 background-color 上色）。 */
+.beta-demo {
+  border: 0;
+  background: transparent;
+}
+
+/* 页尾两个 CTA 是链接不是按钮：玻璃当底板，role=link 与跳转不变。 */
+.beta-tail-actions :deep(.beta-tail-surface) {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+}
+
+.beta-tail-actions :deep(.beta-tail-primary) {
+  background: var(--sk-button-solid);
+  color: var(--sk-on-accent);
+}
+
+.beta-tail-actions :deep(.beta-tail-link) {
+  background: var(--sk-bg);
+  color: var(--sk-link);
+}
+
+.beta-tail-actions :deep(.beta-tail-surface .beta-primary),
+.beta-tail-actions :deep(.beta-tail-surface .beta-link) {
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+
+/* 玻璃 host 是 React 画的，拿不到 Vue 的 scoped 属性，必须走 :deep()。 */
+.beta-demos :deep(.beta-demo-surface) {
+  display: block;
+  width: 100%;
+  border-radius: var(--sk-r-card);
+  background: var(--sk-bg);
+}
+
 .beta-demo-btn {
   display: flex;
   flex-direction: column;

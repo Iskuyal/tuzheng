@@ -13,6 +13,8 @@ import {
   tamperShareSummary,
   verifyShareSummary,
 } from "../share-verify.js";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
+import GlassSurfaceIsland from "./glass/GlassSurfaceIsland.vue";
 
 const props = defineProps<{
   /** 当前页面的结果摘要；为空时「填入当前结果摘要」不可用。 */
@@ -66,46 +68,47 @@ function tamper(): void {
 
     <label class="share-verifier-field" for="share-verifier-text">
       <span class="share-verifier-label">粘贴分享摘要（含末尾指纹行）</span>
-      <textarea
-        id="share-verifier-text"
-        v-model="text"
-        class="share-verifier-textarea"
-        data-testid="share-verifier-input"
-        rows="10"
-        maxlength="8000"
-        spellcheck="false"
-        placeholder="把「图证 · 来源核验摘要」整段粘进来，最后一行是「摘要指纹：…」。"
-      ></textarea>
+      <GlassSurfaceIsland class="glass-textarea" material="tinted" :tint="0.5">
+        <textarea
+          id="share-verifier-text"
+          v-model="text"
+          class="share-verifier-textarea"
+          data-testid="share-verifier-input"
+          rows="10"
+          maxlength="8000"
+          spellcheck="false"
+          placeholder="把「图证 · 来源核验摘要」整段粘进来，最后一行是「摘要指纹：…」。"
+        ></textarea>
+      </GlassSurfaceIsland>
     </label>
 
     <div class="share-verifier-actions">
-      <button
-        type="button"
+      <GlassButtonIsland
         class="share-verifier-button primary"
+        material="tinted"
         data-testid="share-verifier-fill-current"
         :disabled="!currentSummary"
         :title="currentSummary ? '把本页这次核验的摘要填进输入框' : '本页还没有核验结果摘要'"
+        label="填入当前结果摘要"
+        size="lg"
         @click="fillCurrent"
-      >
-        填入当前结果摘要
-      </button>
-      <button
-        type="button"
+      />
+      <GlassButtonIsland
         class="share-verifier-button"
         data-testid="share-verifier-load-demo"
+        label="载入演示摘要"
+        size="lg"
         @click="loadDemo"
-      >
-        载入演示摘要
-      </button>
-      <button
-        type="button"
+      />
+      <GlassButtonIsland
         class="share-verifier-button danger"
+        material="tinted"
         data-testid="share-verifier-tamper"
         :disabled="!result"
+        label="一键模拟篡改 1 个数字"
+        size="lg"
         @click="tamper"
-      >
-        一键模拟篡改 1 个数字
-      </button>
+      />
     </div>
     <p v-if="notice" class="share-verifier-notice" role="status">{{ notice }}</p>
 
@@ -173,6 +176,14 @@ function tamper(): void {
 .share-verifier-checks .is-ok { color:var(--sk-green); }
 .share-verifier-checks .is-missing { color:var(--sk-amber); }
 .share-verifier-empty { margin:0; padding:14px; border:1px dashed var(--sk-line-strong); border-radius:var(--sk-r-block); color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+/* ── 玻璃控件：host 由 kit 拥有，这里只交代取色底色与可读文字色。── */
+.share-verifier-button.primary { color:var(--sk-invert-text); }
+.share-verifier-button.danger { color:var(--sk-red); }
+:deep(.glass-textarea) { display:block; width:100%; border-radius:var(--sk-r-block); background:var(--sk-bg); }
+:deep(.glass-textarea textarea) { background:transparent; border-color:transparent; box-shadow:none; }
+:deep(.glass-textarea textarea:focus-visible) { outline:none; }
+:deep(.glass-textarea:has(textarea:focus-visible)) { outline:2px solid var(--sk-focus); outline-offset:2px; }
+
 @media (max-width:760px) {
   .share-verifier-fingerprints { grid-template-columns:1fr; }
   .share-verifier-button { width:100%; }

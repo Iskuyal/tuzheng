@@ -12,6 +12,8 @@ import {
   renderShareImage,
   type RenderedShareImage,
 } from "../share-image-render.js";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
+import GlassSurfaceIsland from "./glass/GlassSurfaceIsland.vue";
 
 const props = defineProps<{
   open: boolean;
@@ -30,7 +32,6 @@ const FORMATS: { value: ShareFormat; label: string; hint: string }[] = [
 
 const dialog = ref<HTMLDialogElement | null>(null);
 const summaryField = ref<HTMLTextAreaElement | null>(null);
-const copyButton = ref<HTMLButtonElement | null>(null);
 const formatGroup = ref<HTMLElement | null>(null);
 
 const format = ref<ShareFormat>("text");
@@ -171,7 +172,7 @@ onBeforeUnmount(close);
         <h2 id="source-share-title">分享这次核验</h2>
         <p id="source-share-note">含结论、引用来源与使用边界。模型建议只作参考，不会写成事实结论。</p>
       </div>
-      <button type="button" class="room-button secondary" @click="close">关闭</button>
+      <GlassButtonIsland class="room-button secondary" label="关闭" size="lg" @click="close" />
     </div>
 
     <fieldset ref="formatGroup" class="room-share-formats">
@@ -210,48 +211,53 @@ onBeforeUnmount(close);
           :href="image.dataUrl"
           :download="image.fileName"
         >下载图片</a>
-        <button type="button" class="room-button secondary" data-testid="share-image-copy" @click="copyImage">复制图片</button>
+        <GlassButtonIsland class="room-button secondary" data-testid="share-image-copy" label="复制图片" size="lg" @click="copyImage" />
         <p class="room-share-status" role="status" data-testid="share-image-status">{{ imageStatus }}</p>
       </div>
       <p v-if="image" class="room-share-image-meta" data-testid="share-image-meta">{{ image.width }} × {{ image.height }} 像素 · {{ image.fileName }} · 图片是文字摘要的排版截图，同样只代表这一次核验。</p>
     </div>
 
     <template v-if="showText">
-      <textarea
-        ref="summaryField"
-        class="room-share-text"
-        data-testid="share-summary-text"
-        readonly
-        aria-label="核验结果纯文本摘要"
-        :value="summary"
-        rows="16"
-      ></textarea>
+      <GlassSurfaceIsland class="glass-textarea" material="tinted" :tint="0.5">
+        <textarea
+          ref="summaryField"
+          class="room-share-text"
+          data-testid="share-summary-text"
+          readonly
+          aria-label="核验结果纯文本摘要"
+          :value="summary"
+          rows="16"
+        ></textarea>
+      </GlassSurfaceIsland>
       <div class="room-share-actions">
-        <button ref="copyButton" type="button" class="read-image-button" data-testid="share-copy" @click="copyText">复制文字</button>
+        <GlassButtonIsland class="read-image-button" material="tinted" data-testid="share-copy" label="复制文字" size="lg" @click="copyText" />
         <p class="room-share-status" role="status" data-testid="share-status">{{ status }}</p>
       </div>
     </template>
 
     <div v-if="result" class="room-share-export" data-testid="share-export-group">
       <div class="room-share-actions">
-        <button
-          type="button"
+        <GlassButtonIsland
           class="room-button secondary"
           data-testid="share-export-md"
+          label="导出 Markdown 证据包"
+          size="lg"
           @click="downloadEvidence('md')"
-        >导出 Markdown 证据包</button>
-        <button
-          type="button"
+        />
+        <GlassButtonIsland
           class="room-button secondary"
           data-testid="share-export-json"
+          label="导出 JSON 证据包"
+          size="lg"
           @click="downloadEvidence('json')"
-        >导出 JSON 证据包</button>
-        <button
-          type="button"
+        />
+        <GlassButtonIsland
           class="room-button secondary"
           data-testid="share-export-html"
+          label="导出可视化 HTML 核稿卡"
+          size="lg"
           @click="downloadEvidence('html')"
-        >导出可视化 HTML 核稿卡</button>
+        />
         <p class="room-share-status" role="status" data-testid="share-export-status">{{ exportStatus }}</p>
       </div>
     </div>
@@ -262,4 +268,10 @@ onBeforeUnmount(close);
 
 <style scoped>
 .room-share-export { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--sk-line); }
+
+/* ── 玻璃控件：host 由 kit 拥有，这里只交代取色底色与可读文字色。── */
+:deep(.glass-textarea) { display:block; width:100%; border-radius:var(--sk-r-block); background:var(--sk-control-bg); }
+:deep(.glass-textarea textarea) { background:transparent; border-color:transparent; box-shadow:none; }
+:deep(.glass-textarea textarea:focus-visible) { outline:none; }
+:deep(.glass-textarea:has(textarea:focus-visible)) { outline:2px solid var(--sk-focus); outline-offset:2px; }
 </style>

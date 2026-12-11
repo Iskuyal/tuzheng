@@ -144,3 +144,33 @@
 人工复核的优先队列（按非背景像素占比排序，低的一头最可能是「图太空」，高的一头最可能是「图太挤」）一并写进了 JSON 的 `lowestInk` 与 `highestInk`：最低 5 张是 `audit-axis-1440.png`(0.1485)、`audit-axis-390.png`(0.1748)、`audit-axis-320.png`(0.1926)、`audit-cross-result-320.png`(0.3085)、`audit-cross-result-390.png`(0.3350)，最高 5 张是 `audit-image-viewer-390.png`(0.7456)、`audit-image-viewer-320.png`(0.7456)、`audit-image-viewer-1440.png`(0.6990)、`settings-connection-success-fixture-1440.png`(0.6288)、`settings-readonly-fixture-1440.png`(0.6277)。这是复核顺序建议，不是判定。
 
 复现口径：脚本对清单 `records` 逐条比对，不新增也不跳过记录；`records` 无 `height` 字段（已实测），所以宽度按 `clip` 口径比对，高度只对整页图做「不低于视口高」的下限检查。`--dir` 指向别处时默认输出到该目录下的 `screenshot-structure.json`，不会覆盖本目录的正式证据文件。
+
+## 2026-12-08 第三轮重建（失败态工具轨迹 + 暗色档对比度返修）
+
+本轮起因是任务 05 的遗留项「失败响应不携带工具轨迹」：流式失败响应现在回传失败前已发生的调用明细（含「中断」态），页面三档呈现；同时修掉暗色档 10 组历史变量残留导致的对比度不足（最低 1.03:1）。
+
+| 命令 | 退出码 | 关键输出 |
+| --- | --- | --- |
+| `npm run build` | 0 | `✓ built in 1.38s`（`SourceAuditPage-FU-L8LiD.js` 151.55 kB） |
+| `$env:UI_BASE_URL='http://127.0.0.1:4173'; node scripts/verify-ui-theme.mjs --output=docs/evidence/national-finals-2026/03-materials/screenshots-current --states` | 0 | `screens: 36, failedScreens: 0`；`themeAuditSummary: {groups: 24, failedGroups: 0, minLightContrast: 4.69, minDarkContrast: 5.89, totalContrastFailures: 0, totalTouchViolations: 0}`；`panelAuditSummary: {panels: 12, failedPanels: 0}`；`pageErrors: []`、`unexpectedPosts: 0` |
+| `python -X utf8 scripts/verify-screenshots.py --output=docs/evidence/national-finals-2026/03-materials/screenshot-structure-2026-12-08.json` | 0 | checked **36**、suspicious **0**、dimensionMismatch **0**、sha256Mismatch **0**、missing **0**、undecodable **0** |
+| `node docs/submission/build-report.mjs --competition` | 0 | `页数：18 / 上限 30`（首次因正文多一段报「18 节排成 19 页」，把新增句并入既有灰框后回到 18 页） |
+| `node docs/submission/build-report.mjs` | 0 | `页数：25 / 上限 30` |
+| `node docs/submission/build-report.mjs --introduction` | 0 | `页数：4 / 上限 30` |
+| `npm run verify:materials` | 0 | 已核对 **157 项**；正式视频 398.233 秒、至少 1080p、1 条音轨；**0 次模型请求** |
+| `npm run docs:check` | 0 | 249 份文档、1269 条本地链接、0 缺失 |
+
+| 文件 | 页数 | 字节 | SHA-256（前 16 位） |
+| --- | --- | --- | --- |
+| web-match-competition-report.pdf | 18 | 1358327 | `44dd21af24b9a01b` |
+| tuzheng-project-introduction.pdf | 4 | 628348 | `c9151f545e626e6b` |
+| web-match-technical-report.pdf | 25 | 1310704 | `5cf557ac28715f3b` |
+
+完整命令、源文与 PPT 指纹见 [pdf-rebuild-2026-12-08.json](pdf-rebuild-2026-12-08.json)。
+
+**截图必须在生产构建上冻结**：同一脚本对 dev 服务器（`127.0.0.1:5173`）跑会报 9 组暗色对比度失败（本轮修复前的既有问题，与失败态轨迹改动无关，用 `git stash` 对照确认逐组 `same=true`）。暗色档根因是 `web/apple-system.css:124-131` 的历史变量兼容层声明在 `:root`、被 `web/main.ts` 的两次 import 去重后落在 `web/style.css` 之前，旧色字面值成了最终值；修法是在最后导入的 `web/evidence-room-workspaces.css` 末尾补一个只在 `prefers-color-scheme: dark` 生效的兜底块（25 行），把 `--ink`/`--muted`/`--quiet` 重新指到既有 `--sk-*` 令牌，并把暗色档仍是浅底的 `.room-source .source-image-stage` 改深底。浅色档经 5916 个元素计算值逐一比对零变化。
+
+**赛事报告正文本轮增补一句**（并入「兼容与失败处理」既有灰框，未加节、未压图）：工具循环中途失败时回传失败前已发生的调用；没等到结果的调用单列「中断」、不给结果摘要、不写「停止原因」；一次性回退通道结构上不产生明细，页面只说该通道不回传记录。图 2 图注同步改为「正常结束时……中途失败时同一块改为列出失败前已发生的调用」。
+
+**未做的**：截图仍未经人眼逐张目视确认（本轮只做了结构与像素统计）；`pdf-rebuild-2026-12-08.json` 的 `candidateCommit` 为空——改动仍在工作区，提交后需重出 PDF 并补记 SHA。
+

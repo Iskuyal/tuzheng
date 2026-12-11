@@ -4,6 +4,9 @@
  * 接通服务端 GET /api/source-audit/search：免额度、0 次模型调用，公网限流与额度耗尽时仍全天候可用。
  */
 import { computed, ref } from "vue";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
+import GlassInputIsland from "./glass/GlassInputIsland.vue";
+import GlassSurfaceIsland from "./glass/GlassSurfaceIsland.vue";
 import {
   CORPUS_PRESETS,
   buildCorpusSearchUrl,
@@ -122,69 +125,108 @@ async function copyHitParagraph(hit: CorpusExplorerHit): Promise<void> {
     </p>
 
     <div class="corpus-presets" role="group" aria-label="快捷检索预设">
-      <button
+      <GlassSurfaceIsland
         v-for="preset in CORPUS_PRESETS"
         :key="preset.id"
-        type="button"
-        class="corpus-preset"
-        :data-testid="`corpus-preset-${preset.id}`"
-        :title="preset.description"
-        @click="applyPreset(preset)"
+        class="glass-preset"
+        material="tinted"
+        :tint="0.55"
+        swell
       >
-        <span class="corpus-preset-label">{{ preset.label }}</span>
-        <span class="corpus-preset-desc">{{ preset.description }}</span>
-      </button>
+        <button
+          type="button"
+          class="corpus-preset"
+          :data-testid="`corpus-preset-${preset.id}`"
+          :title="preset.description"
+          @click="applyPreset(preset)"
+        >
+          <span class="corpus-preset-label">{{ preset.label }}</span>
+          <span class="corpus-preset-desc">{{ preset.description }}</span>
+        </button>
+      </GlassSurfaceIsland>
     </div>
 
     <form class="corpus-form" @submit.prevent="runSearch">
       <div class="corpus-fields">
         <label class="corpus-field">
           <span>指标名</span>
-          <input v-model="metric" type="text" maxlength="120" placeholder="例如：全国居民消费价格" data-testid="corpus-input-metric" />
+          <GlassInputIsland
+            v-model="metric"
+            type="text"
+            size="lg"
+            :clearable="false"
+            placeholder="例如：全国居民消费价格"
+            data-testid="corpus-input-metric"
+          />
         </label>
         <label class="corpus-field">
           <span>适用月份</span>
-          <input v-model="period" type="text" maxlength="120" placeholder="例如：2026-07（可留空）" data-testid="corpus-input-period" />
+          <GlassInputIsland
+            v-model="period"
+            type="text"
+            size="lg"
+            :clearable="false"
+            placeholder="例如：2026-07（可留空）"
+            data-testid="corpus-input-period"
+          />
         </label>
         <label class="corpus-field">
           <span>地域或范围</span>
-          <input v-model="scope" type="text" maxlength="120" placeholder="例如：全国" data-testid="corpus-input-scope" />
+          <GlassInputIsland
+            v-model="scope"
+            type="text"
+            size="lg"
+            :clearable="false"
+            placeholder="例如：全国"
+            data-testid="corpus-input-scope"
+          />
         </label>
         <label class="corpus-field">
           <span>自由词（逗号分隔，最多 8 个）</span>
-          <input v-model="terms" type="text" maxlength="120" placeholder="例如：同比,核心CPI" data-testid="corpus-input-terms" />
+          <GlassInputIsland
+            v-model="terms"
+            type="text"
+            size="lg"
+            :clearable="false"
+            placeholder="例如：同比,核心CPI"
+            data-testid="corpus-input-terms"
+          />
         </label>
       </div>
 
       <div class="corpus-controls">
         <label class="corpus-inline">
           <span>语料库</span>
-          <select v-model="library" data-testid="corpus-select-library">
-            <option value="extended">扩展官方库（37 份）</option>
-            <option value="baseline">冻结基线库（5 份）</option>
-          </select>
+          <GlassSurfaceIsland class="glass-select" material="tinted" :tint="0.5">
+            <select v-model="library" data-testid="corpus-select-library">
+              <option value="extended">扩展官方库（37 份）</option>
+              <option value="baseline">冻结基线库（5 份）</option>
+            </select>
+          </GlassSurfaceIsland>
         </label>
         <label class="corpus-inline">
           <span>最多条数</span>
-          <select v-model.number="limit">
-            <option :value="3">3 条</option>
-            <option :value="5">5 条</option>
-            <option :value="8">8 条</option>
-            <option :value="10">10 条</option>
-          </select>
+          <GlassSurfaceIsland class="glass-select" material="tinted" :tint="0.5">
+            <select v-model.number="limit">
+              <option :value="3">3 条</option>
+              <option :value="5">5 条</option>
+              <option :value="8">8 条</option>
+              <option :value="10">10 条</option>
+            </select>
+          </GlassSurfaceIsland>
         </label>
         <label class="corpus-checkbox">
           <input v-model="compare" type="checkbox" data-testid="corpus-checkbox-compare" />
           <span>同时对比旧版检索（消融对照）</span>
         </label>
-        <button
+        <GlassButtonIsland
           type="submit"
           class="corpus-submit"
           data-testid="corpus-search-submit"
+          :label="loading ? '正在检索…' : '免 Key 实时检索语料'"
+          material="tinted"
           :disabled="loading"
-        >
-          {{ loading ? "正在检索…" : "免 Key 实时检索语料" }}
-        </button>
+        />
       </div>
     </form>
 
@@ -224,22 +266,18 @@ async function copyHitParagraph(hit: CorpusExplorerHit): Promise<void> {
               </p>
               <p class="corpus-hit-reasons">{{ hit.matchReasons.join(" · ") }}</p>
               <div class="corpus-hit-actions">
-                <button
-                  type="button"
+                <GlassButtonIsland
                   class="corpus-hit-button"
                   :data-testid="`corpus-use-draft-${hit.id}`"
+                  label="引用口径到配文草稿"
                   @click="sendHitToDraft(hit)"
-                >
-                  引用口径到配文草稿
-                </button>
-                <button
+                />
+                <GlassButtonIsland
                   v-if="hit.paragraph"
-                  type="button"
                   class="corpus-hit-button secondary"
+                  label="复制命中段落"
                   @click="copyHitParagraph(hit)"
-                >
-                  复制命中段落
-                </button>
+                />
               </div>
             </li>
           </ol>
@@ -276,19 +314,24 @@ async function copyHitParagraph(hit: CorpusExplorerHit): Promise<void> {
 .corpus-lead { margin:0; color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .corpus-explorer code { padding:2px 6px; border:1px solid var(--sk-line); border-radius:var(--sk-r-tight); background:var(--sk-fill-2); color:var(--sk-text-primary); font-family:var(--sk-font-mono); font-size:12px; }
 .corpus-presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
-.corpus-preset { display:flex; flex-direction:column; gap:4px; align-items:flex-start; min-height:var(--sk-touch); padding:12px 14px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-block); background:var(--sk-bg); color:var(--sk-text-primary); text-align:left; cursor:pointer; transition:var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease); }
-.corpus-preset:hover { border-color:var(--sk-text-secondary); background:var(--sk-fill-2); }
+.corpus-preset { display:flex; flex-direction:column; gap:4px; align-items:flex-start; width:100%; min-height:var(--sk-touch); padding:13px 16px; border:0; background:transparent; color:var(--sk-text-primary); text-align:left; cursor:pointer; transition:var(--sk-t-color); }
+.corpus-preset:hover { background:transparent; color:var(--sk-text-primary); }
 .corpus-preset-label { font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
 .corpus-preset-desc { color:var(--sk-text-secondary); font-size:12px; line-height:16px; letter-spacing:-0.12px; }
 .corpus-form { display:flex; flex-direction:column; gap:12px; padding:16px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
 .corpus-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
 .corpus-field { display:flex; flex-direction:column; gap:5px; font-size:12px; line-height:16px; letter-spacing:-0.12px; color:var(--sk-text-secondary); }
-.corpus-field input, .corpus-inline select { min-height:var(--sk-touch); padding:8px 12px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-tight); background:var(--sk-bg); color:var(--sk-text-primary); font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+.corpus-inline select { min-height:var(--sk-touch); padding:8px 12px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-tight); background:var(--sk-bg); color:var(--sk-text-primary); font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+/* 玻璃输入框：里层原生 input 不再自画边框与底色，形状交给 kit */
+.corpus-field :deep(.glass-field input) { min-height:0; height:100%; width:100%; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; color:var(--sk-text-primary); font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+.corpus-field :deep(.glass-field input::placeholder) { color:var(--sk-text-tertiary); }
+.corpus-field :deep(.glass-field input:focus-visible) { outline:none; }
+.corpus-field :deep(.glass-field:has(input:focus-visible)) { outline:2px solid var(--sk-focus); outline-offset:2px; }
 .corpus-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
 .corpus-inline { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--sk-text-secondary); }
 .corpus-checkbox { display:flex; align-items:center; gap:6px; min-height:var(--sk-touch); font-size:14px; color:var(--sk-text-primary); cursor:pointer; }
 .corpus-checkbox input { accent-color:var(--sk-link); }
-.corpus-submit { min-height:var(--sk-touch); padding:10px 20px; border:1px solid var(--sk-invert-bg); border-radius:var(--sk-r-pill); background:var(--sk-invert-bg); color:var(--sk-invert-text); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; margin-left:auto; transition:var(--sk-t-color), var(--sk-t-opacity); }
+.corpus-submit { margin-left:auto; background:var(--sk-invert-bg); color:var(--sk-invert-text); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; transition:var(--sk-t-opacity); }
 .corpus-submit:hover:not(:disabled) { opacity:0.84; }
 .corpus-submit:disabled { opacity:0.5; cursor:not-allowed; }
 .corpus-error { margin:0; padding:11px 14px; border:1px solid var(--sk-red-border); border-radius:var(--sk-r-block); background:var(--sk-red-fill); color:var(--sk-red); font-size:14px; line-height:20px; }
@@ -316,12 +359,19 @@ async function copyHitParagraph(hit: CorpusExplorerHit): Promise<void> {
 .corpus-paragraph-scores { margin:4px 0 0; font-family:var(--sk-font-mono); font-size:12px; color:var(--sk-green); }
 .corpus-hit-revision { margin:8px 0 0; padding:8px 12px; border:1px solid var(--sk-amber-border); border-radius:var(--sk-r-tight); background:var(--sk-amber-fill); font-size:12px; color:var(--sk-text-primary); line-height:18px; }
 .corpus-hit-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-.corpus-hit-button { min-height:var(--sk-touch); padding:8px 14px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-pill); background:var(--sk-bg); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; }
-.corpus-hit-button:hover { background:var(--sk-fill-2); }
-.corpus-hit-button.secondary { border-color:var(--sk-line); color:var(--sk-text-secondary); }
-.corpus-hit-button:focus-visible { outline:2px solid var(--sk-focus); outline-offset:3px; }
+.corpus-hit-button { color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
+.corpus-hit-button.secondary { color:var(--sk-text-secondary); }
 .corpus-action-notice { margin:8px 0 0; padding:10px 12px; border:1px solid var(--sk-verified-border); border-radius:var(--sk-r-block); background:var(--sk-verified-fill); color:var(--sk-verified); font-size:12px; line-height:18px; }
 .corpus-empty, .corpus-empty-hint { margin:0; padding:14px; border:1px dashed var(--sk-line-strong); border-radius:var(--sk-r-block); color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+/* —— 玻璃：预设底板 / 输入 / 下拉 / 按钮 —— */
+:deep(.glass-preset) { border-radius:var(--sk-r-block); background:var(--sk-bg); }
+.corpus-field :deep(.glass-field) { width:100%; min-width:0; }
+.corpus-inline :deep(.glass-select) { display:block; height:44px; min-width:180px; border-radius:var(--sk-r-tight); background:var(--sk-control-bg); color:var(--sk-text-primary); }
+.corpus-inline :deep(.glass-select select) { width:100%; height:100%; min-height:0; padding:0 12px; border:0; border-radius:inherit; background:transparent; color:inherit; font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; cursor:pointer; }
+.corpus-inline :deep(.glass-select select:focus-visible) { outline:none; }
+.corpus-inline :deep(.glass-select:has(select:focus-visible)) { outline:2px solid var(--sk-focus); outline-offset:2px; }
+.corpus-hit-actions { gap:8px; }
+
 @media (max-width:760px) {
   .corpus-columns.has-compare { grid-template-columns:1fr; }
   .corpus-submit { width:100%; margin-left:0; }
