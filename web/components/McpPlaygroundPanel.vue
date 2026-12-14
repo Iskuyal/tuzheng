@@ -6,6 +6,7 @@
 import { computed, onMounted, ref } from "vue";
 import { createSampleShareSummary } from "../share-verify.js";
 import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
+import GlassSurfaceIsland from "./glass/GlassSurfaceIsland.vue";
 
 interface McpPreset {
   id: string;
@@ -245,18 +246,25 @@ onMounted(async () => {
     </div>
 
     <div class="mcp-presets" role="group" aria-label="MCP JSON-RPC 快捷预设">
-      <button
+      <GlassSurfaceIsland
         v-for="preset in PRESETS"
         :key="preset.id"
-        type="button"
-        class="mcp-preset"
+        class="glass-preset"
         :class="{ 'is-active': selectedPresetId === preset.id }"
-        :data-testid="`mcp-preset-${preset.id}`"
-        @click="selectPreset(preset)"
+        material="tinted"
+        :tint="0.55"
+        swell
       >
-        <strong>{{ preset.label }}</strong>
-        <span>{{ preset.description }}</span>
-      </button>
+        <button
+          type="button"
+          class="mcp-preset"
+          :data-testid="`mcp-preset-${preset.id}`"
+          @click="selectPreset(preset)"
+        >
+          <strong>{{ preset.label }}</strong>
+          <span>{{ preset.description }}</span>
+        </button>
+      </GlassSurfaceIsland>
     </div>
 
     <div class="mcp-grid">
@@ -264,7 +272,7 @@ onMounted(async () => {
         <div class="mcp-pane-head">
           <label for="mcp-request-editor">JSON-RPC 2.0 请求报文（可自由编辑）</label>
           <GlassButtonIsland
-            class="mcp-send glass-solid"
+            class="mcp-send"
             data-testid="mcp-send"
             :label="busy ? '正在调用…' : '发送 JSON-RPC 请求'"
             material="tinted"
@@ -272,14 +280,16 @@ onMounted(async () => {
             @click="sendRpc"
           />
         </div>
-        <textarea
-          id="mcp-request-editor"
-          v-model="requestText"
-          class="mcp-editor"
-          data-testid="mcp-request-editor"
-          rows="13"
-          spellcheck="false"
-        ></textarea>
+        <GlassSurfaceIsland class="glass-textarea" material="tinted" :tint="0.5">
+          <textarea
+            id="mcp-request-editor"
+            v-model="requestText"
+            class="mcp-editor"
+            data-testid="mcp-request-editor"
+            rows="13"
+            spellcheck="false"
+          ></textarea>
+        </GlassSurfaceIsland>
       </div>
 
       <div class="mcp-pane">
@@ -305,19 +315,26 @@ onMounted(async () => {
 .mcp-playground code { padding:2px 6px; border:1px solid var(--sk-line); border-radius:var(--sk-r-tight); background:var(--sk-fill-2); color:var(--sk-text-primary); font-family:var(--sk-font-mono); font-size:12px; }
 .mcp-meta { display:flex; flex-wrap:wrap; gap:8px 16px; padding:12px 14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--sk-text-primary); }
 .mcp-presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
-.mcp-preset { display:flex; flex-direction:column; gap:4px; align-items:flex-start; width:100%; min-height:var(--sk-touch); padding:14px 18px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-block); background-color:var(--sk-glass-nested-bg); background-image:var(--sk-glass-nested-sheen); box-shadow:var(--sk-glass-nested-shadow); -webkit-backdrop-filter:blur(14px) saturate(170%); backdrop-filter:blur(14px) saturate(170%); color:var(--sk-text-primary); text-align:left; cursor:pointer; transition:var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease); }
-.mcp-preset:hover { border-color:var(--sk-accent-border); background-color:var(--sk-glass-panel-bg); color:var(--sk-text-primary); }
-.mcp-preset.is-active { border-color:var(--sk-accent-border); background-color:var(--sk-accent-soft); box-shadow:inset 0 1px 0 rgba(255,255,255,0.72), 0 0 0 1px var(--sk-accent-border); }
+.mcp-preset { display:flex; flex-direction:column; gap:4px; align-items:flex-start; width:100%; min-height:var(--sk-touch); padding:11px 16px; border:0; background:transparent; color:var(--sk-text-primary); text-align:left; cursor:pointer; transition:var(--sk-t-color); }
+.mcp-preset:hover { background:transparent; color:var(--sk-text-primary); }
 .mcp-preset strong { font-size:12px; font-weight:600; font-family:var(--sk-font-mono); }
 .mcp-preset span { color:var(--sk-text-secondary); font-size:12px; line-height:16px; letter-spacing:-0.12px; }
 .mcp-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-.mcp-pane { display:flex; flex-direction:column; gap:10px; padding:18px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-block); background-color:var(--sk-glass-nested-bg); background-image:var(--sk-glass-nested-sheen); box-shadow:var(--sk-glass-nested-shadow); min-width:0; }
+.mcp-pane { display:flex; flex-direction:column; gap:10px; padding:16px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); min-width:0; }
 .mcp-pane-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; color:var(--sk-text-primary); }
-.mcp-pane-head :deep(.mcp-send) { background:var(--sk-button-solid); color:var(--sk-on-accent); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
-.mcp-pane-head :deep(.mcp-send:hover:not(:disabled)) { background:var(--sk-button-solid); color:var(--sk-on-accent); }
+.mcp-send { background:var(--sk-invert-bg); color:var(--sk-invert-text); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; transition:var(--sk-t-opacity); }
+.mcp-send:hover:not(:disabled) { opacity:0.84; }
+.mcp-send:disabled { opacity:0.5; cursor:not-allowed; }
 .mcp-latency { padding:3px 9px; border-radius:var(--sk-r-tight); background:var(--sk-green-fill); color:var(--sk-green); font-size:12px; font-family:var(--sk-font-mono); }
-.mcp-editor, .mcp-output { width:100%; min-height:240px; max-height:360px; margin:0; padding:14px 18px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-field); background-color:var(--sk-glass-nested-bg); background-image:var(--sk-glass-nested-sheen); box-shadow:var(--sk-glass-nested-shadow); color:var(--sk-text-primary); font:12px/18px var(--sk-font-mono); overflow:auto; }
-.mcp-editor { resize:vertical; }
+.mcp-output { width:100%; min-height:240px; max-height:360px; margin:0; padding:12px 14px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-block); background:var(--sk-bg); color:var(--sk-text-primary); font:12px/18px var(--sk-font-mono); overflow:auto; }
+
+/* —— 玻璃：预设底板 / 编辑器 / 发送按钮 —— */
+:deep(.glass-preset) { border-radius:var(--sk-r-block); background:var(--sk-bg); }
+:deep(.glass-preset.is-active) { box-shadow:inset 0 0 0 2px var(--sk-button-solid); }
+:deep(.glass-textarea) { display:block; width:100%; border-radius:var(--sk-r-block); background:var(--sk-control-bg); }
+:deep(.glass-textarea textarea) { width:100%; min-height:240px; max-height:360px; margin:0; padding:12px 14px; border:0; border-radius:inherit; background:transparent; color:var(--sk-text-primary); font:12px/18px var(--sk-font-mono); overflow:auto; box-shadow:none; }
+:deep(.glass-textarea textarea:focus-visible) { outline:none; }
+:deep(.glass-textarea:has(textarea:focus-visible)) { outline:2px solid var(--sk-focus); outline-offset:2px; }
 .mcp-output { white-space:pre-wrap; overflow-wrap:anywhere; }
 .mcp-summary { padding:12px 14px; border:1px solid var(--sk-verified-border); border-radius:var(--sk-r-block); background:var(--sk-verified-fill); color:var(--sk-text-primary); font-size:14px; line-height:20px; }
 .mcp-summary strong { display:block; margin-bottom:5px; color:var(--sk-verified); font-weight:600; }
@@ -326,6 +343,6 @@ onMounted(async () => {
 .mcp-empty { margin:0; padding:18px 14px; border:1px dashed var(--sk-line-strong); border-radius:var(--sk-r-block); color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 @media (max-width:760px) {
   .mcp-grid { grid-template-columns:minmax(0,1fr); }
-  .mcp-pane-head :deep(.mcp-send) { width:100%; }
+  .mcp-send { width:100%; }
 }
 </style>

@@ -1731,7 +1731,7 @@ onBeforeUnmount(() => {
         <GlassSelectIsland
           class="audit-mobile-step-picker"
           label="当前步骤"
-          class-name="w-40!"
+          class-name="w-full!"
           :options="auditMobileStepOptions"
           :model-value="activeAuditStep"
           @update:model-value="jumpToAuditStep"
@@ -1764,7 +1764,7 @@ onBeforeUnmount(() => {
               <p class="eyebrow">选择检查对象</p>
               <h2 id="image-section-title">图表截图</h2>
             </div>
-            <GlassSurfaceIsland class="upload-glass" material="clear" preset="chip">
+            <GlassSurfaceIsland class="upload-glass" material="tinted" :tint="0.7">
               <label class="upload-button" for="chart-upload">
                 <span aria-hidden="true">＋</span> 上传我的截图
                 <input
@@ -1783,8 +1783,8 @@ onBeforeUnmount(() => {
               :key="sample.id"
               class="sample-pill"
               :class="{ 'is-active': activeSampleId === sample.id }"
-              material="clear"
-              :preset="activeSampleId === sample.id ? 'active' : 'chip'"
+              material="tinted"
+              :tint="0.7"
             >
               <button
                 class="sample-button"
@@ -1898,16 +1898,16 @@ onBeforeUnmount(() => {
                 <h2 id="image-viewer-title">放大核对图表</h2>
                 <p>放大后可左右滚动查看两侧，也可用方向按钮移动。</p>
               </div>
-              <GlassButtonIsland type="button" class="image-viewer-close" material="clear" preset="control" label="关闭" @click="closeImageViewer" />
+              <GlassButtonIsland type="button" class="image-viewer-close" material="tinted" label="关闭" @click="closeImageViewer" />
               <div class="image-viewer-controls">
                 <div class="image-viewer-control-group" role="group" aria-label="图表缩放">
-                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="clear" preset="control" aria-label="缩小图表" label="−" :disabled="imageZoom <= 1" @click="changeImageZoom(-0.5)" />
+                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="tinted" aria-label="缩小图表" label="−" :disabled="imageZoom <= 1" @click="changeImageZoom(-0.5)" />
                   <output>{{ Math.round(imageZoom * 100) }}%</output>
-                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="clear" preset="control" aria-label="放大图表" label="＋" :disabled="imageZoom >= 3" @click="changeImageZoom(0.5)" />
+                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="tinted" aria-label="放大图表" label="＋" :disabled="imageZoom >= 3" @click="changeImageZoom(0.5)" />
                 </div>
                 <div v-if="imageZoom > 1" class="image-viewer-control-group" role="group" aria-label="移动图表">
-                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="clear" preset="control" aria-label="向左查看图表" label="←" @click="panImageViewer(-1)" />
-                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="clear" preset="control" aria-label="向右查看图表" label="→" @click="panImageViewer(1)" />
+                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="tinted" aria-label="向左查看图表" label="←" @click="panImageViewer(-1)" />
+                  <GlassButtonIsland type="button" class="image-viewer-zoom" material="tinted" aria-label="向右查看图表" label="→" @click="panImageViewer(1)" />
                 </div>
               </div>
             </div>
@@ -1927,7 +1927,6 @@ onBeforeUnmount(() => {
           <div v-if="pendingUpload" class="upload-read-action">
             <GlassButtonIsland
               class="read-image-button"
-              material="tinted"
               :label="(uploadErrorCode ? '重试读取' : '读取') + (cropPreview ? '选中区域' : '整张图片')"
               :disabled="Boolean(busyMessage)"
               @click="analyzePendingUpload"
@@ -2065,7 +2064,7 @@ onBeforeUnmount(() => {
                 <label class="field-block claim-workspace-growth">
                   <span class="field-label">标题声称增长</span>
                   <span class="input-with-suffix">
-                    <GlassSurfaceIsland class="glass-plate glass-number" material="clear" preset="field">
+                    <GlassSurfaceIsland class="glass-plate glass-number" material="tinted" :tint="0.72">
                       <input
                         :value="entry.draftValues.claimedGrowthPercent ?? ''"
                         type="number"
@@ -2091,19 +2090,19 @@ onBeforeUnmount(() => {
                     <div class="claim-workspace-point-fields">
                       <label class="field-block">
                         <span class="field-label">核对时间</span>
-                        <GlassSurfaceIsland class="glass-plate" material="clear" preset="field">
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
                           <input :value="entry.draftValues.older.period ?? ''" maxlength="80" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'older', 'period', $event)" />
                         </GlassSurfaceIsland>
                       </label>
                       <label class="field-block">
                         <span class="field-label">核对数值</span>
-                        <GlassSurfaceIsland class="glass-plate" material="clear" preset="field">
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
                           <input :value="entry.draftValues.older.value ?? ''" type="number" step="any" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'older', 'value', $event)" />
                         </GlassSurfaceIsland>
                       </label>
                       <label class="field-block">
                         <span class="field-label">单位</span>
-                        <GlassSurfaceIsland class="glass-plate" material="clear" preset="field">
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
                           <input :value="entry.draftValues.older.unit ?? ''" maxlength="40" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'older', 'unit', $event)" />
                         </GlassSurfaceIsland>
                       </label>
@@ -2122,19 +2121,19 @@ onBeforeUnmount(() => {
                     <div class="claim-workspace-point-fields">
                       <label class="field-block">
                         <span class="field-label">核对时间</span>
-                        <GlassSurfaceIsland class="glass-plate" material="clear" preset="field">
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
                           <input :value="entry.draftValues.newer.period ?? ''" maxlength="80" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'newer', 'period', $event)" />
                         </GlassSurfaceIsland>
                       </label>
                       <label class="field-block">
                         <span class="field-label">核对数值</span>
-                        <GlassSurfaceIsland class="glass-plate" material="clear" preset="field">
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
                           <input :value="entry.draftValues.newer.value ?? ''" type="number" step="any" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'newer', 'value', $event)" />
                         </GlassSurfaceIsland>
                       </label>
                       <label class="field-block">
                         <span class="field-label">单位</span>
-                        <GlassSurfaceIsland class="glass-plate" material="clear" preset="field">
+                        <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
                           <input :value="entry.draftValues.newer.unit ?? ''" maxlength="40" :disabled="busyClaimId === entry.observation.id" @input="editWorkspacePoint(entry.observation.id, 'newer', 'unit', $event)" />
                         </GlassSurfaceIsland>
                       </label>
@@ -2147,7 +2146,6 @@ onBeforeUnmount(() => {
                 </ul>
                 <GlassButtonIsland
                   class="confirm-button"
-                  material="tinted"
                   :label="busyClaimId === entry.observation.id ? '正在计算…' : entry.confirmationState === 'confirmed' ? '重新计算此主张' : '确认并计算此主张'"
                   :disabled="busyClaimId !== null"
                   @click="confirmWorkspaceClaim(entry.observation.id)"
@@ -2193,21 +2191,23 @@ onBeforeUnmount(() => {
 
             <label class="field-block title-field">
               <span class="field-label">图表标题 · 原图摘录 · 只读</span>
-              <textarea
-                ref="titleOriginalInput"
-                data-testid="field-titleOriginal"
-                :value="observation.titleOriginal ?? ''"
-                rows="2"
-                maxlength="240"
-                placeholder="图片中的标题尚未读清"
-                readonly
-              ></textarea>
+              <GlassSurfaceIsland class="glass-plate glass-textarea" material="tinted" :tint="0.72">
+                <textarea
+                  ref="titleOriginalInput"
+                  data-testid="field-titleOriginal"
+                  :value="observation.titleOriginal ?? ''"
+                  rows="2"
+                  maxlength="240"
+                  placeholder="图片中的标题尚未读清"
+                  readonly
+                ></textarea>
+              </GlassSurfaceIsland>
             </label>
 
             <label class="field-block claim-field">
               <span class="field-label">标题声称增长</span>
               <span class="input-with-suffix">
-                <GlassSurfaceIsland class="glass-plate glass-number" material="clear" preset="field">
+                <GlassSurfaceIsland class="glass-plate glass-number" material="tinted" :tint="0.72">
                   <input
                     ref="claimedGrowthInput"
                     data-testid="field-claimedGrowthPercent"
@@ -2230,7 +2230,7 @@ onBeforeUnmount(() => {
               <div class="point-fields">
                 <label class="field-block period-field">
                   <span class="field-label">年份 / 类别</span>
-                  <GlassSurfaceIsland class="glass-plate" material="clear" preset="field">
+                  <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
                     <input
                       :value="observation.older.period ?? ''"
                       maxlength="80"
@@ -2241,7 +2241,7 @@ onBeforeUnmount(() => {
                 </label>
                 <label class="field-block number-field">
                     <span class="field-label">数值 · 可核对</span>
-                  <GlassSurfaceIsland class="glass-plate glass-number" material="clear" preset="field">
+                  <GlassSurfaceIsland class="glass-plate glass-number" material="tinted" :tint="0.72">
                     <input
                       ref="olderValueInput"
                       data-testid="field-older-value"
@@ -2255,7 +2255,7 @@ onBeforeUnmount(() => {
                 </label>
                 <label class="field-block unit-field">
                   <span class="field-label">单位</span>
-                  <GlassSurfaceIsland class="glass-plate" material="clear" preset="field">
+                  <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
                     <input
                       :value="observation.older.unit ?? ''"
                       maxlength="40"
@@ -2270,7 +2270,7 @@ onBeforeUnmount(() => {
                   <label class="field-label" for="older-evidence">原图上的数字 · 只读</label>
                   <GlassButtonIsland class="evidence-locate-button" type="button" aria-label="回到原图核对较早数值" label="回看原图" @click="returnToImage" />
                 </div>
-                <GlassSurfaceIsland class="glass-plate glass-readonly" material="clear" preset="field">
+                <GlassSurfaceIsland class="glass-plate glass-readonly" material="tinted" :tint="0.72">
                   <input
                     id="older-evidence"
                     :value="observation.older.evidenceText ?? ''"
@@ -2288,7 +2288,7 @@ onBeforeUnmount(() => {
               <div class="point-fields">
                 <label class="field-block period-field">
                   <span class="field-label">年份 / 类别</span>
-                  <GlassSurfaceIsland class="glass-plate" material="clear" preset="field">
+                  <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
                     <input
                       :value="observation.newer.period ?? ''"
                       maxlength="80"
@@ -2299,7 +2299,7 @@ onBeforeUnmount(() => {
                 </label>
                 <label class="field-block number-field">
                     <span class="field-label">数值 · 可核对</span>
-                  <GlassSurfaceIsland class="glass-plate glass-number" material="clear" preset="field">
+                  <GlassSurfaceIsland class="glass-plate glass-number" material="tinted" :tint="0.72">
                     <input
                       ref="newerValueInput"
                       data-testid="field-newer-value"
@@ -2313,7 +2313,7 @@ onBeforeUnmount(() => {
                 </label>
                 <label class="field-block unit-field">
                   <span class="field-label">单位</span>
-                  <GlassSurfaceIsland class="glass-plate" material="clear" preset="field">
+                  <GlassSurfaceIsland class="glass-plate" material="tinted" :tint="0.72">
                     <input
                       :value="observation.newer.unit ?? ''"
                       maxlength="40"
@@ -2328,7 +2328,7 @@ onBeforeUnmount(() => {
                   <label class="field-label" for="newer-evidence">原图上的数字 · 只读</label>
                   <GlassButtonIsland class="evidence-locate-button" type="button" aria-label="回到原图核对较新数值" label="回看原图" @click="returnToImage" />
                 </div>
-                <GlassSurfaceIsland class="glass-plate glass-readonly" material="clear" preset="field">
+                <GlassSurfaceIsland class="glass-plate glass-readonly" material="tinted" :tint="0.72">
                   <input
                     id="newer-evidence"
                     :value="observation.newer.evidenceText ?? ''"
@@ -2344,7 +2344,6 @@ onBeforeUnmount(() => {
 
             <GlassButtonIsland
               class="confirm-button"
-              material="tinted"
               :label="observation.confirmed ? '确认读数并重新计算' : '确认读数并计算'"
               :disabled="Boolean(busyMessage)"
               @click="confirmAndCalculate"
@@ -2462,7 +2461,7 @@ onBeforeUnmount(() => {
             <div class="axis-input">
               <label>
                 <span>纵轴最小值{{ axisRisk.axisMin === null ? "" : `（当前 ${axisRisk.axisMin}）` }}</span>
-                <GlassSurfaceIsland class="glass-plate glass-number glass-axis" material="clear" preset="field">
+                <GlassSurfaceIsland class="glass-plate glass-number glass-axis" material="tinted" :tint="0.72">
                   <input v-model="axisMinInput" type="number" step="any" placeholder="如：80" />
                 </GlassSurfaceIsland>
               </label>
@@ -2499,21 +2498,15 @@ onBeforeUnmount(() => {
                   :disabled="mainImageLoading"
                   @update:model-value="selectReferenceSample"
                 />
-                <div class="cross-picker cross-upload">
+                <label class="cross-picker cross-upload">
                   <span>或上传一张</span>
-                  <GlassSurfaceIsland class="upload-glass cross-upload-glass" material="clear" preset="chip">
-                    <label class="upload-button cross-upload-label">
-                      <span aria-hidden="true">＋</span> {{ referenceFile ? referenceFile.name : "选择对照图" }}
-                      <input type="file" accept="image/png,image/jpeg,image/webp" :disabled="mainImageLoading" @change="prepareReferenceUpload" />
-                    </label>
-                  </GlassSurfaceIsland>
-                </div>
+                  <input type="file" accept="image/png,image/jpeg,image/webp" :disabled="mainImageLoading" @change="prepareReferenceUpload" />
+                </label>
               </div>
               <div v-if="referenceFile" class="cross-read-action">
                 <span>{{ referenceFile.name }}</span>
                 <GlassButtonIsland
                   class="read-image-button"
-                  material="tinted"
                   :label="referenceBusy ? '正在读取…' : referenceErrorCode ? '重试读取这张对照图' : '读取这张对照图'"
                   :disabled="referenceBusy || mainImageLoading"
                   @click="readReferenceImage"
@@ -2728,13 +2721,10 @@ onBeforeUnmount(() => {
 .edge-anchor {
   margin-top: 18px;
   padding: 18px 20px;
-  border: 1px solid var(--sk-glass-rim-border);
+  border: 1px solid var(--sk-line);
   border-radius: var(--sk-r-card);
-  background-color: var(--sk-glass-panel-bg);
-  background-image: var(--sk-glass-panel-sheen);
-  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
-  backdrop-filter: var(--sk-glass-blur-panel);
-  box-shadow: var(--sk-glass-panel-shadow);
+  background: var(--sk-bg);
+  box-shadow: var(--sk-shadow-sm);
 }
 
 .edge-anchor-head {
@@ -3051,13 +3041,10 @@ onBeforeUnmount(() => {
 .audit-extra-panel {
   margin: 16px 0 0;
   padding: 12px 18px;
-  border: 1px solid var(--sk-glass-rim-border);
+  border: 1px solid var(--sk-line);
   border-radius: var(--sk-r-card);
-  background-color: var(--sk-glass-panel-bg);
-  background-image: var(--sk-glass-panel-sheen);
-  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
-  backdrop-filter: var(--sk-glass-blur-panel);
-  box-shadow: var(--sk-glass-panel-shadow);
+  background: var(--sk-bg);
+  box-shadow: var(--sk-shadow-sm);
 }
 
 .audit-batch-panel { margin: 0 0 18px; }
@@ -3123,9 +3110,9 @@ onBeforeUnmount(() => {
   border-radius: var(--sk-r-field);
 }
 
-.room-audit :deep(.glass-plate input),
-.room-audit :deep(.glass-plate textarea),
-.room-audit :deep(.glass-plate select) {
+.room-audit .glass-plate :deep(input),
+.room-audit .glass-plate :deep(textarea),
+.room-audit .glass-plate :deep(select) {
   width: 100%;
   max-width: 100%;
   height: 100%;
@@ -3140,36 +3127,36 @@ onBeforeUnmount(() => {
   line-height: 22px;
 }
 
-.room-audit :deep(.glass-plate input),
-.room-audit :deep(.glass-plate textarea) {
+.room-audit .glass-plate :deep(input),
+.room-audit .glass-plate :deep(textarea) {
   font-family: var(--sk-font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-.room-audit :deep(.glass-plate select) {
+.room-audit .glass-plate :deep(select) {
   font-family: var(--sk-font-text);
   appearance: auto;
   cursor: pointer;
 }
 
-.room-audit :deep(.glass-plate textarea) {
+.room-audit .glass-plate :deep(textarea) {
   resize: vertical;
   line-height: 21px;
   letter-spacing: -0.224px;
 }
 
-.room-audit :deep(.glass-plate input::placeholder),
-.room-audit :deep(.glass-plate textarea::placeholder) {
+.room-audit .glass-plate :deep(input::placeholder),
+.room-audit .glass-plate :deep(textarea::placeholder) {
   color: var(--sk-text-secondary);
 }
 
-.room-audit :deep(.glass-plate :read-only) {
+.room-audit .glass-plate :deep(:read-only) {
   color: var(--sk-text-secondary);
 }
 
-.room-audit :deep(.glass-plate input:focus-visible),
-.room-audit :deep(.glass-plate textarea:focus-visible),
-.room-audit :deep(.glass-plate select:focus-visible) {
+.room-audit .glass-plate :deep(input:focus-visible),
+.room-audit .glass-plate :deep(textarea:focus-visible),
+.room-audit .glass-plate :deep(select:focus-visible) {
   outline: none;
   background: transparent;
 }
@@ -3189,37 +3176,9 @@ onBeforeUnmount(() => {
   width: 132px;
 }
 
-.room-audit :deep(.audit-mobile-step-picker) {
-  width: 160px;
+.room-audit .audit-mobile-step-picker :deep(.glass-plate) {
+  width: 140px;
   flex: 0 0 auto;
-}
-
-.room-audit .cross-upload :deep(.cross-upload-glass) {
-  display: inline-flex;
-  align-items: center;
-  width: 100%;
-  height: 48px;
-  border-radius: var(--sk-r-pill);
-  background: var(--sk-bg);
-}
-
-.room-audit .cross-upload-label {
-  width: 100%;
-  height: 100%;
-  justify-content: center;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (max-width: 640px) {
-  .room-audit .mobile-sample-picker {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
 }
 
 /* 玻璃 host 自带的 1px 描边压成透明：绘制前不再露出一圈方框，宽度保留不影响画布判定 */

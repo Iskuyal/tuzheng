@@ -8,8 +8,6 @@
  * 3. 手动校准路：复杂截图自动分离失败或只量到一根柱时，用户标出基线与两根柱顶，按 buildManualBars 换算柱高并复用 compareBars。
  */
 import { computed, ref, watch } from "vue";
-import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
-import GlassTabsIsland from "./glass/GlassTabsIsland.vue";
 import {
   buildManualBars,
   compareBars,
@@ -53,11 +51,6 @@ const baselinePct = ref(82);
 const bar1TopPct = ref(56);
 const bar2TopPct = ref(28);
 const manualFrame = ref({ width: 600, height: 400 });
-const manualTargetOptions = computed(() => [
-  { value: "baseline", label: `1. 定基线（${baselinePct.value}%）` },
-  { value: "bar1", label: `2. 定第 1 根柱顶（${bar1TopPct.value}%）` },
-  { value: "bar2", label: `3. 定第 2 根柱顶（${bar2TopPct.value}%）` },
-]);
 
 const hasCrop = computed(() => Boolean(props.cropImageUrl));
 const usingCrop = computed(() => Boolean(props.cropImageUrl && useCrop.value));
@@ -297,32 +290,33 @@ function applyConclusion(): void {
         </p>
       </div>
       <div class="pixel-ruler-head-actions">
-        <GlassButtonIsland
-          class="pixel-ruler-start glass-solid"
-          material="tinted"
-          testid="pixel-ruler-start"
-          :label="busy ? '正在量…' : status === 'done' ? '再量一次' : '量一量柱高'"
+        <button
+          type="button"
+          class="pixel-ruler-start"
+          data-testid="pixel-ruler-start"
           :disabled="busy || !activeImageUrl"
           @click="run"
-        />
-        <GlassButtonIsland
+        >
+          {{ busy ? "正在量…" : status === "done" ? "再量一次" : "量一量柱高" }}
+        </button>
+        <button
+          type="button"
           class="pixel-ruler-manual-toggle"
-          testid="pixel-ruler-manual-toggle"
+          data-testid="pixel-ruler-manual-toggle"
           :aria-expanded="manualOpen"
-          :label="manualOpen ? '收起手动标线' : '手动标基线与柱顶'"
           :disabled="!activeImageUrl"
           @click="manualOpen = !manualOpen"
-        />
+        >
+          {{ manualOpen ? "收起手动标线" : "手动标基线与柱顶" }}
+        </button>
       </div>
     </div>
 
     <div v-if="hasCrop" class="pixel-ruler-crop-bar" data-testid="pixel-ruler-crop-bar">
       <span>{{ usingCrop ? "基于你框选的证据区域测量（排除外围水印与标题干扰）" : "当前测量整张原图" }}</span>
-      <GlassButtonIsland
-        class="pixel-ruler-crop-switch"
-        :label="usingCrop ? '改测整张原图' : '改测框选区域'"
-        @click="useCrop = !useCrop"
-      />
+      <button type="button" class="pixel-ruler-crop-switch" @click="useCrop = !useCrop">
+        {{ usingCrop ? "改测整张原图" : "改测框选区域" }}
+      </button>
     </div>
 
     <p v-if="caption" class="pixel-ruler-caption">{{ caption }}</p>
@@ -335,14 +329,25 @@ function applyConclusion(): void {
       <p class="pixel-ruler-manual-lead">
         复杂截图自动分离受背景干扰时，点图或拖滑块标出基线与两根柱顶位置，即可按同一公式算出视觉放大倍数。
       </p>
-      <div class="pixel-ruler-manual-targets">
-        <GlassTabsIsland
-          aria-label="点击图片时定位的参考线"
-          ariaLabel="点击图片时定位的参考线"
-          :options="manualTargetOptions"
-          :model-value="manualTarget"
-          @update:model-value="(value: string) => { manualTarget = value as ManualTarget; }"
-        />
+      <div class="pixel-ruler-manual-targets" role="group" aria-label="点击图片时定位的参考线">
+        <button
+          type="button"
+          class="pixel-ruler-target-btn"
+          :class="{ 'is-active': manualTarget === 'baseline' }"
+          @click="manualTarget = 'baseline'"
+        >1. 定基线（{{ baselinePct }}%）</button>
+        <button
+          type="button"
+          class="pixel-ruler-target-btn"
+          :class="{ 'is-active': manualTarget === 'bar1' }"
+          @click="manualTarget = 'bar1'"
+        >2. 定第 1 根柱顶（{{ bar1TopPct }}%）</button>
+        <button
+          type="button"
+          class="pixel-ruler-target-btn"
+          :class="{ 'is-active': manualTarget === 'bar2' }"
+          @click="manualTarget = 'bar2'"
+        >3. 定第 2 根柱顶（{{ bar2TopPct }}%）</button>
       </div>
 
       <div class="pixel-ruler-manual-stage" @click="onManualStageClick">
@@ -370,13 +375,14 @@ function applyConclusion(): void {
       </div>
 
       <div class="pixel-ruler-manual-actions">
-        <GlassButtonIsland
-          class="pixel-ruler-start glass-solid"
-          material="tinted"
-          testid="pixel-ruler-manual-apply"
-          label="按手动标线计算柱高"
+        <button
+          type="button"
+          class="pixel-ruler-start"
+          data-testid="pixel-ruler-manual-apply"
           @click="applyManualCalibration"
-        />
+        >
+          按手动标线计算柱高
+        </button>
       </div>
     </div>
 
@@ -435,7 +441,9 @@ function applyConclusion(): void {
     <p v-if="status === 'done' && comparison" class="pixel-ruler-note">{{ comparison.note }}</p>
 
     <div v-if="status === 'done' && comparison" class="pixel-ruler-actions">
-      <GlassButtonIsland class="pixel-ruler-apply" testid="pixel-ruler-apply" label="把结论带进核验说明" @click="applyConclusion" />
+      <button type="button" class="pixel-ruler-apply" data-testid="pixel-ruler-apply" @click="applyConclusion">
+        把结论带进核验说明
+      </button>
       <span v-if="applied" class="pixel-ruler-applied" role="status">已带到下方核验说明</span>
     </div>
   </section>
@@ -449,20 +457,30 @@ function applyConclusion(): void {
   align-items: center;
 }
 
-.pixel-ruler :deep(.pixel-ruler-start) {
-  background: var(--sk-button-solid);
-  color: var(--sk-on-accent);
-}
-
-.pixel-ruler :deep(.pixel-ruler-start:hover:not(:disabled)) {
-  background: var(--sk-button-solid);
-  color: var(--sk-on-accent);
-}
-
-.pixel-ruler :deep(.pixel-ruler-manual-toggle),
-.pixel-ruler :deep(.pixel-ruler-crop-switch),
-.pixel-ruler :deep(.pixel-ruler-apply) {
+.pixel-ruler-manual-toggle {
+  min-height: var(--sk-touch);
+  padding: 8px 16px;
+  border: 1px solid var(--sk-line-strong);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-bg);
   color: var(--sk-text-primary);
+  font-family: var(--sk-font-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
+  cursor: pointer;
+}
+
+.pixel-ruler-manual-toggle:hover:not(:disabled) {
+  background: var(--sk-fill-2);
+}
+
+.pixel-ruler-manual-toggle:focus-visible,
+.pixel-ruler-crop-switch:focus-visible,
+.pixel-ruler-target-btn:focus-visible {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 3px;
 }
 
 .pixel-ruler-crop-bar {
@@ -482,6 +500,21 @@ function applyConclusion(): void {
   letter-spacing: -0.224px;
 }
 
+.pixel-ruler-crop-switch {
+  min-height: var(--sk-touch);
+  padding: 8px 14px;
+  border: 1px solid var(--sk-line-strong);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+  font-family: var(--sk-font-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
+  cursor: pointer;
+}
+
 .pixel-ruler-manual {
   margin-top: 14px;
   padding: 16px;
@@ -499,10 +532,31 @@ function applyConclusion(): void {
 }
 
 .pixel-ruler-manual-targets {
-  max-width: 100%;
-  overflow-x: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 10px;
-  padding: 2px 0;
+}
+
+.pixel-ruler-target-btn {
+  min-height: var(--sk-touch);
+  padding: 8px 14px;
+  border: 1px solid var(--sk-line-strong);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-bg);
+  color: var(--sk-text-primary);
+  font-family: var(--sk-font-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.224px;
+  cursor: pointer;
+}
+
+.pixel-ruler-target-btn.is-active {
+  border-color: var(--sk-invert-bg);
+  background: var(--sk-invert-bg);
+  color: var(--sk-invert-text);
 }
 
 .pixel-ruler-manual-stage {

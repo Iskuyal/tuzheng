@@ -5,7 +5,6 @@
 import { createElement } from "react";
 import { computed, normalizeClass, onBeforeUnmount, onMounted, ref, useAttrs, watchEffect } from "vue";
 import { GlassInput } from "../liquid-glass/glass-input";
-import { ensureGlassThemeSync, resolveGlassPreset, useDarkGlassScheme } from "./glass-optics";
 import { createGlassIsland, type GlassIsland } from "./mount";
 
 defineOptions({ inheritAttrs: false });
@@ -52,7 +51,6 @@ const host = ref<HTMLElement | null>(null);
 let island: GlassIsland | null = null;
 // 同 GlassButtonIsland：挂载后首次运行才收集依赖，否则 props 变化不会重渲染。
 const mounted = ref(false);
-const isDark = useDarkGlassScheme();
 
 const forwarded = computed(() => {
   const { class: klass, style, ...rest } = attrs as Record<string, unknown>;
@@ -62,16 +60,12 @@ const forwarded = computed(() => {
 
 function build() {
   const { className, style, rest } = forwarded.value;
-  const field = resolveGlassPreset("field", isDark.value);
   const extra: Record<string, unknown> = { ...rest };
   if (style) extra.style = style;
   if (props.testid) extra["data-testid"] = props.testid;
   return createElement(GlassInput, {
     size: props.size,
     material: props.material,
-    tint: field.tint,
-    blur: field.blur,
-    optics: field.optics,
     clearable: props.clearable,
     clearLabel: props.clearLabel,
     className,
@@ -96,7 +90,6 @@ function paint(): void {
 
 onMounted(() => {
   if (!host.value) return;
-  ensureGlassThemeSync();
   island = createGlassIsland(host.value);
   mounted.value = true;
 });

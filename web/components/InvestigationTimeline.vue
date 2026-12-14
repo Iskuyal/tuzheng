@@ -239,7 +239,7 @@ const replayButtonLabel = computed(() => {
 
     <p v-if="mode === 'replay' && replaySteps > 0" class="live-timeline-replay-actions">
       <GlassButtonIsland
-        class="live-timeline-button glass-solid"
+        class="live-timeline-button"
         material="tinted"
         :label="replayButtonLabel"
         size="lg"
@@ -434,21 +434,29 @@ const replayButtonLabel = computed(() => {
   align-items: center;
   margin: 0;
 }
-.live-timeline :deep(.live-timeline-button) {
-  background: var(--sk-button-solid);
-  color: var(--sk-on-accent);
+.live-timeline-button {
+  min-height: var(--sk-touch);
+  padding: 9px 18px;
+  border: 1px solid var(--sk-invert-bg);
+  border-radius: var(--sk-r-pill);
+  background: var(--sk-invert-bg);
+  color: var(--sk-invert-text);
   font-family: var(--sk-font-text);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
   letter-spacing: -0.224px;
+  cursor: pointer;
+  transition: var(--sk-t-color), var(--sk-t-opacity);
 }
-.live-timeline :deep(.live-timeline-button:hover) { background: var(--sk-button-solid); color: var(--sk-on-accent); }
-.live-timeline :deep(.live-timeline-button.secondary) {
+.live-timeline-button:hover { opacity: 0.84; }
+.live-timeline-button.secondary {
+  border-color: var(--sk-line-strong);
   background: var(--sk-bg);
   color: var(--lt-ink);
 }
-.live-timeline :deep(.live-timeline-button.secondary:hover) { background: var(--lt-teal-pale); color: var(--lt-ink); }
+.live-timeline-button.secondary:hover { opacity: 1; background: var(--lt-teal-pale); }
+.live-timeline-button:focus-visible { outline: 2px solid var(--sk-focus); outline-offset: 3px; }
 .live-timeline-replay-note { color: var(--lt-muted); font-size: 12px; line-height: 16px; letter-spacing: -0.12px; }
 
 .live-timeline-log { min-height: 0; }
@@ -560,8 +568,24 @@ const replayButtonLabel = computed(() => {
   letter-spacing: -0.12px;
   overflow-wrap: anywhere;
 }
-.live-timeline :deep(.live-timeline-link) {
+.live-timeline-link {
+  min-height: var(--sk-touch);
+  padding: 0 4px;
+  border: 0;
+  background: none;
   color: var(--sk-link);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.live-timeline-link:hover { color: var(--lt-ink); }
+.live-timeline-link:focus-visible {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 2px;
+  border-radius: var(--sk-r-tight);
 }
 
 @keyframes live-timeline-pulse {
@@ -577,6 +601,6 @@ const replayButtonLabel = computed(() => {
   .live-timeline { padding: 16px 14px; }
   .live-timeline-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
   .live-timeline-stage { font-size: 12px; padding-left: 12px; }
-  .live-timeline :deep(.live-timeline-button) { width: 100%; }
+  .live-timeline-button { width: 100%; }
 }
 </style>

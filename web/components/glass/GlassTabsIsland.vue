@@ -3,12 +3,11 @@
 import { createElement } from "react";
 import { normalizeClass, onBeforeUnmount, onMounted, ref, useAttrs, watchEffect } from "vue";
 import { GlassTabs } from "../liquid-glass/glass-tabs";
-import { ensureGlassThemeSync } from "./glass-optics";
 import { createGlassIsland, type GlassIsland } from "./mount";
 
 defineOptions({ inheritAttrs: false });
 
-export type GlassTabItem = { value: string; label: string; testid?: string; itemClass?: string };
+export type GlassTabItem = { value: string; label: string };
 
 const props = withDefaults(
   defineProps<{
@@ -31,30 +30,15 @@ const mounted = ref(false);
 
 function build() {
   const { class: klass, ...rest } = attrs as Record<string, unknown>;
-  const className = normalizeClass(["glass-tabs-track", props.className, klass as string]);
+  const className = normalizeClass([props.className, klass as string]);
   return createElement(GlassTabs, {
-    options: props.options.map((option) => (
-      option.testid || option.itemClass
-        ? {
-            value: option.value,
-            label: createElement(
-              "span",
-              {
-                "data-testid": option.testid || undefined,
-                className: option.itemClass || undefined,
-              },
-              option.label,
-            ),
-          }
-        : { value: option.value, label: option.label }
-    )),
+    options: props.options,
     value: props.modelValue,
     onValueChange: (next: string) => emit("update:modelValue", next),
     "aria-label": props.ariaLabel,
     size: props.size,
     orientation: props.orientation,
     name: props.name || undefined,
-    highlightClassName: "bg-white/90 shadow-sm dark:bg-white/18",
     className,
     ...rest,
   } as never);
@@ -66,7 +50,6 @@ function paint(): void {
 
 onMounted(() => {
   if (!host.value) return;
-  ensureGlassThemeSync();
   island = createGlassIsland(host.value);
   mounted.value = true;
 });

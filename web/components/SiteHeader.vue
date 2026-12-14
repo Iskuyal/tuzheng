@@ -53,7 +53,7 @@ function closeMenuWithEscape(): void {
       :label="menuOpen ? '关闭' : '菜单'"
       :icon="menuOpen ? 'close' : 'menu'"
       size="lg"
-      material="clear"
+      material="tinted"
       type="button"
       :aria-expanded="menuOpen"
       aria-controls="site-navigation"
@@ -62,26 +62,26 @@ function closeMenuWithEscape(): void {
     />
     <nav id="site-navigation" class="site-nav" :class="{ open: menuOpen }" aria-label="主导航">
       <div class="site-nav-main">
-        <GlassLinkIsland
-          v-for="link in links"
-          :key="link.href"
-          :href="link.href"
-          :label="link.label"
-          size="lg"
-          material="clear"
-          :preset="active(link.href) ? 'active' : 'control'"
-          :class-name="active(link.href) ? 'site-nav-link is-active' : 'site-nav-link'"
-          :aria-current="active(link.href) ? 'page' : undefined"
-          @navigate="go"
-        />
+      <GlassLinkIsland
+        v-for="link in links"
+        :key="link.href"
+        class="site-nav-link"
+        :href="link.href"
+        :label="link.label"
+        size="lg"
+        :material="active(link.href) ? 'tinted' : 'clear'"
+        :class-name="active(link.href) ? 'site-nav-link bg-white text-neutral-900' : 'site-nav-link'"
+        :aria-current="active(link.href) ? 'page' : undefined"
+        @navigate="go"
+      />
       </div>
       <GlassLinkIsland
+        class="site-nav-link site-nav-settings"
         :href="settingsLink.href"
         :label="settingsLink.label"
         size="lg"
-        material="clear"
-        :preset="active(settingsLink.href) ? 'active' : 'control'"
-        :class-name="active(settingsLink.href) ? 'site-nav-link site-nav-settings is-active' : 'site-nav-link site-nav-settings'"
+        :material="active(settingsLink.href) ? 'tinted' : 'clear'"
+        :class-name="active(settingsLink.href) ? 'site-nav-link site-nav-settings bg-white text-neutral-900' : 'site-nav-link site-nav-settings'"
         :aria-current="active(settingsLink.href) ? 'page' : undefined"
         @navigate="go"
       />

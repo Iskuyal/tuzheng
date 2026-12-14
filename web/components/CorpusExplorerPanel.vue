@@ -6,6 +6,7 @@
 import { computed, ref } from "vue";
 import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
 import GlassInputIsland from "./glass/GlassInputIsland.vue";
+import GlassSurfaceIsland from "./glass/GlassSurfaceIsland.vue";
 import GlassSelectIsland from "./glass/GlassSelectIsland.vue";
 import GlassCheckboxIsland from "./glass/GlassCheckboxIsland.vue";
 import {
@@ -139,18 +140,25 @@ async function copyHitParagraph(hit: CorpusExplorerHit): Promise<void> {
     </p>
 
     <div class="corpus-presets" role="group" aria-label="快捷检索预设">
-      <button
+      <GlassSurfaceIsland
         v-for="preset in CORPUS_PRESETS"
         :key="preset.id"
-        type="button"
-        class="corpus-preset"
-        :data-testid="`corpus-preset-${preset.id}`"
-        :title="preset.description"
-        @click="applyPreset(preset)"
+        class="glass-preset"
+        material="tinted"
+        :tint="0.55"
+        swell
       >
-        <span class="corpus-preset-label">{{ preset.label }}</span>
-        <span class="corpus-preset-desc">{{ preset.description }}</span>
-      </button>
+        <button
+          type="button"
+          class="corpus-preset"
+          :data-testid="`corpus-preset-${preset.id}`"
+          :title="preset.description"
+          @click="applyPreset(preset)"
+        >
+          <span class="corpus-preset-label">{{ preset.label }}</span>
+          <span class="corpus-preset-desc">{{ preset.description }}</span>
+        </button>
+      </GlassSurfaceIsland>
     </div>
 
     <form class="corpus-form" @submit.prevent="runSearch">
@@ -202,33 +210,31 @@ async function copyHitParagraph(hit: CorpusExplorerHit): Promise<void> {
       </div>
 
       <div class="corpus-controls">
-        <div class="corpus-select-slot">
-          <GlassSelectIsland
-            label="语料库"
-            class-name="w-full!"
-            :options="libraryOptions"
-            :model-value="library"
-            @update:model-value="pickLibrary"
-          />
-        </div>
-        <div class="corpus-select-slot is-narrow">
-          <GlassSelectIsland
-            label="最多条数"
-            class-name="w-full!"
-            :options="limitOptions"
-            :model-value="limitValue"
-            @update:model-value="pickLimit"
-          />
-        </div>
+        <GlassSelectIsland
+          class="corpus-inline"
+          label="语料库"
+          class-name="w-full!"
+          :options="libraryOptions"
+          :model-value="library"
+          @update:model-value="pickLibrary"
+        />
+        <GlassSelectIsland
+          class="corpus-inline"
+          label="最多条数"
+          class-name="w-full!"
+          :options="limitOptions"
+          :model-value="limitValue"
+          @update:model-value="pickLimit"
+        />
         <GlassCheckboxIsland
           class="corpus-checkbox"
           v-model:checked="compare"
           label="同时对比旧版检索（消融对照）"
-          size="md"
+          size="lg"
         />
         <GlassButtonIsland
           type="submit"
-          class="corpus-submit glass-solid"
+          class="corpus-submit"
           data-testid="corpus-search-submit"
           :label="loading ? '正在检索…' : '免 Key 实时检索语料'"
           material="tinted"
@@ -321,11 +327,11 @@ async function copyHitParagraph(hit: CorpusExplorerHit): Promise<void> {
 .corpus-lead { margin:0; color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .corpus-explorer code { padding:2px 6px; border:1px solid var(--sk-line); border-radius:var(--sk-r-tight); background:var(--sk-fill-2); color:var(--sk-text-primary); font-family:var(--sk-font-mono); font-size:12px; }
 .corpus-presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
-.corpus-preset { display:flex; flex-direction:column; gap:4px; align-items:flex-start; width:100%; min-height:var(--sk-touch); padding:14px 18px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-block); background-color:var(--sk-glass-nested-bg); background-image:var(--sk-glass-nested-sheen); box-shadow:var(--sk-glass-nested-shadow); -webkit-backdrop-filter:blur(14px) saturate(170%); backdrop-filter:blur(14px) saturate(170%); color:var(--sk-text-primary); text-align:left; cursor:pointer; transition:var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease); }
-.corpus-preset:hover { border-color:var(--sk-accent-border); background-color:var(--sk-glass-panel-bg); color:var(--sk-text-primary); }
+.corpus-preset { display:flex; flex-direction:column; gap:4px; align-items:flex-start; width:100%; min-height:var(--sk-touch); padding:13px 16px; border:0; background:transparent; color:var(--sk-text-primary); text-align:left; cursor:pointer; transition:var(--sk-t-color); }
+.corpus-preset:hover { background:transparent; color:var(--sk-text-primary); }
 .corpus-preset-label { font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
 .corpus-preset-desc { color:var(--sk-text-secondary); font-size:12px; line-height:16px; letter-spacing:-0.12px; }
-.corpus-form { display:flex; flex-direction:column; gap:12px; padding:18px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-block); background-color:var(--sk-glass-nested-bg); background-image:var(--sk-glass-nested-sheen); box-shadow:var(--sk-glass-nested-shadow); }
+.corpus-form { display:flex; flex-direction:column; gap:12px; padding:16px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
 .corpus-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
 .corpus-field { display:flex; flex-direction:column; gap:5px; font-size:12px; line-height:16px; letter-spacing:-0.12px; color:var(--sk-text-secondary); }
 .corpus-inline select { min-height:var(--sk-touch); padding:8px 12px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-tight); background:var(--sk-bg); color:var(--sk-text-primary); font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
@@ -334,12 +340,13 @@ async function copyHitParagraph(hit: CorpusExplorerHit): Promise<void> {
 .corpus-field :deep(.glass-field input::placeholder) { color:var(--sk-text-tertiary); }
 .corpus-field :deep(.glass-field input:focus-visible) { outline:none; }
 .corpus-field :deep(.glass-field:has(input:focus-visible)) { outline:2px solid var(--sk-focus); outline-offset:2px; }
-.corpus-controls { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:flex-end; }
-.corpus-select-slot { flex:0 1 230px; min-width:190px; }
-.corpus-select-slot.is-narrow { flex:0 1 160px; min-width:140px; }
-.corpus-controls :deep(.corpus-checkbox) { min-height:48px; }
-.corpus-controls :deep(.corpus-submit) { margin-left:auto; background:var(--sk-button-solid); color:var(--sk-on-accent); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
-.corpus-controls :deep(.corpus-submit:hover:not(:disabled)) { background:var(--sk-button-solid); color:var(--sk-on-accent); }
+.corpus-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.corpus-inline { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--sk-text-secondary); }
+.corpus-checkbox { display:flex; align-items:center; gap:6px; min-height:var(--sk-touch); font-size:14px; color:var(--sk-text-primary); cursor:pointer; }
+.corpus-checkbox input { accent-color:var(--sk-link); }
+.corpus-submit { margin-left:auto; background:var(--sk-invert-bg); color:var(--sk-invert-text); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; transition:var(--sk-t-opacity); }
+.corpus-submit:hover:not(:disabled) { opacity:0.84; }
+.corpus-submit:disabled { opacity:0.5; cursor:not-allowed; }
 .corpus-error { margin:0; padding:11px 14px; border:1px solid var(--sk-red-border); border-radius:var(--sk-r-block); background:var(--sk-red-fill); color:var(--sk-red); font-size:14px; line-height:20px; }
 .corpus-results { display:flex; flex-direction:column; gap:14px; }
 .corpus-meta { display:flex; flex-wrap:wrap; gap:10px 18px; padding:12px 14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--sk-text-primary); }
@@ -365,16 +372,21 @@ async function copyHitParagraph(hit: CorpusExplorerHit): Promise<void> {
 .corpus-paragraph-scores { margin:4px 0 0; font-family:var(--sk-font-mono); font-size:12px; color:var(--sk-green); }
 .corpus-hit-revision { margin:8px 0 0; padding:8px 12px; border:1px solid var(--sk-amber-border); border-radius:var(--sk-r-tight); background:var(--sk-amber-fill); font-size:12px; color:var(--sk-text-primary); line-height:18px; }
 .corpus-hit-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-.corpus-hit-actions :deep(.corpus-hit-button) { color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
-.corpus-hit-actions :deep(.corpus-hit-button.secondary) { color:var(--sk-text-secondary); }
+.corpus-hit-button { color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
+.corpus-hit-button.secondary { color:var(--sk-text-secondary); }
 .corpus-action-notice { margin:8px 0 0; padding:10px 12px; border:1px solid var(--sk-verified-border); border-radius:var(--sk-r-block); background:var(--sk-verified-fill); color:var(--sk-verified); font-size:12px; line-height:18px; }
 .corpus-empty, .corpus-empty-hint { margin:0; padding:14px; border:1px dashed var(--sk-line-strong); border-radius:var(--sk-r-block); color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+/* —— 玻璃：预设底板 / 输入 / 下拉 / 按钮 —— */
+:deep(.glass-preset) { border-radius:var(--sk-r-block); background:var(--sk-bg); }
 .corpus-field :deep(.glass-field) { width:100%; min-width:0; }
+.corpus-inline :deep(.glass-select) { display:block; height:44px; min-width:180px; border-radius:var(--sk-r-tight); background:var(--sk-control-bg); color:var(--sk-text-primary); }
+.corpus-inline :deep(.glass-select select) { width:100%; height:100%; min-height:0; padding:0 12px; border:0; border-radius:inherit; background:transparent; color:inherit; font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; cursor:pointer; }
+.corpus-inline :deep(.glass-select select:focus-visible) { outline:none; }
+.corpus-inline :deep(.glass-select:has(select:focus-visible)) { outline:2px solid var(--sk-focus); outline-offset:2px; }
+.corpus-hit-actions { gap:8px; }
 
 @media (max-width:760px) {
-  .corpus-select-slot,
-  .corpus-select-slot.is-narrow { flex:1 1 100%; max-width:none; }
   .corpus-columns.has-compare { grid-template-columns:1fr; }
-  .corpus-controls :deep(.corpus-submit) { width:100%; margin-left:0; }
+  .corpus-submit { width:100%; margin-left:0; }
 }
 </style>

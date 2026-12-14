@@ -17,39 +17,68 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" source(none);
 
+/* 深色唯一主题：dark: 工具类跟随 <html class="dark">，不再依赖系统浅/深色偏好。 */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source "./components/liquid-glass";
 @source "./components/glass";
-/* 页面与业务组件通过 class-name 传给 kit 的少量工具类显式纳入生成，避免扫描全站 .vue 误命中旧语义类名。 */
-@source inline("w-full! w-44! w-40! w-28! bg-blue-600! text-white! bg-neutral-900! bg-white bg-white/90 bg-white/70 bg-white/65 bg-white/15 bg-white/18 bg-white/10 border-white/85 border-white/22 text-neutral-900 dark:bg-white/18 dark:bg-white/10 dark:border-white/22 dark:text-white");
 
 /*
- * 引擎的绘制前置条件与局部 Preflight 补齐：
- * 1) 浏览器给 <button> 的 UA 样式是 `border: 2px outset` + 灰底，给 <input> 是 `2px inset`，
- *    给原生 [popover]（GlassSelect 下拉层）是 `3px solid` + `margin: auto`。
- * 2) 本仓库跳过了 Tailwind preflight，因此必须在 @layer base 里把玻璃宿主的内部原生元素清零，
- *    保持优先级高于 UA、低于 Tailwind utilities 和页面作者样式。
+ * 引擎的绘制前置条件：host 的填充必须是它能读懂的。
+ * 浏览器给 <button> 的 UA 样式是 `border: 2px outset`，glass-layer.tsx 的
+ * `cannot = backgroundImage !== 'none' || (borderTopStyle !== 'solid' && borderTopStyle !== 'none')`
+ * 会因此判定 unpaintable，整块玻璃直接不画（画布停在 300×150 的默认尺寸）。
+ *
+ * 放进 base 层：优先级高于 UA 样式、低于各页未分层的作者规则 —— 已经自带
+ * 1px solid 边框的旧按钮（.beta-link、.mobile-menu-button）不受影响。
  */
 @layer base {
-  [data-glass-host],
-  [data-glass-popup],
-  [data-glass-host] :where(button, input, textarea, select),
-  [data-glass-popup] :where(button, input, textarea, select),
-  .glass-island :where(button, input, [role="checkbox"], [role="switch"], [role="slider"]) {
+  [data-glass-host] {
     border: 0 solid transparent;
-    background-color: transparent;
-    margin: 0;
-  }
-
-  [data-glass-popup] {
-    padding: 0;
-    color: inherit;
   }
 }
 
 /*
- * 豁免液态玻璃画布不受全局 `canvas { max-width: 100% }` 挤压：
- * Checkbox / Switch / RangeSlider 等控件的玻璃画布刻意比宿主更宽以绘制折射高光与投影，
- * 被压回 100% 会导致画布左移且右半边被截断。
+ * 实心主操作玻璃：底色必须留在 host 上。
+ *
+ * kit 在 `[data-glass-host][data-glass-ready]` 里用 `background:transparent!important`
+ * 抹掉 host 底色（画布负责上色）。但对比度门禁只读 CSS 背景、看不见画布，
+ * 于是「深色玻璃 + 白字」会被算成白字压在页面白底上（1:1）。
+ *
+ * 这里用更高特异性（2 个属性 + 2 个类）把真实底色留给门禁；画布仍然盖在上面，
+ * 观感不变，只是底色不再依赖画布是否已绘制。
+ */
+[data-glass-host][data-glass-ready]:is(
+  .glass-solid,
+  .read-image-button,
+  .confirm-button,
+  .speech-readout-button:not(.secondary),
+  .glass-cta-primary
+) {
+  background: var(--sk-button-solid) !important;
+  border-color: transparent !important;
+}
+/*
+ * 窄屏防溢出：画布比 host 大（kit 为投影/折射在四边留白，glass-layer.tsx:890 的 beside、
+ * :944-947 的 left/top/width）。玻璃输入框带软投影时留白可达 60px 以上，而画布是
+ * absolute 子元素 —— 在 320/390 这类窄屏上，靠右的输入框会把文档滚动宽度顶到 419 > 390，
+ * E2E 与 verify:ui 的「横向溢出 ≤1px」当场失败（实测 overflow:clip 的 clip-margin
+ * 仍然计入可滚动区域，只有 0 才归零）。
+ *
+ * 所以只在窄屏把 clip 收到 0（牺牲输入框两侧的柔光投影，换掉横向滚动条）；
+ * 桌面宽度下页面本来就够宽，投影与折射完全保留。
+ */
+@media (max-width: 430px) {
+  [data-glass-host] {
+    overflow: clip;
+    overflow-clip-margin: 0px;
+  }
+}
+
+/*
+ * ===== 兼容层：只补齐「跳过 Tailwind preflight」带来的原生元素差异 ===== 
+ * kit 的光学（bezels / 折射 / tint / 阴影）与动效（果冻膨胀、下拉弹出液颈、滑块透镜）全部走原件默认值，
+ * 这里不改 kit 的画面，只把玻璃宿主内部的原生 input/textarea/select 归零，避免旧页面 CSS 在玻璃里再画一层盒子。
  */
 .glass-island canvas,
 [data-glass-host] canvas,
@@ -57,195 +86,48 @@
   max-width: none;
 }
 
-/* GlassTabs 在 lg 档的内层选项默认 40px，抬至全站 44px 触控线；GlassLens 会按实测高度自动适配。 */
-[data-glass-host][role="radiogroup"] [role="radio"] {
-  min-height: var(--sk-touch, 44px);
-}
-
-/* 玻璃复选框的视觉方块为 22px，让其关联标签保持 44px 触控高度。 */
-.glass-island:has([role="checkbox"]) label {
-  min-height: var(--sk-touch, 44px);
-}
-
-/*
- * GlassInput 内层原生 <input> 还原为透明文字槽：
- * 避免全站旧规则（如 .room-settings .settings-field input）在玻璃胶囊内部再画一层带边框的小盒子。
- */
-[data-glass-host].glass-field input:not([type="hidden"]) {
+[data-glass-host] :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+  textarea,
+  select
+) {
   min-height: 0;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-[data-glass-host].glass-field input:not([type="hidden"]):focus-visible {
+  border: 0 !important;
+  border-radius: inherit;
+  background: transparent !important;
+  box-shadow: none !important;
   outline: none;
+  color: inherit;
+  font-family: inherit;
+  appearance: none;
 }
 
-[data-glass-host].glass-field:has(input:focus-visible) {
+[data-glass-host] :where(input, textarea)::placeholder {
+  color: var(--sk-text-secondary);
+}
+
+/* 焦点环落在玻璃宿主上，而不是宿主内部看不见的透明输入槽 */
+[data-glass-host]:has(:is(input, textarea, select):focus-visible) {
   outline: 2px solid var(--sk-focus);
   outline-offset: 2px;
 }
 
-/* 清透薄玻璃回退：覆盖首帧未绘制与跨主题离屏节点，使离屏控件与 WebGL 控件观感一致 */
-[data-glass-host]:is(:not([data-glass-ready]), [data-glass-offscreen]):not(.glass-solid):not(.read-image-button):not(.confirm-button):not(.primary-action):not(.save-settings):not(.pixel-ruler-start):not(.beta-tail-primary):not(.glass-cta-primary):not(.batch-add-btn):not(.speech-readout-button:not(.secondary)):not(.is-danger):not(.clear-key-button):not(.cross-remove):not(.site-nav-link.is-active):not(.sample-pill.is-active):not(.glass-tabs-track):not([role="checkbox"]) {
-  background-color: var(--sk-glass-panel-bg) !important;
-  background-image: var(--sk-glass-panel-sheen) !important;
-  border: 1px solid var(--sk-glass-rim-border) !important;
-  box-shadow: var(--sk-glass-nested-shadow) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  backdrop-filter: blur(14px) saturate(180%);
+[data-glass-popup] {
+  padding: 0;
+  border: 0;
+  color: inherit;
 }
 
-[data-glass-host]:is(:not([data-glass-ready]), [data-glass-offscreen]):is(.glass-plate, .glass-field) {
-  background-color: var(--sk-glass-nested-bg) !important;
-  border: 1px solid var(--sk-line) !important;
-  box-shadow: none !important;
+/* 滑块 / 分段控件的触控目标抬到全站 44px 下限（kit 默认 40px，仅尺寸） */
+[data-glass-host][role="radiogroup"] [role="radio"] {
+  min-height: var(--sk-touch, 44px);
 }
-
-[data-glass-host]:is(:not([data-glass-ready]), [data-glass-offscreen]):is(
-  .glass-solid,
-  .read-image-button,
-  .confirm-button,
-  .primary-action,
-  .save-settings,
-  .pixel-ruler-start,
-  .beta-tail-primary,
-  .glass-cta-primary,
-  .batch-add-btn,
-  .speech-readout-button:not(.secondary)
-) {
-  background-color: var(--sk-button-solid) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px -8px rgba(22, 72, 209, 0.42) !important;
+.glass-island:has([role="checkbox"]) label {
+  min-height: var(--sk-touch, 44px);
 }
-
-[data-glass-host]:is(:not([data-glass-ready]), [data-glass-offscreen]):is(.site-nav-link.is-active, .sample-pill.is-active) {
-  background-color: var(--sk-accent-soft) !important;
-  border: 1px solid var(--sk-accent-border) !important;
-  box-shadow: var(--sk-glass-nested-shadow) !important;
-}
-
-[data-glass-host]:is(:not([data-glass-ready]), [data-glass-offscreen]):is(.is-danger, .clear-key-button, .cross-remove) {
-  background-color: var(--sk-red-fill) !important;
-  border: 1px solid var(--sk-red-border) !important;
-  box-shadow: var(--sk-glass-nested-shadow) !important;
-}
-
-[data-glass-host][data-glass-offscreen] canvas {
-  opacity: 0;
-}
-
-/* 清透毛玻璃下拉弹层：同族大圆角 + 高磨砂透底 + 轻弹性展开 */
-[data-glass-popup].glass-select-popover {
-  min-width: var(--anchor-width, 220px);
-  width: var(--anchor-width, auto);
-  border: 1px solid var(--sk-glass-rim-border);
-  background-color: var(--sk-glass-panel-bg);
-  background-image: var(--sk-glass-panel-sheen);
-  box-shadow: var(--sk-glass-panel-shadow);
-  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
-  backdrop-filter: var(--sk-glass-blur-panel);
-  color: var(--sk-text-primary);
-  transform-origin: top center;
-  transition: opacity 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.22s cubic-bezier(0.2, 0.9, 0.2, 1);
-}
-
-[data-glass-popup].glass-select-popover[data-starting-style],
-[data-glass-popup].glass-select-popover[data-ending-style] {
-  opacity: 0;
-  transform: translateY(-6px) scale(0.97);
-}
-
-/* 方案 D：分段控件毛玻璃轨道（保留 GlassLens 原有滑动弹簧与折射透镜） */
-[data-glass-host].glass-tabs-track {
-  background-color: var(--sk-glass-nested-bg);
-  background-image: var(--sk-glass-nested-sheen);
-  border: 1px solid var(--sk-glass-rim-border);
-  box-shadow: var(--sk-glass-nested-shadow);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
-}
-
-/*
- * 实心主操作 / 激活态 / 危险态光学玻璃：
- * 1) 通过 --glass-tint 把浅/暗色语义令牌喂给 GlassLayer（glass-layer.tsx:795），
- *    让 WebGL 在 clear + bezel 模式下以真实品牌色折射、倒角色散并绘制双弧 rimShine。
- * 2) 同时用更高特异性保留 host 的真实底色，使对比度门禁（仅读 CSS backgroundColor）
- *    在浅色与暗色下都能稳定算得准确对比度（> 5.9:1）；WebGL 画布位于 z-index:-1 但在
- *    isolation 宿主底色之上完整覆盖，观感为通透彩色光学玻璃。
- */
-/* 确定性主题着色：通过 CSS 变量即时响应浅/暗模式，避免动态切换时 WebGL 重采样竞态 */
-[data-glass-host]:not(.glass-solid):not(.read-image-button):not(.confirm-button):not(.primary-action):not(.save-settings):not(.pixel-ruler-start):not(.beta-tail-primary):not(.glass-cta-primary):not(.batch-add-btn):not(.speech-readout-button:not(.secondary)):not(.is-danger):not(.clear-key-button):not(.cross-remove):not(.site-nav-link.is-active):not(.sample-pill.is-active):not(.glass-tabs-track) {
-  --glass-tint: var(--sk-glass-control-tint);
-}
-
-[data-glass-host]:is(.glass-field, .glass-plate) {
-  --glass-tint: var(--sk-glass-field-tint);
-}
-
-[data-glass-host]:is(
-  .glass-solid,
-  .read-image-button,
-  .confirm-button,
-  .primary-action,
-  .save-settings,
-  .pixel-ruler-start,
-  .beta-tail-primary,
-  .glass-cta-primary,
-  .batch-add-btn,
-  .speech-readout-button:not(.secondary)
-) {
-  --glass-tint: var(--sk-button-solid);
-  color: var(--sk-on-accent) !important;
-}
-
-[data-glass-host][data-glass-ready]:is(
-  .glass-solid,
-  .read-image-button,
-  .confirm-button,
-  .primary-action,
-  .save-settings,
-  .pixel-ruler-start,
-  .beta-tail-primary,
-  .glass-cta-primary,
-  .batch-add-btn,
-  .speech-readout-button:not(.secondary)
-) {
-  background-color: var(--sk-button-solid) !important;
-  background-clip: padding-box;
-  border-color: transparent !important;
-}
-
-[data-glass-host]:is(.site-nav-link.is-active, .sample-pill.is-active) {
-  --glass-tint: var(--sk-accent-soft);
-  color: var(--sk-accent-ink);
-}
-
-[data-glass-host][data-glass-ready]:is(.site-nav-link.is-active, .sample-pill.is-active) {
-  background-color: var(--sk-accent-soft) !important;
-  background-clip: padding-box;
-  border-color: transparent !important;
-}
-
-[data-glass-host]:is(.is-danger, .clear-key-button, .cross-remove) {
-  --glass-tint: var(--sk-red-fill);
-  color: var(--sk-red);
-}
-
-[data-glass-host][data-glass-ready]:is(.is-danger, .clear-key-button, .cross-remove) {
-  background-color: var(--sk-red-fill) !important;
-  background-clip: padding-box;
-  border-color: transparent !important;
-}
-/*
- * 防画布投影撑宽文档：kit 为软投影在 host 四周留白（glass-layer.tsx:890/944-947），
- * 靠近容器右缘的玻璃输入框在 320/390/1280 视口下会把文档滚动宽度顶出 2–30px。
- * 在 .evidence-room 上做 overflow-x: clip（不创建滚动容器，保留首页 sticky 定位与单个控件自身的柔光和清除液滴）。
- */
-.evidence-room {
-  overflow-x: clip;
+/* 面板里的独立勾选框：kit 把边长写在内联 style 上（默认 28px），用最小尺寸把点击目标抬到 44px */
+[data-glass-host][role="checkbox"],
+button[role="checkbox"][data-slot="checkbox"] {
+  min-width: var(--sk-touch, 44px);
+  min-height: var(--sk-touch, 44px);
 }

@@ -218,7 +218,7 @@ onBeforeUnmount(close);
     </div>
 
     <template v-if="showText">
-      <GlassSurfaceIsland class="glass-textarea" material="clear" preset="field">
+      <GlassSurfaceIsland class="glass-textarea" material="tinted" :tint="0.5">
         <textarea
           ref="summaryField"
           class="room-share-text"
@@ -230,7 +230,7 @@ onBeforeUnmount(close);
         ></textarea>
       </GlassSurfaceIsland>
       <div class="room-share-actions">
-        <GlassButtonIsland class="read-image-button" preset="solid" data-testid="share-copy" label="复制文字" size="lg" @click="copyText" />
+        <GlassButtonIsland class="read-image-button" material="tinted" data-testid="share-copy" label="复制文字" size="lg" @click="copyText" />
         <p class="room-share-status" role="status" data-testid="share-status">{{ status }}</p>
       </div>
     </template>

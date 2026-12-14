@@ -185,8 +185,8 @@ async function runDomAudit(page, scheme) {
     const touchViolations = [];
     for (const container of roots) {
       const selector = container === header
-        ? "a, button:not([role='checkbox']), select, summary, input:not([type='hidden']):not([type='checkbox']):not([type='radio'])"
-        : "button:not([role='checkbox']), select, summary, input:not([type='hidden']):not([type='checkbox']):not([type='radio'])";
+        ? "a, button, select, summary, input:not([type='hidden']):not([type='checkbox']):not([type='radio'])"
+        : "button, select, summary, input:not([type='hidden']):not([type='checkbox']):not([type='radio'])";
       for (const control of container.querySelectorAll(selector)) {
         if (isHidden(control)) continue;
         const rect = control.getBoundingClientRect();
@@ -220,12 +220,11 @@ async function runDomAudit(page, scheme) {
 
 function collectThemeProblems(view, scheme, checkHeading = true) {
   const problems = [];
-  const validCanvases = scheme === "dark"
-    ? ["rgb(17, 19, 24)"]
-    : ["rgb(236, 238, 242)"];
-  const expectedHeadingColor = scheme === "dark" ? "rgb(242, 244, 248)" : "rgb(20, 24, 32)";
+  // 全站深色唯一主题：无论系统偏好浅色还是深色，画布与标题都必须落在暗色令牌上。
+  const validCanvases = ["rgb(17, 19, 24)"];
+  const expectedHeadingColor = "rgb(242, 244, 248)";
   if (!validCanvases.includes(view.canvas)) {
-    problems.push(`页面画布不符合光学审片台 ${scheme === "dark" ? "暗色" : "浅色"}令牌（实测 ${view.canvas}）`);
+    problems.push(`页面画布不符合全站深色令牌（scheme=${scheme}，实测 ${view.canvas}）`);
   }
   if (view.headerPosition && view.headerPosition !== "relative") {
     problems.push(`顶栏定位应为 relative（实测 ${view.headerPosition}）`);
@@ -235,7 +234,7 @@ function collectThemeProblems(view, scheme, checkHeading = true) {
       problems.push(`主标题未使用 SF Pro 字族（实测 ${view.headingSize}px / ${view.headingFont}）`);
     }
     if (view.headingColor !== expectedHeadingColor) {
-      problems.push(`主标题未使用 ${scheme === "dark" ? "#f2f4f8" : "#141820"}（实测 ${view.headingColor}）`);
+      problems.push(`主标题未使用深色主题色 #f2f4f8（实测 ${view.headingColor}）`);
     }
   }
   if (view.overflow > 1) problems.push(`横向溢出 ${view.overflow}px`);
