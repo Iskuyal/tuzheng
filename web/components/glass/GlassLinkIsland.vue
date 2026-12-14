@@ -3,7 +3,8 @@
 // 点击交给 Vue Router 处理（Ctrl/Meta/中键等修饰点击不拦截）。
 import { createElement } from "react";
 import { normalizeClass, onBeforeUnmount, onMounted, ref, useAttrs, watchEffect } from "vue";
-import { GlassButton } from "../liquid-glass/glass-button";
+import { EnhancedGlassButton } from "./glass-controls";
+import { ensureGlassThemeSync, inferButtonPreset, resolveGlassPreset, useDarkGlassScheme, type GlassPreset } from "./glass-optics";
 import { createGlassIsland, type GlassIsland } from "./mount";
 import { glassIcon } from "./icons";
 
@@ -17,7 +18,9 @@ const props = withDefaults(
     iconPosition?: "start" | "end";
     size?: "lg" | "xl";
     material?: "clear" | "tinted";
+    preset?: GlassPreset;
     tint?: number;
+    blur?: number;
     className?: string;
     testid?: string;
     ariaLabel?: string;
@@ -40,17 +43,21 @@ const attrs = useAttrs();
 const host = ref<HTMLElement | null>(null);
 let island: GlassIsland | null = null;
 const mounted = ref(false);
+const isDark = useDarkGlassScheme();
 
 function build() {
   const { class: klass, ...rest } = attrs as Record<string, unknown>;
   const className = normalizeClass([props.className, klass as string]);
+  const resolved = resolveGlassPreset(inferButtonPreset(props.preset, className, props.material), isDark.value);
   return createElement(
-    GlassButton,
+    EnhancedGlassButton,
     {
       asChild: true,
-      material: props.material,
+      material: resolved.material,
       size: props.size,
-      tint: props.tint,
+      tint: props.tint ?? resolved.tint,
+      blur: props.blur ?? resolved.blur,
+      optics: resolved.optics,
       icon: glassIcon(props.icon),
       iconPosition: props.iconPosition,
       className,
@@ -81,6 +88,7 @@ function paint(): void {
 
 onMounted(() => {
   if (!host.value) return;
+  ensureGlassThemeSync();
   island = createGlassIsland(host.value);
   mounted.value = true;
 });

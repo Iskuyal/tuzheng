@@ -34,10 +34,13 @@
   grid-row: 1;
   min-width: 0;
   padding: 24px 26px;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: var(--sk-bg);
-  box-shadow: var(--sk-shadow-sm);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
 .room-settings .settings-rail {
   grid-column: 2;
@@ -45,11 +48,14 @@
   display: block;
   min-width: 0;
   padding: 20px 22px;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: var(--sk-bg);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
   color: var(--sk-text-primary);
-  box-shadow: var(--sk-shadow-sm);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
 .room-settings .settings-rail h2 {
   max-width: none;
@@ -86,9 +92,11 @@
   border-color: var(--sk-verified-border);
 }
 .room-settings .settings-security-note {
-  border: 1px solid var(--sk-line);
-  border-left: 1px solid var(--sk-line);
-  background: var(--sk-fill-2);
+  border: 1px solid var(--sk-glass-rim-border);
+  border-left: 1px solid var(--sk-glass-rim-border);
+  background-color: var(--sk-glass-nested-bg);
+  background-image: var(--sk-glass-nested-sheen);
+  box-shadow: var(--sk-glass-nested-shadow);
   color: var(--sk-text-primary);
   border-radius: var(--sk-r-block);
   padding: 11px 14px;
@@ -181,9 +189,11 @@
 .room-settings .settings-evidence {
   padding: 4px 16px;
   margin: 20px 0 0;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: var(--sk-fill-2);
+  background-color: var(--sk-glass-nested-bg);
+  background-image: var(--sk-glass-nested-sheen);
+  box-shadow: var(--sk-glass-nested-shadow);
 }
 .room-settings .settings-evidence[open] { padding-bottom: 14px; }
 .room-settings .settings-evidence > summary,
@@ -227,7 +237,12 @@
 .room-settings .settings-feedback.error-feedback { border-color: var(--sk-red-border); color: var(--sk-red); background: var(--sk-red-fill); }
 .room-settings .settings-footer { border-top: 1px solid var(--sk-line); margin-top: 30px; padding: 20px 0 36px; color: var(--sk-text-secondary); font-size: 12.5px; }
 .room-settings .settings-footer a { color: var(--sk-link); font-weight: 600; text-decoration: none; }
-.evidence-room.settings-page { min-height: 100vh; background: var(--sk-bg-alt); color: var(--sk-text-primary); }
+.evidence-room.settings-page {
+  min-height: 100vh;
+  background-color: var(--sk-bg-alt);
+  background-image: var(--sk-canvas-field);
+  color: var(--sk-text-primary);
+}
 
 /* =====================================================================
    单图审计工作台（/audit）
@@ -251,10 +266,13 @@
 .room-audit :is(.image-column, .review-column) { min-width: 0; }
 .room-audit .review-column {
   padding: 20px;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: var(--sk-bg);
-  box-shadow: var(--sk-shadow-sm);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
 
 .room-audit :is(.upload-button, .crop-toggle, .zoom-image-button, .reset-audit-button, .read-cancel-button, .cross-remove) {
@@ -283,17 +301,20 @@
 }
 .room-audit .cross-remove { border-color: var(--sk-red-border); color: var(--sk-red); background: var(--sk-red-fill); }
 
-/* 紧凑样例胶囊条：把旧版 320px 11 格文本墙压为轻量胶囊栏，图表审片台直接置顶 */
+/* 紧凑样例胶囊条：方案 D Tier 1 磨砂玻璃托盘 */
 .room-audit .sample-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   padding: 10px 12px;
   margin-bottom: 14px;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: var(--sk-bg);
-  box-shadow: var(--sk-shadow-sm);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
 .room-audit .sample-button {
   min-height: var(--sk-touch);
@@ -332,15 +353,18 @@
 .room-audit .mobile-sample-current strong { color: var(--sk-text-primary); white-space: normal; }
 .room-audit .mobile-sample-picker select { border-color: var(--sk-line-strong); border-radius: var(--sk-r-pill); background: var(--sk-control-bg); color: var(--sk-text-primary); max-width: 100%; min-width: 0; }
 
-/* 图表审片台：光学点阵底板承载图表 */
+/* 图表审片台：外框采用方案 D 磨砂玻璃，内部 .chart-frame 保持纯净光学点阵底板 */
 .room-audit .image-stage {
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
   overflow: clip;
-  background: var(--sk-bg);
-  box-shadow: var(--sk-shadow-sm);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
-.room-audit .image-stage-head { flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-color: var(--sk-line-soft); background: var(--sk-bg); }
+.room-audit .image-stage-head { flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-color: var(--sk-line-soft); background: transparent; }
 .room-audit .image-label { color: var(--sk-text-primary); font-weight: 600; }
 .room-audit .image-label-dot { background: var(--sk-link); }
 .room-audit .image-filename { color: var(--sk-text-secondary); font-family: var(--sk-font-mono); font-size: 12px; }
@@ -355,7 +379,7 @@
   border: 1px solid var(--sk-line);
   border-radius: var(--sk-r-media);
 }
-.room-audit .sample-caption { color: var(--sk-text-secondary); border-color: var(--sk-line-soft); padding: 10px 14px; gap: 10px; flex-wrap: wrap; background: var(--sk-bg); }
+.room-audit .sample-caption { color: var(--sk-text-secondary); border-color: var(--sk-line-soft); padding: 10px 14px; gap: 10px; flex-wrap: wrap; background: transparent; }
 .room-audit .sample-caption span:first-child { color: var(--sk-text-primary); font-weight: 600; }
 .room-audit .crop-selection { border-color: var(--sk-amber); background: var(--sk-crop-fill); }
 .room-audit .crop-instruction { color: var(--sk-hud-text); background: var(--sk-hud-bg); border-radius: var(--sk-r-tight); }
@@ -403,14 +427,15 @@
 .room-audit .result-status.contradictory { color: var(--sk-red); background: var(--sk-red-fill); border-color: var(--sk-red-border); }
 
 .room-audit :is(.claim-observation-card, .point-editor, .claim-observation-point, .result-sheet, .cross-history, .cross-evidence article, .axis-panel, .cross-preview) {
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-block);
-  background: var(--sk-bg);
-  box-shadow: none;
+  background-color: var(--sk-glass-nested-bg);
+  background-image: var(--sk-glass-nested-sheen);
+  box-shadow: var(--sk-glass-nested-shadow);
 }
 .room-audit .claim-observation-card { border-radius: var(--sk-r-card); }
 .room-audit .point-editor,
-.room-audit .claim-observation-point { background: var(--sk-fill-2); border: 1px solid var(--sk-line-soft); border-left-width: 1px; }
+.room-audit .claim-observation-point { background-color: var(--sk-glass-nested-bg); border: 1px solid var(--sk-line-soft); border-left-width: 1px; box-shadow: none; }
 .room-audit .claim-observation-summary { padding: 14px 16px; gap: 10px; }
 .room-audit .claim-observation-title { font-family: var(--sk-font-display); font-size: 16px; font-weight: 600; line-height: 24px; }
 .room-audit .claim-observation-body { padding: 0 16px 16px; }
@@ -429,6 +454,7 @@
   min-width: 0;
 }
 .room-audit :is(.field-block input, .axis-input input) { height: auto; min-height: var(--sk-touch); padding: 8px 10px; font-family: var(--sk-font-mono); font-variant-numeric: tabular-nums; }
+.room-audit .title-field textarea { border-radius: var(--sk-r-field); }
 .room-audit .claim-workspace-point-fields input { font-size: 13.5px; }
 .room-audit :is(.title-field textarea, .evidence-field input):read-only { color: var(--sk-text-secondary); background: var(--sk-fill-2); }
 .room-audit :is(.field-block input, .title-field textarea, .cross-section select, .axis-input input):focus {
@@ -482,7 +508,16 @@
 .room-audit .axis-bar { background: var(--sk-button-solid); }
 .room-audit .axis-bars .axis-bar:first-child { background: var(--sk-line-strong); }
 
-.room-audit .evidence-ledger { padding: 0 20px 20px; border: 1px solid var(--sk-line); border-radius: var(--sk-r-card); background: var(--sk-bg); box-shadow: var(--sk-shadow-sm); }
+.room-audit .evidence-ledger {
+  padding: 0 20px 20px;
+  border: 1px solid var(--sk-glass-rim-border);
+  border-radius: var(--sk-r-card);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  box-shadow: var(--sk-glass-panel-shadow);
+}
 .room-audit .ledger-summary { background: var(--sk-fill-2); border-radius: var(--sk-r-card) var(--sk-r-card) 0 0; }
 .room-audit .ledger-title { font-family: var(--sk-font-display); font-size: 18px; font-weight: 600; line-height: 26px; }
 .room-audit :is(.ledger-label, .ledger-source, .crop-evidence-text small) { color: var(--sk-text-secondary); }
@@ -490,9 +525,18 @@
 .room-audit :is(.ledger-entry blockquote, .crop-evidence-text strong) { color: var(--sk-text-primary); font-weight: 400; line-height: 1.75; }
 .room-audit .page-footer { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 28px; border-top: 1px solid var(--sk-line); padding: 20px 0 36px; color: var(--sk-text-secondary); font-size: 12.5px; }
 
-.room-audit .image-viewer { border: 1px solid var(--sk-line-strong); border-radius: var(--sk-r-panel); background: var(--sk-bg); color: var(--sk-text-primary); box-shadow: var(--sk-shadow-float); }
+.room-audit .image-viewer {
+  border: 1px solid var(--sk-glass-rim-border);
+  border-radius: var(--sk-r-panel);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  color: var(--sk-text-primary);
+  box-shadow: var(--sk-glass-panel-shadow);
+}
 .room-audit .image-viewer::backdrop { background: var(--sk-scrim); }
-.room-audit .image-viewer-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; background: var(--sk-bg); color: var(--sk-text-primary); padding: 18px; align-items: start; }
+.room-audit .image-viewer-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; background: transparent; color: var(--sk-text-primary); padding: 18px; align-items: start; }
 .room-audit .image-viewer-header h2 { font-family: var(--sk-font-display); font-size: 20px; font-weight: 600; line-height: 28px; }
 .room-audit .image-viewer-header p { color: var(--sk-text-secondary); font-size: 13.5px; line-height: 20px; }
 .room-audit .image-viewer-controls { grid-column: 1 / -1; flex-wrap: wrap; justify-content: flex-start; gap: 10px; }
@@ -505,16 +549,19 @@
 .room-source .source-library .section-heading { flex-wrap: wrap; gap: 12px; }
 .room-source .source-library .section-heading button { white-space: nowrap; flex: none; }
 
-/* 像素级柱高标尺 */
+/* 像素级柱高标尺（方案 D Tier 1 磨砂容器，内框 .pixel-ruler-frame 保持纯净光学底） */
 .room-audit .pixel-ruler {
   display: grid;
   gap: 14px;
   margin-top: 18px;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: var(--sk-bg);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
   padding: 18px 20px;
-  box-shadow: var(--sk-shadow-sm);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
 .room-audit .pixel-ruler-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
 .room-audit .pixel-ruler-heading { display: grid; gap: 4px; min-width: 0; }
@@ -685,7 +732,9 @@
    移动端 disclosure 的深青字与 .primary-action 的 4px 硬投影还没压掉。 */
 .evidence-room.settings-page {
   min-height:100vh;
-  background:var(--sk-bg-alt);
+  background-color:var(--sk-bg-alt);
+  background-image:var(--sk-canvas-field);
+  background-size:var(--sk-canvas-field-size, auto);
   color:var(--sk-text-primary);
 }
 /* .room-settings 的 padding 覆盖了旧 .settings-shell 的 51px/35px，底部留白要补回来。 */
@@ -884,7 +933,8 @@
   /* .source-image-stage 的底色是字面浅色 #f7f9f8（style.css:641），并不走 --paper；
      暗色档要显式换成光学底，否则继承来的浅色文字压在上面只有 1.03:1。*/
   .room-source .source-image-stage {
-    border-color: var(--sk-line);
-    background: var(--sk-mat);
+    border-color: var(--sk-glass-rim-border);
+    background-color: var(--sk-glass-nested-bg);
+    background-image: var(--sk-glass-nested-sheen);
   }
 }

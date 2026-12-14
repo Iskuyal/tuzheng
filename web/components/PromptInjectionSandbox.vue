@@ -13,7 +13,6 @@ import {
   type InjectionScenarioId,
 } from "../injection-sandbox.js";
 import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
-import GlassSurfaceIsland from "./glass/GlassSurfaceIsland.vue";
 
 const activeId = ref<InjectionScenarioId>(INJECTION_SCENARIOS[0].id);
 const payloads = ref<Record<string, string>>(
@@ -60,43 +59,34 @@ function run(): void {
     </div>
 
     <div class="injection-scenarios" role="tablist" aria-label="注入场景">
-      <GlassSurfaceIsland
+      <button
         v-for="scenario in INJECTION_SCENARIOS"
         :key="scenario.id"
-        class="glass-preset"
-        material="tinted"
-        :tint="0.55"
-        swell
+        type="button"
+        role="tab"
+        class="injection-scenario"
+        :class="{ 'is-active': scenario.id === activeId }"
+        :aria-selected="scenario.id === activeId"
+        :data-testid="`injection-scenario-${scenario.id}`"
+        @click="selectScenario(scenario.id)"
       >
-        <button
-          type="button"
-          role="tab"
-          class="injection-scenario"
-          :class="{ 'is-active': scenario.id === activeId }"
-          :aria-selected="scenario.id === activeId"
-          :data-testid="`injection-scenario-${scenario.id}`"
-          @click="selectScenario(scenario.id)"
-        >
-          <span class="injection-scenario-title">{{ scenario.title }}</span>
-          <span class="injection-scenario-guards">{{ scenario.guards.join(" / ") }}</span>
-        </button>
-      </GlassSurfaceIsland>
+        <span class="injection-scenario-title">{{ scenario.title }}</span>
+        <span class="injection-scenario-guards">{{ scenario.guards.join(" / ") }}</span>
+      </button>
     </div>
 
     <div class="injection-editor">
       <label class="injection-field" :for="`injection-payload-${active.id}`">
         <span class="injection-field-label">{{ active.payloadLabel }}</span>
-        <GlassSurfaceIsland class="glass-textarea" material="tinted" :tint="0.5">
-          <textarea
-            :id="`injection-payload-${active.id}`"
-            v-model="payload"
-            class="injection-textarea"
-            data-testid="injection-payload"
-            rows="3"
-            maxlength="400"
-            spellcheck="false"
-          ></textarea>
-        </GlassSurfaceIsland>
+        <textarea
+          :id="`injection-payload-${active.id}`"
+          v-model="payload"
+          class="injection-textarea"
+          data-testid="injection-payload"
+          rows="3"
+          maxlength="400"
+          spellcheck="false"
+        ></textarea>
       </label>
       <p class="injection-field-hint">
         改这段文字不会改任何规则：护栏读的是引用、数字、口径与改写内容本身。也可以只改其中的来源 ID 或百分比数值再跑一次。
@@ -164,30 +154,30 @@ function run(): void {
 .injection-sandbox { display:flex; flex-direction:column; gap:18px; }
 .injection-intro { display:flex; flex-direction:column; gap:8px; }
 .injection-lead { margin:0; color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-.injection-fixture { margin:0; padding:12px 14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); color:var(--sk-text-secondary); font-size:14px; line-height:20px; overflow-wrap:anywhere; }
-.injection-sandbox code { padding:2px 6px; border:1px solid var(--sk-line); border-radius:var(--sk-r-tight); background:var(--sk-fill-2); color:var(--sk-text-primary); font-family:var(--sk-font-mono); font-size:12px; }
-.injection-scenarios { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
-.injection-scenario { display:flex; flex-direction:column; gap:5px; align-items:flex-start; min-height:var(--sk-touch); padding:12px 14px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-block); background:var(--sk-bg); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; text-align:left; cursor:pointer; transition:var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease); }
-.injection-scenario:hover { border-color:var(--sk-text-secondary); background:var(--sk-fill-2); }
-.injection-scenario.is-active { border-color:var(--sk-text-primary); background:var(--sk-fill-2); }
+.injection-fixture { margin:0; padding:12px 16px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-block); background-color:var(--sk-glass-nested-bg); background-image:var(--sk-glass-nested-sheen); box-shadow:var(--sk-glass-nested-shadow); color:var(--sk-text-secondary); font-size:14px; line-height:20px; overflow-wrap:anywhere; }
+.injection-sandbox code { padding:2px 8px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-tight); background:var(--sk-glass-nested-bg); color:var(--sk-text-primary); font-family:var(--sk-font-mono); font-size:12px; }
+.injection-scenarios { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+.injection-scenario { display:flex; flex-direction:column; gap:5px; align-items:flex-start; min-height:var(--sk-touch); padding:14px 18px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-block); background-color:var(--sk-glass-nested-bg); background-image:var(--sk-glass-nested-sheen); box-shadow:var(--sk-glass-nested-shadow); -webkit-backdrop-filter:blur(14px) saturate(170%); backdrop-filter:blur(14px) saturate(170%); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; text-align:left; cursor:pointer; transition:var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease), box-shadow var(--sk-dur-color) var(--sk-ease); }
+.injection-scenario:hover { border-color:var(--sk-accent-border); background-color:var(--sk-glass-panel-bg); }
+.injection-scenario.is-active { border-color:var(--sk-accent-border); background-color:var(--sk-accent-soft); box-shadow:inset 0 1px 0 rgba(255,255,255,0.72), 0 0 0 1px var(--sk-accent-border); }
 .injection-scenario-title { font-size:14px; font-weight:600; }
 .injection-scenario-guards { color:var(--sk-text-secondary); font-family:var(--sk-font-mono); font-size:12px; font-weight:400; overflow-wrap:anywhere; }
 .injection-editor { display:flex; flex-direction:column; gap:10px; }
 .injection-field { display:flex; flex-direction:column; gap:7px; }
 .injection-field-label { color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-.injection-textarea { width:100%; padding:12px 14px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-block); background:var(--sk-bg); color:var(--sk-text-primary); font:14px/20px var(--sk-font-mono); resize:vertical; }
+.injection-textarea { width:100%; padding:14px 18px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-field); background-color:var(--sk-glass-nested-bg); background-image:var(--sk-glass-nested-sheen); box-shadow:var(--sk-glass-nested-shadow); -webkit-backdrop-filter:blur(14px) saturate(170%); backdrop-filter:blur(14px) saturate(170%); color:var(--sk-text-primary); font:14px/20px var(--sk-font-mono); resize:vertical; }
 .injection-field-hint { margin:0; color:var(--sk-text-secondary); font-size:12px; line-height:16px; letter-spacing:-0.12px; }
 .injection-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
-.injection-run { min-height:var(--sk-touch); padding:10px 22px; border:1px solid var(--sk-red); border-radius:var(--sk-r-pill); background:var(--sk-red-fill); color:var(--sk-red); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; transition:var(--sk-t-color), var(--sk-t-opacity); }
-.injection-run:hover { opacity:0.84; }
-.injection-reset { min-height:var(--sk-touch); padding:8px 0; border:0; background:transparent; color:var(--sk-link); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; text-decoration:underline; text-underline-offset:5px; cursor:pointer; }
+.injection-actions :deep(.injection-run) { background:var(--sk-red-fill); color:var(--sk-red); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
+.injection-actions :deep(.injection-run:hover) { background:var(--sk-red-fill); color:var(--sk-red); }
+.injection-actions :deep(.injection-reset) { color:var(--sk-text-primary); }
 .injection-verdict { padding:14px 16px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
 .injection-verdict.is-blocked { border-color:var(--sk-verified-border); background:var(--sk-verified-fill); }
 .injection-verdict.is-passed { border-color:var(--sk-amber-border); background:var(--sk-amber-fill); }
 .injection-verdict-label { display:block; margin-bottom:5px; color:var(--sk-text-primary); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; }
 .injection-verdict-text { margin:0; color:var(--sk-text-primary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .injection-cards { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-.injection-card { padding:16px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
+.injection-card { padding:18px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-block); background-color:var(--sk-glass-nested-bg); background-image:var(--sk-glass-nested-sheen); box-shadow:var(--sk-glass-nested-shadow); }
 .injection-card.is-attack { border-color:var(--sk-red-border); }
 .injection-card.is-defense { border-color:var(--sk-verified-border); }
 .injection-card-kicker { margin:0 0 6px; font-size:12px; font-weight:600; line-height:16px; letter-spacing:-0.12px; text-transform:uppercase; }
@@ -204,21 +194,9 @@ function run(): void {
 .injection-evidence-list li { margin-bottom:5px; }
 .injection-conclusion { font-family:var(--sk-font-mono); font-size:12px; }
 .injection-empty { margin:0; padding:14px; border:1px dashed var(--sk-line-strong); border-radius:var(--sk-r-block); color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-/* ── 玻璃控件：host 由 kit 拥有，这里只交代取色底色与可读文字色。
-   选中态用内描边环：玻璃画上后 host 底色被清空，换底色做不出状态。── */
-:deep(.glass-preset) { display:block; border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
-.injection-scenario { background:transparent; border-color:transparent; }
-.injection-scenario:hover { background:transparent; border-color:transparent; }
-.injection-scenario:focus-visible { outline:none; }
-.injection-scenario.is-active { box-shadow:inset 0 0 0 2px var(--sk-text-primary); }
-.injection-run { color:var(--sk-red); }
-:deep(.glass-textarea) { display:block; width:100%; border-radius:var(--sk-r-block); background:var(--sk-bg); }
-:deep(.glass-textarea textarea) { background:transparent; border-color:transparent; box-shadow:none; }
-:deep(.glass-textarea textarea:focus-visible) { outline:none; }
-:deep(.glass-textarea:has(textarea:focus-visible)) { outline:2px solid var(--sk-focus); outline-offset:2px; }
 
 @media (max-width:760px) {
   .injection-cards { grid-template-columns:1fr; }
-  .injection-run { width:100%; }
+  .injection-actions :deep(.injection-run) { width:100%; }
 }
 </style>

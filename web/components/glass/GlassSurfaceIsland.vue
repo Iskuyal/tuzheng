@@ -7,7 +7,8 @@
 // 而形状、折射、高光、悬停/按下的弹簧全部由 kit 画。
 import { createElement, useEffect, useRef } from "react";
 import { computed, normalizeClass, onBeforeUnmount, onMounted, ref, useAttrs, watchEffect } from "vue";
-import { GlassLayer } from "../liquid-glass/glass-layer";
+import { GlassLayer, type GlassOptics } from "../liquid-glass/glass-layer";
+import { ensureGlassThemeSync, resolveGlassPreset, useDarkGlassScheme, type GlassPreset } from "./glass-optics";
 import { createGlassIsland, type GlassIsland } from "./mount";
 
 // host 组件必须是**模块级稳定引用**：每次渲染新建函数组件会让 React 整棵卸载重建，
@@ -18,6 +19,7 @@ function GlassHost(props: {
   material: "clear" | "tinted";
   tint: number;
   blur: number;
+  optics?: GlassOptics;
   swell: boolean;
   pull: boolean;
   onContent: (el: HTMLElement | null) => void;
@@ -34,6 +36,7 @@ function GlassHost(props: {
       material: props.material,
       tint: props.tint,
       blur: props.blur,
+      optics: props.optics,
       swell: props.swell,
       pull: props.pull,
     } as never),
@@ -46,8 +49,11 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
     material?: "clear" | "tinted";
+    /** 方案 D 光学预设档位（chip / field / active / control / solid）。 */
+    preset?: GlassPreset;
     tint?: number;
     blur?: number;
+    optics?: GlassOptics;
     /** 悬停膨胀/按下生长。静止的容器面板用 false。 */
     swell?: boolean;
     /** 按住拖动时跟随指针（按钮类才需要）。 */
@@ -57,8 +63,6 @@ const props = withDefaults(
   }>(),
   {
     material: "clear",
-    tint: 0.6,
-    blur: 0,
     swell: false,
     pull: false,
     className: "",
@@ -70,6 +74,7 @@ const outer = ref<HTMLElement | null>(null);
 const contentHost = ref<HTMLElement | null>(null);
 let island: GlassIsland | null = null;
 const mounted = ref(false);
+const isDark = useDarkGlassScheme();
 
 const forwarded = computed(() => {
   const { class: klass, style, ...rest } = attrs as Record<string, unknown>;
@@ -78,12 +83,22 @@ const forwarded = computed(() => {
 
 function build() {
   const { className, style, rest } = forwarded.value;
+  const preset = props.preset
+    ? resolveGlassPreset(props.preset, isDark.value)
+    : props.material === "clear"
+      ? resolveGlassPreset("chip", isDark.value)
+      : null;
+  const material = props.preset ? preset!.material : props.material;
+  const tint = props.tint ?? preset?.tint ?? 0.6;
+  const blur = props.blur ?? preset?.blur ?? 0;
+  const optics = props.optics ?? preset?.optics;
   return createElement(GlassHost, {
     className,
     style: style as Record<string, unknown> | undefined,
-    material: props.material,
-    tint: props.tint,
-    blur: props.blur,
+    material,
+    tint,
+    blur,
+    optics,
     swell: props.swell,
     pull: props.pull,
     onContent: (el: HTMLElement | null) => {
@@ -99,6 +114,7 @@ function paint(): void {
 
 onMounted(() => {
   if (!outer.value) return;
+  ensureGlassThemeSync();
   island = createGlassIsland(outer.value);
   mounted.value = true;
 });

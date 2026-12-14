@@ -4,7 +4,8 @@
 // 图标传字符串键（见 icons.tsx），不传 React 元素。
 import { createElement } from "react";
 import { computed, normalizeClass, onBeforeUnmount, onMounted, ref, useAttrs, watchEffect } from "vue";
-import { GlassButton } from "../liquid-glass/glass-button";
+import { EnhancedGlassButton } from "./glass-controls";
+import { ensureGlassThemeSync, inferButtonPreset, resolveGlassPreset, useDarkGlassScheme, type GlassPreset } from "./glass-optics";
 import { createGlassIsland, type GlassIsland } from "./mount";
 import { glassIcon } from "./icons";
 
@@ -19,7 +20,10 @@ const props = withDefaults(
     /** 只允许 lg(48) 或 xl(64)：全站触控目标 ≥ 44px。 */
     size?: "lg" | "xl";
     material?: "clear" | "tinted";
+    /** 方案 D 光学预设档位；不传时按类名语义自动匹配。 */
+    preset?: GlassPreset;
     tint?: number;
+    blur?: number;
     /** 附加 className；原件里的 class / data-testid / role / aria-* 也从 attrs 原样透传。 */
     className?: string;
     disabled?: boolean;
@@ -46,6 +50,7 @@ let island: GlassIsland | null = null;
 // 挂载完成才允许渲染：watchEffect 第一次在 setup 里跑时 island 还是 null，
 // 直接 return 会让它一个依赖都收集不到，之后 props 变了也不重渲染（曾导致按钮永久 disabled）。
 const mounted = ref(false);
+const isDark = useDarkGlassScheme();
 
 const forwarded = computed(() => {
   const { class: klass, style, ...rest } = attrs as Record<string, unknown>;
@@ -55,15 +60,18 @@ const forwarded = computed(() => {
 
 function build() {
   const { className, style, rest } = forwarded.value;
+  const resolved = resolveGlassPreset(inferButtonPreset(props.preset, className, props.material), isDark.value);
   const extra: Record<string, unknown> = { ...rest };
   if (style) extra.style = style;
   if (props.testid) extra["data-testid"] = props.testid;
   return createElement(
-    GlassButton,
+    EnhancedGlassButton,
     {
-      material: props.material,
+      material: resolved.material,
       size: props.size,
-      tint: props.tint,
+      tint: props.tint ?? resolved.tint,
+      blur: props.blur ?? resolved.blur,
+      optics: resolved.optics,
       disabled: props.disabled,
       type: props.type,
       icon: glassIcon(props.icon),
@@ -82,6 +90,7 @@ function paint(): void {
 
 onMounted(() => {
   if (!host.value) return;
+  ensureGlassThemeSync();
   island = createGlassIsland(host.value);
   mounted.value = true;
 });

@@ -14,7 +14,9 @@
 :root { background: var(--sk-bg-alt); }
 
 .evidence-room {
-  background: var(--sk-bg-alt);
+  background-color: var(--sk-bg-alt);
+  background-image: var(--sk-canvas-field);
+  background-size: var(--sk-canvas-field-size, auto);
   color: var(--sk-text-primary);
   min-height: 100vh;
   font-family: var(--sk-font-text);
@@ -30,7 +32,7 @@
 .page-shell.room-source { width: min(var(--sk-content-max), calc(100% - 48px)); margin: 0 auto; }
 .room-mobile-break { display: none; }
 
-/* 顶栏：Liquid Glass 悬浮功能层（仅顶栏使用毛玻璃，正文卡片全用实体面） */
+/* 顶栏：方案 D 双擎融合毛玻璃导航栏（保持 position: relative 满足视觉契约） */
 .room-header {
   display: flex;
   align-items: center;
@@ -38,13 +40,16 @@
   gap: 16px;
   width: 100%;
   height: auto;
-  min-height: var(--sk-nav-height);
-  padding: 0 max(24px, calc((100% - var(--sk-content-max)) / 2));
+  min-height: 64px;
+  padding: 8px max(24px, calc((100% - var(--sk-content-max)) / 2));
   margin: 0 auto;
-  border-bottom: 1px solid var(--sk-glass-border);
-  background: var(--sk-bg);
+  border-bottom: 1px solid var(--sk-glass-rim-border);
+  background-color: var(--sk-glass-bar-bg);
+  background-image: var(--sk-glass-bar-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-bar);
+  backdrop-filter: var(--sk-glass-blur-bar);
   color: var(--sk-text-primary);
-  box-shadow: none;
+  box-shadow: var(--sk-glass-bar-shadow);
   position: relative;
   z-index: 60;
 }
@@ -88,6 +93,10 @@
   box-shadow: none;
 }
 .room-header .site-nav-main { display: flex; align-items: center; gap: 8px; margin: 0 auto; }
+.room-header .site-nav-link.is-active {
+  background: var(--sk-accent-soft);
+  color: var(--sk-accent-ink);
+}
 .room-header .mobile-menu-button { display: none; }
 
 /* 键盘焦点 */
@@ -149,24 +158,26 @@
 .room-inline-link:hover { text-decoration: underline; text-underline-offset: 4px; opacity: 1; }
 .evidence-room .room-support { font-size: 14px; line-height: 21px; color: var(--sk-text-secondary); }
 
-/* 光学审片台四角定位标记 */
+/* 光学审片台四角定位标记：随 26px 同心大圆角微弯，避免直角硬框感 */
 .optical-corner {
   position: absolute;
-  width: 10px;
-  height: 10px;
-  opacity: 0.72;
+  width: 14px;
+  height: 14px;
+  opacity: 0.56;
   pointer-events: none;
 }
-.optical-corner.tl { top: 8px; left: 8px; border-top: 1.5px solid var(--sk-line-strong); border-left: 1.5px solid var(--sk-line-strong); }
-.optical-corner.tr { top: 8px; right: 8px; border-top: 1.5px solid var(--sk-line-strong); border-right: 1.5px solid var(--sk-line-strong); }
-.optical-corner.bl { bottom: 8px; left: 8px; border-bottom: 1.5px solid var(--sk-line-strong); border-left: 1.5px solid var(--sk-line-strong); }
-.optical-corner.br { bottom: 8px; right: 8px; border-bottom: 1.5px solid var(--sk-line-strong); border-right: 1.5px solid var(--sk-line-strong); }
+.optical-corner.tl { top: 14px; left: 14px; border-top: 1.5px solid var(--sk-line-strong); border-left: 1.5px solid var(--sk-line-strong); border-top-left-radius: 10px; }
+.optical-corner.tr { top: 14px; right: 14px; border-top: 1.5px solid var(--sk-line-strong); border-right: 1.5px solid var(--sk-line-strong); border-top-right-radius: 10px; }
+.optical-corner.bl { bottom: 14px; left: 14px; border-bottom: 1.5px solid var(--sk-line-strong); border-left: 1.5px solid var(--sk-line-strong); border-bottom-left-radius: 10px; }
+.optical-corner.br { bottom: 14px; right: 14px; border-bottom: 1.5px solid var(--sk-line-strong); border-right: 1.5px solid var(--sk-line-strong); border-bottom-right-radius: 10px; }
 
-/* 签名组件：证据校准对照轨（Evidence Diff Rail） */
+/* 签名组件：证据校准对照轨（Evidence Diff Rail · Tier 2 轻透嵌套玻璃） */
 .diff-rail {
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-block);
-  background: var(--sk-bg);
+  background-color: var(--sk-glass-nested-bg);
+  background-image: var(--sk-glass-nested-sheen);
+  box-shadow: var(--sk-glass-nested-shadow);
   overflow: hidden;
 }
 .diff-rail-head {
@@ -748,13 +759,16 @@
 
 .room-source .source-mechanism {
   margin: 0 0 18px;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: var(--sk-bg);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
   padding: 2px 16px;
   color: var(--sk-text-secondary);
   font-size: 13.5px;
-  box-shadow: var(--sk-shadow-sm);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
 .room-source .source-mechanism[open] { padding-bottom: 14px; }
 .room-source .source-mechanism summary {
@@ -787,10 +801,13 @@
 .room-source .source-panel {
   min-width: 0;
   padding: 20px 22px;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: var(--sk-bg);
-  box-shadow: var(--sk-shadow-sm);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
 .room-source .section-heading { min-height: 0; margin: 0 0 14px; align-items: center; }
 .room-source .section-heading h2 { font-size: 16.5px; line-height: 24px; font-weight: 600; }
@@ -801,6 +818,12 @@
   height: auto;
   min-height: 240px;
   padding: 18px;
+  border: 1px solid var(--sk-glass-rim-border);
+  border-radius: var(--sk-r-media);
+  background-color: var(--sk-glass-nested-bg);
+  background-image: var(--sk-glass-nested-sheen);
+  box-shadow: var(--sk-glass-nested-shadow);
+  overflow: hidden;
 }
 .room-source .source-image-stage img {
   display: block;
@@ -874,10 +897,14 @@
 .room-source textarea,
 .room-source .source-caption-field textarea {
   width: 100%;
-  border: 1px solid var(--sk-line-strong);
-  border-radius: var(--sk-r-pill);
-  padding: 12px 14px;
-  background: var(--sk-control-bg);
+  border: 1px solid var(--sk-glass-rim-border);
+  border-radius: var(--sk-r-field);
+  padding: 14px 18px;
+  background-color: var(--sk-glass-nested-bg);
+  background-image: var(--sk-glass-nested-sheen);
+  box-shadow: var(--sk-glass-nested-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
   color: var(--sk-text-primary);
   font-size: 15px;
   line-height: 24px;
@@ -890,9 +917,11 @@
   line-height: 20px;
 }
 .room-source .source-input-notice {
-  background: var(--sk-fill-2);
-  border: 1px solid var(--sk-line);
-  padding: 11px 14px;
+  background-color: var(--sk-glass-nested-bg);
+  background-image: var(--sk-glass-nested-sheen);
+  border: 1px solid var(--sk-glass-rim-border);
+  box-shadow: var(--sk-glass-nested-shadow);
+  padding: 12px 16px;
   border-radius: var(--sk-r-block);
 }
 .room-field-note { margin: 12px 0 6px; }
@@ -922,11 +951,14 @@
 .room-source #source-result-title { order: 0; margin: 0 0 12px; font-family: var(--sk-font-display); font-size: 20px; font-weight: 600; line-height: 28px; }
 .room-source .source-overview {
   order: 1;
-  background: var(--sk-bg);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
   padding: 20px 22px;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  box-shadow: var(--sk-shadow-md);
+  box-shadow: var(--sk-glass-panel-shadow);
   margin: 0;
   font-size: 15px;
 }
@@ -960,10 +992,13 @@
 .room-source .source-claim-card {
   padding: 18px 20px;
   margin: 0 0 14px;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: var(--sk-bg);
-  box-shadow: var(--sk-shadow-sm);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
 .room-source .source-claim-top {
   display: flex;
@@ -1069,12 +1104,15 @@
 }
 
 .room-source .source-document-card {
-  background: var(--sk-bg);
-  border: 1px solid var(--sk-line);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
   padding: 18px 20px;
   margin-bottom: 14px;
-  box-shadow: var(--sk-shadow-sm);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
 .room-source .source-document-card.is-cited { border-color: var(--sk-accent-border); }
 .room-uncited-summary { min-height: var(--sk-touch); display: flex; align-items: center; padding: 6px 0; cursor: pointer; color: var(--sk-text-secondary); font-size: 13.5px; line-height: 20px; }
@@ -1105,11 +1143,14 @@
 .room-source .source-document-link { font-size: 13.5px; min-height: var(--sk-touch); display: inline-flex; align-items: center; font-weight: 600; color: var(--sk-link); }
 
 .room-source .source-suggestion {
-  background: var(--sk-bg);
-  border: 1px solid var(--sk-line);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
   padding: 20px 22px;
-  box-shadow: var(--sk-shadow-sm);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
 .room-source .source-suggestion-block {
   border: 1px solid var(--sk-line-soft);
@@ -1159,7 +1200,16 @@
 .room-source .source-stop-reason { order: 42; font-size: 13.5px; color: var(--sk-text-secondary); }
 .room-source .source-history,
 .room-source .source-library { border-top: 1px solid var(--sk-line); margin-top: 28px; padding-top: 20px; }
-.room-source .source-history-entry { border: 1px solid var(--sk-line); background: var(--sk-bg); border-radius: var(--sk-r-card); padding: 16px; }
+.room-source .source-history-entry {
+  border: 1px solid var(--sk-glass-rim-border);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  border-radius: var(--sk-r-card);
+  box-shadow: var(--sk-glass-panel-shadow);
+  padding: 16px;
+}
 .room-source .source-history-badge { background: var(--sk-amber-fill); color: var(--sk-amber); border: 1px solid var(--sk-amber-border); border-radius: var(--sk-r-tight); }
 .room-source :is(.source-section-note, .source-suggestion-line, .source-clarification-purpose, .source-clarification-claim, .source-supplement-item) { font-size: 14px; line-height: 21px; }
 .room-source :is(.source-reason-list, .source-unresolved-list, .source-part-list, .source-omitted-list, .source-history-claims) { font-size: 14px; line-height: 22px; }
@@ -1167,17 +1217,20 @@
 .room-source :is(.source-claim-meta dd, .source-claim-meta dt) { overflow-wrap: anywhere; }
 .room-return-link { display: inline-flex; align-items: center; min-height: var(--sk-touch); margin: 12px 0; color: var(--sk-link); font-weight: 600; font-size: 14px; }
 
-/* 原图查看器与分享弹层 */
+/* 原图查看器与分享弹层（方案 D 悬浮毛玻璃弹层） */
 .room-image-viewer,
 .room-share-dialog {
   width: min(1120px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   padding: 22px;
-  border: 1px solid var(--sk-line-strong);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-panel);
-  background: var(--sk-bg);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
   color: var(--sk-text-primary);
-  box-shadow: var(--sk-shadow-float);
+  box-shadow: var(--sk-glass-panel-shadow);
 }
 .room-share-dialog { width: min(720px, calc(100vw - 32px)); overflow: auto; overscroll-behavior: contain; }
 .room-image-viewer::backdrop,
@@ -1501,7 +1554,7 @@
 
 .room-source .source-answer-field textarea {
   border: 1px solid var(--sk-line-strong);
-  border-radius: var(--sk-r-pill);
+  border-radius: var(--sk-r-field);
   background: var(--sk-control-bg);
   color: var(--sk-text-primary);
   font-family: var(--sk-font-text);
@@ -1546,10 +1599,11 @@
 .room-source .trace-summary-alert { color: var(--sk-amber); font-weight: 600; }
 .room-source .source-trace li {
   padding: 13px 15px;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-block);
-  background: var(--sk-bg);
-  box-shadow: none;
+  background-color: var(--sk-glass-nested-bg);
+  background-image: var(--sk-glass-nested-sheen);
+  box-shadow: var(--sk-glass-nested-shadow);
 }
 .room-source .source-trace li.trace-ok { box-shadow: none; }
 .room-source .source-trace li.trace-rejected { border-color: var(--sk-amber-border); background: var(--sk-amber-fill); box-shadow: none; }
@@ -1622,7 +1676,7 @@
   .evidence-room .room-container,
   .page-shell.room-source { width: calc(100% - 28px); }
   .room-mobile-break { display: block; }
-  .room-header { min-height: 52px; flex-wrap: wrap; gap: 0; padding: 4px 14px; }
+  .room-header { min-height: 64px; flex-wrap: wrap; gap: 0; padding: 8px 14px; }
   .room-header .mobile-menu-button {
     display: inline-flex;
   }
@@ -1639,7 +1693,10 @@
   }
   .room-header .site-nav.open { display: flex; }
   .room-header .site-nav-main { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
-  .room-header.menu-open { background: var(--sk-bg); }
+  .room-header.menu-open {
+    background-color: var(--sk-glass-bar-bg);
+    background-image: var(--sk-glass-bar-sheen);
+  }
 
   .room-hero { display: flex; flex-direction: column; gap: 24px; padding: 24px 0 24px; }
   .room-hero-copy { width: 100%; }

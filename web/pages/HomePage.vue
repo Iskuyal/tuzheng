@@ -4,7 +4,6 @@ import { useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
 import GlassLinkIsland from "../components/glass/GlassLinkIsland.vue";
-import GlassSurfaceIsland from "../components/glass/GlassSurfaceIsland.vue";
 import { queueLandingUpload } from "../upload-transfer.js";
 import { SOURCE_CPI_SAMPLE } from "../../shared/cpi-sample.js";
 
@@ -224,11 +223,11 @@ onBeforeUnmount(() => {
 
                   <div class="beta-actions">
                     <GlassButtonIsland
-                      class="glass-cta glass-cta-primary"
+                      class="glass-cta glass-cta-primary glass-solid"
                       label="核对这一条"
                       icon="arrow-right"
                       size="lg"
-                      material="tinted"
+                      preset="solid"
                       @click="onValidate"
                     />
                     <GlassButtonIsland
@@ -237,7 +236,7 @@ onBeforeUnmount(() => {
                       icon="upload"
                       icon-position="start"
                       size="lg"
-                      material="clear"
+                      preset="control"
                       @click="onSwap"
                     />
                     <input
@@ -362,7 +361,6 @@ onBeforeUnmount(() => {
               :class="{ 'is-open': openDemo === demo.key }"
               data-reveal
             >
-              <GlassSurfaceIsland class="beta-demo-surface" material="tinted" :tint="0.82">
               <button
                 type="button"
                 class="beta-demo-btn"
@@ -380,7 +378,6 @@ onBeforeUnmount(() => {
                 <span class="beta-demo-rule">{{ demo.rule }}</span>
                 <span class="beta-demo-result">{{ demo.result }}</span>
               </button>
-              </GlassSurfaceIsland>
               <div class="beta-demo-panel-wrap" :class="{ 'is-open': openDemo === demo.key }">
                 <div :id="`beta-demo-panel-${demo.key}`" class="beta-demo-panel" :aria-hidden="openDemo !== demo.key">
                   <div class="beta-demo-figure">
@@ -540,20 +537,20 @@ onBeforeUnmount(() => {
           </svg>
           <div class="beta-tail-actions">
             <GlassLinkIsland
+              class="beta-tail-primary glass-solid"
               href="/source-audit"
               label="带来源核验一条"
               icon="arrow-right"
               size="lg"
-              material="tinted"
-              class-name="bg-blue-600! text-white!"
+              preset="solid"
               @navigate="router.push"
             />
             <GlassLinkIsland
+              class="beta-tail-secondary"
               href="/audit"
               label="先只做图内检查"
               size="lg"
-              material="tinted"
-              class-name="bg-white/70 text-neutral-900"
+              preset="control"
               @navigate="router.push"
             />
           </div>
@@ -686,10 +683,13 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 560px;
   padding: 24px;
-  border: 1px solid var(--sk-line);
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: var(--sk-bg);
-  box-shadow: var(--sk-shadow-sm);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  box-shadow: var(--sk-glass-panel-shadow);
   transition: border-color var(--sk-dur-color) var(--sk-ease), box-shadow var(--sk-dur-color) var(--sk-ease);
 }
 
@@ -839,13 +839,13 @@ onBeforeUnmount(() => {
    tinted 材料会临时摘掉 data-glass-ready 读 host 的 background-color，
    verify 的对比度也按这个底色算 —— 所以浅底配深字，不写渐变。 */
 .beta-actions :deep(.glass-cta-primary) {
-  background: var(--sk-accent-soft);
-  color: var(--sk-accent-ink);
+  background: var(--sk-button-solid);
+  color: var(--sk-on-accent);
 }
 
 .beta-actions :deep(.glass-cta-primary:hover) {
-  background: var(--sk-accent-soft);
-  color: var(--sk-accent-ink);
+  background: var(--sk-button-solid);
+  color: var(--sk-on-accent);
 }
 
 .beta-actions :deep(.glass-cta-secondary) {
@@ -1155,14 +1155,19 @@ onBeforeUnmount(() => {
   color: var(--sk-text-secondary);
 }
 
-/* 每步配一张示意，段落才有分量，不再是三行字挂在半屏空白上。 */
+/* 每步配一张示意，方案 D Tier 2 轻透嵌套玻璃承载。 */
 .beta-step-figure {
   display: block;
   width: 100%;
   margin-top: 32px;
   padding: 16px;
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: var(--sk-fill-2);
+  background-color: var(--sk-glass-nested-bg);
+  background-image: var(--sk-glass-nested-sheen);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(165%);
+  box-shadow: var(--sk-glass-nested-shadow);
 }
 
 .beta-demos {
@@ -1218,28 +1223,18 @@ onBeforeUnmount(() => {
   color: var(--sk-on-accent);
 }
 
-.beta-tail-actions :deep(.beta-tail-link) {
-  background: var(--sk-bg);
-  color: var(--sk-link);
+.beta-tail-actions :deep(.beta-tail-primary) {
+  background: var(--sk-button-solid);
+  color: var(--sk-on-accent);
 }
 
-.beta-tail-actions :deep(.beta-tail-surface .beta-primary),
-.beta-tail-actions :deep(.beta-tail-surface .beta-link) {
-  padding: 0;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-decoration: none;
+.beta-tail-actions :deep(.beta-tail-primary:hover) {
+  background: var(--sk-button-solid);
+  color: var(--sk-on-accent);
 }
 
-/* 玻璃 host 是 React 画的，拿不到 Vue 的 scoped 属性，必须走 :deep()。 */
-.beta-demos :deep(.beta-demo-surface) {
-  display: block;
-  width: 100%;
-  border-radius: var(--sk-r-card);
-  background: var(--sk-bg);
+.beta-tail-actions :deep(.beta-tail-secondary) {
+  color: var(--sk-text-primary);
 }
 
 .beta-demo-btn {
@@ -1248,14 +1243,24 @@ onBeforeUnmount(() => {
   align-items: stretch;
   width: 100%;
   padding: 32px;
-  border: 0;
+  border: 1px solid var(--sk-glass-rim-border);
   border-radius: var(--sk-r-card);
-  background: none;
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
   appearance: none;
+  box-shadow: var(--sk-glass-panel-shadow);
+  transition: var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease), box-shadow var(--sk-dur-color) var(--sk-ease);
+}
+
+.beta-demo-btn:hover {
+  border-color: var(--sk-line-strong);
+  background: var(--sk-bg-surface);
 }
 
 .beta-demo-head {

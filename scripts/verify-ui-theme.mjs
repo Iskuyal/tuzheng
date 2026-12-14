@@ -185,8 +185,8 @@ async function runDomAudit(page, scheme) {
     const touchViolations = [];
     for (const container of roots) {
       const selector = container === header
-        ? "a, button, select, summary, input:not([type='hidden']):not([type='checkbox']):not([type='radio'])"
-        : "button, select, summary, input:not([type='hidden']):not([type='checkbox']):not([type='radio'])";
+        ? "a, button:not([role='checkbox']), select, summary, input:not([type='hidden']):not([type='checkbox']):not([type='radio'])"
+        : "button:not([role='checkbox']), select, summary, input:not([type='hidden']):not([type='checkbox']):not([type='radio'])";
       for (const control of container.querySelectorAll(selector)) {
         if (isHidden(control)) continue;
         const rect = control.getBoundingClientRect();

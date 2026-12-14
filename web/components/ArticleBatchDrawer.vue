@@ -4,6 +4,9 @@
  * 纯本地会话管理，0 次自动模型调用。
  */
 import { computed, onBeforeUnmount, ref } from "vue";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
+import GlassInputIsland from "./glass/GlassInputIsland.vue";
+import GlassSelectIsland from "./glass/GlassSelectIsland.vue";
 import {
   ARTICLE_BATCH_MAX,
   BATCH_STATUS_LABELS,
@@ -197,9 +200,9 @@ onBeforeUnmount(() => {
       </label>
       <div class="batch-controls">
         <GlassButtonIsland
+          class="batch-add-btn glass-solid"
           label="收入／同步当前图表"
           material="tinted"
-          class-name="bg-neutral-900! text-white!"
           testid="batch-add-current"
           @click="captureCurrentChart"
         />
@@ -261,6 +264,8 @@ onBeforeUnmount(() => {
 .batch-top-row { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 16px; }
 .batch-title-field { flex:1 1 260px; display:flex; flex-direction:column; gap:8px; font-size:12px; line-height:16px; letter-spacing:-0.12px; color:var(--sk-text-secondary); }
 .batch-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.batch-controls :deep(.batch-add-btn) { background:var(--sk-button-solid); color:var(--sk-on-accent); }
+.batch-controls :deep(.batch-add-btn:hover) { background:var(--sk-button-solid); color:var(--sk-on-accent); }
 .batch-stats { display:flex; flex-wrap:wrap; gap:8px 14px; padding:10px 14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--sk-text-primary); }
 .batch-stats .is-conflict { color:var(--sk-red); font-weight:600; }
 .batch-stats .is-warn { color:var(--sk-amber); font-weight:600; }

@@ -69,7 +69,39 @@
   --sk-hud-bg: #141820;
   --sk-hud-text: #f2f4f8;
 
-  /* Liquid Glass 仅用于顶栏与审片台悬浮工具条 */
+  /* 清透毛玻璃四层光学令牌（浅色：整页无缝丝绸天光底场 + 真实低不透明度磨砂透底 + Miuix 双弧高光） */
+  --sk-canvas-field:
+    radial-gradient(62% 38% at 16% 8%, rgba(108, 162, 248, 0.28) 0%, rgba(108, 162, 248, 0.08) 48%, transparent 74%),
+    radial-gradient(56% 42% at 86% 22%, rgba(74, 134, 242, 0.24) 0%, rgba(74, 134, 242, 0.06) 50%, transparent 74%),
+    linear-gradient(128deg, transparent 14%, rgba(255, 255, 255, 0.86) 44%, rgba(210, 228, 254, 0.4) 64%, transparent 86%),
+    radial-gradient(60% 42% at 22% 76%, rgba(102, 154, 238, 0.24) 0%, rgba(102, 154, 238, 0.06) 52%, transparent 76%),
+    radial-gradient(56% 40% at 84% 88%, rgba(132, 174, 244, 0.22) 0%, transparent 74%),
+    linear-gradient(160deg, #e5ecf8 0%, #edf1f8 48%, #e2e9f6 100%);
+  --sk-canvas-field-size: 100% 100%;
+  --sk-glass-bar-bg: rgba(255, 255, 255, 0.48);
+  --sk-glass-bar-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04));
+  --sk-glass-panel-bg: rgba(255, 255, 255, 0.44);
+  --sk-glass-panel-sheen: linear-gradient(150deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.03) 46%, rgba(255, 255, 255, 0.14) 100%);
+  --sk-glass-nested-bg: rgba(255, 255, 255, 0.38);
+  --sk-glass-nested-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04));
+  --sk-glass-rim-border: rgba(255, 255, 255, 0.88);
+  --sk-glass-control-tint: #ffffff;
+  --sk-glass-field-tint: #ffffff;
+  --sk-glass-blur-bar: saturate(210%) blur(28px) brightness(1.03);
+  --sk-glass-blur-panel: saturate(210%) blur(28px) brightness(1.03);
+  --sk-glass-bar-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(20, 32, 58, 0.05),
+    0 10px 26px -14px rgba(18, 36, 78, 0.12);
+  --sk-glass-panel-shadow:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.54),
+    0 0 0 1px rgba(20, 36, 74, 0.06),
+    0 16px 38px -18px rgba(18, 36, 78, 0.14),
+    0 2px 6px rgba(18, 36, 78, 0.04);
+  --sk-glass-nested-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(20, 36, 74, 0.07);
   --sk-overlay: rgba(246, 247, 250, 0.84);
   --sk-glass-border: rgba(20, 24, 32, 0.08);
   --sk-glass-pill: rgba(20, 24, 32, 0.06);
@@ -97,14 +129,14 @@
   --sk-shadow-md: 0 1px 2px rgba(20, 24, 32, 0.04), 0 6px 20px rgba(20, 24, 32, 0.045);
   --sk-shadow-float: 0 4px 16px rgba(20, 24, 32, 0.1), 0 1px 3px rgba(20, 24, 32, 0.06);
 
-  /* 胶囊圆角阶梯：控件一律药丸端头，容器用同族大圆头（短条自然成为胶囊，长面板不被压成椭圆） */
+  /* 同心大圆角阶梯（iOS 26 / Miuix 连续大圆弧：外卡 36px → 内块/媒体/输入槽 26px → 控件胶囊 999px） */
   --sk-r-tight: 999px;
-  --sk-r-block: 20px;
-  --sk-r-media: 20px;
-  --sk-r-card: 28px;
-  --sk-r-panel: 28px;
+  --sk-r-block: 26px;
+  --sk-r-media: 26px;
+  --sk-r-card: 36px;
+  --sk-r-panel: 36px;
   --sk-r-pill: 999px;
-  --sk-r-field: 24px;
+  --sk-r-field: 26px;
   --sk-r-round: 50%;
 
   /* 克制动效：仅短过渡颜色与透明度 */
@@ -183,6 +215,36 @@
     --sk-hud-bg: #292f3d;
     --sk-hud-text: #f2f4f8;
 
+    --sk-canvas-field:
+      radial-gradient(60% 40% at 16% 10%, rgba(44, 102, 236, 0.26) 0%, rgba(44, 102, 236, 0.07) 48%, transparent 74%),
+      radial-gradient(56% 42% at 86% 26%, rgba(62, 122, 248, 0.22) 0%, rgba(62, 122, 248, 0.05) 50%, transparent 74%),
+      radial-gradient(60% 42% at 22% 76%, rgba(36, 86, 204, 0.22) 0%, transparent 74%),
+      radial-gradient(54% 40% at 84% 88%, rgba(74, 118, 218, 0.18) 0%, transparent 72%),
+      linear-gradient(160deg, #0d1220 0%, #101522 50%, #0c101a 100%);
+    --sk-canvas-field-size: 100% 100%;
+    --sk-glass-bar-bg: rgba(22, 28, 42, 0.5);
+    --sk-glass-bar-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.01));
+    --sk-glass-panel-bg: rgba(24, 31, 46, 0.46);
+    --sk-glass-panel-sheen: linear-gradient(150deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.01) 46%, rgba(130, 174, 255, 0.045) 100%);
+    /* 暗色嵌套玻璃保持低亮度深色 RGB（而非白色低 alpha），确保 WebGL surfaceColorOf 正确识别暗底 */
+    --sk-glass-nested-bg: rgba(31, 39, 57, 0.44);
+    --sk-glass-nested-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.008));
+    --sk-glass-rim-border: rgba(255, 255, 255, 0.11);
+    --sk-glass-control-tint: #25314a;
+    --sk-glass-field-tint: #171f30;
+    --sk-glass-blur-bar: saturate(195%) blur(28px) brightness(1.04);
+    --sk-glass-blur-panel: saturate(195%) blur(28px) brightness(1.04);
+    --sk-glass-bar-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+      0 14px 32px -16px rgba(0, 0, 0, 0.48);
+    --sk-glass-panel-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.15),
+      inset -1px -1px 0 rgba(128, 174, 255, 0.08),
+      0 20px 44px -18px rgba(0, 0, 0, 0.56);
+    --sk-glass-nested-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 0 0 1px rgba(255, 255, 255, 0.055);
     --sk-overlay: rgba(24, 27, 34, 0.84);
     --sk-glass-border: rgba(255, 255, 255, 0.1);
     --sk-glass-pill: rgba(255, 255, 255, 0.08);
@@ -211,7 +273,20 @@
   :root {
     --sk-line: #7a8499;
     --sk-line-strong: #141820;
+    --sk-canvas-field: none;
     --sk-glass-nav: none;
+    --sk-glass-blur-bar: none;
+    --sk-glass-blur-panel: none;
+    --sk-glass-bar-bg: #ffffff;
+    --sk-glass-bar-sheen: none;
+    --sk-glass-panel-bg: #ffffff;
+    --sk-glass-panel-sheen: none;
+    --sk-glass-nested-bg: #f4f6fa;
+    --sk-glass-nested-sheen: none;
+    --sk-glass-rim-border: #7a8499;
+    --sk-glass-bar-shadow: none;
+    --sk-glass-panel-shadow: none;
+    --sk-glass-nested-shadow: none;
     --sk-overlay: #ffffff;
     --sk-glass-border: #7a8499;
     --sk-glass-pill: #e6ebf3;
@@ -220,7 +295,20 @@
     :root {
       --sk-line: #6e788e;
       --sk-line-strong: #f2f4f8;
+      --sk-canvas-field: none;
       --sk-glass-nav: none;
+      --sk-glass-blur-bar: none;
+      --sk-glass-blur-panel: none;
+      --sk-glass-bar-bg: #1a1d24;
+      --sk-glass-bar-sheen: none;
+      --sk-glass-panel-bg: #1a1d24;
+      --sk-glass-panel-sheen: none;
+      --sk-glass-nested-bg: #222631;
+      --sk-glass-nested-sheen: none;
+      --sk-glass-rim-border: #6e788e;
+      --sk-glass-bar-shadow: none;
+      --sk-glass-panel-shadow: none;
+      --sk-glass-nested-shadow: none;
       --sk-overlay: #1a1d24;
       --sk-glass-border: #6e788e;
       --sk-glass-pill: #2a303c;
@@ -230,7 +318,20 @@
 
 @media (prefers-reduced-transparency: reduce) {
   :root {
+    --sk-canvas-field: none;
     --sk-glass-nav: none;
+    --sk-glass-blur-bar: none;
+    --sk-glass-blur-panel: none;
+    --sk-glass-bar-bg: var(--sk-bg);
+    --sk-glass-bar-sheen: none;
+    --sk-glass-panel-bg: var(--sk-bg);
+    --sk-glass-panel-sheen: none;
+    --sk-glass-nested-bg: var(--sk-fill-2);
+    --sk-glass-nested-sheen: none;
+    --sk-glass-rim-border: var(--sk-line);
+    --sk-glass-bar-shadow: none;
+    --sk-glass-panel-shadow: var(--sk-shadow-sm);
+    --sk-glass-nested-shadow: none;
     --sk-overlay: var(--sk-bg);
     --sk-glass-border: var(--sk-line);
     --sk-glass-pill: var(--sk-fill-3);

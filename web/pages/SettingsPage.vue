@@ -386,7 +386,7 @@ onMounted(() => {
 
             <div class="settings-actions">
               <GlassButtonIsland
-                class="save-settings glass-primary"
+                class="save-settings glass-primary glass-solid"
                 :label="saving ? '正在保存…' : '保存设置'"
                 type="submit"
                 size="lg"
@@ -559,41 +559,6 @@ onMounted(() => {
   outline-offset: 2px;
 }
 
-/* 原生 select 保语义，玻璃只做底板：底板提供尺寸/圆角/取色，select 自己透明。 */
-.room-settings .settings-field :deep(.glass-select) {
-  display: block;
-  width: 100%;
-  height: 48px;
-  border-radius: var(--sk-r-pill);
-  background: var(--sk-control-bg);
-  color: var(--sk-text-primary);
-}
-
-.room-settings .settings-field :deep(.glass-select select) {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  padding: 0 14px;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  box-shadow: none;
-  color: inherit;
-  font-family: var(--sk-font-text);
-  font-size: 14.5px;
-  font-weight: 400;
-  appearance: auto;
-  cursor: pointer;
-}
-
-/* 焦点环画在 select 自己身上（内缩，读起来像药丸里的环）：
-   E2E 用 toHaveCSS("outline-style", "solid") 直接量这个元素，行内 outline:none 会被判掉。 */
-.room-settings .settings-field :deep(.glass-select select:focus-visible) {
-  outline: 2px solid var(--sk-focus);
-  outline-offset: -5px;
-  border-radius: var(--sk-r-pill);
-}
-
 .settings-runtime {
   margin-top: 22px;
   padding: 18px 20px;
@@ -685,6 +650,14 @@ onMounted(() => {
 }
 
 @media (max-width: 640px) {
+  .settings-actions :deep(button) {
+    width: 100%;
+  }
+
+  .settings-actions :deep(.glass-danger) {
+    margin-left: 0;
+  }
+
   .settings-runtime {
     padding: 16px;
   }

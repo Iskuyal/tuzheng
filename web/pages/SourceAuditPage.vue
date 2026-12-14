@@ -24,6 +24,7 @@ import SpeechReadoutButton from "../components/SpeechReadoutButton.vue";
 import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
 import GlassInputIsland from "../components/glass/GlassInputIsland.vue";
 import GlassSurfaceIsland from "../components/glass/GlassSurfaceIsland.vue";
+import GlassTabsIsland from "../components/glass/GlassTabsIsland.vue";
 import {
   DEFAULT_TOOL_BUDGET,
   STAGE_LABELS,
@@ -245,6 +246,13 @@ const focusedClaimIndex = ref<number | null>(null);
 /** 底部「安全防线与验真实验室」的五个标签页；面板默认折叠，打开后按需挂载并保留已访问分栏状态。 */
 type TrustLabTab = "injection" | "verify" | "corpus" | "mcp" | "benchmarks";
 const trustLabTab = ref<TrustLabTab>("injection");
+const trustLabTabOptions = [
+  { value: "injection", label: "提示词注入攻防沙盒", testid: "trust-lab-tab-injection", itemClass: "trust-lab-tab" },
+  { value: "verify", label: "摘要指纹验真器", testid: "trust-lab-tab-verify", itemClass: "trust-lab-tab" },
+  { value: "corpus", label: "37 份统计局语料检索", testid: "trust-lab-tab-corpus", itemClass: "trust-lab-tab" },
+  { value: "mcp", label: "MCP 2.0 协议试跑台", testid: "trust-lab-tab-mcp", itemClass: "trust-lab-tab" },
+  { value: "benchmarks", label: "评测与护栏可信度看板", testid: "trust-lab-tab-benchmarks", itemClass: "trust-lab-tab" },
+];
 const trustLabOpen = ref(false);
 const visitedTrustTabs = ref<Record<TrustLabTab, boolean>>({
   injection: false,
@@ -1296,23 +1304,18 @@ function adoptSuggestion(): void {
           <span class="source-replay-shelf-note">0 次模型调用 · 含口径纠错、推论辨析、补证翻转与库外停机</span>
         </summary>
         <div class="source-replay-switcher-grid">
-          <GlassSurfaceIsland
+          <button
             v-for="item in replayCatalog"
             :key="item.id"
-            class="glass-pill"
-            swell
+            type="button"
+            class="source-replay-pill"
+            :data-testid="`replay-shelf-${item.id}`"
+            :disabled="replayLoading"
+            @click="loadReplay(item.id)"
           >
-            <button
-              type="button"
-              class="source-replay-pill"
-              :data-testid="`replay-shelf-${item.id}`"
-              :disabled="replayLoading"
-              @click="loadReplay(item.id)"
-            >
-              <strong>{{ item.title || item.id }}</strong>
-              <span v-if="item.focus">{{ item.focus }}</span>
-            </button>
-          </GlassSurfaceIsland>
+            <strong>{{ item.title || item.id }}</strong>
+            <span v-if="item.focus">{{ item.focus }}</span>
+          </button>
         </div>
       </details>
       <aside v-if="errorMessage || adoptedNotice" class="room-state-overview" :class="{ 'is-error': errorMessage }" aria-label="当前任务状态">
@@ -1350,16 +1353,18 @@ function adoptSuggestion(): void {
               <p class="eyebrow">第一步</p>
               <h2>图表图片</h2>
             </div>
-            <label class="upload-button">
-              <span aria-hidden="true">＋</span> 选择图片
-              <input
-                id="source-audit-upload"
-                aria-label="选择图表图片"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                @change="onFileChange"
-              />
-            </label>
+            <GlassSurfaceIsland class="upload-glass" material="clear" preset="chip">
+              <label class="upload-button" for="source-audit-upload">
+                <span aria-hidden="true">＋</span> 选择图片
+                <input
+                  id="source-audit-upload"
+                  aria-label="选择图表图片"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  @change="onFileChange"
+                />
+              </label>
+            </GlassSurfaceIsland>
           </div>
           <div class="source-image-stage optical-mat">
             <span class="optical-corner tl" aria-hidden="true"></span>
@@ -1407,16 +1412,14 @@ function adoptSuggestion(): void {
           <p v-if="voiceNotice" class="source-voice-notice" role="status" data-testid="caption-voice-notice">{{ voiceNotice }}</p>
           <label class="source-caption-field" for="source-audit-caption">
             <span>要核对的配文（用户提供，可能与来源不一致）</span>
-            <GlassSurfaceIsland class="glass-textarea">
-              <textarea
-                id="source-audit-caption"
-                v-model="caption"
-                rows="4"
-                maxlength="400"
-                placeholder="例如：比上月上涨 0.8%"
-                aria-describedby="source-caption-hint"
-              ></textarea>
-            </GlassSurfaceIsland>
+            <textarea
+              id="source-audit-caption"
+              v-model="caption"
+              rows="4"
+              maxlength="400"
+              placeholder="例如：比上月上涨 0.8%"
+              aria-describedby="source-caption-hint"
+            ></textarea>
           </label>
           <p class="room-field-note">用户提供 · 点击运行后才向所配模型发送图片与配文。</p>
           <p id="source-caption-hint" class="source-caption-hint">
@@ -1549,25 +1552,20 @@ function adoptSuggestion(): void {
         <div v-if="replayCatalog.length > 1" class="source-replay-switcher" data-testid="replay-switcher" role="group" aria-label="切换多场景真实历史回放">
           <p class="source-replay-switcher-label">切换其他真实归档场景（共 {{ replayCatalog.length }} 份 · 0 次模型调用）：</p>
           <div class="source-replay-switcher-grid">
-            <GlassSurfaceIsland
+            <button
               v-for="item in replayCatalog"
               :key="item.id"
-              class="glass-pill"
-              swell
+              type="button"
+              class="source-replay-pill"
+              :class="{ 'is-active': item.id === replayMeta.id }"
+              :aria-pressed="item.id === replayMeta.id"
+              :data-testid="`replay-switch-${item.id}`"
+              :disabled="replayLoading"
+              @click="loadReplay(item.id)"
             >
-              <button
-                type="button"
-                class="source-replay-pill"
-                :class="{ 'is-active': item.id === replayMeta.id }"
-                :aria-pressed="item.id === replayMeta.id"
-                :data-testid="`replay-switch-${item.id}`"
-                :disabled="replayLoading"
-                @click="loadReplay(item.id)"
-              >
-                <strong>{{ item.title || item.id }}</strong>
-                <span v-if="item.focus">{{ item.focus }}</span>
-              </button>
-            </GlassSurfaceIsland>
+              <strong>{{ item.title || item.id }}</strong>
+              <span v-if="item.focus">{{ item.focus }}</span>
+            </button>
           </div>
         </div>
         <p>图片与配文来自归档；本页未调用模型，也没有产生新的核验结论。修改配文或图片会退出回放。</p>
@@ -1670,26 +1668,27 @@ function adoptSuggestion(): void {
           </p>
           <label class="source-answer-field" for="source-clarification-answer">
             <span>补充回答（标为「用户提供」，只用于确定口径，不是官方来源）</span>
-            <GlassSurfaceIsland class="glass-textarea">
-              <textarea
-                id="source-clarification-answer"
-                v-model="clarificationAnswer"
-                rows="2"
-                maxlength="400"
-                :placeholder="`例如：${fieldLabel(result.clarification.field)}`"
-                data-testid="clarification-answer"
-              ></textarea>
-            </GlassSurfaceIsland>
+            <textarea
+              id="source-clarification-answer"
+              v-model="clarificationAnswer"
+              rows="2"
+              maxlength="400"
+              :placeholder="`例如：${fieldLabel(result.clarification.field)}`"
+              data-testid="clarification-answer"
+            ></textarea>
           </label>
-          <GlassButtonIsland
-            class="read-image-button"
-            material="tinted"
-            data-testid="submit-clarification"
-            :disabled="busy"
-            :label="busy ? `正在恢复（${elapsedSeconds} 秒）` : '提交补充，继续核验'"
-            size="lg"
-            @click="submitClarification"
-          /><GlassButtonIsland class="room-inline-button room-defer" :disabled="busy" label="暂不补充，保留待核对" size="lg" @click="clarificationDeferred = true" />
+          <div class="source-clarification-actions">
+            <GlassButtonIsland
+              class="read-image-button"
+              material="tinted"
+              data-testid="submit-clarification"
+              :disabled="busy"
+              :label="busy ? `正在恢复（${elapsedSeconds} 秒）` : '提交补充，继续核验'"
+              size="lg"
+              @click="submitClarification"
+            />
+            <GlassButtonIsland class="room-inline-button room-defer" :disabled="busy" label="暂不补充，保留待核对" size="lg" @click="clarificationDeferred = true" />
+          </div>
         </div>
 
         <p v-if="result.clarification && clarificationDeferred" class="room-deferred" role="status">尚未补充，结论保持待核对。<GlassButtonIsland class="room-inline-button" label="继续补充" size="lg" @click="clarificationDeferred = false" /></p>
@@ -2088,12 +2087,12 @@ function adoptSuggestion(): void {
                 <GlassButtonIsland class="recent-audit-btn" :data-testid="`recent-verify-${item.fingerprint}`" label="送入指纹验真器" size="lg" @click="sendRecentToVerifier(item)" />
                 <GlassButtonIsland class="recent-audit-btn" label="复制摘要" size="lg" @click="copyRecentSummary(item)" />
                 <GlassButtonIsland v-if="item.replayId" class="recent-audit-btn" label="打开对应回放" size="lg" @click="loadReplay(item.replayId)" />
-                <GlassButtonIsland class="recent-audit-btn is-danger" material="tinted" label="删除" size="lg" @click="deleteRecentRecord(item.fingerprint)" />
+                <GlassButtonIsland class="recent-audit-btn is-danger" preset="danger" label="删除" size="lg" @click="deleteRecentRecord(item.fingerprint)" />
               </div>
             </li>
           </ul>
           <div class="recent-audits-footer">
-            <GlassButtonIsland class="recent-audit-btn is-danger" material="tinted" data-testid="clear-recent-audits" label="清空本机核验夹" size="lg" @click="clearAllRecentRecords" />
+            <GlassButtonIsland class="recent-audit-btn is-danger" preset="danger" data-testid="clear-recent-audits" label="清空本机核验夹" size="lg" @click="clearAllRecentRecords" />
           </div>
         </div>
       </details>
@@ -2108,56 +2107,14 @@ function adoptSuggestion(): void {
           免密钥检索 37 份统计局公报并对比混合检索差异、直连试跑 5 个标准 MCP 2.0 工具报文、
           以及查看 30 题离线三臂消融与入库防幻觉门禁实测看板。全部 0 次模型调用。
         </p>
-        <div class="trust-lab-tabs" role="tablist" aria-label="实验室分页">
-          <GlassButtonIsland
-            role="tab"
-            class="trust-lab-tab"
-            :class="{ 'is-active': trustLabTab === 'injection' }"
-            :aria-selected="trustLabTab === 'injection'"
-            data-testid="trust-lab-tab-injection"
-            label="提示词注入攻防沙盒"
-            size="lg"
-            @click="selectTrustLabTab('injection')"
-          />
-          <GlassButtonIsland
-            role="tab"
-            class="trust-lab-tab"
-            :class="{ 'is-active': trustLabTab === 'verify' }"
-            :aria-selected="trustLabTab === 'verify'"
-            data-testid="trust-lab-tab-verify"
-            label="摘要指纹验真器"
-            size="lg"
-            @click="selectTrustLabTab('verify')"
-          />
-          <GlassButtonIsland
-            role="tab"
-            class="trust-lab-tab"
-            :class="{ 'is-active': trustLabTab === 'corpus' }"
-            :aria-selected="trustLabTab === 'corpus'"
-            data-testid="trust-lab-tab-corpus"
-            label="37 份统计局语料检索"
-            size="lg"
-            @click="selectTrustLabTab('corpus')"
-          />
-          <GlassButtonIsland
-            role="tab"
-            class="trust-lab-tab"
-            :class="{ 'is-active': trustLabTab === 'mcp' }"
-            :aria-selected="trustLabTab === 'mcp'"
-            data-testid="trust-lab-tab-mcp"
-            label="MCP 2.0 协议试跑台"
-            size="lg"
-            @click="selectTrustLabTab('mcp')"
-          />
-          <GlassButtonIsland
-            role="tab"
-            class="trust-lab-tab"
-            :class="{ 'is-active': trustLabTab === 'benchmarks' }"
-            :aria-selected="trustLabTab === 'benchmarks'"
-            data-testid="trust-lab-tab-benchmarks"
-            label="评测与护栏可信度看板"
-            size="lg"
-            @click="selectTrustLabTab('benchmarks')"
+        <div class="trust-lab-tabs-scroll">
+          <GlassTabsIsland
+            class="trust-lab-tabs"
+            aria-label="实验室分页"
+            ariaLabel="实验室分页"
+            :options="trustLabTabOptions"
+            :model-value="trustLabTab"
+            @update:model-value="(value: string) => selectTrustLabTab(value as TrustLabTab)"
           />
         </div>
         <div v-show="trustLabTab === 'injection'" class="trust-lab-pane" role="tabpanel" aria-label="提示词注入攻防沙盒">
@@ -2194,8 +2151,10 @@ function adoptSuggestion(): void {
         </div>
         <p v-if="library.length && libraryMode === 'baseline'" class="source-section-note" data-testid="library-mode-note">
           当前核验默认启用 {{ library.length }} 份冻结基线库（用于稳定复现核心评测）；扩展官方库共收录 {{ extendedLibraryCount }} 份国家统计局公报，可在上方实验室免 Key 检索，或在服务端启用扩展模式。
-          <GlassButtonIsland class="room-inline-button" :label="`打开 ${extendedLibraryCount} 份语料检索台 ↑`" size="lg" @click="openCorpusExplorer" />
         </p>
+        <div v-if="library.length && libraryMode === 'baseline'" class="source-library-actions">
+          <GlassButtonIsland class="room-inline-button source-corpus-jump" material="clear" preset="control" :label="`打开 ${extendedLibraryCount} 份语料检索台 ↑`" size="lg" @click="openCorpusExplorer" />
+        </div>
         <p v-if="!library.length" class="source-section-note" role="status">{{ sampleLoading ? "正在载入资料库范围…" : "资料库清单暂不可用，核验时仍须有适用来源才能给出结论。" }}</p>
         <ul v-if="libraryOpen && library.length" class="source-library-list">
           <li v-for="entry in library" :key="entry.id">
@@ -2223,7 +2182,16 @@ function adoptSuggestion(): void {
 
 <style scoped>
 /* 多场景真实历史归档切换器、语音输入、本机核验夹与底部实验室：光学审片台令牌。 */
-.source-replay-shelf { margin: 0 0 12px; border: 1px solid var(--sk-line); border-radius: var(--sk-r-card); background: var(--sk-bg); box-shadow: var(--sk-shadow-sm); }
+.source-replay-shelf {
+  margin: 0 0 12px;
+  border: 1px solid var(--sk-glass-rim-border);
+  border-radius: var(--sk-r-card);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  box-shadow: var(--sk-glass-panel-shadow);
+}
 .source-replay-shelf-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: var(--sk-touch); padding: 11px 16px; list-style: none; color: var(--sk-text-primary); font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; }
 .source-replay-shelf-summary::-webkit-details-marker { display: none; }
 .source-replay-shelf-summary::after { content: "›"; margin-left: auto; color: var(--sk-text-secondary); font-size: 18px; font-weight: 400; line-height: 1; transition: transform var(--sk-dur-color) var(--sk-ease); }
@@ -2244,7 +2212,16 @@ function adoptSuggestion(): void {
 .source-voice-button.is-listening { border-color: var(--sk-red-border); background: var(--sk-red-fill); color: var(--sk-red); }
 .source-voice-notice { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--sk-accent-border); border-radius: var(--sk-r-block); background: var(--sk-accent-soft); color: var(--sk-text-primary); font-size: 14px; line-height: 20px; }
 .recent-audit-feedback { flex: 1 1 100%; color: var(--sk-verified); font-size: 14px; line-height: 20px; }
-.recent-audits { margin: 22px 0 0; border: 1px solid var(--sk-line); border-radius: var(--sk-r-card); background: var(--sk-bg); box-shadow: var(--sk-shadow-sm); }
+.recent-audits {
+  margin: 22px 0 0;
+  border: 1px solid var(--sk-glass-rim-border);
+  border-radius: var(--sk-r-card);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  box-shadow: var(--sk-glass-panel-shadow);
+}
 .recent-audits-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 48px; padding: 12px 18px; list-style: none; cursor: pointer; }
 .recent-audits-summary::-webkit-details-marker { display: none; }
 .recent-audits-summary::after { content: "›"; margin-left: auto; color: var(--sk-text-secondary); font-size: 18px; font-weight: 400; line-height: 1; transition: transform var(--sk-dur-color) var(--sk-ease); }
@@ -2260,12 +2237,20 @@ function adoptSuggestion(): void {
 .recent-audit-meta { color: var(--sk-text-secondary); font-size: 12px; line-height: 18px; font-family: var(--sk-font-mono); font-variant-numeric: tabular-nums; }
 .recent-audit-finding { margin: 6px 0 10px; color: var(--sk-text-primary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .recent-audit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.recent-audit-btn { min-height: var(--sk-touch); padding: 8px 14px; border: 1px solid var(--sk-line-strong); border-radius: var(--sk-r-pill); background: var(--sk-bg); color: var(--sk-text-primary); font-family: var(--sk-font-text); font-size: 13px; font-weight: 600; line-height: 18px; cursor: pointer; transition: var(--sk-t-color); }
-.recent-audit-btn:hover { background: var(--sk-fill-2); border-color: var(--sk-text-secondary); }
-.recent-audit-btn.is-danger { color: var(--sk-red); border-color: var(--sk-red-border); background: var(--sk-red-fill); }
-.recent-audit-btn.is-danger:hover { opacity: 0.88; }
+.recent-audit-actions :deep(.recent-audit-btn) { color: var(--sk-text-primary); }
+.recent-audit-actions :deep(.recent-audit-btn.is-danger) { background: var(--sk-red-fill); color: var(--sk-red); }
 .recent-audits-footer { margin-top: 12px; }
-.trust-lab { margin: 28px 0 0; border: 1px solid var(--sk-line); border-radius: var(--sk-r-card); background: var(--sk-bg); box-shadow: var(--sk-shadow-sm); }
+.recent-audits-footer :deep(.recent-audit-btn.is-danger) { background: var(--sk-red-fill); color: var(--sk-red); }
+.trust-lab {
+  margin: 28px 0 0;
+  border: 1px solid var(--sk-glass-rim-border);
+  border-radius: var(--sk-r-card);
+  background-color: var(--sk-glass-panel-bg);
+  background-image: var(--sk-glass-panel-sheen);
+  -webkit-backdrop-filter: var(--sk-glass-blur-panel);
+  backdrop-filter: var(--sk-glass-blur-panel);
+  box-shadow: var(--sk-glass-panel-shadow);
+}
 .trust-lab-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 48px; padding: 13px 18px; list-style: none; cursor: pointer; }
 .trust-lab-summary::-webkit-details-marker { display: none; }
 .trust-lab-summary::after { content: "›"; margin-left: auto; color: var(--sk-text-secondary); font-size: 18px; font-weight: 400; line-height: 1; transition: transform var(--sk-dur-color) var(--sk-ease); }
@@ -2274,43 +2259,44 @@ function adoptSuggestion(): void {
 .trust-lab-title { color: var(--sk-text-primary); font-size: 15px; font-weight: 600; line-height: 22px; }
 .trust-lab-note { color: var(--sk-text-secondary); font-size: 12px; line-height: 18px; }
 .trust-lab-intro { margin: 0; padding: 0 18px; color: var(--sk-text-secondary); font-size: 14px; line-height: 20px; }
-.trust-lab-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px 0; }
-.trust-lab-tab { min-height: var(--sk-touch); padding: 9px 14px; border: 1px solid var(--sk-line); border-radius: var(--sk-r-pill); background: var(--sk-fill-2); color: var(--sk-text-secondary); font-family: var(--sk-font-text); font-size: 13.5px; font-weight: 600; line-height: 18px; cursor: pointer; transition: var(--sk-t-color); }
-.trust-lab-tab:hover { border-color: var(--sk-line-strong); color: var(--sk-text-primary); background: var(--sk-bg); }
-.trust-lab-tab.is-active { border-color: var(--sk-button-solid); background: var(--sk-button-solid); color: var(--sk-on-accent); }
+.trust-lab-tabs-scroll { max-width: 100%; overflow-x: auto; padding: 14px 18px 2px; }
 .trust-lab-pane { padding: 16px 18px 20px; }
-/* ── 玻璃控件：host 由 kit 拥有，这里只交代取色底色与可读文字色。
-   不写渐变、不设圆角与高度；选中态用内描边环（玻璃画上后 host 底色会被清空，
-   换底色做不出状态，环与文字色才是稳的）。── */
-.trust-lab-tab { background: var(--sk-bg); color: var(--sk-text-primary); }
-.trust-lab-tab:hover { background: var(--sk-bg); color: var(--sk-text-primary); }
-.trust-lab-tab.is-active { color: var(--sk-text-primary); box-shadow: inset 0 0 0 2px var(--sk-button-solid); }
-.recent-audit-btn.is-danger { color: var(--sk-red); }
-.recent-audit-btn.is-danger:hover { color: var(--sk-red); }
 
-/* 配文/补充回答的 textarea：原生控件保语义，玻璃只做底板。 */
-:deep(.glass-textarea) { display: block; width: 100%; border-radius: var(--sk-r-field); background: var(--sk-control-bg); }
-:deep(.glass-textarea textarea) { background: transparent; border-color: transparent; box-shadow: none; border-radius: var(--sk-r-field); }
-:deep(.glass-textarea textarea:focus-visible) { outline: none; }
-:deep(.glass-textarea:has(textarea:focus-visible)) { outline: 2px solid var(--sk-focus); outline-offset: 2px; }
+.source-panel :deep(.upload-glass) { display: inline-flex; align-items: center; height: 48px; border-radius: var(--sk-r-pill); background: var(--sk-bg); }
+.source-panel :deep(.upload-glass .upload-button) { border: 0; background: transparent; box-shadow: none; height: 100%; }
+.source-panel :deep(.source-voice-button.is-listening) { background: var(--sk-red-fill); color: var(--sk-red); }
+.source-clarification-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.source-library-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.source-library-actions :deep(.source-corpus-jump) { background: var(--sk-bg); color: var(--sk-link); }
+.source-library-actions :deep(.source-corpus-jump:hover) { background: var(--sk-bg); color: var(--sk-link); }
 
-/* 两行内容的回放胶囊：内容两行不能进玻璃按钮的 label（单行 nowrap 会横向溢出），
-   所以原生按钮留着、玻璃做底板，按钮自己透明。 */
-:deep(.glass-pill) { display: block; width: 100%; border-radius: var(--sk-r-block); background: var(--sk-fill-2); }
-.source-replay-pill { background: transparent; border-color: transparent; }
-.source-replay-pill:hover { background: transparent; border-color: transparent; }
-.source-replay-pill:focus-visible { outline: none; }
-.source-replay-pill.is-active { box-shadow: inset 0 0 0 2px var(--sk-accent-border); }
+.source-replay-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  width: 100%;
+  min-height: var(--sk-touch);
+  padding: 12px 16px;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-r-block);
+  background: var(--sk-fill-2);
+  color: var(--sk-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: var(--sk-t-color), border-color var(--sk-dur-color) var(--sk-ease);
+}
+.source-replay-pill:hover:not(:disabled) { border-color: var(--sk-line-strong); background: var(--sk-bg); }
+.source-replay-pill.is-active { border-color: var(--sk-button-solid); background: var(--sk-accent-soft); box-shadow: inset 0 0 0 1px var(--sk-button-solid); }
 
 @media (max-width: 760px) {
+  .trust-lab-tabs-scroll { padding: 12px 14px 2px; }
   .source-replay-switcher-grid { grid-template-columns: minmax(0, 1fr); }
   .source-replay-shelf-summary { padding: 11px 14px; }
   .source-replay-shelf .source-replay-switcher-grid { padding: 0 14px 14px; }
   .trust-lab { margin-top: 22px; }
   .trust-lab-summary { padding: 12px 14px; }
   .trust-lab-intro { padding: 0 14px; }
-  .trust-lab-tabs { padding: 12px 14px 0; }
-  .trust-lab-tab { width: 100%; }
   .trust-lab-pane { padding: 14px 14px 18px; }
 }
 </style>

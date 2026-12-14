@@ -14,7 +14,6 @@ import {
   verifyShareSummary,
 } from "../share-verify.js";
 import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
-import GlassSurfaceIsland from "./glass/GlassSurfaceIsland.vue";
 
 const props = defineProps<{
   /** 当前页面的结果摘要；为空时「填入当前结果摘要」不可用。 */
@@ -68,23 +67,21 @@ function tamper(): void {
 
     <label class="share-verifier-field" for="share-verifier-text">
       <span class="share-verifier-label">粘贴分享摘要（含末尾指纹行）</span>
-      <GlassSurfaceIsland class="glass-textarea" material="tinted" :tint="0.5">
-        <textarea
-          id="share-verifier-text"
-          v-model="text"
-          class="share-verifier-textarea"
-          data-testid="share-verifier-input"
-          rows="10"
-          maxlength="8000"
-          spellcheck="false"
-          placeholder="把「图证 · 来源核验摘要」整段粘进来，最后一行是「摘要指纹：…」。"
-        ></textarea>
-      </GlassSurfaceIsland>
+      <textarea
+        id="share-verifier-text"
+        v-model="text"
+        class="share-verifier-textarea"
+        data-testid="share-verifier-input"
+        rows="10"
+        maxlength="8000"
+        spellcheck="false"
+        placeholder="把「图证 · 来源核验摘要」整段粘进来，最后一行是「摘要指纹：…」。"
+      ></textarea>
     </label>
 
     <div class="share-verifier-actions">
       <GlassButtonIsland
-        class="share-verifier-button primary"
+        class="share-verifier-button primary glass-solid"
         material="tinted"
         data-testid="share-verifier-fill-current"
         :disabled="!currentSummary"
@@ -153,17 +150,15 @@ function tamper(): void {
 .share-verifier code { padding:2px 6px; border:1px solid var(--sk-line); border-radius:var(--sk-r-tight); background:var(--sk-fill-2); color:var(--sk-text-primary); font-family:var(--sk-font-mono); font-size:12px; overflow-wrap:anywhere; }
 .share-verifier-field { display:flex; flex-direction:column; gap:7px; }
 .share-verifier-label { color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-.share-verifier-textarea { width:100%; padding:12px 14px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-block); background:var(--sk-bg); color:var(--sk-text-primary); font:12px/18px var(--sk-font-mono); resize:vertical; }
+.share-verifier-textarea { width:100%; padding:14px 18px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-field); background-color:var(--sk-glass-nested-bg); background-image:var(--sk-glass-nested-sheen); box-shadow:var(--sk-glass-nested-shadow); -webkit-backdrop-filter:blur(14px) saturate(170%); backdrop-filter:blur(14px) saturate(170%); color:var(--sk-text-primary); font:12px/18px var(--sk-font-mono); resize:vertical; }
 .share-verifier-actions { display:flex; flex-wrap:wrap; gap:10px; }
-.share-verifier-button { min-height:var(--sk-touch); padding:10px 18px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-pill); background:var(--sk-bg); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; transition:var(--sk-t-color), var(--sk-t-opacity); }
-.share-verifier-button:hover:not(:disabled) { background:var(--sk-fill-2); }
-.share-verifier-button.primary { border-color:var(--sk-invert-bg); background:var(--sk-invert-bg); color:var(--sk-invert-text); }
-.share-verifier-button.primary:hover:not(:disabled) { background:var(--sk-invert-bg); opacity:0.84; }
-.share-verifier-button.danger { border-color:var(--sk-red); background:var(--sk-red-fill); color:var(--sk-red); }
-.share-verifier-button.danger:hover:not(:disabled) { opacity:0.84; }
-.share-verifier-button:disabled { opacity:0.5; cursor:not-allowed; }
+.share-verifier-actions :deep(.share-verifier-button) { color:var(--sk-text-primary); }
+.share-verifier-actions :deep(.share-verifier-button.primary) { background:var(--sk-button-solid); color:var(--sk-on-accent); }
+.share-verifier-actions :deep(.share-verifier-button.primary:hover:not(:disabled)) { background:var(--sk-button-solid); color:var(--sk-on-accent); }
+.share-verifier-actions :deep(.share-verifier-button.danger) { background:var(--sk-red-fill); color:var(--sk-red); }
+.share-verifier-actions :deep(.share-verifier-button.danger:hover:not(:disabled)) { background:var(--sk-red-fill); color:var(--sk-red); }
 .share-verifier-notice { margin:0; color:var(--sk-text-secondary); font-size:12px; line-height:16px; letter-spacing:-0.12px; }
-.share-verifier-result { display:flex; flex-direction:column; gap:12px; padding:16px 18px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); }
+.share-verifier-result { display:flex; flex-direction:column; gap:12px; padding:18px 20px; border:1px solid var(--sk-glass-rim-border); border-radius:var(--sk-r-block); background-color:var(--sk-glass-nested-bg); background-image:var(--sk-glass-nested-sheen); box-shadow:var(--sk-glass-nested-shadow); }
 .share-verifier-result[data-status="valid"] { border-color:var(--sk-verified-border); background:var(--sk-verified-fill); }
 .share-verifier-result[data-status="tampered"] { border-color:var(--sk-red-border); background:var(--sk-red-fill); }
 .share-verifier-result[data-status="missing-fingerprint"] { border-color:var(--sk-amber-border); background:var(--sk-amber-fill); }
@@ -176,16 +171,9 @@ function tamper(): void {
 .share-verifier-checks .is-ok { color:var(--sk-green); }
 .share-verifier-checks .is-missing { color:var(--sk-amber); }
 .share-verifier-empty { margin:0; padding:14px; border:1px dashed var(--sk-line-strong); border-radius:var(--sk-r-block); color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-/* ── 玻璃控件：host 由 kit 拥有，这里只交代取色底色与可读文字色。── */
-.share-verifier-button.primary { color:var(--sk-invert-text); }
-.share-verifier-button.danger { color:var(--sk-red); }
-:deep(.glass-textarea) { display:block; width:100%; border-radius:var(--sk-r-block); background:var(--sk-bg); }
-:deep(.glass-textarea textarea) { background:transparent; border-color:transparent; box-shadow:none; }
-:deep(.glass-textarea textarea:focus-visible) { outline:none; }
-:deep(.glass-textarea:has(textarea:focus-visible)) { outline:2px solid var(--sk-focus); outline-offset:2px; }
 
 @media (max-width:760px) {
   .share-verifier-fingerprints { grid-template-columns:1fr; }
-  .share-verifier-button { width:100%; }
+  .share-verifier-actions :deep(.share-verifier-button) { width:100%; }
 }
 </style>
