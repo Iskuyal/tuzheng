@@ -4,6 +4,10 @@
  * 全本地确定性计算，0 次模型调用，默认折叠按需挂载。
  */
 import { computed, ref } from "vue";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
+import GlassInputIsland from "./glass/GlassInputIsland.vue";
+import GlassSelectIsland from "./glass/GlassSelectIsland.vue";
+import GlassTabsIsland from "./glass/GlassTabsIsland.vue";
 import {
   checkLineAspectDistortion,
   checkMultiBarPair,
@@ -94,6 +98,37 @@ const activeSentence = computed(() => (
       : lineResult.value.summary
 ));
 
+const tabOptions = [
+  { value: "pie", label: "饼图占比加总校验" },
+  { value: "multi-bar", label: "多柱图任选双柱对比" },
+  { value: "line", label: "折线图坡度与宽高比体检" },
+];
+function pickTab(value: string): void {
+  tab.value = value as ToolTab;
+  appliedNotice.value = "";
+}
+function toNum(value: string): number {
+  return value === "" ? 0 : Number(value);
+}
+const barOptions = computed(() => multiBars.value.map((bar, index) => ({
+  value: String(index),
+  label: `${bar.label || `第 ${index + 1} 柱`}（${bar.value}）`,
+})));
+function pickBar(which: "first" | "second", value: string | null): void {
+  const index = Number(value);
+  if (!Number.isInteger(index)) return;
+  if (which === "first") firstBarIndex.value = index; else secondBarIndex.value = index;
+}
+
+const lineFields = [
+  { key: "start", label: "起始数值", testid: "line-start", get: () => lineStart.value === null ? "" : String(lineStart.value), set: (v: number | null) => { lineStart.value = v; } },
+  { key: "end", label: "终点数值", testid: "line-end", get: () => lineEnd.value === null ? "" : String(lineEnd.value), set: (v: number | null) => { lineEnd.value = v; } },
+  { key: "min", label: "纵轴下限", testid: "line-min", get: () => lineAxisMin.value === null ? "" : String(lineAxisMin.value), set: (v: number | null) => { lineAxisMin.value = v; } },
+  { key: "max", label: "纵轴上限", testid: "line-max", get: () => lineAxisMax.value === null ? "" : String(lineAxisMax.value), set: (v: number | null) => { lineAxisMax.value = v; } },
+  { key: "width", label: "图幅宽度（px）", testid: "line-width", get: () => lineWidth.value === null ? "" : String(lineWidth.value), set: (v: number | null) => { lineWidth.value = v; } },
+  { key: "height", label: "图幅高度（px）", testid: "line-height", get: () => lineHeight.value === null ? "" : String(lineHeight.value), set: (v: number | null) => { lineHeight.value = v; } },
+];
+
 function applyToNote(): void {
   emit("apply", activeSentence.value);
   appliedNotice.value = "已带入当前页核验说明。";
@@ -102,32 +137,33 @@ function applyToNote(): void {
 
 <template>
   <div class="dist-box" data-testid="distortion-toolbox-body">
-    <div class="dist-tabs" role="tablist" aria-label="图表失真体检类型">
-      <button type="button" role="tab" class="dist-tab" :class="{ 'is-active': tab === 'pie' }" :aria-selected="tab === 'pie'" data-testid="dist-tab-pie" @click="tab = 'pie'; appliedNotice = ''">
-        饼图占比加总校验
-      </button>
-      <button type="button" role="tab" class="dist-tab" :class="{ 'is-active': tab === 'multi-bar' }" :aria-selected="tab === 'multi-bar'" data-testid="dist-tab-multibar" @click="tab = 'multi-bar'; appliedNotice = ''">
-        多柱图任选双柱对比
-      </button>
-      <button type="button" role="tab" class="dist-tab" :class="{ 'is-active': tab === 'line' }" :aria-selected="tab === 'line'" data-testid="dist-tab-line" @click="tab = 'line'; appliedNotice = ''">
-        折线图坡度与宽高比体检
-      </button>
-    </div>
+    <GlassTabsIsland
+      class="dist-tabs"
+      aria-label="图表失真体检类型"
+      ariaLabel="图表失真体检类型"
+      :options="tabOptions"
+      :model-value="tab"
+      @update:model-value="pickTab"
+    />
 
     <div v-if="tab === 'pie'" class="dist-pane" data-testid="dist-pane-pie">
       <div class="dist-presets">
-        <button type="button" class="dist-mini-btn" @click="loadPiePreset('over')">载入示例：加总 108% 误导饼图</button>
-        <button type="button" class="dist-mini-btn" @click="loadPiePreset('ok')">载入示例：正常四舍五入 99.9%</button>
-        <button type="button" class="dist-mini-btn" :disabled="pieSlices.length >= 8" @click="addPieSlice">＋ 添加扇区</button>
+        <GlassButtonIsland label="载入示例：加总 108% 误导饼图" @click="loadPiePreset('over')" />
+        <GlassButtonIsland label="载入示例：正常四舍五入 99.9%" @click="loadPiePreset('ok')" />
+        <GlassButtonIsland label="＋ 添加扇区" :disabled="pieSlices.length >= 8" @click="addPieSlice" />
       </div>
       <div class="dist-rows">
         <div v-for="(slice, index) in pieSlices" :key="index" class="dist-row">
-          <input v-model="slice.label" type="text" maxlength="24" :aria-label="`第 ${index + 1} 扇区名称`" />
-          <label class="dist-num">
-            <input v-model.number="slice.value" type="number" step="any" :aria-label="`第 ${index + 1} 扇区百分比`" :data-testid="`pie-value-${index}`" />
-            <span>%</span>
-          </label>
-          <button v-if="pieSlices.length > 2" type="button" class="dist-remove" @click="removePieSlice(index)">删除</button>
+          <GlassInputIsland v-model="slice.label" :aria-label="`第 ${index + 1} 扇区名称`" maxlength="24" class-name="w-40!" />
+          <GlassInputIsland
+            :model-value="String(slice.value)"
+            @update:model-value="(value) => { slice.value = toNum(value); }"
+            inputmode="numeric"
+            :aria-label="`第 ${index + 1} 扇区百分比`"
+            :testid="`pie-value-${index}`"
+            class-name="w-28!"
+          />
+          <GlassButtonIsland v-if="pieSlices.length > 2" label="删除" @click="removePieSlice(index)" />
         </div>
       </div>
       <p class="dist-verdict" :class="`is-${pieResult.verdict}`" role="status" data-testid="pie-verdict">{{ pieResult.summary }}</p>
@@ -137,29 +173,42 @@ function applyToNote(): void {
     <div v-else-if="tab === 'multi-bar'" class="dist-pane" data-testid="dist-pane-multibar">
       <div class="dist-rows">
         <div v-for="(bar, index) in multiBars" :key="index" class="dist-row">
-          <input v-model="bar.label" type="text" maxlength="20" :aria-label="`第 ${index + 1} 柱名称`" />
-          <label class="dist-num">
-            <input v-model.number="bar.value" type="number" step="any" :aria-label="`第 ${index + 1} 柱数值`" />
-          </label>
+          <GlassInputIsland v-model="bar.label" :aria-label="`第 ${index + 1} 柱名称`" maxlength="20" class-name="w-40!" />
+          <GlassInputIsland
+            :model-value="String(bar.value)"
+            @update:model-value="(value) => { bar.value = toNum(value); }"
+            inputmode="numeric"
+            :aria-label="`第 ${index + 1} 柱数值`"
+            class-name="w-28!"
+          />
         </div>
       </div>
       <div class="dist-select-grid">
-        <label>
-          <span>较矮／基准柱</span>
-          <select v-model.number="firstBarIndex" data-testid="multibar-first">
-            <option v-for="(bar, index) in multiBars" :key="index" :value="index">{{ bar.label || `第 ${index + 1} 柱` }}（{{ bar.value }}）</option>
-          </select>
-        </label>
-        <label>
-          <span>对比柱</span>
-          <select v-model.number="secondBarIndex" data-testid="multibar-second">
-            <option v-for="(bar, index) in multiBars" :key="index" :value="index">{{ bar.label || `第 ${index + 1} 柱` }}（{{ bar.value }}）</option>
-          </select>
-        </label>
-        <label>
+        <GlassSelectIsland
+          label="较矮／基准柱"
+          class-name="w-full!"
+          :options="barOptions"
+          :model-value="String(firstBarIndex)"
+          @update:model-value="(value) => pickBar('first', value)"
+        />
+        <GlassSelectIsland
+          label="对比柱"
+          class-name="w-full!"
+          :options="barOptions"
+          :model-value="String(secondBarIndex)"
+          @update:model-value="(value) => pickBar('second', value)"
+        />
+        <div class="settings-field">
           <span>纵轴起点</span>
-          <input v-model.number="multiAxisMin" type="number" step="any" data-testid="multibar-axis-min" />
-        </label>
+          <GlassInputIsland
+            :model-value="multiAxisMin === null ? '' : String(multiAxisMin)"
+            @update:model-value="(value) => { multiAxisMin = value === '' ? null : Number(value); }"
+            inputmode="numeric"
+            aria-label="纵轴起点"
+            testid="multibar-axis-min"
+            class-name="w-full!"
+          />
+        </div>
       </div>
       <p class="dist-verdict" :class="`is-${multiBarResult.verdict}`" role="status" data-testid="multibar-verdict">{{ multiBarResult.summary }}</p>
       <p class="dist-boundary">{{ multiBarResult.boundary }}</p>
@@ -167,19 +216,24 @@ function applyToNote(): void {
 
     <div v-else class="dist-pane" data-testid="dist-pane-line">
       <div class="dist-select-grid">
-        <label><span>起始数值</span><input v-model.number="lineStart" type="number" step="any" data-testid="line-start" /></label>
-        <label><span>终点数值</span><input v-model.number="lineEnd" type="number" step="any" data-testid="line-end" /></label>
-        <label><span>纵轴下限</span><input v-model.number="lineAxisMin" type="number" step="any" data-testid="line-min" /></label>
-        <label><span>纵轴上限</span><input v-model.number="lineAxisMax" type="number" step="any" data-testid="line-max" /></label>
-        <label><span>图幅宽度（px）</span><input v-model.number="lineWidth" type="number" min="40" step="10" /></label>
-        <label><span>图幅高度（px）</span><input v-model.number="lineHeight" type="number" min="40" step="10" /></label>
+        <div v-for="field in lineFields" :key="field.key" class="settings-field">
+          <span>{{ field.label }}</span>
+          <GlassInputIsland
+            :model-value="field.get()"
+            @update:model-value="(value) => field.set(value === '' ? null : Number(value))"
+            inputmode="numeric"
+            :aria-label="field.label"
+            :testid="field.testid"
+            class-name="w-full!"
+          />
+        </div>
       </div>
       <p class="dist-verdict" :class="`is-${lineResult.verdict}`" role="status" data-testid="line-verdict">{{ lineResult.summary }}</p>
       <p class="dist-boundary">{{ lineResult.boundary }}</p>
     </div>
 
     <div class="dist-actions">
-      <button type="button" class="dist-apply" data-testid="dist-apply" @click="applyToNote">把体检结论带进核验说明</button>
+      <GlassButtonIsland label="把体检结论带进核验说明" material="tinted" testid="dist-apply" @click="applyToNote" />
       <span v-if="appliedNotice" class="dist-applied" role="status">{{ appliedNotice }}</span>
     </div>
   </div>

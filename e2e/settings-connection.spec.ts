@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { glassOptionLabelByValue, glassOptionTexts, pickGlassValue } from "./glass-select.js";
 
 const storedSettings = {
   activeProvider: "openai-responses",
@@ -28,7 +29,7 @@ test("环境配置显示来源、锁定编辑，密钥留空且连接测试只�
   });
   await page.goto("/settings");
   await expect(page.locator(".settings-source")).toContainText("服务端环境（env） · 只读");
-  for (const input of await page.locator(".settings-field input, .settings-field select").all()) await expect(input).toBeDisabled();
+  for (const input of await page.locator(".settings-field input, .settings-field [role=combobox]").all()) await expect(input).toBeDisabled();
   await expect(page.locator('input[type="password"]')).toHaveValue("");
   await expect(page.locator('input[type="password"]')).toHaveAttribute("placeholder", "环境密钥不回显");
   await expect(page.getByRole("button", { name: "保存设置" })).toBeDisabled();
@@ -152,11 +153,11 @@ test("切换协议带出该协议已存配置，并按所选协议测试连接",
   await page.goto("/settings");
   const baseUrl = page.locator(".settings-field input[type=url]");
   const model = page.locator(".settings-field input[type=text]");
-  const providerSelect = page.locator(".settings-field select").first();
+  const providerSelect = page.getByRole("combobox", { name: "接口协议" });
   await expect(baseUrl).toHaveValue("https://saved.example/v1");
   await expect(model).toHaveValue("saved-model");
 
-  await providerSelect.selectOption("anthropic");
+  await pickGlassValue(providerSelect, "anthropic");
   await expect(baseUrl).toHaveValue("https://anthropic.stored/v1");
   await expect(model).toHaveValue("claude-stored");
   await expect(page.locator(".settings-field small", { hasText: "自行调用 `/messages`" })).toBeVisible();
@@ -170,7 +171,7 @@ test("切换协议带出该协议已存配置，并按所选协议测试连接",
     model: "claude-stored",
   });
 
-  await providerSelect.selectOption("openai-responses");
+  await pickGlassValue(providerSelect, "openai-responses");
   await expect(baseUrl).toHaveValue("https://saved.example/v1");
   await expect(page.locator(".settings-feedback.success-feedback")).toHaveCount(0);
 
@@ -187,52 +188,37 @@ test("模型预设按协议过滤，选取后填入地址与型号", async ({ pa
   await page.goto("/settings");
   const baseUrl = page.locator(".settings-field input[type=url]");
   const model = page.locator(".settings-field input[type=text]");
-  const providerSelect = page.locator(".settings-field select").first();
-  const presetSelect = page.locator(".settings-field select").nth(1);
+  const providerSelect = page.getByRole("combobox", { name: "接口协议" });
+  const presetSelect = page.getByRole("combobox", { name: "常用模型预设" });
 
-  await expect(presetSelect.locator("option")).toContainText(["OpenAI 官方 · GPT-4.1 mini"]);
+  expect(await glassOptionTexts(presetSelect)).toContain("OpenAI 官方 · GPT-4.1 mini（文档预设·未在线验收）");
   // 名称按官方写法（Command Code），并带「本项目已实测」标注。
-  await expect(presetSelect.locator('option[value="commandcode-responses-deepseek"]'))
-    .toHaveText("Command Code 网关 · DeepSeek V4.1 Flash（历史实测）");
+  expect(await glassOptionLabelByValue(presetSelect, "commandcode-responses-deepseek")).toBe("Command Code 网关 · DeepSeek V4.1 Flash（历史实测）");
   // 2026-10-01 按端点核实扩充的条目：百炼补上了「只有 Anthropic 面」的不对称。
-  await expect(presetSelect.locator('option[value="dashscope-responses-qwen-flash"]'))
-    .toHaveText("阿里云百炼 · Qwen3.8 Flash 多模态（文档预设·未在线验收）");
-  await expect(presetSelect.locator('option[value="moonshot-responses-kimi-k3"]'))
-    .toHaveText("Moonshot 官方 · Kimi K3 多模态（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "dashscope-responses-qwen-flash")).toBe("阿里云百炼 · Qwen3.8 Flash 多模态（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "moonshot-responses-kimi-k3")).toBe("Moonshot 官方 · Kimi K3 多模态（文档预设·未在线验收）");
   // 2026-10-02「未核实清单收口」：智谱的 Responses 面是独立基址，StepFun 两侧都能落。
-  await expect(presetSelect.locator('option[value="zhipu-responses-glm"]'))
-    .toHaveText("智谱开放平台 · GLM-5.3 多模态（Response API）（文档预设·未在线验收）");
-  await expect(presetSelect.locator('option[value="stepfun-responses-step-flash"]'))
-    .toHaveText("阶跃星辰 StepFun · Step 3.7 Flash 多模态（Responses 面）（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "zhipu-responses-glm")).toBe("智谱开放平台 · GLM-5.3 多模态（Response API）（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "stepfun-responses-step-flash")).toBe("阶跃星辰 StepFun · Step 3.7 Flash 多模态（Responses 面）（文档预设·未在线验收）");
   // 2026-10-02 二轮深挖：DeepInfra / 七牛云 / AI-ML API 的 Responses 面。
-  await expect(presetSelect.locator('option[value="deepinfra-responses-qwen-vl"]'))
-    .toHaveText("DeepInfra · Qwen3-VL 235B 多模态（Responses 面）（文档预设·未在线验收）");
-  await expect(presetSelect.locator('option[value="qiniu-responses-gpt"]'))
-    .toHaveText("七牛云 AI · GPT-5 多模态（Responses 面）（文档预设·未在线验收）");
-  await expect(presetSelect.locator('option[value="aimlapi-responses-gpt-sol"]'))
-    .toHaveText("AI-ML API · GPT-6 Sol 多模态（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "deepinfra-responses-qwen-vl")).toBe("DeepInfra · Qwen3-VL 235B 多模态（Responses 面）（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "qiniu-responses-gpt")).toBe("七牛云 AI · GPT-5 多模态（Responses 面）（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "aimlapi-responses-gpt-sol")).toBe("AI-ML API · GPT-6 Sol 多模态（文档预设·未在线验收）");
   // 多模态要求与「两侧预设为什么不同」写在页面上（桌面走侧栏说明、窄屏走移动端说明），不是只写在 README 里。
   await expect(page.locator("li", { hasText: "所配模型必须支持图片输入（多模态）" }).first()).toBeAttached();
   await expect(page.locator("small", { hasText: "同一家服务商只在支持该协议的端点上出现" }).first()).toBeAttached();
 
-  await providerSelect.selectOption("anthropic");
-  await expect(presetSelect.locator("option")).toContainText([
-    "DeepSeek 官方 · V4.1 Flash 多模态",
-    "阿里云百炼 · Qwen3.8 Flash 多模态",
-    "智谱开放平台 · GLM-5.3-Flash 原生多模态",
-  ]);
-  await expect(presetSelect.locator('option[value="minimax-anthropic-m3-flash"]'))
-    .toHaveText("MiniMax 官方 · M3.1 Flash 多模态（文档预设·未在线验收）");
-  await expect(presetSelect.locator('option[value="fireworks-anthropic-kimi-k3"]'))
-    .toHaveText("Fireworks AI · Kimi K3 多模态（文档预设·未在线验收）");
-  await expect(presetSelect.locator('option[value="stepfun-anthropic-step-flash"]'))
-    .toHaveText("阶跃星辰 StepFun · Step 3.7 Flash 多模态（Anthropic 面）（文档预设·未在线验收）");
-  await expect(presetSelect.locator('option[value="kimi-coding-anthropic-k3"]'))
-    .toHaveText("Kimi 编码套餐 · K3 多模态（Anthropic 面）（文档预设·未在线验收）");
-  await expect(presetSelect.locator('option[value="qiniu-anthropic-claude"]'))
-    .toHaveText("七牛云 AI · Claude Opus 4.6 多模态（Anthropic 面）（文档预设·未在线验收）");
+  await pickGlassValue(providerSelect, "anthropic");
+  expect(await glassOptionTexts(presetSelect)).toContain("DeepSeek 官方 · V4.1 Flash 多模态（历史实测）");
+  expect(await glassOptionTexts(presetSelect)).toContain("阿里云百炼 · Qwen3.8 Flash 多模态（文档预设·未在线验收）");
+  expect(await glassOptionTexts(presetSelect)).toContain("智谱开放平台 · GLM-5.3-Flash 原生多模态（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "minimax-anthropic-m3-flash")).toBe("MiniMax 官方 · M3.1 Flash 多模态（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "fireworks-anthropic-kimi-k3")).toBe("Fireworks AI · Kimi K3 多模态（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "stepfun-anthropic-step-flash")).toBe("阶跃星辰 StepFun · Step 3.7 Flash 多模态（Anthropic 面）（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "kimi-coding-anthropic-k3")).toBe("Kimi 编码套餐 · K3 多模态（Anthropic 面）（文档预设·未在线验收）");
+  expect(await glassOptionLabelByValue(presetSelect, "qiniu-anthropic-claude")).toBe("七牛云 AI · Claude Opus 4.6 多模态（Anthropic 面）（文档预设·未在线验收）");
 
-  await presetSelect.selectOption("deepseek-anthropic-flash");
+  await pickGlassValue(presetSelect, "deepseek-anthropic-flash");
   await expect(baseUrl).toHaveValue("https://api.deepseek.com/anthropic/v1");
   await expect(model).toHaveValue("deepseek-flash");
   await expect(page.getByText("已填入DeepSeek 官方 · V4.1 Flash 多模态", { exact: false })).toBeVisible();

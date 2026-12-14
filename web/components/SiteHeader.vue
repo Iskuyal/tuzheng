@@ -1,13 +1,32 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
-import GlassSurfaceIsland from "./glass/GlassSurfaceIsland.vue";
+import GlassLinkIsland from "./glass/GlassLinkIsland.vue";
 
 const menuOpen = ref(false);
 const menuButton = ref<{ focus: (options?: FocusOptions) => void } | null>(null);
+const route = useRoute();
+const router = useRouter();
+
+const links = [
+  { href: "/", label: "首页" },
+  { href: "/audit", label: "审计工作台" },
+  { href: "/source-audit", label: "来源核验" },
+] as const;
+const settingsLink = { href: "/settings", label: "模型设置" } as const;
+
+function active(href: string): boolean {
+  return href === "/" ? route.path === "/" : route.path === href || route.path.startsWith(href + "/");
+}
 
 function closeMenu(): void {
   menuOpen.value = false;
+}
+
+function go(href: string): void {
+  closeMenu();
+  if (route.path !== href) void router.push(href);
 }
 
 function closeMenuWithEscape(): void {
@@ -42,62 +61,30 @@ function closeMenuWithEscape(): void {
       @click="menuOpen = !menuOpen"
     />
     <nav id="site-navigation" class="site-nav" :class="{ open: menuOpen }" aria-label="主导航">
-      <!-- 导航是链接不是按钮：用玻璃底板托住，role=link 与 active-class 保持不变。 -->
-      <GlassSurfaceIsland class="site-nav-glass" material="clear" :tint="0.55">
-        <div class="site-nav-segmented">
-          <RouterLink class="site-nav-link" active-class="active" exact-active-class="active" to="/" @click="closeMenu">首页</RouterLink>
-          <RouterLink class="site-nav-link" active-class="active" to="/audit" @click="closeMenu">审计工作台</RouterLink>
-          <RouterLink class="site-nav-link" active-class="active" to="/source-audit" @click="closeMenu">来源核验</RouterLink>
-        </div>
-      </GlassSurfaceIsland>
-      <GlassSurfaceIsland class="site-nav-settings-glass" material="clear" :tint="0.55">
-        <RouterLink class="site-nav-link site-nav-settings" active-class="active" to="/settings" @click="closeMenu">模型设置</RouterLink>
-      </GlassSurfaceIsland>
+      <div class="site-nav-main">
+      <GlassLinkIsland
+        v-for="link in links"
+        :key="link.href"
+        class="site-nav-link"
+        :href="link.href"
+        :label="link.label"
+        size="lg"
+        :material="active(link.href) ? 'tinted' : 'clear'"
+        :class-name="active(link.href) ? 'site-nav-link bg-white text-neutral-900' : 'site-nav-link'"
+        :aria-current="active(link.href) ? 'page' : undefined"
+        @navigate="go"
+      />
+      </div>
+      <GlassLinkIsland
+        class="site-nav-link site-nav-settings"
+        :href="settingsLink.href"
+        :label="settingsLink.label"
+        size="lg"
+        :material="active(settingsLink.href) ? 'tinted' : 'clear'"
+        :class-name="active(settingsLink.href) ? 'site-nav-link site-nav-settings bg-white text-neutral-900' : 'site-nav-link site-nav-settings'"
+        :aria-current="active(settingsLink.href) ? 'page' : undefined"
+        @navigate="go"
+      />
     </nav>
   </header>
 </template>
-<style scoped>
-/* 玻璃只做底板：host 提供尺寸与圆角，里面的链接与 active 药丸保持原样式。
-   导航是 <a>（role=link 必需），不受 44px 触控门禁约束，底板做 44px 与右边设置入口齐平。 */
-.site-nav :deep(.site-nav-glass),
-.site-nav :deep(.site-nav-settings-glass) {
-  display: inline-flex;
-  align-items: center;
-  height: 44px;
-  border-radius: 999px;
-  background: transparent;
-}
-
-.site-nav :deep(.site-nav-glass) {
-  margin: 0 auto;
-  padding: 0 4px;
-}
-
-.site-nav :deep(.site-nav-settings-glass) {
-  padding: 0 12px;
-}
-
-/* 旧的灰色药丸托盘交给玻璃画，这里只留排布。 */
-.site-nav :deep(.site-nav-glass .site-nav-segmented) {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0;
-  margin: 0;
-  border-radius: 999px;
-  background: transparent;
-}
-
-.site-nav :deep(.site-nav-link) {
-  border-radius: 999px;
-}
-
-.site-nav :deep(.site-nav-settings) {
-  border-radius: 999px;
-  background: transparent;
-}
-
-.site-nav :deep(.site-nav-settings:hover) {
-  background: transparent;
-}
-</style>

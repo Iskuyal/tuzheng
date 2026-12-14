@@ -5,6 +5,8 @@ import SiteHeader from "../components/SiteHeader.vue";
 import AuditRecordList from "../components/AuditRecordList.vue";
 import AuditSessionBar from "../components/AuditSessionBar.vue";
 import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
+import GlassSelectIsland from "../components/glass/GlassSelectIsland.vue";
+import GlassCheckboxIsland from "../components/glass/GlassCheckboxIsland.vue";
 import GlassSurfaceIsland from "../components/glass/GlassSurfaceIsland.vue";
 import { attachPasteListener, createPasteHandler } from "../clipboard-paste.js";
 import { assessAxisRisk } from "../../shared/axis-risk.js";
@@ -357,8 +359,7 @@ async function toggleEdgeAnchor(): Promise<void> {
   }
 }
 
-function toggleEdgeDemo(event: Event): void {
-  const checked = (event.target as HTMLInputElement).checked;
+function toggleEdgeDemo(checked: boolean): void {
   edgeDemoMode.value = checked;
   syncAnchorImageSize();
   if (checked) {
@@ -548,8 +549,20 @@ function returnToImage(): void {
   imageStage.value?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function jumpToAuditStep(event: Event): void {
-  const step = (event.target as HTMLSelectElement).value as typeof activeAuditStep.value;
+const auditMobileStepOptions = computed(() => [
+  { value: "image", label: "01 · 图表" },
+  { value: "review", label: "02 · 核对" },
+  hasAnyAuditResult.value
+    ? { value: "result", label: "03 · 结论" }
+    : { value: "result", label: "03 · 计算后查看", disabled: true },
+]);
+const sampleOptions = computed(() => samples.value.map((sample) => ({ value: sample.id, label: sample.name })));
+const currentClaimOptions = computed(() => (chartObservation.value?.claims ?? []).map((claim) => ({ value: claim.id, label: claim.claimText || claim.id })));
+const referenceClaimOptions = computed(() => (referenceObservation.value?.claims ?? []).map((claim) => ({ value: claim.id, label: claim.claimText || claim.id })));
+
+function jumpToAuditStep(value: string | null): void {
+  const step = value as typeof activeAuditStep.value;
+  if (!step) return;
   if (step === "result" && !hasAnyAuditResult.value) return;
   const targetId = step === "image"
     ? "audit-image"
@@ -727,8 +740,7 @@ async function loadSamples(): Promise<void> {
   }
 }
 
-function selectSample(event: Event): void {
-  const id = (event.target as HTMLSelectElement).value;
+function selectSample(id: string | null): void {
   if (id) void loadSample(id);
 }
 
@@ -1164,8 +1176,7 @@ function cancelReferenceRequest(): void {
   referenceBusy.value = false;
 }
 
-async function selectReferenceSample(event: Event): Promise<void> {
-  const id = (event.target as HTMLSelectElement).value;
+async function selectReferenceSample(id: string | null): Promise<void> {
   if (!id) return;
   const request = beginReferenceRequest();
   referenceError.value = "";
@@ -1509,13 +1520,13 @@ function applyAxisMin(): void {
   axisMinOverride.value = value !== null && Number.isFinite(value) ? value : null;
 }
 
-function selectCurrentClaim(event: Event): void {
-  crossCurrentClaimId.value = (event.target as HTMLSelectElement).value;
+function selectCurrentClaim(value: string | null): void {
+  crossCurrentClaimId.value = value ?? "";
   crossConfirmedElements.value = [];
 }
 
-function selectReferenceClaim(event: Event): void {
-  referenceClaimId.value = (event.target as HTMLSelectElement).value;
+function selectReferenceClaim(value: string | null): void {
+  referenceClaimId.value = value ?? "";
   crossConfirmedElements.value = [];
 }
 
@@ -1717,17 +1728,14 @@ onBeforeUnmount(() => {
         <a href="#audit-review" :class="{ active: activeAuditStep === 'review' }" :aria-current="activeAuditStep === 'review' ? 'location' : undefined"><span>02</span> 核对</a>
           <a v-if="hasAnyAuditResult" :href="result ? '#audit-result' : '#audit-claim-results'" :class="{ active: activeAuditStep === 'result' }" :aria-current="activeAuditStep === 'result' ? 'location' : undefined"><span>03</span> 结论</a>
           <span v-else aria-disabled="true"><span>03</span> 待计算</span>
-        <label class="audit-mobile-step-picker">
-          <span>当前步骤</span>
-          <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
-            <select aria-label="跳转到审计步骤" :value="activeAuditStep" @change="jumpToAuditStep">
-              <option value="image">01 · 图表</option>
-              <option value="review">02 · 核对</option>
-              <option v-if="hasAnyAuditResult" value="result">03 · 结论</option>
-              <option v-else value="result" disabled>03 · 计算后查看</option>
-            </select>
-          </GlassSurfaceIsland>
-        </label>
+        <GlassSelectIsland
+          class="audit-mobile-step-picker"
+          label="当前步骤"
+          class-name="w-full!"
+          :options="auditMobileStepOptions"
+          :model-value="activeAuditStep"
+          @update:model-value="jumpToAuditStep"
+        />
       </nav>
 
       <details class="audit-extra-panel audit-batch-panel" data-testid="article-batch-panel" @toggle="onBatchToggle">
@@ -1796,13 +1804,14 @@ onBeforeUnmount(() => {
               <small>当前检查对象</small>
               <strong>{{ activeSample?.name ?? (selectedFileName ? "你的截图" : "尚未选择") }}</strong>
             </div>
-            <label for="mobile-sample-select">切换自制样例</label>
-            <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
-              <select id="mobile-sample-select" :value="activeSampleId ?? ''" @change="selectSample">
-                <option v-if="!activeSampleId" value="" disabled>选择一张样例</option>
-                <option v-for="sample in samples" :key="sample.id" :value="sample.id">{{ sample.name }}</option>
-              </select>
-            </GlassSurfaceIsland>
+            <GlassSelectIsland
+              label="切换自制样例"
+              class-name="w-full!"
+              placeholder="选择一张样例"
+              :options="sampleOptions"
+              :model-value="activeSampleId"
+              @update:model-value="selectSample"
+            />
           </div>
 
           <figure ref="imageStage" class="image-stage">
@@ -1974,11 +1983,15 @@ onBeforeUnmount(() => {
                 <span class="edge-anchor-chip is-unanchored" data-testid="edge-anchor-unanchored">未锚定 {{ edgeAnchorSummary.unanchored }} 项</span>
               </div>
 
-              <label class="edge-anchor-demo">
-                <input type="checkbox" data-testid="edge-anchor-demo-toggle" :checked="edgeDemoMode" @change="toggleEdgeDemo" />
-                <span>使用内置样例坐标演示</span>
-                <small>坐标写在本页里，只用来演示锚定与放大效果，不联网、不读取你的图片。</small>
-              </label>
+              <div class="edge-anchor-demo">
+                <GlassCheckboxIsland
+                  data-testid="edge-anchor-demo-toggle"
+                  label="使用内置样例坐标演示"
+                  description="坐标写在本页里，只用来演示锚定与放大效果，不联网、不读取你的图片。"
+                  :checked="edgeDemoMode"
+                  @update:checked="toggleEdgeDemo"
+                />
+              </div>
 
               <AnchoredCanvas
                 :image-url="imageUrl"
@@ -2475,15 +2488,16 @@ onBeforeUnmount(() => {
             <div v-if="!referenceObservation" class="cross-empty">
               <p>放一张对照图，核对两张图对同一指标的说法是否一致。只有指标、时间、单位和范围都对齐的主张才会进入比较。</p>
               <div class="cross-picker-row">
-                <label class="cross-picker">
-                  <span>选择对照图</span>
-                  <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
-                    <select :value="referenceSampleId ?? ''" :disabled="mainImageLoading" @change="selectReferenceSample">
-                    <option value="" disabled>选一张样例</option>
-                    <option v-for="sample in samples" :key="sample.id" :value="sample.id">{{ sample.name }}</option>
-                    </select>
-                  </GlassSurfaceIsland>
-                </label>
+                <GlassSelectIsland
+                  class="cross-picker"
+                  label="选择对照图"
+                  class-name="w-full!"
+                  placeholder="选一张样例"
+                  :options="sampleOptions"
+                  :model-value="referenceSampleId"
+                  :disabled="mainImageLoading"
+                  @update:model-value="selectReferenceSample"
+                />
                 <label class="cross-picker cross-upload">
                   <span>或上传一张</span>
                   <input type="file" accept="image/png,image/jpeg,image/webp" :disabled="mainImageLoading" @change="prepareReferenceUpload" />
@@ -2507,27 +2521,25 @@ onBeforeUnmount(() => {
               </figure>
 
               <div class="cross-picker-row">
-                <label class="cross-picker">
-                  <span>当前图主张</span>
-                  <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
-                    <select :value="crossCurrentClaimId ?? ''" :disabled="mainImageLoading" @change="selectCurrentClaim">
-                      <option v-for="claim in chartObservation?.claims ?? []" :key="claim.id" :value="claim.id">
-                        {{ claim.claimText || claim.id }}
-                      </option>
-                    </select>
-                  </GlassSurfaceIsland>
-                </label>
-                <label class="cross-picker">
-                  <span>对照图主张</span>
-                  <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
-                    <select :value="referenceClaimId ?? ''" :disabled="mainImageLoading" @change="selectReferenceClaim">
-                      <option value="" disabled>选择要比较的主张</option>
-                      <option v-for="claim in referenceObservation.claims" :key="claim.id" :value="claim.id">
-                        {{ claim.claimText || claim.id }}
-                      </option>
-                    </select>
-                  </GlassSurfaceIsland>
-                </label>
+                <GlassSelectIsland
+                  class="cross-picker"
+                  label="当前图主张"
+                  class-name="w-full!"
+                  :options="currentClaimOptions"
+                  :model-value="crossCurrentClaimId"
+                  :disabled="mainImageLoading"
+                  @update:model-value="selectCurrentClaim"
+                />
+                <GlassSelectIsland
+                  class="cross-picker"
+                  label="对照图主张"
+                  class-name="w-full!"
+                  placeholder="选择要比较的主张"
+                  :options="referenceClaimOptions"
+                  :model-value="referenceClaimId"
+                  :disabled="mainImageLoading"
+                  @update:model-value="selectReferenceClaim"
+                />
               </div>
 
               <p v-if="!referenceClaimId" class="cross-side-note">
@@ -2608,15 +2620,16 @@ onBeforeUnmount(() => {
               </section>
 
               <div class="cross-actions">
-                <label class="cross-picker cross-swap">
-                  <span>更换对照图</span>
-                  <GlassSurfaceIsland class="glass-plate glass-select" material="tinted" :tint="0.72">
-                    <select :value="referenceSampleId ?? ''" :disabled="mainImageLoading" @change="selectReferenceSample">
-                    <option value="" disabled>选一张样例</option>
-                    <option v-for="sample in samples" :key="sample.id" :value="sample.id">{{ sample.name }}</option>
-                    </select>
-                  </GlassSurfaceIsland>
-                </label>
+                <GlassSelectIsland
+                  class="cross-picker cross-swap"
+                  label="更换对照图"
+                  class-name="w-full!"
+                  placeholder="选一张样例"
+                  :options="sampleOptions"
+                  :model-value="referenceSampleId"
+                  :disabled="mainImageLoading"
+                  @update:model-value="selectReferenceSample"
+                />
                 <GlassButtonIsland class="cross-remove" type="button" label="移除对照图" @click="removeReference" />
               </div>
             </div>

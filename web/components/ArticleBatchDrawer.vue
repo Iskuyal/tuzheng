@@ -49,6 +49,17 @@ const notice = ref("");
 let nextId = 1;
 
 const stats = computed(() => summarizeBatchStats(items.value));
+const fileInput = ref<HTMLInputElement | null>(null);
+
+const statusOptions = Object.entries(BATCH_STATUS_LABELS).map(([value, label]) => ({ value, label: String(label) }));
+
+function setItemStatus(item: QueueItem, value: string | null): void {
+  if (value) item.status = value as BatchItemStatus;
+}
+
+function pickFiles(): void {
+  fileInput.value?.click();
+}
 
 function onMultiFilesSelected(event: Event): void {
   const input = event.target as HTMLInputElement;
@@ -175,22 +186,25 @@ onBeforeUnmount(() => {
     <div class="batch-top-row">
       <label class="batch-title-field">
         <span>文章／报告标题（可选）</span>
-        <input
+        <GlassInputIsland
           v-model="articleTitle"
-          type="text"
+          class-name="w-full!"
           maxlength="120"
           placeholder="例如：2026 消费趋势推文核查"
-          data-testid="batch-article-title"
+          aria-label="文章／报告标题（可选）"
+          testid="batch-article-title"
         />
       </label>
       <div class="batch-controls">
-        <button type="button" class="batch-btn primary" data-testid="batch-add-current" @click="captureCurrentChart">
-          收入／同步当前图表
-        </button>
-        <label class="batch-btn">
-          <span>批量选多张截图</span>
-          <input type="file" multiple accept="image/png,image/jpeg,image/webp" class="sr-only" @change="onMultiFilesSelected" />
-        </label>
+        <GlassButtonIsland
+          label="收入／同步当前图表"
+          material="tinted"
+          class-name="bg-neutral-900! text-white!"
+          testid="batch-add-current"
+          @click="captureCurrentChart"
+        />
+        <GlassButtonIsland label="批量选多张截图" @click="pickFiles" />
+        <input ref="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" aria-hidden="true" @change="onMultiFilesSelected" />
       </div>
     </div>
 
@@ -207,31 +221,34 @@ onBeforeUnmount(() => {
         <div class="batch-item-main">
           <div class="batch-item-head">
             <strong>{{ index + 1 }}. {{ item.name }}</strong>
-            <select v-model="item.status" class="batch-status-select" :aria-label="`${item.name} 核查状态`">
-              <option v-for="(label, key) in BATCH_STATUS_LABELS" :key="key" :value="key">{{ label }}</option>
-            </select>
+            <GlassSelectIsland
+              label="核查状态"
+              class-name="w-44!"
+              :options="statusOptions"
+              :model-value="item.status"
+              @update:model-value="(value: string | null) => setItemStatus(item, value)"
+            />
           </div>
           <p v-if="item.summary" class="batch-item-summary">{{ item.summary }}</p>
           <p v-if="item.formula" class="batch-item-formula">{{ item.formula }}</p>
-          <input
+          <GlassInputIsland
             v-model="item.note"
-            type="text"
-            class="batch-note-input"
+            class-name="w-full!"
             maxlength="200"
             placeholder="补充人工核查备注（会写入汇总总表）"
             :aria-label="`${item.name} 备注`"
           />
           <div class="batch-item-actions">
-            <button type="button" class="batch-mini-btn" @click="openItem(item)">切到工作台</button>
-            <button type="button" class="batch-mini-btn is-danger" @click="removeItem(item.id)">移出</button>
+            <GlassButtonIsland label="切到工作台" @click="openItem(item)" />
+            <GlassButtonIsland label="移出" @click="removeItem(item.id)" />
           </div>
         </div>
       </li>
     </ul>
 
     <div v-if="items.length" class="batch-export-row">
-      <button type="button" class="batch-btn" data-testid="batch-export-md" @click="exportBatch('md')">导出多图汇总 Markdown</button>
-      <button type="button" class="batch-btn" data-testid="batch-export-html" @click="exportBatch('html')">导出可视化 HTML 体检总表</button>
+      <GlassButtonIsland label="导出多图汇总 Markdown" testid="batch-export-md" @click="exportBatch('md')" />
+      <GlassButtonIsland label="导出可视化 HTML 体检总表" testid="batch-export-html" @click="exportBatch('html')" />
     </div>
 
     <p v-if="notice" class="batch-notice" role="status" data-testid="batch-notice">{{ notice }}</p>
@@ -241,14 +258,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .batch-drawer { display:flex; flex-direction:column; gap:12px; padding-top:10px; }
 .batch-lead { margin:0; color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-.batch-top-row { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 14px; }
-.batch-title-field { flex:1 1 220px; display:flex; flex-direction:column; gap:5px; font-size:12px; line-height:16px; letter-spacing:-0.12px; color:var(--sk-text-secondary); }
-.batch-title-field input { min-height:var(--sk-touch); padding:8px 12px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-tight); background:var(--sk-bg); color:var(--sk-text-primary); font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
-.batch-controls { display:flex; flex-wrap:wrap; gap:8px; }
-.batch-btn { display:inline-flex; align-items:center; justify-content:center; min-height:var(--sk-touch); padding:8px 16px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-pill); background:var(--sk-bg); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; transition:var(--sk-t-color), var(--sk-t-opacity); }
-.batch-btn.primary { border-color:var(--sk-invert-bg); background:var(--sk-invert-bg); color:var(--sk-invert-text); }
-.batch-btn:hover { background:var(--sk-fill-2); }
-.batch-btn.primary:hover { background:var(--sk-invert-bg); opacity:0.84; }
+.batch-top-row { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 16px; }
+.batch-title-field { flex:1 1 260px; display:flex; flex-direction:column; gap:8px; font-size:12px; line-height:16px; letter-spacing:-0.12px; color:var(--sk-text-secondary); }
+.batch-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .batch-stats { display:flex; flex-wrap:wrap; gap:8px 14px; padding:10px 14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-fill-2); font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--sk-text-primary); }
 .batch-stats .is-conflict { color:var(--sk-red); font-weight:600; }
 .batch-stats .is-warn { color:var(--sk-amber); font-weight:600; }
@@ -256,17 +268,12 @@ onBeforeUnmount(() => {
 .batch-item { display:flex; gap:12px; padding:14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-bg); }
 .batch-thumb { width:72px; height:54px; object-fit:contain; border:1px solid var(--sk-line); border-radius:var(--sk-r-media); background:var(--sk-fill-2); flex:none; }
 .batch-item-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
-.batch-item-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+.batch-item-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 12px; }
 .batch-item-head strong { color:var(--sk-text-primary); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; overflow-wrap:anywhere; }
-.batch-status-select { min-height:var(--sk-touch); padding:6px 10px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-tight); background:var(--sk-bg); color:var(--sk-text-primary); font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .batch-item-summary { margin:0; color:var(--sk-text-secondary); font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .batch-item-formula { margin:0; padding:6px 10px; border-radius:var(--sk-r-tight); background:var(--sk-fill-2); color:var(--sk-text-primary); font:12px/18px var(--sk-font-mono); overflow-wrap:anywhere; }
-.batch-note-input { width:100%; min-height:var(--sk-touch); padding:8px 10px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-tight); background:var(--sk-bg); color:var(--sk-text-primary); font:inherit; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
 .batch-item-actions { display:flex; flex-wrap:wrap; gap:8px; }
-.batch-mini-btn { min-height:var(--sk-touch); padding:8px 14px; border:1px solid var(--sk-line-strong); border-radius:var(--sk-r-pill); background:var(--sk-bg); color:var(--sk-text-primary); font-family:var(--sk-font-text); font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.224px; cursor:pointer; }
-.batch-mini-btn:hover { background:var(--sk-fill-2); }
-.batch-mini-btn.is-danger { border-color:var(--sk-red); background:var(--sk-red-fill); color:var(--sk-red); }
-.batch-export-row { display:flex; flex-wrap:wrap; gap:10px; }
+.batch-export-row { display:flex; flex-wrap:wrap; gap:8px; }
 .batch-notice { margin:0; padding:10px 14px; border:1px solid var(--sk-verified-border); border-radius:var(--sk-r-block); background:var(--sk-verified-fill); color:var(--sk-verified); font-size:14px; line-height:20px; }
 @media (max-width:520px) {
   .batch-item { flex-direction:column; }

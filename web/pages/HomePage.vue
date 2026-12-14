@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
+import GlassLinkIsland from "../components/glass/GlassLinkIsland.vue";
 import GlassSurfaceIsland from "../components/glass/GlassSurfaceIsland.vue";
 import { queueLandingUpload } from "../upload-transfer.js";
 import { SOURCE_CPI_SAMPLE } from "../../shared/cpi-sample.js";
@@ -538,12 +539,23 @@ onBeforeUnmount(() => {
             <line class="dv-rule" x1="620" y1="118" x2="688" y2="118" />
           </svg>
           <div class="beta-tail-actions">
-            <GlassSurfaceIsland class="beta-tail-surface beta-tail-primary" material="tinted" :tint="0.8">
-              <RouterLink class="beta-primary" to="/source-audit">带来源核验一条</RouterLink>
-            </GlassSurfaceIsland>
-            <GlassSurfaceIsland class="beta-tail-surface beta-tail-link" material="clear" :tint="0.5">
-              <RouterLink class="beta-link" to="/audit">先只做图内检查</RouterLink>
-            </GlassSurfaceIsland>
+            <GlassLinkIsland
+              href="/source-audit"
+              label="带来源核验一条"
+              icon="arrow-right"
+              size="lg"
+              material="tinted"
+              class-name="bg-blue-600! text-white!"
+              @navigate="router.push"
+            />
+            <GlassLinkIsland
+              href="/audit"
+              label="先只做图内检查"
+              size="lg"
+              material="tinted"
+              class-name="bg-white/70 text-neutral-900"
+              @navigate="router.push"
+            />
           </div>
         </div>
       </section>

@@ -118,17 +118,18 @@ test("模型预设键盘分组选择只填入参数，历史实测与文档预�
   await page.route("**/api/settings/test-connection", async (route) => { writes += 1; await route.abort(); });
   await page.goto("/settings");
   await expect(page.locator(".settings-evidence")).toContainText("尚无与 Messages 同等");
-  const presets = page.locator(".settings-field select").nth(1);
+  const presets = page.getByRole("combobox", { name: "常用模型预设" });
   await tabTo(page, presets);
-  await expect(presets).toHaveCSS("outline-style", "solid");
+  await expect(presets).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(presets).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Home");
-  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page.locator(".settings-field small[role=status]")).toContainText("历史实测，不代表当前配置通过");
   await page.keyboard.press("End");
   await page.keyboard.press("Enter");
   await expect(page.locator(".settings-field small[role=status]")).toContainText("文档预设，未完成在线验收");
-  await expect(page.locator(".settings-feedback.success-feedback")).toHaveCount(0);
+    await expect(page.locator(".settings-feedback.success-feedback")).toHaveCount(0);
   expect(writes).toBe(0);
 });
 

@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
 import GlassInputIsland from "../components/glass/GlassInputIsland.vue";
-import GlassSurfaceIsland from "../components/glass/GlassSurfaceIsland.vue";
+import GlassSelectIsland from "../components/glass/GlassSelectIsland.vue";
 import SiteHeader from "../components/SiteHeader.vue";
 import { useRoute } from "vue-router";
 const route = useRoute();
@@ -98,14 +98,32 @@ const testedPresets = computed(() => providerPresets.value.filter((preset) => pr
 const documentedPresets = computed(() => providerPresets.value.filter((preset) => preset.verification === "documented"));
 const presetHint = ref("");
 
-function applyPreset(event: Event): void {
-  const select = event.target as HTMLSelectElement;
-  const preset: ModelPreset | undefined = providerPresets.value.find((item) => item.id === select.value);
-  select.value = "";
-  if (!preset) return;
+function applyPreset(preset: ModelPreset): void {
   activeDraft.value.baseUrl = preset.baseUrl;
   activeDraft.value.model = preset.model;
   presetHint.value = `已填入${preset.label}（${preset.verification === "live" ? "历史实测，不代表当前配置通过" : "文档预设，未完成在线验收"}）：${preset.note}`;
+}
+
+const providerOptions = [
+  { value: "openai-responses", label: "OpenAI Responses 兼容" },
+  { value: "anthropic", label: "Anthropic Messages 兼容" },
+];
+const presetOptions = computed(() => [
+  ...testedPresets.value.map((preset) => ({ value: preset.id, label: `${preset.label}（历史实测）` })),
+  ...documentedPresets.value.map((preset) => ({ value: preset.id, label: `${preset.label}（文档预设·未在线验收）` })),
+]);
+
+function pickProvider(next: string | null): void {
+  if (next !== "openai-responses" && next !== "anthropic") return;
+  if (next === selectedProvider.value) return;
+  selectedProvider.value = next;
+  resetKeyDraft();
+}
+
+function pickPreset(next: string | null): void {
+  if (!next) return;
+  const preset = providerPresets.value.find((item) => item.id === next);
+  if (preset) applyPreset(preset);
 }
 
 function currentFormSettings() {
@@ -307,32 +325,30 @@ onMounted(() => {
 
 
           <form v-if="!(configuration?.readOnly && !activeDraft.hasApiKey)" class="settings-form" @submit.prevent="saveSettings">
-            <label class="settings-field">
-              <span>接口协议</span>
-              <GlassSurfaceIsland class="glass-select" material="tinted" :tint="0.72">
-                <select v-model="selectedProvider" :disabled="formLocked || testingConnection" @change="resetKeyDraft">
-                  <option value="openai-responses">OpenAI Responses 兼容</option>
-                  <option value="anthropic">Anthropic Messages 兼容</option>
-                </select>
-              </GlassSurfaceIsland>
+            <div class="settings-field">
+              <GlassSelectIsland
+                label="接口协议"
+                class-name="w-full!"
+                :options="providerOptions"
+                :model-value="selectedProvider"
+                :disabled="formLocked || testingConnection"
+                @update:model-value="pickProvider"
+              />
               <small>{{ configuration?.readOnly ? '当前启用协议由服务端环境指定，用于全部模型请求。' : '保存后用于图片读取；切换协议会带出该协议已保存的地址与模型，密钥留空会保留该协议已存密钥；预设列表随协议切换（同一家服务商只在支持该协议的端点上出现）。' }}</small>
-            </label>
+            </div>
 
-            <label class="settings-field">
-              <span>常用模型预设 <b>图片模型候选；需按任务核验</b></span>
-              <GlassSurfaceIsland class="glass-select" material="tinted" :tint="0.72">
-                <select :value="''" :disabled="formLocked || testingConnection" @change="applyPreset">
-                  <option value="">选择预设以填入地址与模型…</option>
-                  <optgroup label="历史实测 · 仅所记录任务">
-                    <option v-for="preset in testedPresets" :key="preset.id" :value="preset.id">{{ preset.label }}（历史实测）</option>
-                  </optgroup>
-                  <optgroup label="文档预设 · 未完成在线验收">
-                    <option v-for="preset in documentedPresets" :key="preset.id" :value="preset.id">{{ preset.label }}（文档预设·未在线验收）</option>
-                  </optgroup>
-                </select>
-              </GlassSurfaceIsland>
-              <small role="status">{{ configuration?.readOnly ? '环境模式的地址与模型由服务端环境指定，本页预设不可修改当前配置。' : presetHint || "选取后只填入当前协议的地址与模型，不自动测试或保存，密钥不受影响；也可手动填写。" }}</small>
-            </label>
+            <div class="settings-field">
+              <GlassSelectIsland
+                label="常用模型预设"
+                class-name="w-full!"
+                :options="presetOptions"
+                :model-value="null"
+                placeholder="选择预设以填入地址与模型…"
+                :disabled="formLocked || testingConnection"
+                @update:model-value="pickPreset"
+              />
+              <small role="status">{{ configuration?.readOnly ? '环境模式的地址与模型由服务端环境指定，本页预设不可修改当前配置。' : (presetHint || "图片模型候选；需按任务核验。选取后只填入当前协议的地址与模型，不自动测试或保存，密钥不受影响；也可手动填写。") }}</small>
+            </div>
 
             <label class="settings-field">
               <span>接口地址 <b>{{ providerMeta.baseUrlLabel }}</b></span>

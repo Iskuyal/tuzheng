@@ -7,6 +7,8 @@ import { computed, ref } from "vue";
 import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
 import GlassInputIsland from "./glass/GlassInputIsland.vue";
 import GlassSurfaceIsland from "./glass/GlassSurfaceIsland.vue";
+import GlassSelectIsland from "./glass/GlassSelectIsland.vue";
+import GlassCheckboxIsland from "./glass/GlassCheckboxIsland.vue";
 import {
   CORPUS_PRESETS,
   buildCorpusSearchUrl,
@@ -28,6 +30,19 @@ const terms = ref(CORPUS_PRESETS[0].terms);
 const limit = ref(5);
 const library = ref<CorpusLibraryMode>("extended");
 const compare = ref(true);
+const libraryOptions = [
+  { value: "extended", label: "扩展官方库（37 份）" },
+  { value: "baseline", label: "冻结基线库（5 份）" },
+];
+const limitOptions = [3, 5, 8, 10].map((value) => ({ value: String(value), label: `${value} 条` }));
+const limitValue = computed(() => String(limit.value));
+function pickLibrary(next: string | null): void {
+  if (next === "extended" || next === "baseline") library.value = next;
+}
+function pickLimit(next: string | null): void {
+  const parsed = Number(next);
+  if ([3, 5, 8, 10].includes(parsed)) limit.value = parsed;
+}
 
 const loading = ref(false);
 const errorMessage = ref("");
@@ -195,30 +210,28 @@ async function copyHitParagraph(hit: CorpusExplorerHit): Promise<void> {
       </div>
 
       <div class="corpus-controls">
-        <label class="corpus-inline">
-          <span>语料库</span>
-          <GlassSurfaceIsland class="glass-select" material="tinted" :tint="0.5">
-            <select v-model="library" data-testid="corpus-select-library">
-              <option value="extended">扩展官方库（37 份）</option>
-              <option value="baseline">冻结基线库（5 份）</option>
-            </select>
-          </GlassSurfaceIsland>
-        </label>
-        <label class="corpus-inline">
-          <span>最多条数</span>
-          <GlassSurfaceIsland class="glass-select" material="tinted" :tint="0.5">
-            <select v-model.number="limit">
-              <option :value="3">3 条</option>
-              <option :value="5">5 条</option>
-              <option :value="8">8 条</option>
-              <option :value="10">10 条</option>
-            </select>
-          </GlassSurfaceIsland>
-        </label>
-        <label class="corpus-checkbox">
-          <input v-model="compare" type="checkbox" data-testid="corpus-checkbox-compare" />
-          <span>同时对比旧版检索（消融对照）</span>
-        </label>
+        <GlassSelectIsland
+          class="corpus-inline"
+          label="语料库"
+          class-name="w-full!"
+          :options="libraryOptions"
+          :model-value="library"
+          @update:model-value="pickLibrary"
+        />
+        <GlassSelectIsland
+          class="corpus-inline"
+          label="最多条数"
+          class-name="w-full!"
+          :options="limitOptions"
+          :model-value="limitValue"
+          @update:model-value="pickLimit"
+        />
+        <GlassCheckboxIsland
+          class="corpus-checkbox"
+          v-model:checked="compare"
+          label="同时对比旧版检索（消融对照）"
+          size="lg"
+        />
         <GlassButtonIsland
           type="submit"
           class="corpus-submit"

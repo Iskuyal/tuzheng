@@ -25,7 +25,7 @@
 .evidence-room h1,
 .evidence-room h2,
 .evidence-room h3 { color: var(--sk-text-primary); }
-.evidence-room a { color: var(--sk-link); text-underline-offset: 4px; }
+.evidence-room a:not([data-glass-host]) { color: var(--sk-link); text-underline-offset: 4px; }
 .evidence-room .room-container,
 .page-shell.room-source { width: min(var(--sk-content-max), calc(100% - 48px)); margin: 0 auto; }
 .room-mobile-break { display: none; }
@@ -42,13 +42,11 @@
   padding: 0 max(24px, calc((100% - var(--sk-content-max)) / 2));
   margin: 0 auto;
   border-bottom: 1px solid var(--sk-glass-border);
-  background: var(--sk-overlay);
+  background: var(--sk-bg);
   color: var(--sk-text-primary);
   box-shadow: none;
   position: relative;
   z-index: 60;
-  -webkit-backdrop-filter: var(--sk-glass-nav);
-  backdrop-filter: var(--sk-glass-nav);
 }
 .room-header .brand {
   display: inline-flex;
@@ -89,65 +87,8 @@
   background: transparent;
   box-shadow: none;
 }
-.room-header .site-nav-segmented {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  margin: 0 auto;
-  border-radius: var(--sk-r-pill);
-  background: var(--sk-glass-pill);
-}
-.room-header .site-nav-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--sk-touch);
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: var(--sk-r-pill);
-  color: var(--sk-text-secondary);
-  background: transparent;
-  font-size: 13.5px;
-  line-height: 18px;
-  font-weight: 500;
-  box-shadow: none;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: var(--sk-t-color);
-}
-.room-header .site-nav-link:hover { color: var(--sk-text-primary); opacity: 1; }
-.room-header .site-nav-link.active {
-  background: var(--sk-bg);
-  color: var(--sk-text-primary);
-  font-weight: 600;
-  box-shadow: var(--sk-shadow-sm);
-}
-.room-header .site-nav-settings {
-  gap: 7px;
-  min-height: var(--sk-touch);
-  padding: 0 12px;
-  border-radius: var(--sk-r-pill);
-  color: var(--sk-text-secondary);
-}
-.room-header .site-nav-settings:hover {
-  background: var(--sk-glass-pill);
-  color: var(--sk-text-primary);
-}
-.room-header .site-nav-settings.active {
-  border-color: var(--sk-line);
-  background: var(--sk-bg);
-  color: var(--sk-text-primary);
-}
-.room-header .mobile-menu-button {
-  display: none;
-  color: var(--sk-text-primary);
-  border: 1px solid var(--sk-line-strong);
-  border-radius: var(--sk-r-pill);
-  background: var(--sk-bg);
-  box-shadow: none;
-}
-.room-header .menu-glyph i { background: var(--sk-text-primary); }
+.room-header .site-nav-main { display: flex; align-items: center; gap: 8px; margin: 0 auto; }
+.room-header .mobile-menu-button { display: none; }
 
 /* 键盘焦点 */
 .evidence-room :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible,
@@ -1684,18 +1625,6 @@
   .room-header { min-height: 52px; flex-wrap: wrap; gap: 0; padding: 4px 14px; }
   .room-header .mobile-menu-button {
     display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    width: auto;
-    min-width: 0;
-    white-space: nowrap;
-    flex: none;
-    border: 1px solid var(--sk-line);
-    padding: 0 12px;
-    min-height: var(--sk-touch);
-    background: var(--sk-bg);
-    font-size: 14px;
-    font-weight: 600;
   }
   .room-header .site-nav {
     display: none;
@@ -1703,29 +1632,14 @@
     flex: 1 0 100%;
     margin: 8px 0 8px;
     padding: 6px 0 4px;
-    gap: 4px;
+    gap: 8px;
     flex-direction: column;
-    align-items: stretch;
+    align-items: flex-start;
     border-top: 1px solid var(--sk-line);
   }
   .room-header .site-nav.open { display: flex; }
-  .room-header .site-nav-segmented {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    gap: 4px;
-  }
-  .room-header .site-nav-link {
-    min-height: var(--sk-touch);
-    padding: 0 12px;
-    justify-content: flex-start;
-    font-size: 15px;
-  }
-  .room-header .site-nav-settings { padding: 0 12px; }
-  .room-header.menu-open { background: var(--sk-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .room-header .site-nav-main { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
+  .room-header.menu-open { background: var(--sk-bg); }
 
   .room-hero { display: flex; flex-direction: column; gap: 24px; padding: 24px 0 24px; }
   .room-hero-copy { width: 100%; }

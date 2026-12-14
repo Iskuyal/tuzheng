@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { pickSample } from "./glass-select.js";
 
 // 只走预置示例路径，不读取模型、不需要 API Key；真实云端读取另见 docs/STAGE-1.md 的复验步骤。
 
@@ -7,7 +8,7 @@ import type { Page } from "@playwright/test";
 async function selectMainSample(page: Page, id: string): Promise<void> {
   const { samples } = await (await page.request.get("/api/samples")).json() as { samples: Array<{ id: string }> };
   if ((page.viewportSize()?.width ?? 1280) <= 480) {
-    await page.locator("#mobile-sample-select").selectOption(id);
+    await pickSample(page.locator(".mobile-sample-picker [role=combobox]"), id);
     return;
   }
   await page.locator(".sample-button").nth(samples.findIndex((sample) => sample.id === id)).click();
@@ -97,8 +98,8 @@ test("取消、换图与重试使迟到的模型响应失效", async ({ page, re
 
   await page.getByRole("button", { name: "读取整张图片" }).click();
   await expect.poll(() => started).toBe(3);
-  if (await page.locator("#mobile-sample-select").isVisible()) {
-    await page.locator("#mobile-sample-select").selectOption("conflict");
+  if (await page.locator(".mobile-sample-picker [role=combobox]").isVisible()) {
+    await pickSample(page.locator(".mobile-sample-picker [role=combobox]"), "conflict");
   } else {
     await page.locator(".sample-button").filter({ hasText: "增长说法对不上" }).first().click();
   }
@@ -164,11 +165,11 @@ test("更换对照样例失败时清除旧配对结论", async ({ page }) => {
   // 抢在载入途中选对照图会静默失效（CI 机器较慢时稳定复现，见阶段五任务 08）。
   await expect(page.locator(".observation-form .title-field textarea")).toHaveValue("年营业收入增长 25%");
   const cross = page.locator(".cross-section");
-  await cross.locator("select").first().selectOption("cross-b-conflict");
+  await pickSample(cross.locator("[role=combobox]").first(), "cross-b-conflict");
   await cross.locator(".cross-side-note .cross-confirm-button").click();
   await page.locator(".observation-form .confirm-button").click();
   await expect(cross.locator(".cross-result")).toBeVisible();
-  await cross.locator(".cross-swap select").selectOption("cross-b-consistent");
+  await pickSample(cross.locator(".cross-swap [role=combobox]"), "cross-b-consistent");
   await expect(cross.locator(".cross-result")).toHaveCount(0);
   await expect(cross.locator(".cross-body")).toHaveCount(0);
   await expect(cross.locator(".error-message")).toContainText("对照图样例无法载入");
@@ -225,7 +226,7 @@ test("主图载入期间跨图区禁用并说明原因，载入完成后恢复",
 
   const reload = selectMainSample(page, "cross-b-consistent");
   await started;
-  const picker = cross.locator(".cross-empty .cross-picker select");
+  const picker = cross.locator(".cross-empty .cross-picker [role=combobox]");
   await expect(cross.locator(".cross-lock-note")).toContainText("主图还在载入");
   await expect(picker).toBeDisabled();
   await expect(cross.locator(".cross-empty input[type=file]")).toBeDisabled();
@@ -240,7 +241,7 @@ test("主图载入期间跨图区禁用并说明原因，载入完成后恢复",
   await cross.locator(".cross-empty input[type=file]").setInputFiles("web/public/samples/cross-b-consistent.png");
   await expect(readButton).toBeEnabled();
   // 载入完成后选择照常生效：载入期间只是「不可用」，不是「选了也白选」。
-  await picker.selectOption("cross-b-conflict");
+  await pickSample(picker, "cross-b-conflict");
   await expect(cross.locator(".cross-body")).toBeVisible();
 });
 
@@ -269,7 +270,7 @@ test("主图载入失败后跨图区恢复可用且不残留半配对", async ({
   const navigation = page.goto("/audit?sample=cross-a-revenue");
   await firstStarted;
   const cross = page.locator(".cross-section");
-  const picker = cross.locator(".cross-empty .cross-picker select");
+  const picker = cross.locator(".cross-empty .cross-picker [role=combobox]");
   await expect(cross.locator(".cross-lock-note")).toContainText("主图还在载入");
   await expect(picker).toBeDisabled();
 
@@ -283,7 +284,7 @@ test("主图载入失败后跨图区恢复可用且不残留半配对", async ({
   await expect(cross.locator(".cross-element")).toHaveCount(0);
 
   // 失败之后选择器照常可用：对照图能载入，但没有主图主张时不会拼出半张比较表。
-  await picker.selectOption("cross-b-conflict");
+  await pickSample(picker, "cross-b-conflict");
   await expect(cross.locator(".cross-body")).toBeVisible();
   await expect(cross.locator(".cross-reference-label")).toContainText("跨图对照：说法对不上");
   await expect(cross.locator(".cross-element")).toHaveCount(0);
@@ -294,7 +295,7 @@ test("主图重新载入期间跨图区已配对的操作一并禁用", async ({
   await page.goto("/audit?sample=cross-a-revenue");
   const cross = page.locator(".cross-section");
   await expect(page.locator(".observation-form .title-field textarea")).toHaveValue("年营业收入增长 25%");
-  await cross.locator(".cross-empty .cross-picker select").selectOption("conflict");
+  await pickSample(cross.locator(".cross-empty .cross-picker [role=combobox]"), "conflict");
   await expect(cross.locator(".cross-element")).toHaveCount(4);
   const missingElement = cross.locator(".cross-element").nth(3);
   await expect(missingElement.locator(".cross-element-state")).toHaveText("图上没读到");
@@ -320,9 +321,9 @@ test("主图重新载入期间跨图区已配对的操作一并禁用", async ({
   await started;
   await expect(cross.locator(".cross-lock-note")).toContainText("主图还在载入");
   // 会改变配对的操作全部禁用：换图、两侧主张选择、逐要素「确认一致」、确认对照图读数。
-  await expect(cross.locator(".cross-swap select")).toBeDisabled();
-  await expect(cross.locator(".cross-body .cross-picker-row select").first()).toBeDisabled();
-  await expect(cross.locator(".cross-body .cross-picker-row select").nth(1)).toBeDisabled();
+  await expect(cross.locator(".cross-swap [role=combobox]")).toBeDisabled();
+  await expect(cross.locator(".cross-body .cross-picker-row [role=combobox]").first()).toBeDisabled();
+  await expect(cross.locator(".cross-body .cross-picker-row [role=combobox]").nth(1)).toBeDisabled();
   await expect(confirmElementButton).toBeDisabled();
   await expect(confirmReferenceButton).toBeDisabled();
   // 「移除对照图」刻意保持可用：它的效果不会被载入完成时的重置静默撤销（见 ADR）。
@@ -544,7 +545,7 @@ test("跨图口径确认与纵轴对照在窄屏可完成", async ({ page }) => 
 
   // 放入对照图：口径四要素逐项显示
   const cross = page.locator(".cross-section");
-  await cross.locator("select").first().selectOption("cross-b-conflict");
+  await pickSample(cross.locator("[role=combobox]").first(), "cross-b-conflict");
   const elements = cross.locator(".cross-element");
   await expect(elements).toHaveCount(4);
   await expect(elements.nth(0)).toContainText("营业收入");
@@ -563,7 +564,7 @@ test("跨图口径确认与纵轴对照在窄屏可完成", async ({ page }) => 
   await expect(crossResult.locator(".result-boundary")).toContainText("不代表现实数据真伪");
 
   // 换成范围不同的对照图：不给结论，指出差在范围
-  await cross.locator(".cross-swap select").selectOption("cross-b-scope-mismatch");
+  await pickSample(cross.locator(".cross-swap [role=combobox]"), "cross-b-scope-mismatch");
   await expect(page.locator(".cross-result")).toHaveCount(0);
   await expect(cross.locator(".cross-gate")).toContainText("还差 范围／人群");
 
@@ -573,7 +574,7 @@ test("跨图口径确认与纵轴对照在窄屏可完成", async ({ page }) => 
   await expect(cross.locator(".cross-gate")).toContainText("待核对");
 
   // 换成图上没写范围的对照图：用户可对「图上没读到」的要素确认一致
-  await cross.locator(".cross-swap select").selectOption("conflict");
+  await pickSample(cross.locator(".cross-swap [role=combobox]"), "conflict");
   await expect(cross.locator(".cross-element").nth(3)).toContainText("图上没读到");
   await cross.locator(".cross-element").nth(3).locator(".cross-confirm-button").click();
   await expect(cross.locator(".cross-element").nth(3).locator(".cross-element-state")).toHaveText("你已确认一致");
@@ -607,7 +608,7 @@ test("跨图口径确认与纵轴对照在窄屏可完成", async ({ page }) => 
   // 重置审计连同跨图层一起清掉
   await page.goto("/audit?sample=cross-a-revenue");
   await expect(page.locator(".observation-form .title-field textarea")).toHaveValue("年营业收入增长 25%");
-  await cross.locator("select").first().selectOption("cross-b-conflict");
+  await pickSample(cross.locator("[role=combobox]").first(), "cross-b-conflict");
   await expect(cross.locator(".cross-element")).toHaveCount(4);
   await page.locator(".observation-form .confirm-button").click();
   await page.getByRole("button", { name: "重置本次审计" }).click();
@@ -616,7 +617,7 @@ test("跨图口径确认与纵轴对照在窄屏可完成", async ({ page }) => 
 
   // 窄屏可触达且无横向溢出
   const layout = await page.evaluate(() => {
-    const select = document.querySelector(".cross-picker select");
+    const select = document.querySelector(".cross-picker [role=combobox]");
     const confirm = document.querySelector(".cross-confirm-button");
     const axisInput = document.querySelector(".axis-input input");
     return {
@@ -636,14 +637,14 @@ test("多主张会话重置清除跨图状态，口径确认留下可复查记�
   const cross = page.locator(".cross-section");
   const reset = page.getByRole("button", { name: "重置本次审计" });
 
-  await cross.locator("select").first().selectOption("conflict");
+  await pickSample(cross.locator("[role=combobox]").first(), "conflict");
   await expect(cross.locator(".cross-element")).toHaveCount(4);
   await expect(reset).toBeEnabled();
   await reset.click();
   await expect(cross.locator(".cross-empty")).toHaveCount(1);
   await expect(reset).toBeDisabled();
 
-  await cross.locator("select").first().selectOption("conflict");
+  await pickSample(cross.locator("[role=combobox]").first(), "conflict");
   const missingScope = cross.locator(".cross-element").nth(3);
   await expect(missingScope.locator(".cross-element-state")).toHaveText("图上没读到");
   await missingScope.locator(".cross-confirm-button").click();
@@ -656,7 +657,7 @@ test("多主张会话重置清除跨图状态，口径确认留下可复查记�
     await page.evaluate(() => document.documentElement.clientWidth + 1),
   );
 
-  await cross.locator(".cross-swap select").selectOption("cross-b-scope-mismatch");
+  await pickSample(cross.locator(".cross-swap [role=combobox]"), "cross-b-scope-mismatch");
   await expect(history.locator("li")).toHaveCount(1);
   await page.locator(".claim-observation-card").first().locator(".confirm-button").click();
   await expect(page.locator(".claim-observation-card").first().locator(".result-sheet")).toBeVisible();
@@ -673,7 +674,7 @@ test("已确认时间进入跨图口径，已读到的轴上限决定柱高", as
   await expect(page.locator(".observation-form .title-field textarea")).toHaveValue("年营业收入增长 25%");
   const cross = page.locator(".cross-section");
   const reset = page.getByRole("button", { name: "重置本次审计" });
-  await cross.locator("select").first().selectOption("cross-b-conflict");
+  await pickSample(cross.locator("[role=combobox]").first(), "cross-b-conflict");
   await expect(cross.locator(".cross-element")).toHaveCount(4);
   await expect(reset).toBeEnabled();
   await reset.click();
@@ -685,7 +686,7 @@ test("已确认时间进入跨图口径，已读到的轴上限决定柱高", as
   await expect(page.locator(".axis-section .axis-panel").first().locator(".axis-bar").nth(1))
     .toHaveAttribute("style", /height: 83%/);
 
-  await cross.locator("select").first().selectOption("cross-b-conflict");
+  await pickSample(cross.locator("[role=combobox]").first(), "cross-b-conflict");
   await expect(cross.locator(".cross-element")).toHaveCount(4);
   await cross.locator(".cross-side-note .cross-confirm-button").click();
   await expect(cross.locator(".cross-element").nth(1).locator(".cross-element-state")).toHaveText("不一致");
@@ -714,7 +715,7 @@ test("重置会取消仍在载入的对照图", async ({ page }) => {
     }
   });
 
-  const selectAction = page.locator(".cross-section select").first().selectOption("cross-b-conflict");
+  const selectAction = pickSample(page.locator(".cross-section [role=combobox]").first(), "cross-b-conflict");
   await requestStarted;
   const reset = page.getByRole("button", { name: "重置本次审计" });
   await expect(reset).toBeEnabled();
@@ -745,7 +746,7 @@ test("口径记录区分图上原始观察与用户更正后的比对值", async
   });
 
   const cross = page.locator(".cross-section");
-  await cross.locator("select").first().selectOption("cross-b-conflict");
+  await pickSample(cross.locator("[role=combobox]").first(), "cross-b-conflict");
   const period = cross.locator(".cross-element").nth(1);
   await expect(period.locator(".cross-element-state")).toHaveText("图上没读到");
   await period.locator(".cross-confirm-button").click();
@@ -778,7 +779,7 @@ test("固定评测样例可按链接查看，舍入与零旧值各自给出正�
   await page.goto("/audit?sample=eval-cross-period-mismatch");
   await expect(page.locator(".observation-form .title-field textarea")).toHaveValue("营业收入增长 50%");
   const cross = page.locator(".cross-section");
-  await cross.locator("select").first().selectOption("cross-a-revenue");
+  await pickSample(cross.locator("[role=combobox]").first(), "cross-a-revenue");
   await expect(cross.locator(".cross-element").nth(1).locator(".cross-element-state")).toHaveText("不一致");
   await expect(cross.locator(".cross-gate")).toContainText("还差 时间");
   await expect(cross.locator(".cross-result")).toHaveCount(0);
