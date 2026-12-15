@@ -20,7 +20,8 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
-  workers: 1,
+  // CI 的 Windows runner 单 worker 全量 e2e 超过 20 分钟作业上限；各用例只通过页面路由打桩、不写共享设置，按 3 worker 并行。
+  workers: process.env.CI ? 3 : 1,
   reporter: [["list"]],
   use: {
     baseURL,
