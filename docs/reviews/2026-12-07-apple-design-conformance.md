@@ -55,7 +55,7 @@
 | --- | --- | --- |
 | 上传框焦点可见性 | 24 次零面积停靠（3 个唯一元素：`#landing-source-upload`、`#chart-upload`、`#source-audit-upload`），自身 outline 有 2px 但父级无环 → 屏幕无反馈 | `label:has(input:focus-visible)` 接管：环落在可见 label 上 441×98 / 134×47 / 111×47，`2px solid var(--sk-focus)` offset 2px，贴 28px / 980px 圆角不裁切 |
 
-实现只动一个文件的一处：[web/evidence-room.css](web/evidence-room.css#L46-L51)。用 `:has(input:focus-visible)` 而非 `:focus-within`——后者在鼠标点击 label 转发焦点时也会亮，是噪声。选择器按各自类名收窄（`.room-upload` / `label.room-button` / `label.upload-button`），不波及同页其他 label（`/audit` 的 `label.cross-picker.cross-upload` 未被波及）。
+实现只动一个文件的一处：[web/evidence-room.css](../../web/evidence-room.css#L46-L51)。用 `:has(input:focus-visible)` 而非 `:focus-within`——后者在鼠标点击 label 转发焦点时也会亮，是噪声。选择器按各自类名收窄（`.room-upload` / `label.room-button` / `label.upload-button`），不波及同页其他 label（`/audit` 的 `label.cross-picker.cross-upload` 未被波及）。
 
 **顺带订正两处上游描述**：
 

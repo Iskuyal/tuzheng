@@ -1,0 +1,851 @@
+{
+  "schema": "tuzheng.retrieval-comparison.v1",
+  "generatedBy": "scripts/evaluate-retrieval.ts",
+  "modelCalls": 0,
+  "execution": "offline: fixed library + fixed queries; no network, no model",
+  "code": {
+    "commit": "8ea612ce6cdf372687423f6cda2d5a4bc4a04f7c",
+    "dirty": true,
+    "status": "M web/apple-system.css\n M web/components/AnchoredImageCanvas.vue\n M web/components/ArticleBatchDrawer.vue\n M web/components/ChartDistortionToolbox.vue\n M web/components/CorpusExplorerPanel.vue\n M web/components/DemoHealthBanner.vue\n M web/components/EvidenceFlowGraph.vue\n M web/components/InvestigationTimeline.vue\n M web/components/McpPlaygroundPanel.vue\n M web/components/PixelRulerPanel.vue\n M web/components/PromptInjectionSandbox.vue\n M web/components/ShareCardVerifier.vue\n M web/components/SpeechReadoutButton.vue\n M web/components/TrustBenchmarkPanel.vue\n M web/evidence-room-workspaces.css\n M web/evidence-room.css\n M web/pages/AuditPage.vue\n M web/pages/SettingsPage.vue\n M web/pages/SourceAuditPage.vue\n M web/style.css\n?? --help/\n?? .scratch/apple-design-system/issues/02-conformance-repair.md\n?? .scratch/apple-design-system/prompts/\n?? .scratch/apple-design-system/review/\n?? .scratch/rag-verify-2026-12-07/\n?? docs/evidence/national-finals-2026/04-rag-acceptance/\n?? docs/reviews/2026-12-07-apple-design-conformance.md\n?? preview/"
+  },
+  "inputs": {
+    "casesFile": "docs/evidence/national-finals-2026/04-rag/retrieval-cases.json",
+    "casesSha256": "ebed6d636952bff425860aa117dbdb01da7a3161a73f8a13ffc6aeea1c0de5d3",
+    "librarySha256": "4732b84a1e8e07d3a8a24e55f6d2533bb9e6c50490ee371fd93bdda4aace925e",
+    "caseCount": 11
+  },
+  "summary": {
+    "noRetrieval": {
+      "arm": "no-retrieval",
+      "answerableCases": 9,
+      "top1": 0,
+      "citationCorrect": 0,
+      "documentEvidence": 9,
+      "paragraphEvidence": 0,
+      "contradictionsVisible": 0,
+      "contradictionCases": 4,
+      "falseCertainty": 0,
+      "unanswerableCases": 2,
+      "cases": [
+        {
+          "id": "cpi-yoy-2025-12",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "cpi-mom-2025-12",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "cpi-mom-as-yoy",
+          "verdict": "contradicted",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "cpi-yoy-2026-08",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "cpi-mom-2026-08",
+          "verdict": "supported",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "retail-2026-06-revised",
+          "verdict": "contradicted",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "retail-2026-07-revised",
+          "verdict": "contradicted",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "retail-2025-10-revised",
+          "verdict": "contradicted",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "term-yoy",
+          "verdict": "term",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "zero-hits"
+        },
+        {
+          "id": "core-cpi-unanswerable",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "typo-cpi-unanswerable",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        }
+      ]
+    },
+    "legacy": {
+      "arm": "legacy",
+      "answerableCases": 9,
+      "top1": 6,
+      "citationCorrect": 6,
+      "documentEvidence": 9,
+      "paragraphEvidence": 0,
+      "contradictionsVisible": 0,
+      "contradictionCases": 4,
+      "falseCertainty": 2,
+      "unanswerableCases": 2,
+      "cases": [
+        {
+          "id": "cpi-yoy-2025-12",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "cpi-mom-2025-12",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "cpi-mom-as-yoy",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "cpi-yoy-2026-08",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "cpi-mom-2026-08",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "retail-2026-06-revised",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "stats-retail-2026-07",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "top1 应为 stats-retail-2026-08，实际 stats-retail-2026-07"
+        },
+        {
+          "id": "retail-2026-07-revised",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "stats-retail-2026-07",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "top1 应为 stats-retail-2026-08，实际 stats-retail-2026-07"
+        },
+        {
+          "id": "retail-2025-10-revised",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "stats-retail-2026-07",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": false,
+          "falseCertainty": false,
+          "reason": "top1 应为 stats-retail-2026-08，实际 stats-retail-2026-07"
+        },
+        {
+          "id": "term-yoy",
+          "verdict": "term",
+          "hits": [
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 7,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "没有段落定位"
+        },
+        {
+          "id": "core-cpi-unanswerable",
+          "verdict": "unanswerable",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": true,
+          "reason": "unexpected-hits"
+        },
+        {
+          "id": "typo-cpi-unanswerable",
+          "verdict": "unanswerable",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 10.25,
+              "applicableForValue": true,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 6.75,
+              "applicableForValue": false,
+              "applicableForTerm": false
+            },
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 2.25,
+              "applicableForValue": false,
+              "applicableForTerm": true
+            }
+          ],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": true,
+          "reason": "unexpected-hits"
+        }
+      ]
+    },
+    "hybrid": {
+      "arm": "hybrid",
+      "answerableCases": 9,
+      "top1": 9,
+      "citationCorrect": 9,
+      "documentEvidence": 9,
+      "paragraphEvidence": 9,
+      "contradictionsVisible": 4,
+      "contradictionCases": 4,
+      "falseCertainty": 0,
+      "unanswerableCases": 2,
+      "cases": [
+        {
+          "id": "cpi-yoy-2025-12",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 7.28,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "2025年12月份，全国居民消费价格同比上涨0.8%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 3.1,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "2026年8月份，全国居民消费价格同比上涨0.8%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "cpi-mom-2025-12",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 7.25,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "12月份，全国居民消费价格环比上涨0.2%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 3.08,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "8月份，全国居民消费价格环比上涨0.4%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "cpi-mom-as-yoy",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 7.28,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "2025年12月份，全国居民消费价格同比上涨0.8%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 3.1,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "2026年8月份，全国居民消费价格同比上涨0.8%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "cpi-yoy-2026-08",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 7.27,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "2026年8月份，全国居民消费价格同比上涨0.8%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 3.1,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "2025年12月份，全国居民消费价格同比上涨0.8%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "cpi-mom-2026-08",
+          "verdict": "supported",
+          "hits": [
+            {
+              "documentId": "stats-cpi-2026-08",
+              "score": 7.26,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "8月份，全国居民消费价格环比上涨0.4%。"
+              }
+            },
+            {
+              "documentId": "stats-cpi-2025-12",
+              "score": 3.08,
+              "applicableForValue": false,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 2,
+                "total": 2,
+                "text": "12月份，全国居民消费价格环比上涨0.2%。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "retail-2026-06-revised",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 7.7,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 13,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2026年 6月 环比增速（%）0.4。"
+              }
+            },
+            {
+              "documentId": "stats-retail-2026-07",
+              "score": 5.45,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 14,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2026年 6月 环比增速（%）0.35。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "retail-2026-07-revised",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 7.71,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 14,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2026年 7月 环比增速（%）0.01。"
+              }
+            },
+            {
+              "documentId": "stats-retail-2026-07",
+              "score": 5.45,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 15,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2026年 7月 环比增速（%）0.06。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "retail-2025-10-revised",
+          "verdict": "contradicted",
+          "hits": [
+            {
+              "documentId": "stats-retail-2026-08",
+              "score": 7.69,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 5,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2025年 10月 环比增速（%）0.14。"
+              }
+            },
+            {
+              "documentId": "stats-retail-2026-07",
+              "score": 5.45,
+              "applicableForValue": true,
+              "applicableForTerm": false,
+              "paragraph": {
+                "index": 6,
+                "total": 15,
+                "text": "附注5「环比数据修订」的修订结果表：2025年 10月 环比增速（%）0.15。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "contradictionVisible": true,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "term-yoy",
+          "verdict": "term",
+          "hits": [
+            {
+              "documentId": "stats-term-yoy-mom",
+              "score": 3.71,
+              "applicableForValue": false,
+              "applicableForTerm": true,
+              "paragraph": {
+                "index": 1,
+                "total": 2,
+                "text": "同比是以上年同期为基期相比较，即本期某一时间段（点）与上年某一时间段（点）相比，可以理解为今年第n月与去年第n月的比较。"
+              }
+            }
+          ],
+          "top1": true,
+          "citationCorrect": true,
+          "documentEvidence": true,
+          "paragraphEvidence": true,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "ok"
+        },
+        {
+          "id": "core-cpi-unanswerable",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        },
+        {
+          "id": "typo-cpi-unanswerable",
+          "verdict": "unanswerable",
+          "hits": [],
+          "top1": false,
+          "citationCorrect": false,
+          "documentEvidence": false,
+          "paragraphEvidence": false,
+          "contradictionVisible": null,
+          "falseCertainty": false,
+          "reason": "no-hits（正确留空）"
+        }
+      ]
+    }
+  },
+  "note": "no-retrieval 臂不返回任何材料；hybrid 是当前默认检索；legacy 是旧排序，设 SOURCE_RETRIEVAL=legacy 可回退。所有臂共用同一套固定查询和资料库，数值一致性按资料原文的 measure 复算。"
+}

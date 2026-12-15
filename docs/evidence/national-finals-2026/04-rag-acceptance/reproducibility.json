@@ -1,0 +1,143 @@
+{
+  "schema": "tuzheng.rag-acceptance-reproducibility.v1",
+  "generatedBy": "docs/evidence/national-finals-2026/04-rag-acceptance/check-reproducibility.ts",
+  "modelCalls": 0,
+  "execution": "offline: 固定题库＋固定资料库＋本地快照，无网络、无模型调用",
+  "frozen": {
+    "v1Comparison": {
+      "path": "docs/evidence/national-finals-2026/04-rag/retrieval-comparison.json",
+      "sha256": "7ee4872127d066c5feecb606dd58a5fe535d0730984b8081fe4e98ed54d1aedd",
+      "bytes": 27279
+    },
+    "v2Comparison": {
+      "path": "docs/evidence/national-finals-2026/04-rag-v2/retrieval-comparison-v2.json",
+      "sha256": "8ad83fc1ed1c02c03fca725ea0a5c48c913799a91ae323740a62a605fa3702db",
+      "bytes": 105560
+    }
+  },
+  "reruns": {
+    "v1": {
+      "command": "npx tsx scripts/evaluate-retrieval.ts",
+      "kind": "stdout",
+      "files": [
+        {
+          "path": "docs/evidence/national-finals-2026/04-rag-acceptance/rerun-v1-a.json",
+          "sha256": "6fed0cd4015eac5f48c444bf31da45e80173cd306aac4d8a23665c8bd181f70e",
+          "bytes": 27815
+        },
+        {
+          "path": "docs/evidence/national-finals-2026/04-rag-acceptance/rerun-v1-b.json",
+          "sha256": "6fed0cd4015eac5f48c444bf31da45e80173cd306aac4d8a23665c8bd181f70e",
+          "bytes": 27815
+        }
+      ],
+      "twoRunsIdentical": true
+    },
+    "v2": {
+      "command": "npx tsx scripts/evaluate-retrieval-v2.ts",
+      "kind": "written-artifact",
+      "files": [
+        {
+          "path": "docs/evidence/national-finals-2026/04-rag-acceptance/rerun-v2-artifact-a.json",
+          "sha256": "8ad83fc1ed1c02c03fca725ea0a5c48c913799a91ae323740a62a605fa3702db",
+          "bytes": 105560
+        },
+        {
+          "path": "docs/evidence/national-finals-2026/04-rag-acceptance/rerun-v2-artifact-b.json",
+          "sha256": "8ad83fc1ed1c02c03fca725ea0a5c48c913799a91ae323740a62a605fa3702db",
+          "bytes": 105560
+        }
+      ],
+      "twoRunsIdentical": true
+    }
+  },
+  "comparison": {
+    "v1": {
+      "frozenVsRerunDiffPaths": [
+        "$.code.commit",
+        "$.code.status",
+        "$.note",
+        "$.summary.hybrid.cases[0].hits[0].score",
+        "$.summary.hybrid.cases[0].hits[1].score",
+        "$.summary.hybrid.cases[1].hits[0].score",
+        "$.summary.hybrid.cases[1].hits[1].score",
+        "$.summary.hybrid.cases[2].hits[0].score",
+        "$.summary.hybrid.cases[2].hits[1].score",
+        "$.summary.hybrid.cases[3].hits[0].score",
+        "$.summary.hybrid.cases[3].hits[1].score",
+        "$.summary.hybrid.cases[4].hits[0].score",
+        "$.summary.hybrid.cases[4].hits[1].score",
+        "$.summary.hybrid.cases[5].hits[0].score",
+        "$.summary.hybrid.cases[5].hits[1].score",
+        "$.summary.hybrid.cases[6].hits[0].score",
+        "$.summary.hybrid.cases[6].hits[1].score",
+        "$.summary.hybrid.cases[7].hits[0].score",
+        "$.summary.hybrid.cases[7].hits[1].score",
+        "$.summary.hybrid.cases[8].hits[0].score"
+      ],
+      "diffCount": 20,
+      "scoreDriftPaths": [
+        "$.summary.hybrid.cases[0].hits[0].score",
+        "$.summary.hybrid.cases[0].hits[1].score",
+        "$.summary.hybrid.cases[1].hits[0].score",
+        "$.summary.hybrid.cases[1].hits[1].score",
+        "$.summary.hybrid.cases[2].hits[0].score",
+        "$.summary.hybrid.cases[2].hits[1].score",
+        "$.summary.hybrid.cases[3].hits[0].score",
+        "$.summary.hybrid.cases[3].hits[1].score",
+        "$.summary.hybrid.cases[4].hits[0].score",
+        "$.summary.hybrid.cases[4].hits[1].score",
+        "$.summary.hybrid.cases[5].hits[0].score",
+        "$.summary.hybrid.cases[5].hits[1].score",
+        "$.summary.hybrid.cases[6].hits[0].score",
+        "$.summary.hybrid.cases[6].hits[1].score",
+        "$.summary.hybrid.cases[7].hits[0].score",
+        "$.summary.hybrid.cases[7].hits[1].score",
+        "$.summary.hybrid.cases[8].hits[0].score"
+      ],
+      "scoreDriftCount": 17,
+      "summaryCountsIdentical": true,
+      "artifactByteIdentical": false,
+      "reason": "冻结产物生成于 08a1889；7692663「修复混合检索余弦归一化」既不在 08a1889 也不在初版复验用的 8728cbb 里，所以 hybrid 的命中分数按新归一化重算。"
+    },
+    "v2": {
+      "frozenVsRerunDiffPaths": [],
+      "diffCount": 0,
+      "scoreDriftPaths": [],
+      "scoreDriftCount": 0,
+      "summaryCountsIdentical": true,
+      "artifactByteIdentical": true
+    }
+  },
+  "casesSha256": {
+    "v1": {
+      "path": "docs/evidence/national-finals-2026/04-rag/retrieval-cases.json",
+      "rawBytes": "ebed6d636952bff425860aa117dbdb01da7a3161a73f8a13ffc6aeea1c0de5d3",
+      "rawBytesLength": 6816,
+      "crlfCount": 0,
+      "lfNormalized": "ebed6d636952bff425860aa117dbdb01da7a3161a73f8a13ffc6aeea1c0de5d3",
+      "lfNormalizedLength": 6816,
+      "stringifyAll": "e95ac961cb3db5c4286b56f84ea3d9fc65faae7d450ad11272c01288b62e331d",
+      "stringifyCases": "3a0cd491afbaff3d1a182cd52a39730e5172d4628794599b334605368a23199f",
+      "caseCount": 11
+    },
+    "v2": {
+      "path": "docs/evidence/national-finals-2026/04-rag-v2/cases-v2.json",
+      "rawBytes": "7d619e2d4739cfa3fcb674d4bbc28bd16a8f8393811b0cb515a1a08037ed3193",
+      "rawBytesLength": 19075,
+      "crlfCount": 642,
+      "lfNormalized": "c28263cb4c160a4623c7cac7f6a259d5529267378b1e55d5cab31794180fdb8d",
+      "lfNormalizedLength": 18433,
+      "stringifyAll": "547ac5dded38517faccd3fa84fbb336c71fef9104720c8b2d06640f37b3e0e30",
+      "stringifyCases": "5722510ce5cf70fc48573b8e2e4ef2e58d90a348b7ec7219ded7a7ec094ff3c5",
+      "caseCount": 30
+    }
+  },
+  "librarySha256": {
+    "base": "4732b84a1e8e07d3a8a24e55f6d2533bb9e6c50490ee371fd93bdda4aace925e",
+    "extended": "0e58dcb550237f35f712fcc9dbb78ccf819445e8bbc2a760107f9de8ca3ec744",
+    "v1ArtifactCases": "ebed6d636952bff425860aa117dbdb01da7a3161a73f8a13ffc6aeea1c0de5d3",
+    "v2ArtifactCases": "7d619e2d4739cfa3fcb674d4bbc28bd16a8f8393811b0cb515a1a08037ed3193"
+  },
+  "note": "casesSha256 三种口径并列：rawBytes 是磁盘原始字节（core.autocrlf=true 检出为 CRLF），lfNormalized 等同 git blob 的哈希，stringify* 是 JSON 规范化后的哈希。评测脚本用 rawBytes，所以产物 inputs.casesSha256 记的是 rawBytes 值。"
+}

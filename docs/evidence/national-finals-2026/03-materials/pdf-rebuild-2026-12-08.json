@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-12-08T11:07:00+08:00",
+  "branch": "ui/apple-com-replica",
+  "candidateCommit": null,
+  "commitNote": "工作区未提交：本轮改动尚未形成提交 SHA，PDF 内嵌 __COMMIT__ 仍为构建脚本注入的当前 HEAD 值，提交后需重出一次并在本文件补记 SHA。",
+  "scope": "2026-12-08 失败态工具轨迹（流式失败响应回传失败前已发生的调用）+ 暗色档历史变量兜底（web/evidence-room-workspaces.css 新增 25 行）+ 赛事报告正文补写「失败前轨迹 / 中断态 / 一次性回退通道限制」后，在生产构建（127.0.0.1:4173，dist 由本轮 npm run build 产出）上重冻结 36 张主题截图并重编三份提交 PDF。全程 0 次付费模型调用。",
+  "artifacts": [
+    {
+      "path": "docs/submission/web-match-competition-report.pdf",
+      "bytes": 1358327,
+      "sha256": "44dd21af24b9a01b7996462e1ff426075734279c3c3a63717607004bbde50905",
+      "pages": 18,
+      "command": "node docs/submission/build-report.mjs --competition"
+    },
+    {
+      "path": "docs/submission/tuzheng-project-introduction.pdf",
+      "bytes": 628348,
+      "sha256": "c9151f545e626e6b5544c97f14a9a3c7a1c5639982c5ee1cf169ed0d3eb986b0",
+      "pages": 4,
+      "command": "node docs/submission/build-report.mjs --introduction"
+    },
+    {
+      "path": "docs/submission/web-match-technical-report.pdf",
+      "bytes": 1310704,
+      "sha256": "5cf557ac28715f3bf833f27e479d2cf16fbecc9f07562358026c90de4807aa60",
+      "pages": 25,
+      "command": "node docs/submission/build-report.mjs"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "docs/submission/competition-report.html",
+      "bytes": 53836,
+      "sha256": "80c21b37118c6658152015408f5ff87b8a91ab8c0687435dde89521f0e033eb8"
+    },
+    {
+      "path": "docs/submission/technical-report.html",
+      "bytes": 81602,
+      "sha256": "eae4a5a4c3783441803187ce7fa67e6efd6e7496af9a750226cbb517569a4e2c"
+    },
+    {
+      "path": "docs/submission/pre-guidance-introduction.html",
+      "bytes": 10384,
+      "sha256": "f753efa3646228f67a823bdd71a15d6a94334844f482fdc1479de461312b82a5"
+    }
+  ],
+  "deck": {
+    "path": "docs/submission/national-finals-2026/tuzheng-national-finals-defense.pptx",
+    "bytes": 430946,
+    "pages": 12,
+    "sha256": "86e7ef50d4bc4f3e87b883775dbe8b3977356b9aca16a0dd3c2673fb8b0e15e2",
+    "note": "本轮未改答辩 PPT，指纹与 2026-12-06 一致。"
+  },
+  "verification": {
+    "uiThemeAudit": "生产构建 127.0.0.1:4173：screens 36 / failedScreens 0，24 组主题 / 0 失败（minLightContrast 4.69，minDarkContrast 5.89），12 个面板 / 0 失败，totalContrastFailures 0，unexpectedPosts 0，pageErrors []",
+    "screenshots": "36 张 PNG 重冻结；verify:screens 检查 36 / suspicious 0 / dimensionMismatch 0 / sha256Mismatch 0 / missing 0（docs/evidence/national-finals-2026/03-materials/screenshot-structure-2026-12-08.json）",
+    "pdfChecks": "introduction 4p / competition 18p / technical 25p，--check 全部 exit 0",
+    "materialsGate": "npm run verify:materials 通过：已核对 157 项；正式视频 398.233 秒、至少 1080p、1 条音轨；0 次模型请求",
+    "docsGate": "npm run docs:check：249 份文档 / 1269 条本地链接 / 0 缺失",
+    "realModelRequests": 0
+  },
+  "notes": [
+    "截图必须在生产构建上冻结：dev 服务器（vite 5173）上同一脚本会报 9 组暗色对比度失败（本次修复前的既有假阳性/既有缺陷），已由 web/evidence-room-workspaces.css 新增的暗色档变量兜底修好；修复后 dev 与生产均为 0 组失败。",
+    "赛事报告正文本轮新增一句：工具循环中途失败时回传失败前已发生的调用；没等到结果的调用单列「中断」、不给结果摘要、不写「停止原因」；一次性回退通道结构上不产生明细，页面只说该通道不回传记录。为保持「一节一页」，该句并入既有灰框、图注同步改写，未压缩任何图表。",
+    "12-06 旧版三份 PDF（1357627 / 627849 / 1310700 字节）已被本轮替换。",
+    "pdf-rebuild 记录里的 candidateCommit 为空：本轮改动仍在工作区，提交后需重出 PDF 并在本文件补记 SHA；不得据本文件声称材料已与某个提交 SHA 对齐。"
+  ]
+}
