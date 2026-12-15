@@ -61,6 +61,10 @@ const forwarded = computed(() => {
 function build() {
   const { className, style, rest } = forwarded.value;
   const extra: Record<string, unknown> = { ...rest };
+  if ("maxlength" in extra) {
+    extra.maxLength = extra.maxlength;
+    delete extra.maxlength;
+  }
   if (style) extra.style = style;
   if (props.testid) extra["data-testid"] = props.testid;
   return createElement(GlassInput, {

@@ -4,6 +4,9 @@
  * 纯本地会话管理，0 次自动模型调用。
  */
 import { computed, onBeforeUnmount, ref } from "vue";
+import GlassButtonIsland from "./glass/GlassButtonIsland.vue";
+import GlassInputIsland from "./glass/GlassInputIsland.vue";
+import GlassSelectIsland from "./glass/GlassSelectIsland.vue";
 import {
   ARTICLE_BATCH_MAX,
   BATCH_STATUS_LABELS,
@@ -265,7 +268,7 @@ onBeforeUnmount(() => {
 .batch-stats .is-conflict { color:var(--sk-red); font-weight:600; }
 .batch-stats .is-warn { color:var(--sk-amber); font-weight:600; }
 .batch-list { display:flex; flex-direction:column; gap:10px; margin:0; padding:0; list-style:none; }
-.batch-item { display:flex; gap:12px; padding:14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-bg); }
+.batch-item { display:flex; gap:12px; padding:14px; border:1px solid var(--sk-line); border-radius:var(--sk-r-block); background:var(--sk-bg); overflow:clip; overflow-clip-margin:0px; }
 .batch-thumb { width:72px; height:54px; object-fit:contain; border:1px solid var(--sk-line); border-radius:var(--sk-r-media); background:var(--sk-fill-2); flex:none; }
 .batch-item-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
 .batch-item-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 12px; }

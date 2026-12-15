@@ -428,7 +428,7 @@ test("逐条核对、更正、重算，查看审计记录并重置", async ({ pa
   const layout = await page.evaluate(() => {
     const confirm = document.querySelector(".claim-observation-body .confirm-button");
     const hint = document.querySelector(".claim-observation-body .confirm-hint");
-    const reset = document.querySelector(".reset-audit-button");
+    const reset = document.querySelector(".reset-audit-glass");
     const inputs = [...document.querySelectorAll(".claim-workspace-point-fields input")];
     let buttonHintOverlap = 0;
     if (confirm && hint) {

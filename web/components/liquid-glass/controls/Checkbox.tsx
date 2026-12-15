@@ -23,6 +23,8 @@ export type CheckboxProps = {
   shape?: 'rounded' | 'circle'
   size?: 'sm' | 'md' | 'lg'
   disabled?: boolean
+  /** Lands on the real button[role=checkbox] control (not the wrapper). */
+  testid?: string
   /** Submits with the form around it under this name while checked. */
   name?: string
   /** Lens swell while pressed. */
@@ -123,6 +125,7 @@ export function Checkbox({
   size = 'md',
   disabled = false,
   name,
+  testid,
   swell = 1.18,
 }: CheckboxProps) {
   const id = useId()
@@ -170,6 +173,7 @@ export function Checkbox({
         onCheckedChange={(next) => setOn(next === true)}
         disabled={disabled}
         name={name}
+        data-testid={testid}
         onPointerDown={() => (pressedRef.current = true)}
         onPointerUp={() => (pressedRef.current = false)}
         onPointerLeave={() => (pressedRef.current = false)}

@@ -99,9 +99,9 @@ const activeSentence = computed(() => (
 ));
 
 const tabOptions = [
-  { value: "pie", label: "饼图占比加总校验" },
-  { value: "multi-bar", label: "多柱图任选双柱对比" },
-  { value: "line", label: "折线图坡度与宽高比体检" },
+  { value: "pie", label: "饼图加总", "aria-label": "饼图占比加总校验", testid: "dist-tab-pie" },
+  { value: "multi-bar", label: "多柱对比", "aria-label": "多柱图任选双柱对比", testid: "dist-tab-multibar" },
+  { value: "line", label: "折线坡度", "aria-label": "折线图坡度与宽高比体检", testid: "dist-tab-line" },
 ];
 function pickTab(value: string): void {
   tab.value = value as ToolTab;

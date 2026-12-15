@@ -1,19 +1,19 @@
 import { expect, test } from "@playwright/test";
 import { tabTo } from "./keyboard.js";
-import { gotoLanding, gotoSourceAudit } from "./navigation.js";
+import { gotoSourceAudit } from "./navigation.js";
 
-test("首页来源主入口载入 CPI 输入，刷新保留入口语义且不自动调用模型", async ({ page }) => {
+test("首页主按钮载入 CPI 来源核验输入，刷新保留入口语义且不自动调用模型", async ({ page }) => {
   let modelRequests = 0;
   await page.route(/\/api\/(source-audit\/(investigate|resume)|audit\/image|settings\/test-connection)$/, async (route) => {
     modelRequests += 1;
     await route.fulfill({ status: 503, json: { error: { message: "本用例不调用模型" } } });
   });
-  await gotoLanding(page);
-  const entry = page.getByRole("link", { name: "试用 CPI 来源核验样例" });
+  await page.goto("/");
+  const entry = page.getByRole("button", { name: "核对这一条" });
   await expect(entry).toBeVisible();
-  await expect(entry).toHaveAttribute("href", "/source-audit?sample=cpi-2025-12");
   await entry.focus();
   await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/source-audit\?sample=cpi-2025-12/);
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   await expect(page.getByLabel("要核对的配文", { exact: false })).toHaveValue("比上月上涨 0.8%");
   await expect(page.locator(".source-input-notice")).toContainText("未开始核验");

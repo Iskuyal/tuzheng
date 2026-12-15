@@ -5,7 +5,7 @@ import SiteHeader from "../components/SiteHeader.vue";
 import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
 import GlassLinkIsland from "../components/glass/GlassLinkIsland.vue";
 import GlassSurfaceIsland from "../components/glass/GlassSurfaceIsland.vue";
-import { queueLandingUpload } from "../upload-transfer.js";
+import { queueLandingUpload, requestLandingSourceSample } from "../upload-transfer.js";
 import { SOURCE_CPI_SAMPLE } from "../../shared/cpi-sample.js";
 
 const router = useRouter();
@@ -110,6 +110,8 @@ function scheduleProgress(): void {
 
 // 主按钮进工作台，就地不动画：这一步是「去做事」，不是「看演示」。
 function onValidate(): void {
+  // 来源核验页被 KeepAlive 缓存：显式登记一次样例请求，返回后再点主按钮也会换成 CPI 样例。
+  requestLandingSourceSample();
   void router.push({ path: "/source-audit", query: { sample: SOURCE_CPI_SAMPLE.id } });
 }
 

@@ -7,7 +7,7 @@ import { createGlassIsland, type GlassIsland } from "./mount";
 
 defineOptions({ inheritAttrs: false });
 
-export type GlassTabItem = { value: string; label: string };
+export type GlassTabItem = { value: string; label: string; testid?: string };
 
 const props = withDefaults(
   defineProps<{

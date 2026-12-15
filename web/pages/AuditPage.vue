@@ -3243,6 +3243,18 @@ onBeforeUnmount(() => {
   padding: 0 18px;
 }
 
+/* 长文案的升级按钮在窄屏内换行，避免 320px 下横向溢出 */
+.room-audit :deep(.upgrade-source-button) {
+  flex-shrink: 1;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--sk-touch);
+  padding: 8px 18px;
+  white-space: normal;
+  text-align: center;
+  line-height: 20px;
+}
+
 /* 样例胶囊：玻璃当底板，内层仍是原来的 <button>（aria-pressed / title / 点击全不动） */
 .room-audit .sample-list :deep(.sample-pill) {
   display: inline-flex;
