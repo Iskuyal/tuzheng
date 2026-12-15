@@ -55,6 +55,6 @@
     "shared/source-library.ts": "5aa0aa741c8a08960fb491ffc3c54d1bdd96ba87731eb2a8f4b4343099f6d1d0",
     "server/anthropic-messages.ts": "38b2ba3752a79ad94878e5f87e4960bef47ffe2b62de3a9296b676b85f7c46e8",
     "server/model-settings.ts": "49939e22b7261de700ff2458bdab21b36335db1925340c4821be086f79185190",
-    "package-lock.json": "e6a0f771f156f6512fda1578546a6e2f2faa809a40f22389c7b4433af0a93a0f"
+    "package-lock.json": "0ff22e6a595dc7e5ea7c4e4d2214d073db322de3dc3018ef849f666b858045f8"
   }
 }
