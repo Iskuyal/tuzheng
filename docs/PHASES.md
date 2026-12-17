@@ -1,6 +1,6 @@
 # 当前阶段与路线图
 
-更新：2026-12-06。规划、实现、实测和负责人验收分别记录。本文说明当前进度；整理前的完整日期记录、原始分母、失败及当时待办，见[历史路线图](history/PHASES-2026-10-18.md)。
+更新：2026-12-17。规划、实现、实测和负责人验收分别记录。本文说明当前进度；整理前的完整日期记录、原始分母、失败及当时待办，见[历史路线图](history/PHASES-2026-10-18.md)。
 
 > 2026-12-03 最新主线实测（提交 `5613d5b` 之上同步交付材料）：已补齐流式库一致性修复、运行态诊断、图内升级交接与离线核稿导出、像素标尺手动校准、4 场景真实历史回放与本机核验夹、MCP 2.0 协议交互式试跑台、真实归档评测可视化看板、离线图表失真体检工具箱与单篇文章多图核查清单。全量门禁实测：`npm run lint` 0 问题、`npm run typecheck` 0 错误、`npm test` 59 文件 777 项通过、全量 `npm run test:e2e` 三视口 318 通过 / 3 既有跳过、`npm run build` 独立异步拆包通过、生产构建 `serve-prod.js` 三视口走查通过且四路由 FCP/LCP 484–604 ms（CLS ≤ 0.083，0 控制台错误，0 外网请求，证据见 [prod-vitals-a11y-2026-12-03.json](evidence/national-finals-2026/06-demo-walkthrough/prod-vitals-a11y-2026-12-03.json)）、36 张最新主题截图结构自检 0 异常、12 个冻结文件 0 改动、0 次付费模型调用。未完成仍属人工事项：公网域名部署、新版演示视频重录、仓库切 PUBLIC、真人读者研究、授权付费真模型评测与官方最终提交回执。
 
@@ -24,6 +24,7 @@
 
 | 记录 | 已取得的证据 | 边界 |
 | --- | --- | --- |
+| [2026-12-17 CI 超时修复与材料同步](evidence/national-finals-2026/03-materials/pdf-rebuild-2026-12-17.json) | 对齐远端深色液态玻璃主线（`bb9ad20`），修复无硬件 GPU CI 下 Edge 软件 WebGL2 导致的端到端 20 分钟超时与校验脚本过期选择器（`2e83ab6`）；实测 `npm run lint` 0 问题、`npm run typecheck` 0 错误、`npm run build` 348 模块、`npm test` 59 文件 781 项通过、`test:recording` 6/6、`eval:samples` 23/23、`eval:holdout --verify` 12 题通过、`verify:model-config` 4 组通过、`verify:mcp` 19 项通过、`CI=1 npm run test:e2e` 285 通过 / 3 既有跳过（3 分 37 秒）、`verify:ui --states` 36 屏 / 24 组主题 / 12 面板全 0 失败（最低对比度 5.97:1）、`verify:screens` 36/36 通过、`verify:demo` 三视口全 7 步通过；基于 `2e83ab6` 刷新 36 张状态截图并重编三份 PDF（介绍 4 页 / 赛事 18 页 / 技术 25 页，均通过 `--check`），0 次付费模型调用 | CI 端到端禁用软件 WebGL 走引擎既有 CSS 回退路径；人工提交项仍待负责人执行：官方通知与截止日期核对、新版视频审片切换、仓库转 PUBLIC、网盘上传、真实 UID/手机号/回执、36 张截图人工目视与答辩掐表彩排、公网域名部署与真人读者研究 |
 | [2026-12-06 Apple 视觉系统与材料重制](reviews/2026-12-06-apple-design-ui.md) | `ui/apple-com-replica` 已合入 `main`（`3089802`）并推送远端；四路由与全站 17 份 Vue 组件完成 Apple 视觉令牌迁移；`npm run lint` 0 问题、`npm run typecheck` 0 错误、`npm run build`（127 modules）通过、`npm test` 59 文件 777 项通过、`test:recording` 6/6、`eval:samples` 23/23、`eval:holdout --verify` 12 题通过、`verify:model-config` 4 组通过、`verify:materials` 157 项通过、`docs:check` 0 缺失；`verify:ui --states` 36 屏、24 组浅／暗主题（浅最低 4.63:1、暗最低 5.16:1）与 12 组展开面板全 0 失败，`verify:screens` 36/36 通过；在 `cdd2df6` 刷新 36 张状态截图、23 张提交配图、12 页 Apple 风格答辩 PPT（430,946 字节）与三份国赛 PDF（介绍 4 页 / 赛事 18 页 / 技术 25 页，均通过 `--check`）；另在本机独立目录 `docs/submission/demo-2026-12-06/` 完成 361.967 秒双输出演示视频录制（含授权的 1 次实时流式模型调用） | 截图、PPT 与 PDF 重制均为 0 次模型调用，12 个冻结文件 0 改动；新版视频仅存独立目录待负责人看听确认，尚未替换 `materials.json` 中的 2026-10-28 正式视频；本机无 SF Pro 回落系统字体，字形差异未验；对比度为程序化 DOM 合成推算；未做真机、读屏、公网部署与真人读者研究 |
 | [2026-11-28 任务 02 无密钥回放](evidence/national-finals-2026/02-replay/README.md) | 归档 2026-10-13 真实响应；481 项单测、目标 e2e 10 项通过、2 项跳过、构建、195 份文档/988 条链接、157 项材料及 12 屏视觉检查通过；0 次模型调用 | 回放是旧构建 `8a89374` 的历史记录；代码已于 2026-11-28 随 `08a1889` 提交；未部署公网、未做真实模型或真人读者研究，也没有正式提交回执 |
 | [2026-11-28 任务 04 RAG 对照](evidence/national-finals-2026/04-rag/README.md) | 固定 11 题/5 份资料；hybrid 9/9 Top-1、9/9 引用、9/9 段落、4/4 冲突可见、0 次错误确定性；legacy 6/9、0/4、2 次错误确定性；0 次模型调用 | 小样本回归对照，不是通用 benchmark；所谓“向量”是离线 TF-IDF，不是神经 embedding；指标错字会安全返回空但属召回失败；默认已切到段落级混合检索，设 `SOURCE_RETRIEVAL=legacy` 可回退 |

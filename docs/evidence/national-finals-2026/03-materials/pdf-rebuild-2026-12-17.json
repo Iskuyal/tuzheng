@@ -1,0 +1,54 @@
+{
+  "generatedAt": "2026-12-17T18:33:00+08:00",
+  "branch": "main",
+  "candidateCommit": "2e83ab6",
+  "scope": "2026-12-17 同步 origin/main 深色液态玻璃主线（bb9ad20）、修复 CI 无头浏览器软件 WebGL 超时与主题/走查脚本（2e83ab6）后，在生产构建（127.0.0.1:4173）上刷新 36 张最新深色液态玻璃界面截图、三视口无密钥回放走查与三份国赛 PDF。全程 0 次付费模型调用。",
+  "artifacts": [
+    {
+      "path": "docs/submission/web-match-competition-report.pdf",
+      "bytes": 1374943,
+      "sha256": "f50de3ea21ecba1c27cfbfc80d55d9a0487c53f13749c125e98cc18ab4da90c8",
+      "pages": 18,
+      "command": "node docs/submission/build-report.mjs --competition"
+    },
+    {
+      "path": "docs/submission/tuzheng-project-introduction.pdf",
+      "bytes": 632393,
+      "sha256": "e392c836c575ab63057bf70ea0af28c66def70ff2a1fad66fe763c7d75a50b68",
+      "pages": 4,
+      "command": "node docs/submission/build-report.mjs --introduction"
+    },
+    {
+      "path": "docs/submission/web-match-technical-report.pdf",
+      "bytes": 1315789,
+      "sha256": "3172c627b4d7a5d9f6181e52972402f7419581f06965bca58bdc911757c06910",
+      "pages": 25,
+      "command": "node docs/submission/build-report.mjs"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "docs/submission/competition-report.html",
+      "bytes": 53401,
+      "sha256": "0be8be4da3b15a948b66561f0797d6fc91e344060e85c520e055a32a931b122f"
+    },
+    {
+      "path": "docs/submission/technical-report.html",
+      "bytes": 81602,
+      "sha256": "eae4a5a4c3783441803187ce7fa67e6efd6e7496af9a750226cbb517569a4e2c"
+    }
+  ],
+  "screenshots": {
+    "manifest": "docs/evidence/national-finals-2026/03-materials/screenshots-current/manifest.json",
+    "version": "86f8b53bb3c8cdc22f2aa4e3c3290b8b107f8247dd8d81efa655143f5ce327a1",
+    "structureRecord": "docs/evidence/national-finals-2026/03-materials/screenshot-structure-2026-12-17.json",
+    "summary": "checked 36 / suspicious 0 / dimensionMismatch 0 / sha256Mismatch 0 / missing 0 / undecodable 0"
+  },
+  "verification": {
+    "uiThemeAudit": "生产构建 127.0.0.1:4173：screens 36 / failedScreens 0，24 组主题 / 0 失败（minLightContrast 5.97，minDarkContrast 5.97），12 个面板 / 0 失败，totalContrastFailures 0，totalTouchViolations 0，unexpectedPosts 0，pageErrors []",
+    "demoWalkthrough": "三视口 320x640（6455 ms）/ 390x844（1547 ms）/ 1280x900（2386 ms）全 7 步通过，investigate 0 次，外部请求拦截 0 次，页面错误 0 次（docs/evidence/national-finals-2026/06-demo-walkthrough/walkthrough-2026-12-17-three-viewports.json）",
+    "pdfChecks": "introduction 4p / competition 18p / technical 25p，--check 全部 exit 0",
+    "ciE2e": "CI=1（无头 Edge 禁用软件 WebGL 回退纯 CSS 玻璃）全量 285 通过 / 3 既有跳过 / 0 失败（3m37s）",
+    "realModelRequests": 0
+  }
+}

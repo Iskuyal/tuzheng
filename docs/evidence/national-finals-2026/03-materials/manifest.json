@@ -1,26 +1,26 @@
 {
   "generatedAt": "2026-11-28T03:36:00+08:00",
-  "latestRefreshAt": "2026-12-08T11:07:00+08:00",
-  "latestRefreshNote": "2026-12-08 在失败态工具轨迹与暗色档对比度返修后，于生产构建（127.0.0.1:4173）重冻结 36 张主题截图、重编三份 PDF 并同步赛事报告正文；逐文件复算见 pdf-rebuild-2026-12-08.json。",
+  "latestRefreshAt": "2026-12-17T18:35:00+08:00",
+  "latestRefreshNote": "2026-12-17 对齐远端深色液态玻璃主线（bb9ad20）、修复 CI 无头浏览器软件 WebGL 超时与主题/走查脚本（2e83ab6）后，在生产构建（127.0.0.1:4173）上重冻结 36 张主题截图、重编三份 PDF 并同步提交说明与上传清单；逐文件复算见 pdf-rebuild-2026-12-17.json。",
   "generatedBy": "lead（root 代理，人工核对）",
-  "candidateCommit": "cdd2df6",
+  "candidateCommit": "2e83ab6",
   "branch": "main",
-  "note": "冻结时刻工作区除本清单与同目录证据文件外已全部提交；2026-12-06 合入 Apple 视觉令牌界面重构（3089802）并刷新全部截图、文稿与 12 页答辩 PPT 后重出三份 PDF，PDF 内嵌 __COMMIT__ 为 cdd2df6。",
-  "refreshedAt": "2026-12-06T15:58:14+08:00",
-  "refreshedNote": "2026-12-06 在 cdd2df6 上重编三份 Apple 视觉版 PDF 并同步 docs/submission/README.md 后，使用 node crypto 逐项复算全部 9 个交付文件（checked 9 ok 9 bad 0）。",
-  "pdfRebuiltAt": "2026-12-06T15:30:00+08:00",
-  "pdfRebuildNote": "2026-12-06 在最新源文提交 cdd2df6 下升级 Apple 视觉样式、刷新 36 张状态截图与 23 张提交配图并同步 12 页答辩 PPT 后重出三份 PDF：赛事报告 18 页 / 1357627 字节 / e167582e…，作品介绍 4 页 / 627849 字节 / 0504b262…，开发技术报告 25 页 / 1310700 字节 / 72a19d1b…。",
-  "pdfRebuildRecord": "docs/evidence/national-finals-2026/03-materials/pdf-rebuild-2026-12-08.json",
+  "note": "冻结时刻工作区除本清单与同目录证据文件外已全部提交；2026-12-17 在 2e83ab6 上刷新 36 张当前主题截图并重出三份 PDF，PDF 内嵌 __COMMIT__ 为 2e83ab6。",
+  "refreshedAt": "2026-12-17T18:35:00+08:00",
+  "refreshedNote": "2026-12-17 在 2e83ab6 上重编三份 PDF 并同步 docs/submission/README.md 后，逐项复算全部 9 个交付文件（checked 9 ok 9 bad 0）。",
+  "pdfRebuiltAt": "2026-12-17T18:33:00+08:00",
+  "pdfRebuildNote": "2026-12-17 在提交 2e83ab6 下刷新 36 张状态截图后重出三份 PDF：赛事报告 18 页 / 1374943 字节 / f50de3ea…，作品介绍 4 页 / 632393 字节 / e392c836…，开发技术报告 25 页 / 1315789 字节 / 3172c627…。",
+  "pdfRebuildRecord": "docs/evidence/national-finals-2026/03-materials/pdf-rebuild-2026-12-17.json",
   "verifier": {
     "npm run verify:materials": "通过：已核对 157 项；正式视频 398.233 秒、至少 1080p、1 条音轨；0 次模型请求",
-    "npm run docs:check": "2026-12-06 复核通过（0 缺失，份数与链接数以提交前最后一次运行输出为准）"
+    "npm run docs:check": "2026-12-17 复核通过（0 缺失，份数与链接数以提交前最后一次运行输出为准）"
   },
   "files": [
     {
       "path": "docs/submission/tuzheng-project-introduction.pdf",
-      "bytes": 628348,
+      "bytes": 632393,
       "pages": 4,
-      "sha256": "c9151f545e626e6b5544c97f14a9a3c7a1c5639982c5ee1cf169ed0d3eb986b0"
+      "sha256": "e392c836c575ab63057bf70ea0af28c66def70ff2a1fad66fe763c7d75a50b68"
     },
     {
       "path": "docs/submission/technical-report.html",
@@ -29,20 +29,20 @@
     },
     {
       "path": "docs/submission/competition-report.html",
-      "bytes": 53836,
-      "sha256": "80c21b37118c6658152015408f5ff87b8a91ab8c0687435dde89521f0e033eb8"
+      "bytes": 53401,
+      "sha256": "0be8be4da3b15a948b66561f0797d6fc91e344060e85c520e055a32a931b122f"
     },
     {
       "path": "docs/submission/web-match-technical-report.pdf",
-      "bytes": 1310704,
+      "bytes": 1315789,
       "pages": 25,
-      "sha256": "5cf557ac28715f3bf833f27e479d2cf16fbecc9f07562358026c90de4807aa60"
+      "sha256": "3172c627b4d7a5d9f6181e52972402f7419581f06965bca58bdc911757c06910"
     },
     {
       "path": "docs/submission/web-match-competition-report.pdf",
-      "bytes": 1358327,
+      "bytes": 1374943,
       "pages": 18,
-      "sha256": "44dd21af24b9a01b7996462e1ff426075734279c3c3a63717607004bbde50905"
+      "sha256": "f50de3ea21ecba1c27cfbfc80d55d9a0487c53f13749c125e98cc18ab4da90c8"
     },
     {
       "path": "docs/submission/tuzheng-project-manual.pdf",
@@ -61,10 +61,10 @@
     },
     {
       "path": "docs/submission/README.md",
-      "bytes": 13306,
-      "sha256": "e02135a21f3145c6c7ed6678eaa2dbf8b93e89e5f242ca4ad4e96e3bbea6a6b7",
-      "rehashedAt": "2026-12-08T11:20:00+08:00",
-      "rehashedNote": "2026-12-08 同步失败态工具轨迹、暗色对比度 4.69/5.89、三份 PDF 重建与本日说明段后重算"
+      "bytes": 12693,
+      "sha256": "161ac75d6eda73d38b7337914f0849c3f926ba73e97b31d389088c2216b035e9",
+      "rehashedAt": "2026-12-17T18:35:00+08:00",
+      "rehashedNote": "2026-12-17 同步 2e83ab6 CI 修复、36 张最新界面截图与三份 PDF 重建后重算"
     }
   ],
   "notIncluded": [
