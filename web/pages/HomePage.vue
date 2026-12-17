@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
@@ -7,37 +7,79 @@ import GlassLinkIsland from "../components/glass/GlassLinkIsland.vue";
 import { queueLandingUpload, requestLandingSourceSample } from "../upload-transfer.js";
 import { SOURCE_CPI_SAMPLE } from "../../shared/cpi-sample.js";
 
+type StageId = 1 | 2 | 3;
+type DemoCardKey = "conflict" | "axis" | "claims" | "source";
+
+interface StageMetaItem {
+  id: StageId;
+  code: string;
+  label: string;
+  hint: string;
+}
+
+interface DemoCardItem {
+  key: DemoCardKey;
+  title: string;
+  tag: string;
+  needsKey: boolean;
+  claim: string;
+  verdict: string;
+  route: string;
+}
+
+interface CompareRow {
+  label: string;
+  value: string;
+  widthPercent: string;
+  tone: "err" | "amber";
+}
+
+const CYCLE_INTERVAL_MS = 3400;
+
 const router = useRouter();
 const fileInput = ref<HTMLInputElement | null>(null);
 const statsEl = ref<HTMLElement | null>(null);
 const pickError = ref("");
 
-// 审片仪 3 阶段自动巡检：悬停暂停，点击任意步骤即手动接管。
-const stage = ref<1 | 2 | 3>(1);
+// 审片仪 3 阶段巡检：悬停或键盘聚焦暂停，点击或方向键切步即手动接管。
+const stage = ref<StageId>(1);
 const autoPlaying = ref(true);
-const hoverPaused = ref(false);
+const loupePaused = ref(false);
+const reducedMotion = ref(false);
+const progressRun = ref(0);
 const readoutDisplay = ref("0.8");
 const axisTruncated = ref(true);
-const activeDemoKey = ref<string>("axis");
+const activeDemoKey = ref<DemoCardKey>("axis");
 const statsLit = ref(false);
 const statDisplays = ref([5, 37, 18]);
 
 const sparkBars = [0.34, 0.42, 0.38, 0.47, 0.5, 0.45, 0.53, 0.52, 0.58, 0.61, 0.59, 0.88];
 
-const stageMeta = [
-  { id: 1 as const, code: "01", label: "读取图上数字", hint: "光学扫读柱高与末月标注" },
-  { id: 2 as const, code: "02", label: "圈出配文缺口", hint: "核对「比上月」是否有口径依据" },
-  { id: 3 as const, code: "03", label: "对照公开来源", hint: "并排同比 0.8% 与环比 0.2%" }
+const stageMeta: StageMetaItem[] = [
+  { id: 1, code: "01", label: "读取图上数字", hint: "光学扫读柱高与末月标注" },
+  { id: 2, code: "02", label: "圈出配文缺口", hint: "核对「比上月」是否有口径依据" },
+  { id: 3, code: "03", label: "对照公开来源", hint: "并排同比 0.8% 与环比 0.2%" }
 ];
 
-const demoCards = [
+const cpiCompareRows: CompareRow[] = [
+  { label: "同比", value: "0.8%", widthPercent: "84%", tone: "err" },
+  { label: "环比", value: "0.2%", widthPercent: "21%", tone: "amber" }
+];
+
+const multiClaimRows = [
+  { label: "营业收入 +25%", status: "双值齐全", hit: true },
+  { label: "利润 +40%", status: "双值齐全", hit: true },
+  { label: "用户数 +20%", status: "缺 2025 值", hit: false }
+];
+
+const demoCards: DemoCardItem[] = [
   {
     key: "conflict",
     title: "图内矛盾",
     tag: "免 Key",
     needsKey: false,
     claim: "标题写「增长 40%」",
-    verdict: "按图上 80 → 100 实算仅 25%，差 15 个百分点。",
+    verdict: "按图上 80 → 100 万元实算仅 25%，差 15 个百分点。",
     route: "/audit?sample=conflict"
   },
   {
@@ -45,8 +87,8 @@ const demoCards = [
     title: "纵轴截断",
     tag: "免 Key · 可切基线",
     needsKey: false,
-    claim: "82 到 100 画成陡增十倍",
-    verdict: "纵轴从 80 起而非 0，点击按钮切换 0 / 80 基线看柱高形变。",
+    claim: "80 到 100 万元的增长被画成悬殊落差",
+    verdict: "纵轴从 80 起而非 0，2024 年 80 万元柱高贴近底线，切换 0 / 80 基线看柱高形变。",
     route: "/audit?sample=axis-truncated"
   },
   {
@@ -54,8 +96,8 @@ const demoCards = [
     title: "多条主张分组核对",
     tag: "免 Key",
     needsKey: false,
-    claim: "收入、利润、用户数挤在一句话",
-    verdict: "拆成三条逐一落位：仅收入有图内柱支撑，另两条缺失。",
+    claim: "收入、利润、用户数挤在一张图里",
+    verdict: "拆成三条逐一核对：收入 +25% 与利润 +40% 双值齐全，用户数 +20% 缺 2025 年数值需确认。",
     route: "/audit?sample=multi-claims"
   },
   {
@@ -71,96 +113,172 @@ const demoCards = [
 
 const statsMeta = [
   { target: 5, label: "条冻结基线" },
-  { target: 37, label: "份扩展方志库" },
+  { target: 37, label: "份统计局扩展库" },
   { target: 18, label: "张图 · 4 份真实归档" }
 ];
 
-let cycleTimer: number | null = null;
-let countRaf: number | null = null;
-let statsRaf: number | null = null;
-let statsObserver: IntersectionObserver | null = null;
+const isProgressRunning = computed(
+  () => autoPlaying.value && !loupePaused.value && !reducedMotion.value
+);
 
-function isReducedMotion(): boolean {
+const playButtonLabel = computed(() => {
+  if (reducedMotion.value) return "减少动效已暂停";
+  return autoPlaying.value ? "暂停巡检" : "继续巡检";
+});
+
+let cycleTimeout: number | null = null;
+let countCancel: (() => void) | null = null;
+let statsCancel: (() => void) | null = null;
+let statsObserver: IntersectionObserver | null = null;
+let motionQuery: MediaQueryList | null = null;
+
+function readReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function animateReadout(): void {
-  if (countRaf !== null) {
-    cancelAnimationFrame(countRaf);
-    countRaf = null;
+function runCubicEase(durationMs: number, onStep: (eased: number) => void): () => void {
+  if (reducedMotion.value) {
+    onStep(1);
+    return () => {};
   }
-  if (isReducedMotion()) {
-    readoutDisplay.value = "0.8";
-    return;
-  }
+  let rafId: number | null = null;
+  let cancelled = false;
   const start = performance.now();
-  const dur = 520;
   const tick = (now: number) => {
-    const t = Math.min(1, (now - start) / dur);
+    if (cancelled) return;
+    const t = Math.min(1, (now - start) / durationMs);
     const eased = 1 - Math.pow(1 - t, 3);
-    readoutDisplay.value = (0.8 * eased).toFixed(1);
+    onStep(eased);
     if (t < 1) {
-      countRaf = requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(tick);
     } else {
-      countRaf = null;
+      rafId = null;
     }
   };
-  countRaf = requestAnimationFrame(tick);
+  rafId = requestAnimationFrame(tick);
+  return () => {
+    cancelled = true;
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
 }
 
-function selectStage(next: 1 | 2 | 3, manual = true): void {
-  stage.value = next;
-  if (manual) autoPlaying.value = false;
-  if (next === 1) animateReadout();
-}
-
-function toggleAutoPlay(): void {
-  autoPlaying.value = !autoPlaying.value;
-}
-
-function startCycle(): void {
-  if (cycleTimer !== null) window.clearInterval(cycleTimer);
-  if (isReducedMotion()) {
-    autoPlaying.value = false;
-    return;
-  }
-  cycleTimer = window.setInterval(() => {
-    if (!autoPlaying.value || hoverPaused.value) return;
-    const next = stage.value === 3 ? 1 : ((stage.value + 1) as 1 | 2 | 3);
-    selectStage(next, false);
-  }, 3400);
+function animateReadout(): void {
+  countCancel?.();
+  countCancel = runCubicEase(520, (eased) => {
+    readoutDisplay.value = (0.8 * eased).toFixed(1);
+  });
 }
 
 function animateStats(): void {
-  if (statsRaf !== null) {
-    cancelAnimationFrame(statsRaf);
-    statsRaf = null;
-  }
-  if (isReducedMotion()) {
-    statDisplays.value = statsMeta.map((s) => s.target);
-    return;
-  }
-  statDisplays.value = [0, 0, 0];
-  const start = performance.now();
-  const dur = 760;
-  const tick = (now: number) => {
-    const t = Math.min(1, (now - start) / dur);
-    const eased = 1 - Math.pow(1 - t, 3);
+  statsCancel?.();
+  statsCancel = runCubicEase(760, (eased) => {
     statDisplays.value = statsMeta.map((s) => Math.round(s.target * eased));
-    if (t < 1) {
-      statsRaf = requestAnimationFrame(tick);
-    } else {
-      statsRaf = null;
-    }
-  };
-  statsRaf = requestAnimationFrame(tick);
+  });
+}
+
+function clearCycle(): void {
+  if (cycleTimeout !== null) {
+    window.clearTimeout(cycleTimeout);
+    cycleTimeout = null;
+  }
+}
+
+function scheduleCycle(): void {
+  clearCycle();
+  if (!isProgressRunning.value) return;
+  progressRun.value += 1;
+  cycleTimeout = window.setTimeout(() => {
+    cycleTimeout = null;
+    if (!isProgressRunning.value) return;
+    const next: StageId = stage.value === 3 ? 1 : ((stage.value + 1) as StageId);
+    selectStage(next, false);
+  }, CYCLE_INTERVAL_MS);
+}
+
+function selectStage(next: StageId, manual = true): void {
+  stage.value = next;
+  if (manual) {
+    autoPlaying.value = false;
+    clearCycle();
+  } else {
+    scheduleCycle();
+  }
+  if (next === 1) animateReadout();
+}
+
+function onStageKeydown(event: KeyboardEvent, current: StageId): void {
+  let target: StageId | null = null;
+  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+    target = current === 3 ? 1 : ((current + 1) as StageId);
+  } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+    target = current === 1 ? 3 : ((current - 1) as StageId);
+  } else if (event.key === "Home") {
+    target = 1;
+  } else if (event.key === "End") {
+    target = 3;
+  }
+  if (target === null) return;
+  event.preventDefault();
+  selectStage(target, true);
+  const nextTab = document.getElementById(`va-tab-${target}`);
+  nextTab?.focus();
+}
+
+function toggleAutoPlay(): void {
+  if (reducedMotion.value) return;
+  autoPlaying.value = !autoPlaying.value;
+  if (autoPlaying.value) {
+    scheduleCycle();
+  } else {
+    clearCycle();
+  }
+}
+
+function setLoupePaused(paused: boolean): void {
+  if (loupePaused.value === paused) return;
+  loupePaused.value = paused;
+  if (paused) {
+    clearCycle();
+  } else {
+    scheduleCycle();
+  }
+}
+
+function onLoupeFocusOut(event: FocusEvent): void {
+  const current = event.currentTarget as HTMLElement | null;
+  const next = event.relatedTarget as Node | null;
+  if (current && next && current.contains(next)) return;
+  setLoupePaused(false);
+}
+
+function handleMotionChange(event: MediaQueryListEvent): void {
+  reducedMotion.value = event.matches;
+  if (event.matches) {
+    autoPlaying.value = false;
+    clearCycle();
+    countCancel?.();
+    statsCancel?.();
+    readoutDisplay.value = "0.8";
+    statsLit.value = true;
+    statDisplays.value = statsMeta.map((s) => s.target);
+  }
 }
 
 // 主按钮进工作台，不自动调用模型。
 function onValidate(): void {
   requestLandingSourceSample();
   void router.push({ path: "/source-audit", query: { sample: SOURCE_CPI_SAMPLE.id } });
+}
+
+function openDemoCard(card: DemoCardItem): void {
+  if (card.key === "source") {
+    requestLandingSourceSample();
+  }
+  void router.push(card.route);
 }
 
 function onSwap(): void {
@@ -189,13 +307,20 @@ function onPickFile(event: Event): void {
 }
 
 onMounted(() => {
-  animateReadout();
-  startCycle();
-  if (isReducedMotion()) {
+  reducedMotion.value = readReducedMotion();
+  if (typeof window !== "undefined") {
+    motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    motionQuery.addEventListener("change", handleMotionChange);
+  }
+  if (reducedMotion.value) {
+    autoPlaying.value = false;
+    readoutDisplay.value = "0.8";
     statsLit.value = true;
     statDisplays.value = statsMeta.map((s) => s.target);
     return;
   }
+  animateReadout();
+  scheduleCycle();
   if (statsEl.value) {
     statsObserver = new IntersectionObserver(
       (entries) => {
@@ -212,10 +337,11 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  if (cycleTimer !== null) window.clearInterval(cycleTimer);
-  if (countRaf !== null) cancelAnimationFrame(countRaf);
-  if (statsRaf !== null) cancelAnimationFrame(statsRaf);
+  clearCycle();
+  countCancel?.();
+  statsCancel?.();
   statsObserver?.disconnect();
+  motionQuery?.removeEventListener("change", handleMotionChange);
 });
 </script>
 
@@ -223,13 +349,13 @@ onBeforeUnmount(() => {
   <div class="beta-page evidence-room">
     <SiteHeader />
     <main class="beta-main">
-      <!-- 首屏：光学审片扫描台 -->
+      <!-- 首屏：光学审片工作台 -->
       <section class="va-hero" aria-labelledby="beta-title">
         <div class="va-hero-glow" :class="`is-s${stage}`" aria-hidden="true" />
         <div class="va-col va-hero-grid">
           <div class="va-hero-left">
             <p class="va-kicker">
-              <span class="va-pulse-dot" aria-hidden="true" />
+              <span class="va-kicker-dot" aria-hidden="true" />
               光学审片工作台 · 截图即可开始
             </p>
             <h1 id="beta-title" class="va-h1">
@@ -272,13 +398,17 @@ onBeforeUnmount(() => {
             <div class="va-track" role="tablist" aria-label="审片步骤切换">
               <button
                 v-for="item in stageMeta"
+                :id="`va-tab-${item.id}`"
                 :key="item.id"
                 type="button"
                 role="tab"
                 :aria-selected="stage === item.id"
+                :aria-controls="`va-panel-${item.id}`"
+                :tabindex="stage === item.id ? 0 : -1"
                 class="va-track-item"
                 :class="{ 'is-active': stage === item.id, 'is-passed': stage > item.id }"
                 @click="selectStage(item.id, true)"
+                @keydown="onStageKeydown($event, item.id)"
               >
                 <span class="va-track-code tabular-num">{{ item.code }}</span>
                 <span class="va-track-copy">
@@ -286,31 +416,39 @@ onBeforeUnmount(() => {
                   <small>{{ item.hint }}</small>
                 </span>
                 <span class="va-track-bar" aria-hidden="true">
-                  <i :class="{ 'is-filling': stage === item.id && autoPlaying && !hoverPaused }" />
+                  <i
+                    :key="stage === item.id ? `fill-${item.id}-${progressRun}` : `idle-${item.id}`"
+                    :class="{ 'is-filling': stage === item.id && isProgressRunning }"
+                  />
                 </span>
               </button>
             </div>
           </div>
 
-          <!-- 右侧：光学审片仪实时画布 -->
+          <!-- 右侧：光学审片仪画布 -->
           <div
             class="va-loupe optical-mat"
             :class="`is-s${stage}`"
             role="group"
             aria-labelledby="beta-claim"
-            @mouseenter="hoverPaused = true"
-            @mouseleave="hoverPaused = false"
+            @mouseenter="setLoupePaused(true)"
+            @mouseleave="setLoupePaused(false)"
+            @focusin="setLoupePaused(true)"
+            @focusout="onLoupeFocusOut"
           >
-            <div class="va-scan-beam" aria-hidden="true" />
-
             <header class="va-loupe-head">
               <div class="va-loupe-meta">
-                <span class="va-pill">免 Key 示例</span>
-                <span class="va-loupe-src">团队自制 · 2025年12月 全国CPI</span>
+                <span class="va-pill">团队自制样例</span>
+                <span class="va-loupe-src">2025年12月 全国CPI · 进页不自动调模型</span>
               </div>
-              <button type="button" class="va-play-btn" @click="toggleAutoPlay">
-                {{ autoPlaying ? "暂停巡检" : "继续巡检" }}
-              </button>
+              <GlassButtonIsland
+                class="va-play-btn"
+                :label="playButtonLabel"
+                size="lg"
+                material="clear"
+                :disabled="reducedMotion"
+                @click="toggleAutoPlay"
+              />
             </header>
 
             <div class="va-claim-banner">
@@ -319,7 +457,12 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- 动态演进视窗 -->
-            <div class="va-viewport">
+            <div
+              :id="`va-panel-${stage}`"
+              class="va-viewport"
+              role="tabpanel"
+              :aria-labelledby="`va-tab-${stage}`"
+            >
               <Transition name="va-slide" mode="out-in">
                 <div v-if="stage === 1" key="s1" class="va-stage-pane">
                   <div class="va-stage-cap">
@@ -354,7 +497,7 @@ onBeforeUnmount(() => {
                     步骤 02 · 定位配文中未经图面支撑的口径词
                   </div>
                   <div class="va-ring-box">
-                    <svg class="va-ring-svg" viewBox="0 0 320 74" role="img" aria-label="红色虚线圈出比上月">
+                    <svg class="va-ring-svg" viewBox="0 0 320 74" role="img" aria-label="红色实线圈出比上月">
                       <rect class="va-ring-path" x="8" y="10" width="132" height="46" rx="23" />
                       <text class="va-ring-hl" x="74" y="39" text-anchor="middle">比上月</text>
                       <text class="va-ring-rest" x="154" y="39">上涨 0.8%</text>
@@ -372,15 +515,15 @@ onBeforeUnmount(() => {
                     步骤 03 · 检索公开来源，并排两个口径
                   </div>
                   <div class="va-cmp-bars">
-                    <div class="va-cmp-row is-err">
-                      <span class="va-cmp-k">同比</span>
-                      <span class="va-cmp-track"><i style="--w: 84%" /></span>
-                      <span class="va-cmp-v tabular-num">0.8%</span>
-                    </div>
-                    <div class="va-cmp-row is-true">
-                      <span class="va-cmp-k">环比</span>
-                      <span class="va-cmp-track"><i style="--w: 21%" /></span>
-                      <span class="va-cmp-v tabular-num">0.2%</span>
+                    <div
+                      v-for="row in cpiCompareRows"
+                      :key="row.label"
+                      class="va-cmp-row"
+                      :class="row.tone === 'err' ? 'is-err' : 'is-true'"
+                    >
+                      <span class="va-cmp-k">{{ row.label }}</span>
+                      <span class="va-cmp-track"><i :style="{ '--w': row.widthPercent }" /></span>
+                      <span class="va-cmp-v tabular-num">{{ row.value }}</span>
                     </div>
                   </div>
                   <div class="va-verdict-stamp">
@@ -439,40 +582,61 @@ onBeforeUnmount(() => {
                       <span class="va-axis-base">{{ axisTruncated ? "80" : "0" }}</span>
                     </div>
                     <div class="va-axis-plot">
-                      <div class="va-abar a1" :style="{ height: axisTruncated ? '14%' : '82%' }"><span>82</span></div>
-                      <div class="va-abar a2" style="height: 100%"><span>100</span></div>
+                      <div class="va-acol">
+                        <span class="va-abar-val tabular-num">80</span>
+                        <div class="va-abar a1" :style="{ height: axisTruncated ? '4px' : '58px' }" />
+                      </div>
+                      <div class="va-acol">
+                        <span class="va-abar-val tabular-num">100</span>
+                        <div class="va-abar a2" style="height: 72px" />
+                      </div>
                     </div>
                   </div>
-                  <button type="button" class="va-axis-toggle" @click="axisTruncated = !axisTruncated">
-                    {{ axisTruncated ? "切回 0 基线对照" : "模拟 80 截断放大" }}
-                  </button>
+                  <GlassButtonIsland
+                    class="va-axis-toggle"
+                    :label="axisTruncated ? '切回 0 基线对照' : '模拟 80 截断放大'"
+                    size="lg"
+                    material="tinted"
+                    @click="axisTruncated = !axisTruncated"
+                  />
                 </div>
 
                 <div v-else-if="card.key === 'claims'" class="va-mini-claims">
-                  <div class="va-mc-row is-hit"><span>收入 +18%</span><em>图上有柱</em></div>
-                  <div class="va-mc-row is-miss"><span>利润翻倍</span><em>图上缺失</em></div>
-                  <div class="va-mc-row is-miss"><span>用户破千万</span><em>图上缺失</em></div>
+                  <div
+                    v-for="item in multiClaimRows"
+                    :key="item.label"
+                    class="va-mc-row"
+                    :class="item.hit ? 'is-hit' : 'is-miss'"
+                  >
+                    <span>{{ item.label }}</span>
+                    <em>{{ item.status }}</em>
+                  </div>
                 </div>
 
                 <div v-else class="va-mini-source">
-                  <div class="va-ms-line">
-                    <span>同比</span>
-                    <div class="va-ms-bar"><i style="width: 82%" /></div>
-                    <b class="tabular-num">0.8%</b>
-                  </div>
-                  <div class="va-ms-line is-amber">
-                    <span>环比</span>
-                    <div class="va-ms-bar"><i style="width: 22%" /></div>
-                    <b class="tabular-num">0.2%</b>
+                  <div
+                    v-for="row in cpiCompareRows"
+                    :key="row.label"
+                    class="va-ms-line"
+                    :class="{ 'is-amber': row.tone === 'amber' }"
+                  >
+                    <span>{{ row.label }}</span>
+                    <div class="va-ms-bar"><i :style="{ width: row.widthPercent }" /></div>
+                    <b class="tabular-num">{{ row.value }}</b>
                   </div>
                 </div>
               </div>
 
               <div class="va-demo-foot">
                 <p>{{ card.verdict }}</p>
-                <button type="button" class="va-go-btn" @click="router.push(card.route)">
-                  进工作台试跑 →
-                </button>
+                <GlassButtonIsland
+                  class="va-go-btn"
+                  label="进工作台试跑"
+                  icon="arrow-right"
+                  size="lg"
+                  material="clear"
+                  @click="openDemoCard(card)"
+                />
               </div>
             </article>
           </div>
@@ -514,15 +678,15 @@ onBeforeUnmount(() => {
                 icon="arrow-right"
                 size="lg"
                 material="tinted"
-                class-name="bg-blue-600! text-white!"
+                class-name="glass-cta glass-cta-primary"
                 @navigate="router.push"
               />
               <GlassLinkIsland
                 href="/audit"
                 label="先只做图内检查"
                 size="lg"
-                material="tinted"
-                class-name="bg-white/70 text-neutral-900"
+                material="clear"
+                class-name="glass-cta glass-cta-secondary"
                 @navigate="router.push"
               />
             </div>
@@ -556,26 +720,32 @@ onBeforeUnmount(() => {
 .va-hero {
   position: relative;
   overflow: hidden;
-  padding: clamp(28px, 5vw, 64px) 0 clamp(44px, 6vw, 80px);
+  padding: 32px 0 48px;
 }
 
-/* 随审片阶段变色的柔和光学径向光晕 */
+@media (min-width: 760px) {
+  .va-hero {
+    padding: 56px 0 72px;
+  }
+}
+
+/* 随审片阶段切换的柔和光学径向光晕，全部取自语义令牌 */
 .va-hero-glow {
   position: absolute;
   inset: -120px -10% auto;
   height: 520px;
   pointer-events: none;
   opacity: 0.42;
-  transition: background 0.65s ease;
-  background: radial-gradient(48% 58% at 72% 38%, rgba(53, 103, 240, 0.34), transparent 72%);
+  transition: var(--sk-t-opacity);
+  background: radial-gradient(48% 58% at 72% 38%, color-mix(in srgb, var(--sk-button-solid) 34%, transparent), transparent 72%);
 }
 
 .va-hero-glow.is-s2 {
-  background: radial-gradient(48% 58% at 72% 38%, rgba(247, 194, 102, 0.24), transparent 72%);
+  background: radial-gradient(48% 58% at 72% 38%, color-mix(in srgb, var(--sk-amber) 24%, transparent), transparent 72%);
 }
 
 .va-hero-glow.is-s3 {
-  background: radial-gradient(48% 58% at 72% 38%, rgba(255, 138, 149, 0.26), transparent 72%);
+  background: radial-gradient(48% 58% at 72% 38%, color-mix(in srgb, var(--sk-red) 26%, transparent), transparent 72%);
 }
 
 .va-hero-grid {
@@ -604,30 +774,38 @@ onBeforeUnmount(() => {
   letter-spacing: 0.04em;
 }
 
-.va-pulse-dot {
+.va-kicker-dot {
   flex: 0 0 auto;
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
   background: var(--sk-accent-ink);
-  box-shadow: 0 0 0 0 rgba(142, 180, 255, 0.65);
-  animation: vaPulse 2.2s infinite;
-}
-
-@keyframes vaPulse {
-  0% { box-shadow: 0 0 0 0 rgba(142, 180, 255, 0.6); }
-  70% { box-shadow: 0 0 0 10px rgba(142, 180, 255, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(142, 180, 255, 0); }
 }
 
 .va-h1 {
   margin: 0;
   font-family: var(--sk-font-display);
-  font-size: clamp(28px, 4vw, 52px);
-  line-height: 1.15;
-  letter-spacing: -0.028em;
+  font-size: var(--sk-fs-34);
+  line-height: var(--sk-lh-34);
+  letter-spacing: var(--sk-ls-34);
   font-weight: var(--sk-w-semibold);
   color: var(--sk-text-primary);
+}
+
+@media (min-width: 640px) {
+  .va-h1 {
+    font-size: var(--sk-fs-40);
+    line-height: var(--sk-lh-40);
+    letter-spacing: var(--sk-ls-40);
+  }
+}
+
+@media (min-width: 1024px) {
+  .va-h1 {
+    font-size: var(--sk-fs-56);
+    line-height: var(--sk-lh-56);
+    letter-spacing: var(--sk-ls-56);
+  }
 }
 
 .va-h1-line {
@@ -638,7 +816,7 @@ onBeforeUnmount(() => {
   margin: 18px 0 0;
   max-width: 34em;
   font-size: var(--sk-fs-17);
-  line-height: 1.65;
+  line-height: var(--sk-lh-17);
   color: var(--sk-text-secondary);
 }
 
@@ -650,28 +828,33 @@ onBeforeUnmount(() => {
   margin-top: 26px;
 }
 
-.va-cta-row :deep(.glass-cta) {
+.va-cta-row :deep(.glass-cta),
+.va-tail-ctas :deep(.glass-cta) {
   padding: 0 24px;
 }
 
-.va-cta-row :deep(.glass-cta-primary) {
+.va-cta-row :deep(.glass-cta-primary),
+.va-tail-ctas :deep(.glass-cta-primary) {
   background: var(--sk-button-solid);
   color: var(--sk-on-accent);
-  font-weight: var(--sk-w-semibold, 600);
+  font-weight: var(--sk-w-semibold);
 }
 
-.va-cta-row :deep(.glass-cta-primary:hover) {
+.va-cta-row :deep(.glass-cta-primary:hover),
+.va-tail-ctas :deep(.glass-cta-primary:hover) {
   background: var(--sk-button-solid-hover);
   color: var(--sk-on-accent);
 }
 
-.va-cta-row :deep(.glass-cta-secondary) {
+.va-cta-row :deep(.glass-cta-secondary),
+.va-tail-ctas :deep(.glass-cta-secondary) {
   border: 1px solid var(--sk-line);
   background: var(--sk-bg);
   color: var(--sk-link);
 }
 
-.va-cta-row :deep(.glass-cta-secondary:hover) {
+.va-cta-row :deep(.glass-cta-secondary:hover),
+.va-tail-ctas :deep(.glass-cta-secondary:hover) {
   border-color: var(--sk-link);
   background: var(--sk-bg);
   color: var(--sk-link);
@@ -704,17 +887,16 @@ onBeforeUnmount(() => {
   min-height: 54px;
   padding: 12px 14px 16px;
   border: 1px solid var(--sk-line);
-  border-radius: 16px;
+  border-radius: var(--sk-r-block);
   background: var(--sk-bg);
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  transition: var(--sk-t-color), var(--sk-t-tap);
 }
 
 .va-track-item:hover {
   border-color: var(--sk-line-strong);
-  transform: translateX(3px);
 }
 
 .va-track-item.is-active {
@@ -728,10 +910,11 @@ onBeforeUnmount(() => {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
   background: var(--sk-fill-3);
   color: var(--sk-text-primary);
-  font-size: 12px;
+  font-size: var(--sk-fs-12);
+  font-weight: var(--sk-w-semibold);
 }
 
 .va-track-item.is-active .va-track-code {
@@ -748,6 +931,7 @@ onBeforeUnmount(() => {
 
 .va-track-copy strong {
   font-size: var(--sk-fs-14);
+  font-weight: var(--sk-w-semibold);
   color: var(--sk-text-primary);
 }
 
@@ -762,7 +946,7 @@ onBeforeUnmount(() => {
   right: 0;
   bottom: 0;
   height: 3px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--sk-glass-pill);
 }
 
 .va-track-bar > i {
@@ -778,7 +962,7 @@ onBeforeUnmount(() => {
 }
 
 .va-track-item.is-active .va-track-bar > i {
-  width: 100%;
+  width: 0;
 }
 
 .va-track-item.is-active .va-track-bar > i.is-filling {
@@ -798,7 +982,7 @@ onBeforeUnmount(() => {
   border-radius: var(--sk-r-card);
   border: 1px solid var(--sk-line);
   box-shadow: var(--sk-shadow-float);
-  transition: border-color 0.4s ease;
+  transition: var(--sk-t-color);
 }
 
 @media (min-width: 640px) {
@@ -813,21 +997,6 @@ onBeforeUnmount(() => {
 
 .va-loupe.is-s3 {
   border-color: var(--sk-red-border);
-}
-
-.va-scan-beam {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 96px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(142, 180, 255, 0.14), transparent);
-  animation: vaScan 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes vaScan {
-  0% { transform: translateX(-140px); }
-  100% { transform: translateX(620px); }
 }
 
 .va-loupe-head {
@@ -847,7 +1016,7 @@ onBeforeUnmount(() => {
 
 .va-pill {
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
   background: var(--sk-accent-soft);
   border: 1px solid var(--sk-accent-border);
   color: var(--sk-accent-ink);
@@ -860,27 +1029,19 @@ onBeforeUnmount(() => {
   color: var(--sk-text-secondary);
 }
 
-.va-play-btn {
-  min-height: var(--sk-touch);
-  padding: 0 14px;
+.va-loupe-head :deep(.va-play-btn) {
+  padding: 0 16px;
   border: 1px solid var(--sk-line);
-  border-radius: 999px;
   background: var(--sk-bg);
-  color: var(--sk-text-secondary);
-  font-size: var(--sk-fs-12);
-  cursor: pointer;
-  transition: border-color 0.18s ease, color 0.18s ease;
-}
-
-.va-play-btn:hover {
-  border-color: var(--sk-link);
   color: var(--sk-text-primary);
+  font-size: var(--sk-fs-12);
+  font-weight: var(--sk-w-semibold);
 }
 
 .va-claim-banner {
   margin-top: 16px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: var(--sk-r-block);
   background: var(--sk-bg);
   border: 1px solid var(--sk-line);
 }
@@ -903,7 +1064,7 @@ onBeforeUnmount(() => {
   margin-top: 16px;
   min-height: 224px;
   padding: 16px;
-  border-radius: 18px;
+  border-radius: var(--sk-r-block);
   background: var(--sk-bg-alt);
   border: 1px solid var(--sk-line-soft);
 }
@@ -922,7 +1083,7 @@ onBeforeUnmount(() => {
   flex: 0 0 auto;
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
 }
 
 .va-dot-blue { background: var(--sk-verified); }
@@ -939,10 +1100,20 @@ onBeforeUnmount(() => {
 }
 
 .va-big-num {
-  font-size: clamp(40px, 6vw, 58px);
-  line-height: 1;
+  font-family: var(--sk-font-display);
+  font-size: var(--sk-fs-56);
+  line-height: var(--sk-lh-56);
+  letter-spacing: var(--sk-ls-56);
   font-weight: var(--sk-w-semibold);
   color: var(--sk-text-primary);
+}
+
+@media (min-width: 640px) {
+  .va-big-num {
+    font-size: var(--sk-fs-80);
+    line-height: var(--sk-lh-80);
+    letter-spacing: var(--sk-ls-80);
+  }
 }
 
 .va-big-num span {
@@ -961,8 +1132,8 @@ onBeforeUnmount(() => {
   fill: var(--sk-fill-3);
   transform-box: fill-box;
   transform-origin: bottom;
-  animation: vaBarGrow 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: calc(var(--i) * 32ms);
+  animation: vaBarGrow 0.45s var(--sk-ease) backwards;
+  animation-delay: calc(var(--i) * 28ms);
 }
 
 .va-spark-bar.is-peak {
@@ -997,7 +1168,7 @@ onBeforeUnmount(() => {
   stroke-width: 2;
   stroke-dasharray: 360;
   stroke-dashoffset: 360;
-  animation: vaDrawRing 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: vaDrawRing 0.55s var(--sk-ease) forwards;
 }
 
 @keyframes vaDrawRing {
@@ -1006,14 +1177,14 @@ onBeforeUnmount(() => {
 
 .va-ring-hl {
   fill: var(--sk-red);
-  font-size: 18px;
-  font-weight: 600;
+  font-size: var(--sk-fs-21);
+  font-weight: var(--sk-w-semibold);
 }
 
 .va-ring-rest {
   fill: var(--sk-text-primary);
-  font-size: 18px;
-  font-weight: 600;
+  font-size: var(--sk-fs-21);
+  font-weight: var(--sk-w-semibold);
 }
 
 .va-gap-pill {
@@ -1022,7 +1193,7 @@ onBeforeUnmount(() => {
   gap: 8px;
   margin-top: 14px;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: var(--sk-r-block);
   background: var(--sk-amber-fill);
   border: 1px solid var(--sk-amber-border);
   color: var(--sk-amber);
@@ -1033,7 +1204,7 @@ onBeforeUnmount(() => {
   flex: 0 0 auto;
   width: 7px;
   height: 7px;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
   background: var(--sk-amber);
 }
 
@@ -1064,7 +1235,7 @@ onBeforeUnmount(() => {
 
 .va-cmp-track {
   height: 12px;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
   background: var(--sk-fill-3);
   overflow: hidden;
 }
@@ -1073,8 +1244,8 @@ onBeforeUnmount(() => {
   display: block;
   height: 100%;
   width: var(--w);
-  border-radius: 999px;
-  animation: vaBarW 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  border-radius: var(--sk-r-pill);
+  animation: vaBarW 0.55s var(--sk-ease) backwards;
 }
 
 .va-cmp-row.is-err .va-cmp-track > i {
@@ -1083,7 +1254,7 @@ onBeforeUnmount(() => {
 
 .va-cmp-row.is-true .va-cmp-track > i {
   background: var(--sk-amber);
-  animation-delay: 120ms;
+  animation-delay: 100ms;
 }
 
 @keyframes vaBarW {
@@ -1094,38 +1265,48 @@ onBeforeUnmount(() => {
 .va-verdict-stamp {
   margin-top: 18px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--sk-r-block);
   background: var(--sk-red-fill);
   border: 1px solid var(--sk-red-border);
   color: var(--sk-text-primary);
   font-size: var(--sk-fs-14);
-  animation: vaStamp 0.4s cubic-bezier(0.22, 1, 0.36, 1) 180ms backwards;
+  animation: vaStamp 0.35s var(--sk-ease) 140ms backwards;
+}
+
+.va-verdict-stamp strong {
+  font-weight: var(--sk-w-semibold);
 }
 
 @keyframes vaStamp {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 
 .va-slide-enter-active,
 .va-slide-leave-active {
-  transition: opacity 0.24s ease, transform 0.24s var(--sk-ease);
+  transition: opacity 0.2s var(--sk-ease), transform 0.2s var(--sk-ease);
 }
 
 .va-slide-enter-from {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(6px);
 }
 
 .va-slide-leave-to {
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translateY(-4px);
 }
 
 /* 中段四类对比卡 */
 .va-section {
-  padding: clamp(48px, 6vw, 88px) 0;
+  padding: 48px 0;
   border-top: 1px solid var(--sk-line-soft);
+}
+
+@media (min-width: 760px) {
+  .va-section {
+    padding: 72px 0;
+  }
 }
 
 .va-sec-head {
@@ -1139,10 +1320,19 @@ onBeforeUnmount(() => {
 .va-h2 {
   margin: 0;
   font-family: var(--sk-font-display);
-  font-size: clamp(22px, 3vw, 34px);
-  line-height: 1.25;
+  font-size: var(--sk-fs-28);
+  line-height: var(--sk-lh-28);
+  letter-spacing: var(--sk-ls-28);
   font-weight: var(--sk-w-semibold);
   color: var(--sk-text-primary);
+}
+
+@media (min-width: 760px) {
+  .va-h2 {
+    font-size: var(--sk-fs-34);
+    line-height: var(--sk-lh-34);
+    letter-spacing: var(--sk-ls-34);
+  }
 }
 
 .va-sec-sub {
@@ -1169,16 +1359,15 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 14px;
   padding: 20px;
-  border-radius: 24px;
+  border-radius: var(--sk-r-card);
   border: 1px solid var(--sk-line);
   background: var(--sk-bg);
-  transition: border-color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+  transition: var(--sk-t-color), box-shadow var(--sk-dur-color) var(--sk-ease);
 }
 
 .va-demo-card:hover,
 .va-demo-card.is-focus {
   border-color: var(--sk-accent-border);
-  transform: translateY(-3px);
   box-shadow: var(--sk-shadow-md);
 }
 
@@ -1193,12 +1382,14 @@ onBeforeUnmount(() => {
 .va-demo-top h3 {
   margin: 0;
   font-size: var(--sk-fs-21);
+  line-height: var(--sk-lh-21);
+  font-weight: var(--sk-w-semibold);
   color: var(--sk-text-primary);
 }
 
 .va-tag {
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
   background: var(--sk-fill-2);
   border: 1px solid var(--sk-line);
   color: var(--sk-text-secondary);
@@ -1220,6 +1411,7 @@ onBeforeUnmount(() => {
 .va-mini-stage {
   padding: 14px;
   min-height: 126px;
+  border-radius: var(--sk-r-block);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1245,7 +1437,7 @@ onBeforeUnmount(() => {
 .va-mbar {
   width: 42px;
   height: var(--h);
-  border-radius: 8px 8px 3px 3px;
+  border-radius: var(--sk-r-block) var(--sk-r-block) 0 0;
   background: var(--sk-fill-3);
   border: 1px solid var(--sk-line-strong);
   display: flex;
@@ -1253,18 +1445,13 @@ onBeforeUnmount(() => {
   justify-content: center;
   padding-top: 6px;
   font-size: var(--sk-fs-12);
+  font-weight: var(--sk-w-semibold);
   color: var(--sk-text-primary);
-  transition: transform 0.25s ease;
 }
 
 .va-mbar.is-accent {
   background: var(--sk-accent-soft);
   border-color: var(--sk-accent-ink);
-}
-
-.va-demo-card:hover .va-mbar.is-accent {
-  transform: scaleY(1.06);
-  transform-origin: bottom;
 }
 
 .va-mcalc {
@@ -1274,8 +1461,8 @@ onBeforeUnmount(() => {
 }
 
 .va-mcalc-bad {
-  padding: 5px 10px;
-  border-radius: 8px;
+  padding: 5px 12px;
+  border-radius: var(--sk-r-pill);
   background: var(--sk-red-fill);
   color: var(--sk-red);
   font-size: var(--sk-fs-14);
@@ -1283,8 +1470,8 @@ onBeforeUnmount(() => {
 }
 
 .va-mcalc-ok {
-  padding: 5px 10px;
-  border-radius: 8px;
+  padding: 5px 12px;
+  border-radius: var(--sk-r-pill);
   background: var(--sk-accent-soft);
   color: var(--sk-accent-ink);
   font-size: var(--sk-fs-14);
@@ -1304,14 +1491,15 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: stretch;
   gap: 8px;
-  height: 92px;
+  height: 96px;
 }
 
 .va-axis-y {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: var(--sk-fs-12);
+  line-height: var(--sk-lh-12);
   color: var(--sk-text-secondary);
   text-align: right;
 }
@@ -1324,47 +1512,52 @@ onBeforeUnmount(() => {
 .va-axis-plot {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
-  height: 92px;
+  gap: 12px;
+  height: 96px;
   padding-left: 10px;
   border-left: 1.5px solid var(--sk-line-strong);
   border-bottom: 1.5px solid var(--sk-line-strong);
 }
 
+.va-acol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+
+.va-abar-val {
+  font-size: var(--sk-fs-12);
+  line-height: var(--sk-lh-12);
+  font-weight: var(--sk-w-semibold);
+  color: var(--sk-text-primary);
+}
+
 .va-abar {
   width: 34px;
-  border-radius: 6px 6px 2px 2px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 4px;
-  font-size: 11px;
-  font-weight: var(--sk-w-semibold);
-  transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: var(--sk-r-block) var(--sk-r-block) 0 0;
+  transition: height 0.45s var(--sk-ease);
 }
 
 .va-abar.a1 {
   background: var(--sk-amber-fill);
   border: 1px solid var(--sk-amber);
-  color: var(--sk-amber);
 }
 
 .va-abar.a2 {
   background: var(--sk-accent-soft);
   border: 1px solid var(--sk-accent-ink);
-  color: var(--sk-text-primary);
 }
 
-.va-axis-toggle {
-  min-height: var(--sk-touch);
-  padding: 0 14px;
-  border-radius: 999px;
+.va-mini-axis :deep(.va-axis-toggle) {
+  padding: 0 16px;
   border: 1px solid var(--sk-amber-border);
   background: var(--sk-amber-fill);
   color: var(--sk-amber);
   font-size: var(--sk-fs-12);
   font-weight: var(--sk-w-semibold);
-  cursor: pointer;
 }
 
 .va-mini-claims {
@@ -1377,8 +1570,8 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: 8px;
+  padding: 6px 12px;
+  border-radius: var(--sk-r-pill);
   font-size: var(--sk-fs-14);
 }
 
@@ -1389,6 +1582,7 @@ onBeforeUnmount(() => {
 
 .va-mc-row.is-hit em {
   font-style: normal;
+  font-weight: var(--sk-w-semibold);
   color: var(--sk-accent-ink);
 }
 
@@ -1399,6 +1593,7 @@ onBeforeUnmount(() => {
 
 .va-mc-row.is-miss em {
   font-style: normal;
+  font-weight: var(--sk-w-semibold);
   color: var(--sk-red);
 }
 
@@ -1418,13 +1613,14 @@ onBeforeUnmount(() => {
 }
 
 .va-ms-line b {
+  font-weight: var(--sk-w-semibold);
   color: var(--sk-text-primary);
   text-align: right;
 }
 
 .va-ms-bar {
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
   background: var(--sk-fill-3);
   overflow: hidden;
 }
@@ -1432,7 +1628,7 @@ onBeforeUnmount(() => {
 .va-ms-bar > i {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
   background: var(--sk-red);
 }
 
@@ -1456,22 +1652,13 @@ onBeforeUnmount(() => {
   color: var(--sk-text-secondary);
 }
 
-.va-go-btn {
-  min-height: var(--sk-touch);
-  padding: 0 14px;
+.va-demo-foot :deep(.va-go-btn) {
+  padding: 0 16px;
   border: 1px solid var(--sk-line);
-  border-radius: 999px;
   background: var(--sk-fill-2);
   color: var(--sk-link);
   font-size: var(--sk-fs-14);
   font-weight: var(--sk-w-semibold);
-  cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.va-go-btn:hover {
-  border-color: var(--sk-link);
-  background: var(--sk-accent-soft);
 }
 
 /* 底部证据清点矩阵 */
@@ -1490,14 +1677,16 @@ onBeforeUnmount(() => {
 
 .va-stat-card {
   padding: 22px;
-  border-radius: 22px;
+  border-radius: var(--sk-r-card);
   border: 1px solid var(--sk-line);
   background: var(--sk-bg);
 }
 
 .va-stat-num {
-  font-size: 46px;
-  line-height: 1.05;
+  font-family: var(--sk-font-display);
+  font-size: var(--sk-fs-48);
+  line-height: var(--sk-lh-48);
+  letter-spacing: var(--sk-ls-48);
   font-weight: var(--sk-w-semibold);
   color: var(--sk-text-primary);
 }
@@ -1516,8 +1705,8 @@ onBeforeUnmount(() => {
 }
 
 .va-dot {
-  height: 14px;
-  border-radius: 4px;
+  height: 12px;
+  border-radius: var(--sk-r-pill);
   background: var(--sk-fill-3);
 }
 
@@ -1526,12 +1715,12 @@ onBeforeUnmount(() => {
 }
 
 .va-stats-grid.is-lit .va-dot.is-on {
-  animation: vaDotPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: vaDotPop 0.42s var(--sk-ease) backwards;
   animation-delay: var(--d);
 }
 
 @keyframes vaDotPop {
-  from { opacity: 0.25; transform: scale(0.76); }
+  from { opacity: 0.25; transform: scale(0.8); }
   to { opacity: 1; transform: scale(1); }
 }
 
@@ -1543,7 +1732,7 @@ onBeforeUnmount(() => {
   gap: 16px 20px;
   margin-top: 32px;
   padding: 16px;
-  border-radius: 22px;
+  border-radius: var(--sk-r-card);
   border: 1px solid var(--sk-line);
   background: var(--sk-bg);
 }
@@ -1563,7 +1752,7 @@ onBeforeUnmount(() => {
 
 .va-b-seg {
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
   font-size: var(--sk-fs-14);
 }
 
@@ -1593,17 +1782,6 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .va-pulse-dot,
-  .va-scan-beam,
-  .va-spark-bar,
-  .va-ring-path,
-  .va-cmp-track > i,
-  .va-verdict-stamp,
-  .va-track-bar > i,
-  .va-dot.is-on {
-    animation: none !important;
-  }
-
   .va-ring-path {
     stroke-dashoffset: 0;
   }
