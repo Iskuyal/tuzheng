@@ -340,7 +340,8 @@ try {
       await captureState(page, width, "/audit", "axis", ".axis-section");
       await page.goto(baseURL + "/audit?sample=cross-a-revenue", { waitUntil: "networkidle" });
       const cross = page.locator(".cross-section");
-      await cross.locator("select").first().selectOption("cross-b-conflict");
+      await cross.getByRole("combobox").first().click();
+      await page.locator('[data-glass-value="cross-b-conflict"]:visible').first().click();
       await cross.locator(".cross-side-note .cross-confirm-button").click();
       await page.locator(".observation-form .confirm-button").click();
       await page.locator(".cross-result").waitFor();

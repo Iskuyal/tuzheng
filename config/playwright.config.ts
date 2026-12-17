@@ -28,6 +28,12 @@ export default defineConfig({
     // 使用系统自带 Edge，避免额外下载浏览器；没有 Edge 时可用 npx playwright install chromium 并去掉这一行。
     channel: "msedge",
     trace: "retain-on-failure",
+    // CI 的 windows-latest 无硬件 GPU，headless Edge 会回落到软件 WebGL2（SwiftShader/WARP），
+    // 多岛液态玻璃着色器与 dom-snapshot 会拖慢每次页面加载至 30–120 秒并导致 20 分钟超时。
+    // CI 下禁用 WebGL，使 liquid-glass/engine.ts 按既定设计回退为纯 CSS 玻璃样式，DOM、排版与交互断言保持不变。
+    launchOptions: process.env.CI
+      ? { args: ["--disable-gpu", "--disable-webgl", "--disable-webgl2"] }
+      : undefined,
   },
   projects: [
     { name: "320px", use: { viewport: { width: 320, height: 640 } } },

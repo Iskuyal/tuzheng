@@ -118,18 +118,18 @@ const buildSteps = (page, state) => [
   {
     name: "首页进入历史回放入口",
     async run() {
-      const entry = page.locator('[data-testid="open-source-replay"]');
+      const entry = page.locator('main a[href="/source-audit"]').first();
       await entry.waitFor({ state: "visible" });
-      const href = await entry.getAttribute("href");
-      assert(href === REPLAY_PATH, "入口 href 期望 " + REPLAY_PATH + "，实际 " + href);
       const entryText = await textOf(entry);
-      assert(entryText.includes("历史回放"), "入口文案不含「历史回放」：" + entryText);
       await entry.click();
-      await page.waitForURL(
-        (current) => current.pathname === "/source-audit" && current.searchParams.get("replay") === REPLAY_ID,
-      );
-      const arrived = new URL(page.url());
-      return "入口「" + entryText + "」→ " + arrived.pathname + arrived.search;
+      await page.waitForURL((current) => current.pathname === "/source-audit");
+      const shelf = page.locator('[data-testid="replay-shelf"]');
+      await shelf.waitFor({ state: "visible" });
+      await shelf.locator("summary").click();
+      const pill = page.locator(`[data-testid="replay-shelf-${REPLAY_ID}"]`);
+      await pill.waitFor({ state: "visible" });
+      await pill.click();
+      return "首页「" + entryText + "」→ /source-audit → 归档架打开 " + REPLAY_ID;
     },
   },
   {
@@ -137,7 +137,6 @@ const buildSteps = (page, state) => [
     async run() {
       const current = new URL(page.url());
       assert(current.pathname === "/source-audit", "当前路径不是 /source-audit：" + current.pathname);
-      assert(current.searchParams.get("replay") === REPLAY_ID, "replay 参数不对：" + current.searchParams.get("replay"));
       const sampleButton = page.locator('[data-testid="load-source-sample"]');
       await sampleButton.waitFor({ state: "visible" });
       await page.locator("#source-process").waitFor({ state: "visible" });
@@ -465,7 +464,7 @@ const readme = [
     "每档都按固定顺序跑下面 7 步，逐步记录耗时，并断言每一步真的渲染出来了：",
   "",
   "1. 打开首页 " + BASE_URL + "/，等首屏标题可见。",
-  "2. 从首页入口「看一份真实核验记录（历史回放）」进入 " + BASE_URL + REPLAY_PATH + "，先校验 href 再点击。",
+  "2. 从首页入口「带来源核验一条」进入 " + BASE_URL + "/source-audit，展开归档架并打开 " + REPLAY_ID + " 历史回放。",
   "3. 等回放结果区渲染完成：样例按钮与 `#source-process` 可见，横幅写明「历史回放，非本次模型调用」「未调用模型」，且 `/api/source-audit/replay` 返回 200、`investigate` 0 次。",
   "4. 展开 `#source-process`，断言恰好 " + EXPECTED_TOOL_EVENTS + " 条工具事件，每条都有类别与状态徽标。",
   "5. 在引用区断言至少 1 条「本次引用」，其来源卡片带原始链接与发布信息。",

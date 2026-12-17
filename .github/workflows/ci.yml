@@ -16,7 +16,7 @@ jobs:
     # 必须是 Windows：config/playwright.config.ts 与 scripts/verify-sample-renders.mjs 都用 channel: "msedge"，
     # 依赖系统自带 Edge（Linux runner 上没有）。
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
