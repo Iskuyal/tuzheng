@@ -53,6 +53,20 @@ export async function gotoLanding(page: Page, path = "/"): Promise<void> {
   }
 }
 
+/** 打开设置页并确认应用已挂载（与来源核验页共享 CI 样式加载抖动重载兜底）。 */
+export async function gotoSettings(page: Page, path = "/settings"): Promise<void> {
+  await page.goto(path);
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await expect(page.locator("main h1")).toBeVisible({ timeout: MOUNT_TIMEOUT });
+      return;
+    } catch (error) {
+      if (attempt >= MOUNT_RETRIES) throw error;
+      await page.reload();
+    }
+  }
+}
+
 /** 打开来源核验页并载入团队自制样例，让各用例从同一起点开始。 */
 export async function openSourceAuditWithSample(page: Page): Promise<void> {
   await gotoSourceAudit(page);

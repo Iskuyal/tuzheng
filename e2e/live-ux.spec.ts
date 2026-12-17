@@ -444,6 +444,10 @@ test("历史回放：全貌立刻可见，演播可跳过并显示完成，且�
   await expect(bar).toBeVisible();
   await expect(page.getByTestId("replay-status")).toContainText("步");
   const skip = page.getByTestId("replay-skip");
+  // CI 较慢时 5 步×600ms 演播可能在前面断言期间自然播完；若已结束则点「重播」重新进入播中态，确保本用例始终实测「跳过演播」。
+  if (await skip.isDisabled()) {
+    await page.getByTestId("replay-again").click();
+  }
   await expect(skip).toBeEnabled();
   await skip.click();
   await expect(page.getByTestId("replay-status")).toContainText("演播完成");

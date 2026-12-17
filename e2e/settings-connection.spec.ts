@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { glassOptionLabelByValue, glassOptionTexts, pickGlassValue } from "./glass-select.js";
+import { gotoSettings } from "./navigation.js";
 
 const storedSettings = {
   activeProvider: "openai-responses",
@@ -27,7 +28,7 @@ test("环境配置显示来源、锁定编辑，密钥留空且连接测试只�
     attempts += 1;
     await route.fulfill({ status: 200, json: { connection: { model: "env-stub", latencyMs: 1 } } });
   });
-  await page.goto("/settings");
+  await gotoSettings(page);
   await expect(page.locator(".settings-source")).toContainText("服务端环境（env） · 只读");
   for (const input of await page.locator(".settings-field input, .settings-field [role=combobox]").all()) await expect(input).toBeDisabled();
   await expect(page.locator('input[type="password"]')).toHaveValue("");
@@ -45,7 +46,7 @@ test("环境配置显示来源、锁定编辑，密钥留空且连接测试只�
 });
 
 test("模型设置页展示只读运行态与免 Key 能力面板，且无横向溢出", async ({ page }) => {
-  await page.goto("/settings");
+  await gotoSettings(page);
   const panel = page.getByTestId("runtime-status-panel");
   await expect(panel).toBeVisible();
   await expect(panel).toContainText("37 份");
@@ -64,7 +65,7 @@ test("环境配置缺项显示错误和只读来源，不展示默认配置或�
       configuration: { source: "env", readOnly: true },
     } });
   });
-  await page.goto("/settings");
+  await gotoSettings(page);
   await expect(page.locator(".settings-source")).toContainText("服务端环境（env） · 只读");
   await expect(page.getByRole("alert")).toContainText("MODEL_API_KEY");
   await expect(page.locator(".settings-form")).toHaveCount(0);
@@ -82,7 +83,7 @@ test("损坏的文件配置仍允许在设置页重新填写并保存", async ({
       await route.fulfill({ status: 200, json: { settings: storedSettings, configuration: { source: "file", readOnly: false } } });
     }
   });
-  await page.goto("/settings");
+  await gotoSettings(page);
   await expect(page.getByRole("alert")).toContainText("重新填写");
   await expect(page.locator(".settings-source")).toContainText("本机文件（file） · 可编辑");
   await page.locator('input[type="password"]').fill("fake-recovery-key");
@@ -112,7 +113,7 @@ test("模型设置可用未保存参数测试连接，并区分成功和鉴权�
       : { status: 502, json: { error: { code: "MODEL_AUTH_FAILED", message: "API Key 无效或没有访问此模型的权限。" } } });
   });
 
-  await page.goto("/settings");
+  await gotoSettings(page);
   const baseUrl = page.locator(".settings-field input[type=url]");
   const model = page.locator(".settings-field input[type=text]");
   const apiKey = page.locator(".settings-field input[type=password]");
@@ -150,7 +151,7 @@ test("切换协议带出该协议已存配置，并按所选协议测试连接",
     await route.fulfill({ status: 200, json: { connection: { model: "claude-live", latencyMs: 210 } } });
   });
 
-  await page.goto("/settings");
+  await gotoSettings(page);
   const baseUrl = page.locator(".settings-field input[type=url]");
   const model = page.locator(".settings-field input[type=text]");
   const providerSelect = page.getByRole("combobox", { name: "接口协议" });
@@ -185,7 +186,7 @@ test("模型预设按协议过滤，选取后填入地址与型号", async ({ pa
     await route.fulfill({ status: 200, json: { settings: storedSettings } });
   });
 
-  await page.goto("/settings");
+  await gotoSettings(page);
   const baseUrl = page.locator(".settings-field input[type=url]");
   const model = page.locator(".settings-field input[type=text]");
   const providerSelect = page.getByRole("combobox", { name: "接口协议" });
