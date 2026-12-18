@@ -848,7 +848,7 @@ function prepareUploadFile(file: File): void {
 }
 
 async function analyzePendingUpload(): Promise<void> {
-  if (!pendingUpload.value || checkingModel.value || modelReady.value === false) return;
+  if (!pendingUpload.value || cropMode.value || checkingModel.value || modelReady.value === false) return;
   const file = pendingUpload.value;
   const crop = cropPreview.value;
   const request = beginImageRequest();
@@ -906,22 +906,11 @@ async function analyzePendingUpload(): Promise<void> {
 
 function toggleCropMode(): void {
   if (!imageUrl.value) return;
-  if (cropMode.value) {
-    cropMode.value = false;
-    dragOrigin = null;
-    return;
-  }
-  if (pendingUpload.value) {
-    // 选区改变后，先前整图或旧选区的模型结果不再属于当前审计。
-    cancelImageRequest();
-    clearCurrentAudit();
-    errorMessage.value = "";
-    uploadErrorCode.value = "";
-  }
+  // 拖动中的矩形与已生效的预览分开。取消或框选失败时仍能使用上次的预览。
+  dragOrigin = null;
   cropSelection.value = null;
-  cropPreview.value = "";
   cropError.value = "";
-  cropMode.value = true;
+  cropMode.value = !cropMode.value;
 }
 
 // 布局变化后工具栏可能可见、画布却仍在视口之外；进入框选时把操作对象带入视口。
@@ -999,7 +988,18 @@ function finishCrop(event: PointerEvent): void {
     return;
   }
   context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
-  cropPreview.value = canvas.toDataURL("image/png");
+  const preview = canvas.toDataURL("image/png");
+  if (!preview.startsWith("data:image/png")) {
+    cropError.value = "无法生成选区预览，请缩小选区后重试。";
+    return;
+  }
+  if (pendingUpload.value) {
+    cancelImageRequest();
+    if (observation.value?.source !== "manual") clearCurrentAudit();
+    errorMessage.value = "";
+    uploadErrorCode.value = "";
+  }
+  cropPreview.value = preview;
   cropMode.value = false;
   cropError.value = "";
 }
@@ -1896,7 +1896,7 @@ onBeforeUnmount(() => {
             <GlassButtonIsland
               class="read-image-button"
               :label="(uploadErrorCode ? '重试读取' : '读取') + (cropPreview ? '选中区域' : '整张图片')"
-              :disabled="Boolean(busyMessage) || checkingModel || modelReady === false"
+              :disabled="Boolean(busyMessage) || cropMode || checkingModel || modelReady === false"
               @click="analyzePendingUpload"
             />
             <GlassButtonIsland v-if="busyMessage === '正在请求模型读取图表文字…'" type="button" class="read-cancel-button" label="取消读取" @click="cancelUploadRead" />

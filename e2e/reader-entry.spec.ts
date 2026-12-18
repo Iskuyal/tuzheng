@@ -56,6 +56,9 @@ test("首页上传后可免密钥手动核对，改动摘录立即撤销结论",
     return title.top >= Math.max(0, nav.bottom) && title.bottom <= innerHeight;
   })).toBe(true);
   await expect(page.locator(".source-badge.manual")).toHaveText("手动录入");
+  await page.getByRole("button", { name: "框选证据区域" }).click();
+  await page.getByRole("button", { name: "取消框选" }).click();
+  await expect(page.locator("#audit-result")).toContainText("相差 15 个百分点");
   const download = page.waitForEvent("download");
   await page.getByTestId("audit-export-md").click();
   const report = await (await download).createReadStream();
@@ -187,4 +190,38 @@ test("多主张演示只自动核对收入，利润更正后才能得到正确�
   await confirm.click();
   await expect(profit.getByRole("alert")).toContainText("与原图摘录不符");
   expect(checked).toEqual([100, 100]);
+});
+
+test("取消、重画及无效框选保留手动记录和最后一次有效选区", async ({ page }) => {
+  await page.goto("/audit");
+  await page.locator("#chart-upload").setInputFiles("web/public/samples/consistent.png");
+  await page.getByRole("button", { name: "手动录入 · 免密钥" }).click();
+  const title = page.getByTestId("field-titleOriginal");
+  const older = page.getByTestId("field-older-value");
+  await title.fill("收入增长40%");
+  await older.fill("123");
+  const start = page.getByRole("button", { name: "框选证据区域" });
+  const cancel = page.getByRole("button", { name: "取消框选" });
+  await start.click();
+  await cancel.click();
+  await expect(title).toHaveValue("收入增长40%");
+  await expect(older).toHaveValue("123");
+  await start.click();
+  const overlay = page.locator(".crop-overlay");
+  await overlay.scrollIntoViewIfNeeded();
+  const box = (await overlay.boundingBox())!;
+  await page.mouse.move(box.x + box.width * .2, box.y + box.height * .25);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * .7, box.y + box.height * .75);
+  await page.mouse.up();
+  const preview = page.locator(".pending-crop-preview img");
+  await expect(preview).toBeVisible();
+  const src = await preview.getAttribute("src");
+  await page.getByRole("button", { name: "重新框选" }).click();
+  await overlay.click();
+  await expect(page.getByText("请拖动并框住一块文字或数字区域。")).toBeVisible();
+  await cancel.click();
+  await expect(preview).toHaveAttribute("src", src!);
+  await expect(older).toHaveValue("123");
+  await expect(title).toHaveValue("收入增长40%");
 });
