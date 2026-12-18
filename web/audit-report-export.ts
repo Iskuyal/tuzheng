@@ -66,6 +66,14 @@ function formatPointLine(label: string, point: AuditObservation["older"]): strin
   return `${label}：${period} · ${value}`;
 }
 
+function manualExcerpts(observation: AuditObservation): string[] {
+  if (observation.source !== "manual") return [];
+  return [
+    `较早读数原图摘录：${observation.older.evidenceText?.trim() || "未填写"}`,
+    `较新读数原图摘录：${observation.newer.evidenceText?.trim() || "未填写"}`,
+  ];
+}
+
 export function buildAuditReportText(input: AuditReportExportInput): string {
   const { imageName, observation, result, axisRisk, pixelRulerConclusion, crossVerdict, referenceName } = input;
   const lines: string[] = [
@@ -74,9 +82,11 @@ export function buildAuditReportText(input: AuditReportExportInput): string {
     `标题原文：${observation.titleOriginal?.trim() || "未读清"}`,
     `图内结论：${result.summary}`,
   ];
+  if (observation.source === "manual") lines.push("读数来源：用户手动录入并确认");
   if (result.formula) lines.push(`验算公式：${result.formula}`);
   lines.push(formatPointLine("较早数值", observation.older));
   lines.push(formatPointLine("较新数值", observation.newer));
+  lines.push(...manualExcerpts(observation));
   for (const reason of result.reasons) lines.push(`依据：${reason}`);
   if (axisRisk) lines.push(`纵轴评估（${AXIS_LABELS[axisRisk.level]}）：${axisRisk.summary}`);
   if (pixelRulerConclusion?.trim()) lines.push(`像素柱高标尺：${pixelRulerConclusion.trim()}`);
@@ -103,13 +113,14 @@ export function buildAuditReportMarkdown(input: AuditReportExportInput): string 
     `> ${AUDIT_REPORT_BOUNDARY}`,
     "",
     `- 核对对象：${imageName.trim() || "用户上传截图"}`,
-    `- 读数来源：${observation.source === "vision-model" ? "模型读取后经用户确认" : "团队自制预置样例"}`,
+    `- 读数来源：${observation.source === "manual" ? "用户手动录入并确认" : observation.source === "vision-model" ? "模型读取后经用户确认" : "团队自制预置样例"}`,
     `- 标题原文：${observation.titleOriginal?.trim() || "未读清"}`,
     `- 图内结论：${result.summary}`,
   ];
   if (result.formula) lines.push(`- 验算公式：${result.formula}`);
   lines.push(`- ${formatPointLine("较早数值", observation.older)}`);
   lines.push(`- ${formatPointLine("较新数值", observation.newer)}`);
+  for (const excerpt of manualExcerpts(observation)) lines.push(`- ${escapeHtml(excerpt)}`);
   lines.push("");
 
   if (result.reasons.length) {
@@ -209,6 +220,7 @@ h2{margin:0 0 10px;color:var(--ink);font:600 17px/1.45 "Noto Serif SC",SimSun,se
 <span class="pill ${badgeClass(result.status)}">${escapeHtml(STATUS_LABELS[result.status])}</span>
 </div>
 <p class="boundary">${escapeHtml(AUDIT_REPORT_BOUNDARY)}</p>
+${observation.source === "manual" ? "<p>读数来源：用户手动录入并确认</p>" : ""}
 <section class="summary-card">
 <p class="eyebrow">图上标题原文</p>
 <p class="summary-title">${escapeHtml(titleText)}</p>
@@ -218,6 +230,7 @@ ${result.formula ? `<p class="formula">验算公式：${escapeHtml(result.formul
 <div><span>较早数值（已确认）</span><strong>${escapeHtml(formatPointLine("读数", observation.older).replace(/^读数：/, ""))}</strong></div>
 <div><span>较新数值（已确认）</span><strong>${escapeHtml(formatPointLine("读数", observation.newer).replace(/^读数：/, ""))}</strong></div>
 </div>
+${manualExcerpts(observation).map(line => `<p>${escapeHtml(line)}</p>`).join("")}
 ${reasonsHtml}
 </section>
 ${axisSection}

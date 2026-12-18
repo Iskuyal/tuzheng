@@ -2,6 +2,8 @@
 
 ## Windows 启动
 
+GitHub CI 先运行 `npm run build`，再设 `E2E_BUILT=1` 运行 `npm run test:e2e`。此模式用 `scripts/serve-e2e.mjs` 在回环端口 5173 同时提供已构建网页和本机 API，沿用隔离的测试配置，不复用其他进程。修改代码后需重新构建。未设置该变量时仍启动开发服务器。
+
 本机与 CI 使用 Node.js 24；已记录的开发环境为 Node 24.16、npm 11.17，浏览器测试使用系统 Edge。依赖版本由根目录锁文件确定。
 
 ```powershell

@@ -80,3 +80,15 @@ describe("图内核对报告导出", () => {
     expect(html).toContain(AUDIT_REPORT_BOUNDARY);
   });
 });
+
+it("手动原图摘录随三种核对单导出，修订摘录后指纹随之变化", () => {
+  const input = sampleInput();
+  input.observation.source = "manual";
+  input.observation.older.evidenceText = "原图 <80> 万元";
+  const original = auditReportFileName(input, "md");
+  expect(buildAuditReportText(input)).toContain("原图 <80> 万元");
+  expect(buildAuditReportHtml(input)).toContain("原图 &lt;80&gt; 万元");
+  expect(buildAuditReportMarkdown(input)).toContain("2025年 100万元");
+  input.observation.older.evidenceText = "原图 80.0 万元";
+  expect(auditReportFileName(input, "md")).not.toBe(original);
+});

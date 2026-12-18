@@ -76,6 +76,8 @@ jobs:
         run: npm run verify:sample-renders
 
       - name: 浏览器端到端测试（320／390／1280）
+        env:
+          E2E_BUILT: "1"
         run: npm run test:e2e
 
       - name: 上传 Playwright trace

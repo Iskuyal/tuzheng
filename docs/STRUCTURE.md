@@ -10,6 +10,7 @@ web-match/
 ├── web/                    Vue 页面、组件、主题、浏览器状态
 ├── server/                 本机 API、模型适配、会话和来源工具
 ├── shared/                 领域类型、确定性计算与固定资料
+├── scripts/serve-e2e.mjs   Playwright 构建产物测试入口（仅回环）
 ├── scripts/                验证、评测、材料预检及记账工具
 ├── tests/ / e2e/            单元/API 与浏览器验证
 ├── samples/                冻结题、独立期望、图片/输入指纹

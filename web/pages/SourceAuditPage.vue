@@ -1147,6 +1147,7 @@ function focusEvidence(id: string): void {
     ?? (index ? cards[Number(index[1])] : null)
     ?? null;
   if (!target) return;
+  for (const card of cards) card.classList.remove("is-flow-focus");
   target.classList.add("is-flow-focus");
   // 流向图自身会先滚到区块锚点，卡片再用一帧把位置抢回来，落在视野中央。
   const scroll = () => target.scrollIntoView({ block: "center", behavior: prefersReducedMotion ? "auto" : "smooth" });

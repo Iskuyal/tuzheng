@@ -9,6 +9,7 @@
  *
  * 业务路由一律复用 server/app.ts 的 createApp()，本文件不重复实现任何接口。
  */
+import { registerModelAdmission } from "./model-admission.js";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
@@ -305,19 +306,21 @@ export function createDailyQuotaGuard(options: DemoQuotaGuardOptions = {}): Demo
       return;
     }
 
-    rollIfNeeded();
-    if (used >= limit) {
+    function available(): boolean {
+      rollIfNeeded();
+      if (used < limit) return true;
       response.status(429).json({
-        error: {
-          code: "DEMO_QUOTA_EXCEEDED",
-          message: QUOTA_EXCEEDED_MESSAGE,
-          fallbackReplayId,
-        },
+        error: { code: "DEMO_QUOTA_EXCEEDED", message: QUOTA_EXCEEDED_MESSAGE, fallbackReplayId },
       });
-      return;
+      return false;
     }
 
-    used += 1;
+    if (!available()) return;
+    registerModelAdmission(response, () => {
+      if (!available()) return false;
+      used += 1;
+      return true;
+    });
     next();
   }
 

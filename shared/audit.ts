@@ -1,4 +1,4 @@
-export type ObservationSource = "preset-example" | "vision-model";
+export type ObservationSource = "preset-example" | "vision-model" | "manual";
 export type ValueSource = "preset" | "model" | "user" | "unreadable";
 export type AuditStatus = "consistent" | "contradictory" | "needs-confirmation";
 
@@ -75,7 +75,7 @@ export function initialValueSource(
   point: RawDataPointObservation,
 ): ValueSource {
   if (point.value === null) return "unreadable";
-  return source === "preset-example" ? "preset" : "model";
+  return source === "manual" ? "user" : source === "preset-example" ? "preset" : "model";
 }
 
 export function toDataPointObservation(
@@ -178,10 +178,10 @@ export function evaluateGrowth(observation: AuditObservation): AuditResult {
   const reasons: string[] = [];
 
   if (observation.older.valueSource === "user") {
-    reasons.push("旧数值由用户手动更正。");
+    reasons.push(observation.source === "manual" ? "旧数值由用户手动录入。" : "旧数值由用户手动更正。");
   }
   if (observation.newer.valueSource === "user") {
-    reasons.push("新数值由用户手动更正。");
+    reasons.push(observation.source === "manual" ? "新数值由用户手动录入。" : "新数值由用户手动更正。");
   }
 
   if (!observation.titleOriginal?.trim() || observation.claimedGrowthPercent === null) {
