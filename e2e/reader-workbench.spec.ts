@@ -391,7 +391,7 @@ test("逐条核对、更正、重算，查看审计记录并重置", async ({ pa
   await expect(cards.nth(0).locator("summary .confirmation-state")).toHaveText("输入已确认");
   await expect(points(0, 0).locator(".value-source")).toHaveText("预置示例值");
 
-  // 更正利润主张的 2025 年读数：来源变为用户手动更正，原始读数标出已更正，图内矛盾
+  // 更正利润主张的 2025 年读数，保留练习预填值和原图证据
   await points(1, 1).getByLabel("核对数值").fill("100");
   await expect(points(1, 1).locator(".value-source")).toHaveText("用户手动更正");
   await expect(points(1, 0).locator(".value-source")).toHaveText("预置示例值");
@@ -400,7 +400,9 @@ test("逐条核对、更正、重算，查看审计记录并重置", async ({ pa
   await cards.nth(1).getByRole("button", { name: "确认并计算此主张" }).click();
   await expect(cards.nth(1).locator(".claim-result-sheet .result-status")).toHaveText("图内矛盾");
   await expect(cards.nth(1).locator(".claim-result-sheet")).toContainText("新数值由用户手动更正");
-  await expect(cards.nth(1)).toContainText("图上原始读数：2025 年 · 70 万元");
+  await expect(points(1, 1).locator(".claim-raw-observation")).toContainText("练习预填值：2025 年 · 70 万元");
+  await expect(points(1, 1)).toContainText("2025 年利润 100 万元");
+  await expect(cards.nth(1)).not.toContainText("图上原始读数：2025 年 · 70 万元");
 
   // 更正利润主张不改变收入主张
   await expect(cards.nth(0).locator(".claim-result-sheet .result-status")).toHaveText("图内一致");
