@@ -834,6 +834,7 @@
 .room-source .trust-lab-tabs .trust-lab-tab,
 .room-source .room-inline-button,
 .room-source .source-sample-row .ghost-button {
+  min-height: 48px;
   max-width: 100%;
   min-width: 0;
   height: auto;
