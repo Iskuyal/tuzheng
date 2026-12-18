@@ -437,11 +437,14 @@ test("流式进行中取消：回到可再试状态，不残留未捕获异常",
 test("历史回放：全貌立刻可见，演播可跳过并显示完成，且不触发模型请求", async ({ page }) => {
   const errors = watchPageErrors(page);
   let investigateCalls = 0;
-  await page.route("**/api/source-audit/investigate", (route) => {
+  await page.route("**/api/source-audit/investigate**", (route) => {
     investigateCalls += 1;
     return route.abort();
   });
 
+  // 固定页面时间，避免慢机在真实点击前已自然播完。下一条用例仍按真实时间播完。
+  await page.clock.install({ time: new Date("2026-12-18T08:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-12-18T08:00:01Z"));
   await gotoSourceAudit(page, "/source-audit?replay=product-live-2026-10-13");
   await expect(page.getByTestId("source-replay-banner")).toContainText("历史回放，非本次模型调用");
 
@@ -458,10 +461,8 @@ test("历史回放：全貌立刻可见，演播可跳过并显示完成，且�
   await expect(bar).toBeVisible();
   await expect(page.getByTestId("replay-status")).toContainText("步");
   const skip = page.getByTestId("replay-skip");
-  // CI 较慢时 5 步×600ms 演播可能在前面断言期间自然播完；若已结束则点「重播」重新进入播中态，确保本用例始终实测「跳过演播」。
-  if (await skip.isDisabled()) {
-    await page.getByTestId("replay-again").click();
-  }
+  await page.clock.runFor(650);
+  await expect(page.getByTestId("replay-status")).toContainText("正在演播过程");
   await expect(skip).toBeEnabled();
   await skip.click();
   await expect(page.getByTestId("replay-status")).toContainText("演播完成");
@@ -480,7 +481,7 @@ test("历史回放：全貌立刻可见，演播可跳过并显示完成，且�
 test("系统要求减少动效时，回放不自动演播，只留一个「开始演播」", async ({ page }) => {
   const errors = watchPageErrors(page);
   let investigateCalls = 0;
-  await page.route("**/api/source-audit/investigate", (route) => {
+  await page.route("**/api/source-audit/investigate**", (route) => {
     investigateCalls += 1;
     return route.abort();
   });
