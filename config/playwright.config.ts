@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { defineConfig } from "@playwright/test";
 
+const useBuild = process.env.E2E_BUILT === "1";
 const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:5173";
 
 /**
@@ -42,9 +43,11 @@ export default defineConfig({
     { name: "1280px", use: { viewport: { width: 1280, height: 900 } } },
   ],
   webServer: {
-    command: "npm run dev",
-    url: "http://127.0.0.1:5173",
-    reuseExistingServer: true,
+    cwd: process.cwd(),
+    // CI 已完成构建，直接使用产物，避免三个 worker 同时触发 Vite 冷编译。
+    command: useBuild ? "node scripts/serve-e2e.mjs" : "npm run dev",
+    url: useBuild ? "http://127.0.0.1:5173/api/samples" : "http://127.0.0.1:5173",
+    reuseExistingServer: !useBuild,
     timeout: 120_000,
     env: isolatedWebServerEnv,
   },

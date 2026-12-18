@@ -99,7 +99,7 @@ const sourceCard = CARDS[CARDS.length - 1] as DemoCard;
       <p class="judge-demo-kicker">这一条不免 Key</p>
       <h2 id="judge-demo-source-title" class="judge-demo-title">来源核验要模型密钥</h2>
       <p class="judge-demo-lead">
-        这张卡会把图文接到收录资料上，运行前先调用模型读图与解析主张。没有密钥时请先在设置页配置；只想看结果，可以回首页看历史回放。
+        这张卡会把图文接到收录资料上，运行前先调用模型读图与解析主张。没有密钥时请先在设置页配置；只想看结果，可以直接选择下方的免密钥历史回放。
       </p>
     </div>
     <div class="judge-demo-sample">

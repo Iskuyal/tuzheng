@@ -15,7 +15,7 @@ const FULLWIDTH_OFFSET = 0xfee0;
 /** 各种 Unicode 横线写法统一成半角减号。 */
 const MINUS_SIGNS = /[\u2212\u2013\u2014\u2015]/g;
 /** 数字中间的千分位逗号（1,234 → 1234）；全角逗号此时已是半角。 */
-const THOUSAND_SEPARATOR = /(\d),(?=\d)/g;
+const THOUSAND_SEPARATOR = /(?<![\d,])\d{1,3}(?:,\d{3})+(?![\d,])/g;
 const WHITESPACE = /\s+/g;
 const PERCENT_SIGN = /%/g;
 const LEADING_PLUS = /^\+/;
@@ -49,7 +49,12 @@ function toHalfWidth(text: string): string {
 }
 
 /** 取出文本里的数值基线，用于比较 0.8% 与 0.8 是不是同一个读数。 */
-function extractNumericValues(normalized: string): number[] {
+function extractNumericValues(text: string): number[] {
+  // 日期只可用来定位时间字段。不同数字间的空格必须保留为分隔符。
+  const normalized = normalizeNumericText(toHalfWidth(text)
+    .replace(/(\d)\s*%\s*(?=\d)/g, "$1|")
+    .replace(/(\d)\s+(?=\d)/g, "$1|"))
+    .replace(/\d{4}[-/]\d{1,2}(?:[-/]\d{1,2})?|\d+(?:年|月|日|季度?|周|期|页)|Q[1-4]/gi, "|");
   const values: number[] = [];
   const pattern = new RegExp(NUMBER_PATTERN.source, "g");
   let match = pattern.exec(normalized);
@@ -68,12 +73,8 @@ function extractNumericValues(normalized: string): number[] {
  */
 export function normalizeNumericText(text: string): string {
   if (!text) return "";
-  let out = toHalfWidth(text).replace(MINUS_SIGNS, "-");
-  let previous = "";
-  while (previous !== out) {
-    previous = out;
-    out = out.replace(THOUSAND_SEPARATOR, "$1");
-  }
+  let out = toHalfWidth(text).replace(MINUS_SIGNS, "-").replace(/负\s*(?=\d)/g, "-");
+  out = out.replace(THOUSAND_SEPARATOR, (group) => group.replaceAll(",", ""));
   return out.replace(PERCENT_SIGN, "").replace(WHITESPACE, "").replace(LEADING_PLUS, "").trim();
 }
 
@@ -84,7 +85,7 @@ function hasPercent(text: string): boolean {
 
 /** 只有一个读数（而不是一句话、一个日期标签）的 token，才可能是同一字段的另一个读数。 */
 function isReadingLike(text: string): boolean {
-  const half = toHalfWidth(text).replace(MINUS_SIGNS, "-");
+  const half = toHalfWidth(text).replace(MINUS_SIGNS, "-").replace(THOUSAND_SEPARATOR, (group) => group.replaceAll(",", ""));
   for (const char of half) {
     if (char >= "0" && char <= "9") continue;
     if (char === "." || char === "-" || char === "+" || char === "%" || char === " ") continue;
@@ -95,7 +96,7 @@ function isReadingLike(text: string): boolean {
 }
 
 function numbersEqual(left: number, right: number): boolean {
-  return Math.abs(left - right) < NUMBER_EPSILON;
+  return left === right || (Math.sign(left) === Math.sign(right) && Math.abs(left - right) < NUMBER_EPSILON);
 }
 
 function sharesNumber(pool: number[], targets: number[]): boolean {
@@ -104,9 +105,10 @@ function sharesNumber(pool: number[], targets: number[]): boolean {
 
 function isFiniteBox(bbox: OcrBBox | null | undefined): bbox is OcrBBox {
   if (!bbox || typeof bbox !== "object") return false;
-  return [bbox.x, bbox.y, bbox.width, bbox.height].every(
-    (value) => typeof value === "number" && Number.isFinite(value),
-  );
+  const { x, y, width, height } = bbox;
+  return [x, y, width, height].every(Number.isFinite)
+    && x >= 0 && y >= 0 && width > 0 && height > 0
+    && x + width <= 1 && y + height <= 1;
 }
 
 function centerOf(bbox: OcrBBox): { x: number; y: number } {
@@ -136,7 +138,7 @@ function toCandidates(values: string[]): NumericCandidate[] {
     candidates.push({
       raw,
       normalized,
-      numbers: extractNumericValues(normalized),
+      numbers: extractNumericValues(raw),
       percent: hasPercent(raw),
     });
   }
@@ -149,7 +151,7 @@ function tokenMatchesCandidate(token: EdgeOcrToken, candidate: NumericCandidate)
   if (candidate.numbers.length === 0) {
     return candidate.normalized.length > 0 && tokenNormalized.includes(candidate.normalized);
   }
-  return sharesNumber(extractNumericValues(tokenNormalized), candidate.numbers);
+  return sharesNumber(extractNumericValues(token.text), candidate.numbers);
 }
 
 function isUsableToken(token: EdgeOcrToken): boolean {
@@ -158,7 +160,7 @@ function isUsableToken(token: EdgeOcrToken): boolean {
     isFiniteBox(token.bbox) &&
     typeof token.confidence === "number" &&
     Number.isFinite(token.confidence) &&
-    token.confidence >= MIN_USABLE_CONFIDENCE
+    token.confidence >= MIN_USABLE_CONFIDENCE && token.confidence <= 1
   );
 }
 
@@ -182,8 +184,8 @@ function findConflictNeighbor(
     if (token === anchor) continue;
     if (!isReadingLike(token.text)) continue;
     if (hasPercent(token.text) !== candidate.percent) continue;
-    const numbers = extractNumericValues(normalizeNumericText(token.text));
-    if (numbers.length === 0) continue;
+    const numbers = extractNumericValues(token.text);
+    if (numbers.length !== 1) continue;
     if (sharesNumber(numbers, candidate.numbers)) continue;
     const distance = centerDistance(anchor.bbox, token.bbox);
     if (distance >= conflictDistance) continue;
@@ -274,7 +276,7 @@ export function crossCheckObservations(
       typeof token === "object" && token !== null && typeof (token as EdgeOcrToken).text === "string",
   );
   const usableTokens = allTokens.filter(isUsableToken);
-  const weakTokens = allTokens.filter((token) => !usableTokens.includes(token) && isFiniteBox(token.bbox));
+  const weakTokens = allTokens.filter((token) => token.confidence >= 0 && token.confidence < MIN_USABLE_CONFIDENCE && isFiniteBox(token.bbox));
 
   return (observations ?? []).map((observation) => {
     const candidates = toCandidates(observation.values);

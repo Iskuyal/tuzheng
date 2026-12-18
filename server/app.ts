@@ -1,3 +1,4 @@
+import { beginModelWork } from "./model-admission.js";
 import express, { type Express } from "express";
 import multer, { MulterError } from "multer";
 import { z } from "zod";
@@ -152,7 +153,7 @@ const auditSubmissionSchema = z.object({
   newer: auditPointSchema,
   unreadableItems: z.array(z.string().trim().min(1).max(160)).max(20),
   confirmed: z.boolean(),
-  source: z.enum(["preset-example", "vision-model"]),
+  source: z.enum(["preset-example", "vision-model", "manual"]),
 }).strict();
 
 function detectImageMime(buffer: Buffer): UploadedChartImage["mimeType"] | null {
@@ -268,6 +269,7 @@ export function createApp(options: AppOptions = {}): Express {
     }
 
     try {
+      if (!beginModelWork(response)) return;
       const connection = await connectionTester(settings);
       response.json({ connection });
     } catch (error) {
@@ -363,6 +365,7 @@ export function createApp(options: AppOptions = {}): Express {
     try {
       const image: UploadedChartImage = { buffer: request.file.buffer, mimeType };
       const startedAt = Date.now();
+      if (!beginModelWork(response)) return;
       const read = await visionAdapter.extract(image);
       const parsed = parseVisionObservation(read.observation);
       const observation: ChartObservation = {
@@ -518,6 +521,7 @@ export function createApp(options: AppOptions = {}): Express {
         : new ResponsesSourceInvestigationDriver(config, image, caption, SOURCE_INVESTIGATION_PROMPT);
 
     try {
+      if (!beginModelWork(response)) return;
       const investigation: SourceInvestigationResult = await runSourceInvestigation(driver, {
         caption,
         search: sourceSearch(),
@@ -620,6 +624,7 @@ export function createApp(options: AppOptions = {}): Express {
       return;
     }
     try {
+      if (!beginModelWork(response)) return;
       const investigation: SourceInvestigationResult = await runSourceInvestigation(session.driver, {
         caption,
         resume: { answer, prior: session.result },

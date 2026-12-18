@@ -18,9 +18,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -59,7 +59,7 @@ jobs:
 
       - name: 保存三臂离线替身记录（不是模型成绩）
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: holdout-offline-fixture
           path: |
@@ -70,17 +70,27 @@ jobs:
           if-no-files-found: ignore
 
       - name: SVG→PNG 同源核对
-        # 该脚本逐字节比对 SHA-256，结果依赖本机 Edge 版本的字体栅格化；
-        # CI 的 Edge 版本与开发机不同，可能报与环境有关的假失败，因此只作为信号、不拦截合并。
-        continue-on-error: true
+        # 文件漂移和真正的渲染失败阻断 CI。不同环境的中等像素差异单列 SKIP。
         run: npm run verify:sample-renders
 
+      - name: 保存图片指纹与渲染差异
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sample-render-report
+          path: .cache/sample-renders/report.json
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+
       - name: 浏览器端到端测试（320／390／1280）
+        env:
+          E2E_BUILT: "1"
         run: npm run test:e2e
 
       - name: 上传 Playwright trace
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-trace
           path: .cache/playwright/test-results/

@@ -2,6 +2,8 @@
 
 ## Windows 启动
 
+GitHub CI 先运行 `npm run build`，再设 `E2E_BUILT=1` 运行 `npm run test:e2e`。此模式用 `scripts/serve-e2e.mjs` 在回环端口 5173 同时提供已构建网页和本机 API，沿用隔离的测试配置，不复用其他进程。修改代码后需重新构建。未设置该变量时仍启动开发服务器。
+
 本机与 CI 使用 Node.js 24；已记录的开发环境为 Node 24.16、npm 11.17，浏览器测试使用系统 Edge。依赖版本由根目录锁文件确定。
 
 ```powershell
@@ -69,7 +71,7 @@ npm run test:e2e
 
 `npm run verify:model-config` 使用临时用户目录和假密钥，串行验证 file/env × 默认 3001/5173、自定义 3107/5187 四组真实进程；这些端口须先空闲，脚本不停止已有服务。它检查配置读取和代理，不做模型调用。
 
-`npm run verify:ui -- --states --text-200 --output=.cache/ui-check` 生成四路由与状态的界面检查；模型连接使用替身。`npm run verify:sample-renders` 核对 SVG 与同名 PNG 是否同源：字节一致即 PASS；字节不同但像素差异 ≤0.3% 判 WARN（抗锯齿级）；环境指纹与 `samples/render-env.json` 不同且差异中等则 SKIP 并写明「未核对」；同一环境下差异超阈值、或任何环境下差异 ≥25% 判 FAIL。换机器或换 CI 镜像后需重渲染 PNG 再跑一次 `--record` 登记环境；CI 仍把它当作不阻塞的信号。
+`npm run verify:ui -- --states --text-200 --output=.cache/ui-check` 生成四路由与状态的界面检查；模型连接使用替身。`npm run verify:sample-renders` 核对 SVG 与同名 PNG 是否同源：字节一致即 PASS；字节不同但像素差异 ≤0.3% 判 WARN（抗锯齿级）；环境指纹与 `samples/render-env.json` 不同且差异中等则 SKIP 并写明「未核对」；同一环境下差异超阈值、或任何环境下差异 ≥25% 判 FAIL。所有环境都会独立检查冻结的 SVG 和 PNG 配对指纹。指纹缺失、素材漂移、尺寸异常或 FAIL 会阻断 CI，SKIP 仍需在录制环境复核。逐项结果保存在 `.cache/sample-renders/report.json` 和 CI 的 `sample-render-report` 中。只有确认更新了样例、核对了文件指纹且没有 FAIL 或 SKIP 时才可用 `--record` 登记环境。
 
 `npm run verify:demo` 走一遍无密钥历史回放路径并逐步计时（默认写 `docs/evidence/national-finals-2026/06-demo-walkthrough/`，`--output=` 可换目录）；它量到的是机器操作与渲染耗时，不替代上台前掐表彩排。`npm run verify:defense` 把 `defense-5min.md` 与 `defense-3min.md` 的念读字数按 3.9 字/秒折成秒数（`--rate=` 改语速、`--count=spoken` 改严格口径），默认写 `docs/evidence/national-finals-2026/06-demo-walkthrough/defense-timing-2026-11-28.json`；它是折算不是实测，台上仍须秒表通读。PDF 检查使用 `node docs/submission/build-report.mjs --competition --check`，重建时移除 `--check`。截图脚本 `node e2e/submission-screenshots.mjs` 使用替身，只生成界面说明材料。
 

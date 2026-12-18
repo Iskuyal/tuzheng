@@ -132,6 +132,44 @@ describe("图内增长率审计", () => {
     expect(result.reasons).toContain("两个数值的单位不一致。");
   });
 
+  it.each([
+    ["2025年1月", "2025年13月", "needs-confirmation"],
+    ["2024年15月", "2025年1月", "needs-confirmation"],
+    ["2025年", "2025年1月", "needs-confirmation"],
+    ["2025年1季度", "2025年6月", "needs-confirmation"],
+    ["2025年Q1", "2025年Q2", "consistent"],
+    ["2025年01月", "2025年10月", "consistent"],
+    ["2025-09", "2025-10", "consistent"],
+    ["2025年12月", "2025年2月", "needs-confirmation"],
+  ])("核对时间标签 %s → %s", (older, newer, status) => {
+    const base = confirmedObservation({ claimedGrowthPercent: 25, titleOriginal: "增长 25%" });
+    const result = evaluateGrowth({
+      ...base,
+      older: { ...base.older, period: older },
+      newer: { ...base.newer, period: newer },
+    });
+    expect(result.status).toBe(status);
+    expect(result.calculatedGrowthPercent).toBe(status === "consistent" ? 25 : null);
+  });
+
+  it("保留小额原始读数，避免公式把非零旧值显示成 0", () => {
+    const base = confirmedObservation();
+    const result = evaluateGrowth({
+      ...base,
+      older: { ...base.older, value: 0.001 },
+      newer: { ...base.newer, value: 0.002 },
+    });
+    expect(result.formula).toBe("(0.002 - 0.001) / 0.001 × 100 = 100%");
+  });
+
+  it("计算溢出时不给出无限大增长率或确定结论", () => {
+    const base = confirmedObservation();
+    const result = evaluateGrowth({ ...base, older: { ...base.older, value: 1e-310 } });
+    expect(result.status).toBe("needs-confirmation");
+    expect(result.formula).toBeNull();
+    expect(result.calculatedGrowthPercent).toBeNull();
+  });
+
   it("年份顺序不清时不判断增长方向", () => {
     const result = evaluateGrowth(
       confirmedObservation({

@@ -302,6 +302,25 @@ describe("单图审计 API", () => {
     expect(response.body.result.status).toBe("contradictory");
   });
 
+  it("截图手填的无效月份经 API 返回待确认，改成有效月份后可重算", async () => {
+    const app = createApp();
+    const observation: AuditObservation = {
+      titleOriginal: "收入增长 25%",
+      claimedGrowthPercent: 25,
+      older: { ...visionClaim.older, period: "2025年1月", valueSource: "user" },
+      newer: { ...visionClaim.newer, period: "2025年13月", valueSource: "user" },
+      unreadableItems: [],
+      confirmed: true,
+      source: "manual",
+    };
+    const invalid = await request(app).post("/api/audit/check").send(observation).expect(200);
+    expect(invalid.body.result).toMatchObject({ status: "needs-confirmation", calculatedGrowthPercent: null, formula: null });
+
+    observation.newer.period = "2025年12月";
+    const corrected = await request(app).post("/api/audit/check").send(observation).expect(200);
+    expect(corrected.body.result).toMatchObject({ status: "consistent", calculatedGrowthPercent: 25 });
+  });
+
   it("读取设置时返回两种协议的公开配置，不返回密钥本身", async () => {
     const settingsStore = memorySettingsStore("openai-responses", {
       baseUrl: "https://vision.example/v1",

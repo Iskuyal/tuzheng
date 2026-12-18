@@ -338,12 +338,26 @@ test("实时流式：时间线逐条出现，预算走到 6/6，结果与摘要�
   expect(Array.from(scriptText.replace(/\s/g, "")).length).toBeGreaterThanOrEqual(120);
   expect(Array.from(scriptText.replace(/\s/g, "")).length).toBeLessThanOrEqual(260);
 
-  // 流向图不是摆设：点一个主张节点，必须落到带 data-claim-id 的那张卡并高亮一次。
-  await page.locator(".evidence-flow-node.is-claim").first().click();
+  // 在浏览器内记录高亮，避免 CI 往返耗时超过 1.6 秒后错过整个状态。
   const focusedCard = page.locator(".source-claim-card.is-flow-focus");
-  await expect(focusedCard).toHaveCount(1);
-  await expect(focusedCard).toHaveAttribute("data-claim-id", /^claim-\d+$/);
-  // 高亮是一次性的：1.6 秒后自行退场，不残留常亮边框。
+  await expect(focusedCard).toHaveCount(0);
+  const highlight = await page.evaluateHandle(() => {
+    const ids: (string | null)[] = [];
+    const observer = new MutationObserver(() => {
+      const cards = document.querySelectorAll(".source-claim-card.is-flow-focus");
+      if (!cards.length) return;
+      ids.push(...Array.from(cards, card => card.getAttribute("data-claim-id")));
+      observer.disconnect();
+    });
+    for (const card of document.querySelectorAll(".source-claim-card")) {
+      observer.observe(card, { attributes: true, attributeFilter: ["class"] });
+    }
+    return ids;
+  });
+  await page.locator(".evidence-flow-node.is-claim").first().click();
+  await expect.poll(() => highlight.jsonValue()).toEqual(["claim-0"]);
+  await highlight.dispose();
+  // 高亮是一次性的，不能残留常亮边框。
   await expect(focusedCard).toHaveCount(0, { timeout: 4_000 });
 
   expect(streamCalls).toBe(1);

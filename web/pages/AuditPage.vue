@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import AuditRecordList from "../components/AuditRecordList.vue";
@@ -316,12 +316,14 @@ async function toggleEdgeAnchor(): Promise<void> {
     edgeActiveId.value = null;
     return;
   }
+  if (mainImageLoading.value || !chartObservation.value) return;
   if (!observation.value) {
     edgeAnchorNotice.value = "这张图有多条主张，请先在下方选一条主张，再回来做端侧校对。";
     edgeAnchorStatus.value = "failed";
     edgeAnchorEnabled.value = true;
     return;
   }
+  const currentChart = chartObservation.value;
   edgeAnchorBusy.value = true;
   edgeAnchorNotice.value = "";
   edgeAnchorStatus.value = "";
@@ -333,6 +335,7 @@ async function toggleEdgeAnchor(): Promise<void> {
       ]);
       edgeModules.value = { cross, engine };
     }
+    if (chartObservation.value !== currentChart) return;
     const { engine } = edgeModules.value;
     edgeAnchorCapabilities.value = engine.detectEdgeCapabilities();
     syncAnchorImageSize();
@@ -342,6 +345,7 @@ async function toggleEdgeAnchor(): Promise<void> {
       width: image?.naturalWidth ?? 0,
       height: image?.naturalHeight ?? 0,
     });
+    if (chartObservation.value !== currentChart) return;
     if (outcome.ok) {
       edgeAnchorTokens.value = outcome.result.tokens;
       edgeAnchorStatus.value = "ready";
@@ -355,7 +359,7 @@ async function toggleEdgeAnchor(): Promise<void> {
     const first = edgeAnchorObservations.value.find((item) => item.kind === "conflict");
     edgeActiveId.value = first?.id ?? null;
   } finally {
-    edgeAnchorBusy.value = false;
+    if (chartObservation.value === currentChart) edgeAnchorBusy.value = false;
   }
 }
 
@@ -387,7 +391,7 @@ function selectAnchorItem(id: string): void {
   focusAnchorField(id);
 }
 
-watch(imageUrl, () => {
+watch([imageUrl, chartObservation], () => {
   resetEdgeAnchor();
 });
 
@@ -402,6 +406,10 @@ const claimAuditRows = computed<Record<string, ClaimAuditRow[]>>(
   () => groupClaimAuditRows(claimWorkspace.value?.events ?? []),
 );
 const singleClaimAuditRows = computed<ClaimAuditRow[]>(() => buildClaimAuditRows(singleClaimLog.value));
+const hasManualTranscript = computed(() => {
+  const draft = observation.value;
+  return draft?.source === "manual" && Boolean(draft.titleOriginal || draft.older.evidenceText || draft.newer.evidenceText);
+});
 const hasCrossSessionChanges = computed(() => Boolean(
   referenceObservation.value || referenceFile.value || referenceImageUrl.value ||
   referenceBusy.value ||
@@ -435,6 +443,7 @@ const cropSelectionStyle = computed(() => {
   };
 });
 const sourceLabel = computed(() => {
+  if (chartObservation.value?.source === "manual") return "手动录入";
   if (chartObservation.value?.source === "vision-model") return "模型读取";
   if (chartObservation.value?.source === "preset-example") return "预置示例";
   return "等待图片";
@@ -752,6 +761,62 @@ function prepareUpload(event: Event): void {
   prepareUploadFile(file);
 }
 
+const modelReady = ref<boolean | null>(null);
+const checkingModel = ref(false);
+let statusRevision = 0;
+
+async function checkModelAvailability(file: File): Promise<void> {
+  const revision = ++statusRevision;
+  checkingModel.value = true;
+  try {
+    const response = await fetch("/api/runtime-status", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return;
+    const status = await response.json();
+    if (revision === statusRevision && pendingUpload.value === file && typeof status.modelConfigured === "boolean") {
+      modelReady.value = status.modelConfigured;
+    }
+  } catch {
+    // 诊断接口不可用时仍可手动录入或显式尝试读取。
+  } finally {
+    if (revision === statusRevision) checkingModel.value = false;
+  }
+}
+
+// 玻璃容器在 React 挂载后才接收 Vue 的输入框，等实际节点可用再移动焦点。
+watch(titleOriginalInput, input => {
+  if (observation.value?.source === "manual") input?.focus();
+}, { flush: "post" });
+
+async function startManualEntry(): Promise<void> {
+  if (!pendingUpload.value || busyMessage.value) return;
+  if (observation.value?.source !== "manual") {
+    const blank = { period: null, value: null, unit: null, evidenceText: null };
+    clearCurrentAudit();
+    errorMessage.value = "";
+    uploadErrorCode.value = "";
+    setChartObservation({
+      source: "manual",
+      claims: [{
+        id: "manual-growth", claimText: null, metric: null, scope: null,
+        claimedGrowthPercent: null, older: { ...blank }, newer: { ...blank }, unreadableItems: [],
+      }],
+    });
+  }
+  await nextTick();
+  titleOriginalInput.value?.focus();
+}
+
+function editTranscript(field: "title" | "older" | "newer", event: Event): void {
+  const current = observation.value;
+  if (current?.source !== "manual") return;
+  const text = (event.target as HTMLInputElement).value || null;
+  if (field === "title") current.titleOriginal = text;
+  else current[field].evidenceText = text;
+  singleClaimRevision.value++;
+  resetNotice.value = "";
+  invalidateResult();
+}
+
 function prepareUploadFile(file: File): void {
   cancelImageRequest();
   if (file.size > 5 * 1024 * 1024) {
@@ -772,6 +837,8 @@ function prepareUploadFile(file: File): void {
   imageAlt.value = `上传图片预览：${file.name}`;
   selectedFileName.value = file.name;
   pendingUpload.value = file;
+  modelReady.value = null;
+  void checkModelAvailability(file);
   activeSampleId.value = null;
   evaluationSample.value = null;
   clearCurrentAudit();
@@ -781,13 +848,16 @@ function prepareUploadFile(file: File): void {
 }
 
 async function analyzePendingUpload(): Promise<void> {
-  if (!pendingUpload.value) return;
+  if (!pendingUpload.value || cropMode.value || checkingModel.value || modelReady.value === false) return;
   const file = pendingUpload.value;
   const crop = cropPreview.value;
   const request = beginImageRequest();
   const sentRegion: "crop" | "full" = crop ? "crop" : "full";
   mainImageLoading.value = true;
-  clearCurrentAudit();
+  // 手动草稿和当前截图仍匹配。只有成功返回且用户未继续编辑时才替换。
+  const manualDraft = observation.value?.source === "manual";
+  const draftRevision = singleClaimRevision.value;
+  if (!manualDraft) clearCurrentAudit();
   errorMessage.value = "";
   uploadErrorCode.value = "";
   busyMessage.value = "正在请求模型读取图表文字…";
@@ -812,6 +882,10 @@ async function analyzePendingUpload(): Promise<void> {
       uploadErrorCode.value = payload?.error?.code ?? "VISION_REQUEST_FAILED";
       throw new Error(updateErrorFrom(response, payload));
     }
+    if (manualDraft && draftRevision !== singleClaimRevision.value) {
+      errorMessage.value = "读取期间你修改了手动记录，已保留最新填写的内容。";
+      return;
+    }
     modelRead.value = payload.modelRead ?? null;
     modelReadRegion.value = sentRegion;
     setChartObservation(payload.observation);
@@ -832,22 +906,11 @@ async function analyzePendingUpload(): Promise<void> {
 
 function toggleCropMode(): void {
   if (!imageUrl.value) return;
-  if (cropMode.value) {
-    cropMode.value = false;
-    dragOrigin = null;
-    return;
-  }
-  if (pendingUpload.value) {
-    // 选区改变后，先前整图或旧选区的模型结果不再属于当前审计。
-    cancelImageRequest();
-    clearCurrentAudit();
-    errorMessage.value = "";
-    uploadErrorCode.value = "";
-  }
+  // 拖动中的矩形与已生效的预览分开。取消或框选失败时仍能使用上次的预览。
+  dragOrigin = null;
   cropSelection.value = null;
-  cropPreview.value = "";
   cropError.value = "";
-  cropMode.value = true;
+  cropMode.value = !cropMode.value;
 }
 
 // 布局变化后工具栏可能可见、画布却仍在视口之外；进入框选时把操作对象带入视口。
@@ -925,7 +988,18 @@ function finishCrop(event: PointerEvent): void {
     return;
   }
   context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
-  cropPreview.value = canvas.toDataURL("image/png");
+  const preview = canvas.toDataURL("image/png");
+  if (!preview.startsWith("data:image/png")) {
+    cropError.value = "无法生成选区预览，请缩小选区后重试。";
+    return;
+  }
+  if (pendingUpload.value) {
+    cancelImageRequest();
+    if (observation.value?.source !== "manual") clearCurrentAudit();
+    errorMessage.value = "";
+    uploadErrorCode.value = "";
+  }
+  cropPreview.value = preview;
   cropMode.value = false;
   cropError.value = "";
 }
@@ -989,6 +1063,16 @@ async function confirmAndCalculate(): Promise<void> {
         result: { status: payload.result.status, summary: payload.result.summary },
       },
     );
+    if (recordedObservation.source === "manual") {
+      // 先收起计算状态，再按最终布局定位，避免结果标题被滚出视口。
+      busyMessage.value = "";
+      await nextTick();
+      if (singleClaimRevision.value === revisionAtStart && observation.value === recordedObservation && result.value) {
+        const sheet = document.getElementById("audit-result");
+        sheet?.focus({ preventScroll: true });
+        sheet?.scrollIntoView({ block: "start" });
+      }
+    }
   } catch (error) {
     if (singleClaimRevision.value !== revisionAtStart || observation.value !== recordedObservation) return;
     recordedObservation.confirmed = false;
@@ -1033,11 +1117,23 @@ function editWorkspacePoint(
   });
 }
 
+function isProfitExercise(claimId: string): boolean {
+  return activeSampleId.value === "multi-claims" && claimId === "profit-growth";
+}
+
 async function confirmWorkspaceClaim(claimId: string): Promise<void> {
   const workspace = claimWorkspace.value;
   const submission = workspace ? toClaimAuditSubmission(workspace, claimId) : null;
   if (!workspace || !submission || busyClaimId.value) return;
 
+  // 只校验内置纠错题的已知原文，不根据标题反推真实上传图片的数值。
+  if (isProfitExercise(claimId) && submission.newer.value !== 100) {
+    claimErrors.value = {
+      ...claimErrors.value,
+      [claimId]: "2025 年利润与原图摘录不符，请对照原图中的 100 万元更正较新数值。",
+    };
+    return;
+  }
   busyClaimId.value = claimId;
   resetNotice.value = "";
   const errors = { ...claimErrors.value };
@@ -1090,6 +1186,8 @@ async function runAutoCheck(): Promise<void> {
   const workspace = claimWorkspace.value;
   if (workspace) {
     for (const entry of workspace.claims) {
+      // 纠错练习故意把原图利润 100 万元预填为 70，不能代读者确认。
+      if (isProfitExercise(entry.observation.id)) continue;
       const { older, newer } = entry.draftValues;
       // 缺一个数值的主张交给人工补，自动核对不去猜。
       if (typeof older.value !== "number" || typeof newer.value !== "number") continue;
@@ -1596,7 +1694,7 @@ function pointSourceLabel(
 
 function valueSourceLabel(source: DataPointObservation["valueSource"]): string {
   if (source === "model") return "模型读取 · 待确认";
-  if (source === "user") return "用户手动更正";
+  if (source === "user") return observation.value?.source === "manual" ? "用户手动录入" : "用户手动更正";
   if (source === "unreadable") return "图上暂不可读";
   return "预置示例值";
 }
@@ -1671,7 +1769,12 @@ async function upgradeToSourceAudit(explicitClaim?: string | null): Promise<void
   }
 }
 
+function refreshUploadAvailability(): void {
+  if (pendingUpload.value) void checkModelAvailability(pendingUpload.value);
+}
+
 onMounted(() => {
+  window.addEventListener("focus", refreshUploadAvailability);
   const landingFile = takeLandingUpload();
   updateViewportMode();
   detachAuditPaste = attachPasteListener(document, handleAuditPaste);
@@ -1691,6 +1794,7 @@ onBeforeUnmount(() => {
   detachAuditPaste?.();
   detachAuditPaste = null;
   if (auditPasteTimer !== null) window.clearTimeout(auditPasteTimer);
+  window.removeEventListener("focus", refreshUploadAvailability);
   window.removeEventListener("resize", updateViewportMode);
   window.removeEventListener("scroll", scheduleActiveAuditStep);
   if (auditStepFrame !== undefined) window.cancelAnimationFrame(auditStepFrame);
@@ -1704,9 +1808,10 @@ onBeforeUnmount(() => {
     <main id="top" class="page-shell room-audit">
       <section class="intro" aria-labelledby="page-title">
         <div>
-          <p class="eyebrow">图表截图自检</p>
-          <h1 id="page-title">选择一张图，核对标题与数字</h1>
-          <p class="intro-copy">只比较图片里看得到的内容。没有原始来源时，我们不会把图内检查说成事实核验。</p>
+          <p v-if="!pendingUpload" class="eyebrow">图表截图自检</p>
+          <h1 id="page-title">{{ pendingUpload ? "核对截图中的数字" : "选择一张图，核对标题与数字" }}</h1>
+          <p v-if="pendingUpload" class="intro-copy">这一步只检查图内数字，核实事实还需要来源。</p>
+          <p v-else class="intro-copy">只比较图片里看得到的内容。没有原始来源时，我们不会把图内检查说成事实核验。</p>
         </div>
         <div class="scope-stamp" aria-label="当前检查范围：一张图片">
           <span class="scope-stamp-mark" aria-hidden="true">图</span>
@@ -1716,6 +1821,7 @@ onBeforeUnmount(() => {
 
       <p v-if="judgeNoteVisible" class="judge-demo-note" role="note">
         免 Key 演示：本卡使用内置样例与确定性规则，未调用任何模型。
+        <span v-if="activeSampleId === 'multi-claims'">请展开第二条主张，核对利润预填值。用户数缺少第二期读数。</span>
       </p>
 
       <nav class="audit-step-nav" aria-label="页面内跳转：图表、核对、结论">
@@ -1741,7 +1847,7 @@ onBeforeUnmount(() => {
       <details class="audit-extra-panel audit-batch-panel" data-testid="article-batch-panel" @toggle="onBatchToggle">
         <summary class="audit-extra-summary">
           <span>整篇文章多图核查清单</span>
-          <small>一次管理多张图表截图并导出汇总 Markdown / HTML 体检表 · 0 次自动调用</small>
+          <small v-if="!pendingUpload">一次管理多张图表截图并导出汇总 Markdown / HTML 体检表 · 0 次自动调用</small>
         </summary>
         <ArticleBatchDrawer
           v-if="batchMounted"
@@ -1777,6 +1883,27 @@ onBeforeUnmount(() => {
             </GlassSurfaceIsland>
           </div>
 
+          <div v-if="cropPreview && pendingUpload" class="pending-crop-preview">
+            <img :src="cropPreview" alt="准备发送给视觉模型的手动选区" />
+            <span>当前选区预览 · 读取时只发送此区域</span>
+          </div>
+          <div v-if="pendingUpload" class="upload-read-action">
+            <span v-if="!checkingModel && modelReady === false" role="status">
+              尚未配置模型。可直接手动录入，或<RouterLink to="/settings" target="_blank" rel="noopener">在新标签页配置模型</RouterLink>后回来读取。
+            </span>
+            <GlassButtonIsland type="button" label="手动录入 · 免密钥" class="read-image-button"
+              :disabled="Boolean(busyMessage)" @click="startManualEntry" />
+            <GlassButtonIsland
+              class="read-image-button"
+              :label="(uploadErrorCode ? '重试读取' : '读取') + (cropPreview ? '选中区域' : '整张图片')"
+              :disabled="Boolean(busyMessage) || cropMode || checkingModel || modelReady === false"
+              @click="analyzePendingUpload"
+            />
+            <GlassButtonIsland v-if="busyMessage === '正在请求模型读取图表文字…'" type="button" class="read-cancel-button" label="取消读取" @click="cancelUploadRead" />
+            <span v-if="observation?.source === 'manual' && modelReady === true">读取成功后将替换手动记录，失败或取消会保留草稿。</span>
+            <span v-if="checkingModel" role="status">正在检查模型配置…</span>
+            <span v-else-if="modelReady !== false">{{ modelReady === true ? "已配置模型。" : "配置状态暂时未知。" }}{{ cropPreview ? "只会把框选区域发送给已配置的模型服务。" : "点击后把图片发送给已配置的模型服务读取。" }}</span>
+          </div>
           <div class="sample-list" aria-label="团队自制样例">
             <GlassSurfaceIsland
               v-for="sample in samples"
@@ -1862,20 +1989,23 @@ onBeforeUnmount(() => {
             </figcaption>
           </figure>
 
-          <!-- 像素级柱高标尺：懒加载组件，默认不跑测量；点按钮才读像素、给确定性判定，不调用模型。 -->
-          <PixelRulerPanel
-            v-if="imageUrl"
-            :image-url="imageUrl"
-            :crop-image-url="cropPreview ?? undefined"
-            :caption="activeSample ? '团队自制样例：纵轴刻度以图上标注为准' : undefined"
-            :older-value="pixelRulerValues.older"
-            :newer-value="pixelRulerValues.newer"
-            @apply="pixelRulerConclusion = $event"
-          />
-          <p v-if="pixelRulerConclusion" class="pixel-ruler-conclusion" data-testid="pixel-ruler-conclusion" role="status">
-            <span>本次核验说明</span>
-            {{ pixelRulerConclusion }}
-          </p>
+          <details class="audit-extra-panel" :open="!pendingUpload">
+            <summary class="audit-extra-summary"><span>柱高测量与手动校准</span></summary>
+            <!-- 像素级柱高标尺：懒加载组件，默认不跑测量；点按钮才读像素、给确定性判定，不调用模型。 -->
+            <PixelRulerPanel
+              v-if="imageUrl"
+              :image-url="imageUrl"
+              :crop-image-url="cropPreview ?? undefined"
+              :caption="activeSample ? '团队自制样例：纵轴刻度以图上标注为准' : undefined"
+              :older-value="pixelRulerValues.older"
+              :newer-value="pixelRulerValues.newer"
+              @apply="pixelRulerConclusion = $event"
+            />
+            <p v-if="pixelRulerConclusion" class="pixel-ruler-conclusion" data-testid="pixel-ruler-conclusion" role="status">
+              <span>本次核验说明</span>
+              {{ pixelRulerConclusion }}
+            </p>
+          </details>
 
           <details class="audit-extra-panel" data-testid="distortion-toolbox" @toggle="onDistortionToggle">
             <summary class="audit-extra-summary">
@@ -1920,20 +2050,6 @@ onBeforeUnmount(() => {
             </div>
           </dialog>
 
-          <div v-if="cropPreview && pendingUpload" class="pending-crop-preview">
-            <img :src="cropPreview" alt="准备发送给视觉模型的手动选区" />
-            <span>当前选区预览 · 读取时只发送此区域</span>
-          </div>
-          <div v-if="pendingUpload" class="upload-read-action">
-            <GlassButtonIsland
-              class="read-image-button"
-              :label="(uploadErrorCode ? '重试读取' : '读取') + (cropPreview ? '选中区域' : '整张图片')"
-              :disabled="Boolean(busyMessage)"
-              @click="analyzePendingUpload"
-            />
-            <GlassButtonIsland v-if="busyMessage === '正在请求模型读取图表文字…'" type="button" class="read-cancel-button" label="取消读取" @click="cancelUploadRead" />
-            <span>{{ cropPreview ? "只会把框选区域发送给已配置的模型服务。" : "点击后把图片发送给已配置的模型服务读取。" }}</span>
-          </div>
           <p v-if="cropError" class="crop-error" role="alert">{{ cropError }}</p>
           <p v-if="auditPasteNotice" class="audit-paste-notice" role="status" data-testid="audit-paste-notice">{{ auditPasteNotice }}</p>
           <p class="privacy-note">
@@ -1945,7 +2061,7 @@ onBeforeUnmount(() => {
             <div class="edge-anchor-head">
               <div class="edge-anchor-heading">
                 <h2 id="edge-anchor-title">端侧 OCR 交叉校对</h2>
-                <p>预留端侧 OCR 适配层，把图上坐标与记录逐条对照并局部放大；本机未装离线模型权重时自动降级，可用内置样例坐标演示或回到人工框选。</p>
+                <p>对照图上位置检查读数。需先取得读数，未加载离线识别引擎时可用样例演示。</p>
               </div>
               <GlassButtonIsland
                 type="button"
@@ -1953,7 +2069,7 @@ onBeforeUnmount(() => {
                 testid="edge-anchor-toggle"
                 :label="edgeAnchorEnabled ? '收起端侧校对' : '端侧 OCR 交叉校对与坐标定位'"
                 :aria-pressed="edgeAnchorEnabled"
-                :disabled="edgeAnchorBusy"
+                :disabled="edgeAnchorBusy || mainImageLoading || !chartObservation"
                 @click="toggleEdgeAnchor"
               />
             </div>
@@ -2013,7 +2129,7 @@ onBeforeUnmount(() => {
         <section id="audit-review" class="review-column" aria-labelledby="observation-title">
           <div class="section-heading review-heading">
             <div>
-              <p class="eyebrow">先检查识别结果</p>
+              <p class="eyebrow">{{ observation?.source === "manual" ? "对照原图填写两期读数和单位" : "先检查识别结果" }}</p>
               <h2 id="observation-title">图中主张与观察</h2>
             </div>
           <div v-if="chartObservation" class="observation-meta">
@@ -2061,6 +2177,8 @@ onBeforeUnmount(() => {
                 <span class="claim-observation-toggle"><span class="claim-toggle-closed">查看证据</span><span class="claim-toggle-open">收起证据</span></span>
               </summary>
               <div class="claim-observation-body">
+                <p v-if="isProfitExercise(entry.observation.id) && !entry.result"
+                  class="confirm-hint">这是读数纠错练习。请对照原图的 2025 年利润，核对预填值后再计算。</p>
                 <label class="field-block claim-workspace-growth">
                   <span class="field-label">标题声称增长</span>
                   <span class="input-with-suffix">
@@ -2115,7 +2233,7 @@ onBeforeUnmount(() => {
                       <span class="value-source">{{ pointSourceLabel(entry, 'newer', claimWorkspace.source) }}</span>
                     </div>
                     <p class="claim-raw-observation">
-                      图上原始读数：{{ entry.observation.newer.period || "时间未读取" }} · {{ formatClaimPointValue(entry.observation.newer) }}
+                      {{ isProfitExercise(entry.observation.id) ? "练习预填值" : "图上原始读数" }}：{{ entry.observation.newer.period || "时间未读取" }} · {{ formatClaimPointValue(entry.observation.newer) }}
                       <span v-if="isPointCorrected(entry, 'newer')" class="claim-raw-corrected">（已更正）</span>
                     </p>
                     <div class="claim-workspace-point-fields">
@@ -2184,13 +2302,13 @@ onBeforeUnmount(() => {
 
           <div v-else-if="observation" class="observation-form">
             <AuditSessionBar
-              :disabled="(!singleClaimAuditRows.length && !hasCrossSessionChanges) || Boolean(busyMessage)"
+              :disabled="(!singleClaimAuditRows.length && !hasManualTranscript && !hasCrossSessionChanges) || Boolean(busyMessage)"
               :notice="resetNotice"
               @reset="resetSingleClaim"
             />
 
             <label class="field-block title-field">
-              <span class="field-label">图表标题 · 原图摘录 · 只读</span>
+              <span class="field-label">{{ observation.source === "manual" ? "照图填写标题或增长说法" : "图表标题 · 原图摘录 · 只读" }}</span>
               <GlassSurfaceIsland class="glass-plate glass-textarea" material="tinted" :tint="0.72">
                 <textarea
                   ref="titleOriginalInput"
@@ -2198,8 +2316,9 @@ onBeforeUnmount(() => {
                   :value="observation.titleOriginal ?? ''"
                   rows="2"
                   maxlength="240"
-                  placeholder="图片中的标题尚未读清"
-                  readonly
+                  :placeholder="observation.source === 'manual' ? '如：年营业收入增长 40%' : '图片中的标题尚未读清'"
+                  :readonly="observation.source !== 'manual'"
+                  @input="editTranscript('title', $event)"
                 ></textarea>
               </GlassSurfaceIsland>
             </label>
@@ -2267,14 +2386,16 @@ onBeforeUnmount(() => {
               </div>
               <div class="field-block evidence-field">
                 <div class="evidence-field-head">
-                  <label class="field-label" for="older-evidence">原图上的数字 · 只读</label>
+                  <label class="field-label" for="older-evidence">{{ observation.source === "manual" ? "照抄原图数字及单位" : "原图上的数字 · 只读" }}</label>
                   <GlassButtonIsland class="evidence-locate-button" type="button" aria-label="回到原图核对较早数值" label="回看原图" @click="returnToImage" />
                 </div>
                 <GlassSurfaceIsland class="glass-plate glass-readonly" material="tinted" :tint="0.72">
                   <input
                     id="older-evidence"
+                    maxlength="240"
                     :value="observation.older.evidenceText ?? ''"
-                    readonly
+                    :readonly="observation.source !== 'manual'"
+                    @input="editTranscript('older', $event)"
                   />
                 </GlassSurfaceIsland>
               </div>
@@ -2325,14 +2446,16 @@ onBeforeUnmount(() => {
               </div>
               <div class="field-block evidence-field">
                 <div class="evidence-field-head">
-                  <label class="field-label" for="newer-evidence">原图上的数字 · 只读</label>
+                  <label class="field-label" for="newer-evidence">{{ observation.source === "manual" ? "照抄原图数字及单位" : "原图上的数字 · 只读" }}</label>
                   <GlassButtonIsland class="evidence-locate-button" type="button" aria-label="回到原图核对较新数值" label="回看原图" @click="returnToImage" />
                 </div>
                 <GlassSurfaceIsland class="glass-plate glass-readonly" material="tinted" :tint="0.72">
                   <input
                     id="newer-evidence"
+                    maxlength="240"
                     :value="observation.newer.evidenceText ?? ''"
-                    readonly
+                    :readonly="observation.source !== 'manual'"
+                    @input="editTranscript('newer', $event)"
                   />
                 </GlassSurfaceIsland>
               </div>
@@ -2361,7 +2484,7 @@ onBeforeUnmount(() => {
 
           <div v-else class="review-empty">
             <span class="review-empty-mark" aria-hidden="true">?</span>
-            <strong>{{ pendingUpload ? "图片已就绪，读取后由你核对数字" : "读取后，先由你核对每个数字" }}</strong>
+            <strong>{{ pendingUpload ? "图片已就绪，可手动录入或用模型读取" : "读取后，先由你核对每个数字" }}</strong>
             <p>{{ pendingUpload ? "可以先在左侧框选图表区域，再读取标题、数值和单位。" : "如果模型看错了年份、数值或单位，可以直接在这里更正。" }}</p>
           </div>
 
@@ -2608,7 +2731,7 @@ onBeforeUnmount(() => {
                   <article>
                     <span class="cross-evidence-label">当前图 · {{ activeSample?.name ?? (selectedFileName || "你的截图") }}</span>
                     <blockquote>{{ evidenceExcerpt(chartObservation, crossCurrentClaimId) }}</blockquote>
-                    <span class="ledger-source">{{ chartObservation?.source === "vision-model" ? "来自模型读取" : "团队自制样例中的预置观察值" }}</span>
+                    <span class="ledger-source">{{ chartObservation?.source === "manual" ? "用户手动录入" : chartObservation?.source === "vision-model" ? "来自模型读取" : "团队自制样例中的预置观察值" }}</span>
                   </article>
                   <article>
                     <span class="cross-evidence-label">对照图 · {{ referenceLabel }}</span>
@@ -2690,7 +2813,7 @@ onBeforeUnmount(() => {
           <article class="ledger-entry title-entry">
             <span class="ledger-label">标题原文</span>
             <blockquote>{{ observation.titleOriginal || "标题尚未读清" }}</blockquote>
-            <span class="ledger-source">{{ observation.source === "vision-model" ? "来自模型读取，待用户确认" : "团队自制样例中的预置观察值" }}</span>
+            <span class="ledger-source">{{ observation.source === "manual" ? "用户手动录入" : observation.source === "vision-model" ? "来自模型读取，待用户确认" : "团队自制样例中的预置观察值" }}</span>
           </article>
           <article class="ledger-entry">
             <span class="ledger-label">较早标注</span>
@@ -3231,7 +3354,14 @@ onBeforeUnmount(() => {
 }
 
 .room-audit :deep(.edge-anchor-toggle) {
-  padding: 0 20px;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 48px;
+  padding: 8px 20px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .room-audit :deep(.crop-toggle),

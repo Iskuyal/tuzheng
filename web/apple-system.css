@@ -35,64 +35,64 @@
   --sk-fs-12: 12px; --sk-lh-12: 18px; --sk-ls-12: 0;
   --sk-touch: 44px;
 
-  /* 深色光学审片台令牌（全站唯一主题：玻璃只适合深色画布） */
-  --sk-text-primary: #f2f4f8;
-  --sk-text-strong: #f2f4f8;
-  --sk-text-secondary: #a0a9b8;
-  --sk-text-tertiary: #a0a9b8;
+  /* 晨雾板岩光学审片台令牌（全站唯一主题：低饱和中灰蓝，明亮通透且保留玻璃质感） */
+  --sk-text-primary: #f7f9fc;
+  --sk-text-strong: #ffffff;
+  --sk-text-secondary: #ccd4e2;
+  --sk-text-tertiary: #c0c9da;
 
-  --sk-link: #75a2ff;
-  --sk-button-solid: #2557e0;
-  --sk-button-solid-hover: #3567f0;
+  --sk-link: #a8c7ff;
+  --sk-button-solid: #3166f0;
+  --sk-button-solid-hover: #4275f7;
   --sk-on-accent: #ffffff;
-  --sk-accent-soft: #172544;
-  --sk-accent-ink: #8eb4ff;
-  --sk-accent-border: #2c467f;
+  --sk-accent-soft: #2a3e66;
+  --sk-accent-ink: #a8c7ff;
+  --sk-accent-border: #4666a6;
 
-  --sk-bg: #1a1d24;
-  --sk-bg-alt: #111318;
+  --sk-bg: #353f50;
+  --sk-bg-alt: #2c3442;
   --sk-canvas-field:
-    radial-gradient(60% 46% at 12% -6%, rgba(58, 104, 214, 0.22) 0%, rgba(58, 104, 214, 0.05) 48%, transparent 74%),
-    radial-gradient(54% 44% at 96% 108%, rgba(52, 98, 200, 0.18) 0%, rgba(52, 98, 200, 0.04) 50%, transparent 74%),
-    linear-gradient(180deg, #10141c 0%, #0e1117 100%);
-  --sk-bg-surface: #222631;
-  --sk-fill-2: #222631;
-  --sk-fill-3: #292f3d;
-  --sk-mat: #14171e;
-  --sk-mat-dot: #2b3140;
-  --sk-line: #2d3340;
-  --sk-line-soft: #252a36;
-  --sk-line-strong: #6e788e;
-  --sk-control-bg: #13161d;
+    radial-gradient(60% 46% at 12% -6%, rgba(132, 168, 236, 0.2) 0%, rgba(132, 168, 236, 0.04) 48%, transparent 74%),
+    radial-gradient(54% 44% at 96% 108%, rgba(118, 154, 224, 0.16) 0%, rgba(118, 154, 224, 0.04) 50%, transparent 74%),
+    linear-gradient(180deg, #303948 0%, #29313e 100%);
+  --sk-bg-surface: #404b5e;
+  --sk-fill-2: #404b5e;
+  --sk-fill-3: #4a566b;
+  --sk-mat: #28303d;
+  --sk-mat-dot: #4c586e;
+  --sk-line: #505d73;
+  --sk-line-soft: #424e63;
+  --sk-line-strong: #8f9db5;
+  --sk-control-bg: #29313e;
 
-  --sk-invert-bg: #2557e0;
+  --sk-invert-bg: #3166f0;
   --sk-invert-text: #ffffff;
-  --sk-hud-bg: #292f3d;
-  --sk-hud-text: #f2f4f8;
+  --sk-hud-bg: #404b5e;
+  --sk-hud-text: #f7f9fc;
 
-  --sk-overlay: rgba(24, 27, 34, 0.84);
-  --sk-glass-border: rgba(255, 255, 255, 0.1);
-  --sk-glass-pill: rgba(255, 255, 255, 0.08);
-  --sk-scrim: rgba(0, 0, 0, 0.78);
-  --sk-crop-fill: rgba(247, 194, 102, 0.2);
+  --sk-overlay: rgba(44, 52, 66, 0.86);
+  --sk-glass-border: rgba(255, 255, 255, 0.16);
+  --sk-glass-pill: rgba(255, 255, 255, 0.11);
+  --sk-scrim: rgba(0, 0, 0, 0.72);
+  --sk-crop-fill: rgba(250, 209, 128, 0.22);
 
-  --sk-red: #ff8a95;
-  --sk-red-strong: #ff7b88;
-  --sk-red-fill: #36151b;
-  --sk-red-border: #6a2b36;
-  --sk-amber: #f7c266;
-  --sk-amber-fill: #302310;
-  --sk-amber-border: #634921;
-  --sk-verified: #8eb4ff;
-  --sk-verified-fill: #172544;
-  --sk-verified-border: #2c467f;
+  --sk-red: #ff9aa4;
+  --sk-red-strong: #ff8a96;
+  --sk-red-fill: #4d2a33;
+  --sk-red-border: #854453;
+  --sk-amber: #fad180;
+  --sk-amber-fill: #4a3b22;
+  --sk-amber-border: #826636;
+  --sk-verified: #a8c7ff;
+  --sk-verified-fill: #2a3e66;
+  --sk-verified-border: #4666a6;
   --sk-green: var(--sk-verified);
   --sk-green-fill: var(--sk-verified-fill);
-  --sk-focus: #5c8dff;
+  --sk-focus: #6e9bff;
 
-  --sk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --sk-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.28), 0 10px 28px rgba(0, 0, 0, 0.22);
-  --sk-shadow-float: 0 6px 22px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --sk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --sk-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.22), 0 10px 26px rgba(0, 0, 0, 0.18);
+  --sk-shadow-float: 0 6px 22px rgba(0, 0, 0, 0.34), 0 1px 3px rgba(0, 0, 0, 0.22);
 
   /* 胶囊圆角阶梯：控件一律药丸端头，容器用同族大圆头（短条自然成为胶囊，长面板不被压成椭圆） */
   --sk-r-tight: 999px;
