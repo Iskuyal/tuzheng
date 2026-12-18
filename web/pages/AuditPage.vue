@@ -3354,7 +3354,14 @@ onBeforeUnmount(() => {
 }
 
 .room-audit :deep(.edge-anchor-toggle) {
-  padding: 0 20px;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 48px;
+  padding: 8px 20px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .room-audit :deep(.crop-toggle),

@@ -649,7 +649,7 @@ onBeforeUnmount(() => {
 
               <details v-if="card.imageUrl" class="va-original">
                 <summary>查看样例原图</summary>
-                <img :src="card.imageUrl" :alt="card.title + '样例原图'" loading="lazy" />
+                <img :src="card.imageUrl" :alt="card.title + '样例原图'" width="960" height="640" loading="lazy" />
               </details>
               <div class="va-demo-foot">
                 <p>{{ card.verdict }}</p>
