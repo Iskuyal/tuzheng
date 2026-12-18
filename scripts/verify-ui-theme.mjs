@@ -273,9 +273,10 @@ async function captureState(page, width, path, state, clip) {
 }
 
 await mkdir(output, { recursive: true });
+const widths = process.argv.includes("--wide-matrix") ? [320, 390, 768, 1280, 1440] : [320, 390, 1440];
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 try {
-  for (const width of [320, 390, 1440]) {
+  for (const width of widths) {
     const context = await browser.newContext({ viewport: { width, height: width === 1440 ? 1000 : 844 }, serviceWorkers: "block" });
     const page = await context.newPage();
     let settingsProfile = fakeSettings;
@@ -290,7 +291,8 @@ try {
       else await route.continue();
     });
     for (const path of routes) {
-      await page.emulateMedia({ colorScheme: "light" });
+      // 静态证据固定在首页第一步，避免截到两步交替时的淡出帧。
+      await page.emulateMedia({ colorScheme: "light", reducedMotion: path === "/" ? "reduce" : "no-preference" });
       await page.goto(baseURL + path + (queries[path] ?? ""), { waitUntil: "networkidle" });
       await page.locator("main h1").waitFor();
       await page.evaluate(() => document.fonts.ready);
@@ -421,7 +423,7 @@ const result = {
   routes,
   sourceHashes,
   version: createHash("sha256").update(JSON.stringify(sourceHashes)).digest("hex"),
-  viewportCount: 3,
+  viewportCount: widths.length,
   records,
   themeAuditSummary: {
     groups: themeAudits.length,

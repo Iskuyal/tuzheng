@@ -65,10 +65,10 @@
  * E2E 与 verify:ui 的「横向溢出 ≤1px」当场失败（实测 overflow:clip 的 clip-margin
  * 仍然计入可滚动区域，只有 0 才归零）。
  *
- * 所以只在窄屏把 clip 收到 0（牺牲输入框两侧的柔光投影，换掉横向滚动条）；
+ * 平板 768px 下，审计页和设置页也分别多出 11px 和 29px。窄屏和平板把 clip 收到 0（牺牲输入框两侧的柔光投影，换掉横向滚动条）；
  * 桌面宽度下页面本来就够宽，投影与折射完全保留。
  */
-@media (max-width: 430px) {
+@media (max-width: 1024px) {
   [data-glass-host] {
     overflow: clip;
     overflow-clip-margin: 0px;
