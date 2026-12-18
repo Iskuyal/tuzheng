@@ -59,6 +59,43 @@ describe("端侧读数与记录的对照", () => {
     token("2026 年 8 月", 0.1, 0.1, 0.9),
   ];
 
+  it.each([
+    [["80", "2024 年 80 万元"], "2024 年"],
+    [["8%"], "2026 年 8 月"],
+    [["0.2%"], "负０.２％"],
+    [["1234"], "12 34"],
+    [["1234"], "12,34"],
+    [["1234"], "12% 34%"],
+    [["1234567"], "1234,567"],
+    [["20%"], "10% 20年"],
+  ] as Array<[string[], string]>)("数值 %j 不把 %s 当作原图读数", (values, text) => {
+    const [item] = crossCheckObservations([{ id: "value", label: "图中数值", values }], [token(text, 0.2, 0.3)]);
+    expect(item.kind).toBe("unanchored");
+    expect(item.bbox).toBeNull();
+  });
+
+  it("年份标签仍可定位，中文负号不丢失", () => {
+    const items = crossCheckObservations([
+      { id: "older.period", label: "年份", values: ["2024 年"] },
+      { id: "value", label: "数值", values: ["-0.2%"] },
+    ], [token("2024 年", 0.2, 0.3), token("负０.２％", 0.5, 0.3)]);
+    expect(items.map(item => item.kind)).toEqual(["matched", "matched"]);
+  });
+
+  it("残缺、越界或零面积的框不能用来定位", () => {
+    for (const bbox of [
+      { x: -0.1, y: 0.2, width: 0.1, height: 0.2 },
+      { x: 0.95, y: 0.2, width: 0.1, height: 0.2 },
+      { x: 0.1, y: 0.2, width: 0, height: 0.2 },
+    ]) {
+      const [item] = crossCheckObservations([{ id: "v", label: "读数", values: ["80"] }], [
+        { text: "80", confidence: 0.95, bbox },
+      ]);
+      expect(item.kind).toBe("unanchored");
+      expect(item.bbox).toBeNull();
+    }
+  });
+
   it("命中时绑定真实 bbox 与置信度", () => {
     const [item] = crossCheckObservations([{ id: "cpi", label: "2026 年 8 月同比", values: ["0.8%"] }], tokens);
     expect(item.kind).toBe("matched");
