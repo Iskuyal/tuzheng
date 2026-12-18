@@ -319,6 +319,24 @@ describe("探活", () => {
 });
 
 describe("静态托管", () => {
+  it("按客户端支持压缩脚本，保留原文、缓存和未压缩访问", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "tuzheng-assets-"));
+    const content = "console.log('图证');".repeat(500);
+    await mkdir(path.join(root, "assets"));
+    await writeFile(path.join(root, "assets", "bundle.js"), content);
+    const { app } = demoApp({ clock: createManualClock(BASE_TIME), staticDir: root });
+    const compressed = await request(app).get("/assets/bundle.js").set("Accept-Encoding", "gzip");
+    expect(compressed.text).toBe(content);
+    expect(compressed.headers["content-encoding"]).toBe("gzip");
+    expect(compressed.headers.vary).toContain("Accept-Encoding");
+    expect(compressed.headers["cache-control"]).toContain("immutable");
+    const plain = await request(app).get("/assets/bundle.js").set("Accept-Encoding", "gzip;q=0, identity");
+    expect(plain.headers["content-encoding"]).toBeUndefined();
+    expect(plain.headers.vary).toContain("Accept-Encoding");
+    expect(plain.text).toBe(content);
+    expect(Number(compressed.headers["content-length"])).toBeLessThan(Number(plain.headers["content-length"]));
+  });
+
   it("SPA 回退命中 index.html，/api 未命中是 JSON 404", async () => {
     const root = await mkdtemp(path.join(tmpdir(), "tuzheng-demo-"));
     await mkdir(path.join(root, "assets"), { recursive: true });

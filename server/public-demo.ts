@@ -10,6 +10,8 @@
  * 业务路由一律复用 server/app.ts 的 createApp()，本文件不重复实现任何接口。
  */
 import { registerModelAdmission } from "./model-admission.js";
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
@@ -435,6 +437,8 @@ function cacheControlFor(relativePath: string): string {
   return DEFAULT_CACHE_CONTROL;
 }
 
+const gzipAsset = promisify(gzip);
+
 async function trySendFile(root: string, relativePath: string, response: Response): Promise<boolean> {
   const resolved = path.resolve(root, relativePath);
   if (resolved !== root && !resolved.startsWith(root + path.sep)) return false;
@@ -447,6 +451,17 @@ async function trySendFile(root: string, relativePath: string, response: Respons
   response.setHeader("Cache-Control", cacheControlFor(relativePath));
   response.setHeader("Content-Type", contentTypeOf(resolved));
   response.setHeader("X-Content-Type-Options", "nosniff");
+  // 仅压缩静态文本，流式 API 与图片原样传输。
+  if (body.length >= 1024 && /[.](js|mjs|css|svg|html|json)$/i.test(relativePath)) {
+    response.vary("Accept-Encoding");
+    if (response.req.get("Accept-Encoding") && response.req.acceptsEncodings("gzip", "identity") === "gzip") {
+      const compressed = await gzipAsset(body).catch(() => null);
+      if (compressed && compressed.length < body.length) {
+        response.setHeader("Content-Encoding", "gzip");
+        body = compressed;
+      }
+    }
+  }
   response.status(200).send(body);
   return true;
 }
