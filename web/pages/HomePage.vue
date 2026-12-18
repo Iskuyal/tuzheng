@@ -27,6 +27,7 @@ interface DemoCardItem {
   claim: string;
   verdict: string;
   route: string;
+  imageUrl?: string;
 }
 
 interface CompareRow {
@@ -74,11 +75,12 @@ const conflictClaim = conflict.observation.claims[0]!;
 const axisClaim = axis.observation.claims[0]!;
 const axisResult = evaluateGrowth({ ...toAuditObservation(axis.observation, axisClaim), confirmed: true });
 const conflictResult = evaluateGrowth({ ...toAuditObservation(conflict.observation, conflictClaim), confirmed: true });
-const multiClaimRows = sampleCases.find(sample => sample.id === "multi-claims")!.observation.claims.map(claim => {
+const multi = sampleCases.find(sample => sample.id === "multi-claims")!;
+const multiClaimRows = multi.observation.claims.map(claim => {
   const missing = [claim.older, claim.newer].filter(point => point.value === null);
   return {
     label: `${claim.metric} +${claim.claimedGrowthPercent}%`,
-    status: claim.id === "profit-growth" ? "请核对预填值" : missing.length ? `缺 ${missing.map(point => point.period).join("、")}数值` : "双值齐全",
+    status: claim.id === "profit-growth" ? "请核对 2025 年预填值" : missing.length ? `缺 ${missing.map(point => point.period).join("、")}数值` : "双值齐全",
     hit: !missing.length && claim.id !== "profit-growth",
   };
 });
@@ -86,8 +88,9 @@ const multiClaimRows = sampleCases.find(sample => sample.id === "multi-claims")!
 const demoCards: DemoCardItem[] = [
   {
     key: "conflict",
+    imageUrl: conflict.imageUrl,
     title: "图内矛盾",
-    tag: "免 Key",
+    tag: "免密钥",
     needsKey: false,
     claim: conflict.description,
     verdict: conflictResult.summary,
@@ -95,8 +98,9 @@ const demoCards: DemoCardItem[] = [
   },
   {
     key: "axis",
+    imageUrl: axis.imageUrl,
     title: "纵轴截断",
-    tag: "免 Key · 可切基线",
+    tag: "免密钥 · 可切基线",
     needsKey: false,
     claim: "80 到 100 万元的增长被画成悬殊落差",
     verdict: `按图中读数验算，${axisResult.formula}。切换基线可查看柱高变化。`,
@@ -104,8 +108,9 @@ const demoCards: DemoCardItem[] = [
   },
   {
     key: "claims",
+    imageUrl: multi.imageUrl,
     title: "多条主张分组核对",
-    tag: "免 Key",
+    tag: "免密钥",
     needsKey: false,
     claim: "收入、利润、用户数挤在一张图里",
     verdict: multiClaimRows.map(row => row.label + " " + row.status).join("。"),
@@ -374,21 +379,12 @@ onBeforeUnmount(() => {
               <span class="va-h1-line">找出对不上的地方</span>
             </h1>
             <p class="va-lead">
-              一张截图就能开始：先查读数与口径，再对照公开来源；每一步都留痕，没有来源时不越界。
+              上传截图，手动核对数字和配文，无需密钥。有公开来源时，还可以进一步核验。
             </p>
 
             <div class="va-cta-row">
-              <RouterLink class="va-replay" to="/source-audit?replay=product-live-2026-10-13">看完整回放 · 免密钥</RouterLink>
               <GlassButtonIsland
                 class="glass-cta glass-cta-primary"
-                label="核对这一条 · 需密钥"
-                icon="arrow-right"
-                size="lg"
-                material="tinted"
-                @click="onValidate"
-              />
-              <GlassButtonIsland
-                class="beta-link glass-cta glass-cta-secondary"
                 label="换成我的图"
                 icon="upload"
                 icon-position="start"
@@ -396,9 +392,19 @@ onBeforeUnmount(() => {
                 material="clear"
                 @click="onSwap"
               />
+              <RouterLink class="va-replay" to="/source-audit?replay=product-live-2026-10-13">看完整回放 · 免密钥</RouterLink>
+              <GlassButtonIsland
+                class="glass-cta glass-cta-secondary"
+                label="核对这一条 · 需密钥"
+                icon="arrow-right"
+                size="lg"
+                material="tinted"
+                @click="onValidate"
+              />
               <input
                 ref="fileInput"
                 class="va-file"
+                aria-label="选择自己的图表截图"
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 @change="onPickFile"
@@ -450,7 +456,7 @@ onBeforeUnmount(() => {
           >
             <header class="va-loupe-head">
               <div class="va-loupe-meta">
-                <span class="va-pill">团队自制样例</span>
+                <span class="va-pill">团队自制示意图</span>
                 <span class="va-loupe-src">2025年12月 全国CPI · 进页不自动调模型</span>
               </div>
               <GlassButtonIsland
@@ -485,7 +491,7 @@ onBeforeUnmount(() => {
                     <div class="va-big-num tabular-num">
                       {{ readoutDisplay }}<span>%</span>
                     </div>
-                    <svg class="va-spark" viewBox="0 0 180 68" role="img" aria-label="十二个月的柱子，最后一个月最高">
+                    <svg class="va-spark" viewBox="0 0 180 68" role="img" aria-label="示意柱形图，不代表逐月统计值">
                       <rect
                         v-for="(bar, idx) in sparkBars"
                         :key="idx"
@@ -539,7 +545,7 @@ onBeforeUnmount(() => {
                     </div>
                   </div>
                   <div class="va-verdict-stamp">
-                    <strong>核验结论：</strong>配文把同比数据误作环比。国家统计局 2026-01-09 公报环比实为 0.2%。
+                    <strong>核验结论：</strong><span>配文把同比数据误作环比。</span>国家统计局 2026-01-09 公报环比实为 0.2%。
                   </div>
                 </div>
               </Transition>
@@ -556,7 +562,7 @@ onBeforeUnmount(() => {
               <p class="va-kicker">四个示范</p>
               <h2 id="beta-demos-title" class="va-h2">每一类都能自己动手验一遍</h2>
             </div>
-            <p class="va-sec-sub">悬停或点击预览核查机制，右下入口可直接带样例进工作台。</p>
+            <p class="va-sec-sub">试着切换纵轴起点，或打开样例查看计算过程。</p>
           </div>
 
           <div class="va-demo-grid">
@@ -564,6 +570,8 @@ onBeforeUnmount(() => {
               v-for="card in demoCards"
               :key="card.key"
               class="va-demo-card"
+              :aria-label="card.title"
+              @focusin="activeDemoKey = card.key"
               :class="{ 'is-focus': activeDemoKey === card.key }"
               @mouseenter="activeDemoKey = card.key"
             >
@@ -639,11 +647,15 @@ onBeforeUnmount(() => {
                 </div>
               </div>
 
+              <details v-if="card.imageUrl" class="va-original">
+                <summary>查看样例原图</summary>
+                <img :src="card.imageUrl" :alt="card.title + '样例原图'" loading="lazy" />
+              </details>
               <div class="va-demo-foot">
                 <p>{{ card.verdict }}</p>
                 <GlassButtonIsland
                   class="va-go-btn"
-                  label="进工作台试跑"
+                  :label="card.needsKey ? '打开来源核验样例' : '用这张图核对'"
                   icon="arrow-right"
                   size="lg"
                   material="clear"
@@ -1657,6 +1669,15 @@ onBeforeUnmount(() => {
   background: var(--sk-amber);
 }
 
+.va-original summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.va-original img { display: block; width: 100%; height: auto; }
 .va-demo-foot {
   display: flex;
   flex-wrap: wrap;

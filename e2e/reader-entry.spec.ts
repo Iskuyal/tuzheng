@@ -4,15 +4,20 @@ test("首页使用真实样例，区分配文、免密钥回放和实时核验",
   let calls = 0;
   await page.route("**/api/source-audit/investigate**", route => { calls++; return route.abort(); });
   await page.goto("/");
-  await expect(page.getByText("配文把同比数据误作环比。", { exact: true })).toHaveCount(1);
+  await page.getByRole("tab", { name: /读取图上数字/ }).press("End");
+  await expect(page.getByRole("tab", { name: /对照公开来源/ })).toBeFocused();
+  await expect(page.getByText("配文把同比数据误作环比。", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /核对这一条.*需密钥/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /图内矛盾/ })).toContainText("相差 15 个百分点");
-  await page.getByRole("button", { name: /纵轴截断/ }).click();
-  const axis = page.locator("#beta-demo-panel-axis");
+  await expect(page.getByRole("article", { name: "图内矛盾" })).toContainText("相差 15 个百分点");
+  const axis = page.getByRole("article", { name: "纵轴截断" });
+  await axis.getByText("查看样例原图").click();
   await expect(axis.locator("img")).toHaveAttribute("src", "/samples/axis-truncated.svg");
+  await expect.poll(() => axis.locator("img").evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await axis.getByRole("button", { name: /切回 0 基线/ }).click();
+  await expect(axis.locator(".va-axis-base")).toHaveText("0");
   await expect(axis).toContainText("(100 - 80) / 80 × 100 = 25%");
-  await page.getByRole("button", { name: /多条主张分组核对/ }).click();
-  await expect(page.locator("#beta-demo-panel-claims")).toContainText("利润：请核对 2025 年预填值");
+  const claims = page.getByRole("article", { name: "多条主张分组核对" });
+  await expect(claims.locator(".va-mc-row").filter({ hasText: "利润" })).toContainText("请核对 2025 年预填值");
   await page.getByRole("link", { name: "看完整回放 · 免密钥" }).click();
   await expect(page.getByTestId("replay-status")).toBeVisible();
   expect(calls).toBe(0);
@@ -148,7 +153,8 @@ test("多主张演示只自动核对收入，利润更正后才能得到正确�
   page.on("request", request => {
     if (request.url().endsWith("/api/audit/check")) checked.push(request.postDataJSON().newer.value);
   });
-  await page.goto("/audit?sample=multi-claims&autocheck=1");
+  await page.goto("/");
+  await page.getByRole("article", { name: "多条主张分组核对" }).getByRole("button", { name: "用这张图核对" }).click();
   const cards = page.locator(".claim-observation-card");
   await expect(cards.nth(0).locator(".claim-result-sheet .result-status")).toHaveText("图内一致");
   await expect(cards.nth(1).locator(".confirmation-state")).toHaveText("待核对");

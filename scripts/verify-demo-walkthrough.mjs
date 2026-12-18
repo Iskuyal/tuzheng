@@ -266,7 +266,7 @@ async function runViewport(browser, viewport, allowedHosts) {
       blockedExternalRequests.push(url.href);
       return route.abort();
     }
-    if (url.pathname === "/api/source-audit/investigate") {
+    if (["/api/source-audit/investigate", "/api/source-audit/investigate/stream", "/api/source-audit/resume"].includes(url.pathname)) {
       investigateCalls += 1;
       return route.abort();
     }
