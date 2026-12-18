@@ -9,9 +9,10 @@
 //   FAIL  同一环境下像素差异超阈值（素材被改过或 PNG 未重渲染）→ 退出码 1
 //
 // 环境指纹 = 渲染器版本 + 平台 + 本机字体探测。录制环境见 samples/render-env.json；
-// 换机器／换 CI 镜像后先重渲染 PNG，再跑 `node scripts/verify-sample-renders.mjs --record` 登记。
-import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+// 每次独立核对冻结配对指纹，环境差异不掩盖素材漂移。仅在没有失败或跳过时才能登记环境。
+import { compareRender, sha256, verifyFrozenPair } from "./sample-render-check.ts";
+import checksums from "../samples/image-checksums.json" with { type: "json" };
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -19,15 +20,8 @@ import catalog from "../samples/fixed-evaluation.json" with { type: "json" };
 
 const RECORD = process.argv.includes("--record");
 const ENV_PATH = join(process.cwd(), "samples", "render-env.json");
-// 像素差异容差：0.3% 的像素允许不同（抗锯齿、亚像素定位），超过即视为内容变化。
-const PIXEL_TOLERANCE = 0.003;
-// 差异超过 25% 视为「PNG 根本不是这张 SVG 的渲染」，与字体/渲染器差异无关，任何环境下都判失败。
-const GROSS_TOLERANCE = 0.25;
-
 const browser = await chromium.launch({ channel: "msedge" });
 const page = await browser.newPage({ viewport: { width: 960, height: 640 }, deviceScaleFactor: 1 });
-
-const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 // 字体探测：同一段文本分别用「微软雅黑」与不存在的字体量宽度，宽度一致说明雅黑缺失、回退到了默认字形。
 const fontProbe = await page.evaluate(() => {
@@ -45,6 +39,20 @@ const fontProbe = await page.evaluate(() => {
   return { yahei: Math.round(yahei * 100) / 100, fallback: Math.round(fallback * 100) / 100, yaheiPresent: Math.abs(yahei - fallback) > 0.5 };
 });
 
+// 字宽相同也可能由不同的回退字体绘制。额外保留字形样本摘要用于排查，
+// 原指纹和同环境失败规则保持不变，避免改变已有录制环境的判定。
+const glyphProbe = await page.evaluate(() => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 120;
+  const ctx = canvas.getContext("2d");
+  ["Microsoft YaHei", "Arial", "sans-serif"].forEach((family, row) => {
+    ctx.font = `24px ${family}`;
+    ctx.fillText("图证 收入与利润 2025年 100万元 0.8% −1.25", 0, 32 + row * 40);
+  });
+  return canvas.toDataURL();
+});
+
 const env = {
   renderer: `msedge ${browser.version()}`,
   platform: `${process.platform} ${process.arch}`,
@@ -52,23 +60,6 @@ const env = {
 };
 const fingerprint = sha256(JSON.stringify(env)).slice(0, 16);
 const recorded = existsSync(ENV_PATH) ? JSON.parse(await readFile(ENV_PATH, "utf8")) : null;
-
-if (RECORD) {
-  await writeFile(
-    ENV_PATH,
-    JSON.stringify(
-      {
-        fingerprint,
-        env,
-        recordedAt: new Date().toISOString(),
-        note: "登记时请同时重渲染全部 PNG；否则下次核对会把旧 PNG 判成内容变化。",
-      },
-      null,
-      2,
-    ) + "\n",
-  );
-  console.log(`已登记渲染环境指纹 ${fingerprint}（${env.renderer}，微软雅黑${env.fonts.yaheiPresent ? "存在" : "缺失"}）`);
-}
 
 /** 在浏览器里解码两张 PNG，返回差异像素占比（0~1）与两边尺寸。 */
 async function pixelDiffRatio(expectedPng, renderedPng) {
@@ -108,36 +99,32 @@ const results = [];
 try {
   for (const { id } of catalog.cases) {
     const base = join(process.cwd(), "web", "public", "samples", id);
+    if (!existsSync(`${base}.svg`) || !existsSync(`${base}.png`)) {
+      results.push({ id, frozenPair: false, verdict: "fail", reason: "缺少 SVG 或 PNG" });
+      console.log(`FAIL ${id} 缺少 SVG 或 PNG`);
+      continue;
+    }
     const svg = await readFile(`${base}.svg`, "utf8");
     const expectedPng = await readFile(`${base}.png`);
+    const pair = verifyFrozenPair(svg, expectedPng, checksums.images[id]);
+    if (!pair.frozenPair) {
+      results.push({ id, ...pair, verdict: "fail", reason: "SVG 或 PNG 与冻结指纹不符" });
+      console.log(`FAIL ${id} SVG 或 PNG 与冻结指纹不符，停止渲染本项`);
+      continue;
+    }
     await page.setContent(`<!doctype html><meta charset="utf-8"><body style="margin:0">${svg}</body>`, { waitUntil: "load" });
     const renderedPng = await page.screenshot({ clip: { x: 0, y: 0, width: 960, height: 640 } });
 
-    if (sha256(expectedPng) === sha256(renderedPng)) {
+    const renderedSha256 = sha256(renderedPng);
+    if (pair.pngSha256 === renderedSha256) {
       console.log(`PASS ${id} SVG→PNG（字节一致）`);
-      results.push({ id, verdict: "pass" });
+      results.push({ id, ...pair, renderedSha256, verdict: "pass", ratio: 0 });
       continue;
     }
-
-    const { ratio } = await pixelDiffRatio(expectedPng, renderedPng);
-    const pct = (ratio * 100).toFixed(3);
-    const sameEnv = recorded ? recorded.fingerprint === fingerprint : false;
-
-    if (ratio <= PIXEL_TOLERANCE) {
-      console.log(`WARN ${id} SVG→PNG（字节不同，像素差异 ${pct}% ≤ ${(PIXEL_TOLERANCE * 100).toFixed(1)}%，内容一致）`);
-      results.push({ id, verdict: "warn", ratio });
-    } else if (ratio >= GROSS_TOLERANCE) {
-      console.log(`FAIL ${id} SVG→PNG（像素差异 ${pct}% ≥ 上限 ${(GROSS_TOLERANCE * 100).toFixed(0)}%：PNG 与 SVG 内容明显不符，与环境差异无关）`);
-      results.push({ id, verdict: 'fail', ratio });
-    } else if (!sameEnv) {
-      console.log(
-        `SKIP ${id} SVG→PNG（像素差异 ${pct}%，本机环境 ${fingerprint} ≠ 录制环境 ${recorded ? recorded.fingerprint : "未登记"}；未做同源判断，这不是通过）`,
-      );
-      results.push({ id, verdict: "skip", ratio });
-    } else {
-      console.log(`FAIL ${id} SVG→PNG（同环境下像素差异 ${pct}% > 阈值：素材被改过，或 PNG 没有重渲染）`);
-      results.push({ id, verdict: "fail", ratio });
-    }
+    const { ratio, size } = await pixelDiffRatio(expectedPng, renderedPng);
+    const { verdict, reason } = compareRender(ratio, recorded?.fingerprint === fingerprint, size);
+    console.log(`${verdict.toUpperCase()} ${id} SVG→PNG（像素差异 ${(ratio * 100).toFixed(3)}%，${reason}）`);
+    results.push({ id, ...pair, renderedSha256, verdict, reason, ratio, size });
   }
 } finally {
   await browser.close();
@@ -149,7 +136,29 @@ const skips = count("skip");
 console.log(
   `图片同源核对：${results.length} 项；一致 ${count("pass") + count("warn")}，未核对 ${skips}，失败 ${fails}（${env.renderer}，环境指纹 ${fingerprint}）`,
 );
-if (fails) process.exitCode = 1;
-if (skips && !fails) {
-  console.log("提示：SKIP 表示本机与录制环境不同，同源核对未生效；如需恢复强制核对，先重渲染 PNG，再跑 --record。");
+const frozenPairs = results.filter((row) => row.frozenPair).length;
+console.log(`冻结配对指纹：${frozenPairs}/${results.length} 一致。文件指纹不能替代像素同源核对。`);
+const reportDir = join(process.cwd(), ".cache", "sample-renders");
+await mkdir(reportDir, { recursive: true });
+await writeFile(join(reportDir, "report.json"), JSON.stringify({
+  fingerprint, env, glyphSha256: sha256(glyphProbe), recordedFingerprint: recorded?.fingerprint ?? null,
+  frozenPairs, skips, fails, results,
+}, null, 2) + "\n");
+if (fails || (RECORD && skips)) process.exitCode = 1;
+if (skips) console.log("提示：请在录制环境复核未核对项，禁止用本轮结果覆盖环境指纹。");
+if (RECORD && !fails && !skips) {
+  await writeFile(
+    ENV_PATH,
+    JSON.stringify(
+      {
+        fingerprint,
+        env,
+        recordedAt: new Date().toISOString(),
+        note: "登记时请同时重渲染全部 PNG；否则下次核对会把旧 PNG 判成内容变化。",
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  console.log(`已登记渲染环境指纹 ${fingerprint}（${env.renderer}，微软雅黑${env.fonts.yaheiPresent ? "存在" : "缺失"}）`);
 }
