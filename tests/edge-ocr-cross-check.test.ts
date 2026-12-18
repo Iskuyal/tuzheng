@@ -62,6 +62,10 @@ describe("端侧读数与记录的对照", () => {
   it.each([
     [["80", "2024 年 80 万元"], "2024 年"],
     [["8%"], "2026 年 8 月"],
+    [["1%"], "2026年第1季"],
+    [["1%"], "2026年第1周"],
+    [["8%"], "2026年第8期"],
+    [["5%"], "第5页"],
     [["0.2%"], "负０.２％"],
     [["1234"], "12 34"],
     [["1234"], "12,34"],
@@ -72,6 +76,13 @@ describe("端侧读数与记录的对照", () => {
     const [item] = crossCheckObservations([{ id: "value", label: "图中数值", values }], [token(text, 0.2, 0.3)]);
     expect(item.kind).toBe("unanchored");
     expect(item.bbox).toBeNull();
+  });
+
+  it("时间和页码旁的百分比仍可定位", () => {
+    for (const text of ["2026年8月 10%", "第5页 10%", "2026年第1季 10%"]) {
+      const [item] = crossCheckObservations([{ id: "value", label: "数值", values: ["10%"] }], [token(text, 0.2, 0.3)]);
+      expect(item.kind).toBe("matched");
+    }
   });
 
   it("年份标签仍可定位，中文负号不丢失", () => {

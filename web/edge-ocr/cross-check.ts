@@ -54,7 +54,7 @@ function extractNumericValues(text: string): number[] {
   const normalized = normalizeNumericText(toHalfWidth(text)
     .replace(/(\d)\s*%\s*(?=\d)/g, "$1|")
     .replace(/(\d)\s+(?=\d)/g, "$1|"))
-    .replace(/\d{4}[-/]\d{1,2}(?:[-/]\d{1,2})?|\d+(?:年|月|日|季度)|Q[1-4]/gi, "|");
+    .replace(/\d{4}[-/]\d{1,2}(?:[-/]\d{1,2})?|\d+(?:年|月|日|季度?|周|期|页)|Q[1-4]/gi, "|");
   const values: number[] = [];
   const pattern = new RegExp(NUMBER_PATTERN.source, "g");
   let match = pattern.exec(normalized);
