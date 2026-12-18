@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { tabTo } from "./keyboard.js";
 import { gotoSourceAudit } from "./navigation.js";
 
 test("证据阅读室：自己的图文从来源核验页进入工作台，不自动发送模型", async ({ page }) => {
@@ -43,13 +44,31 @@ test("证据阅读室：原图可键盘放大，Escape 关闭并返回触发按�
   await gotoSourceAudit(page, "/source-audit?sample=cpi-2025-12");
   await expect(page.locator(".source-image-stage img")).toBeVisible();
   const open = page.getByRole("button", { name: "放大查看原图" });
-  await open.click({ timeout: 2500 });
+  // CI 慢帧时，定位与自动滚动本身可能超过 2.5 秒。分别验证滚入视口和真实点击。
+  await open.scrollIntoViewIfNeeded();
+  await expect(open).toBeInViewport();
+  await open.click();
   const dialog = page.getByRole("dialog", { name: "查看图表原图" });
   await expect(dialog).toBeVisible();
   const before = await dialog.locator("output").innerText();
   await dialog.getByRole("button", { name: "放大", exact: true }).click();
   await expect(dialog.locator("output")).not.toHaveText(before);
   await page.screenshot({ path: testInfo.outputPath("original-preview.png") });
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(open).toBeFocused();
+
+  // 鼠标路径还焦后，重新通过 Tab 到达按钮，验证 Enter 打开和键盘缩放。
+  await page.keyboard.press("Shift+Tab");
+  await expect(open).not.toBeFocused();
+  await tabTo(page, open);
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeVisible();
+  const zoom = dialog.getByRole("button", { name: "放大", exact: true });
+  const initial = await dialog.locator("output").innerText();
+  await tabTo(page, zoom);
+  await page.keyboard.press("Space");
+  await expect(dialog.locator("output")).not.toHaveText(initial);
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(open).toBeFocused();
