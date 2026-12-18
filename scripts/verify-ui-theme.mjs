@@ -84,7 +84,7 @@ async function runDomAudit(page, scheme) {
       const rect = el.getBoundingClientRect();
       return rect.width < 1 || rect.height < 1;
     };
-    const baseBg = colorScheme === "dark" ? { r: 17, g: 19, b: 24, a: 1 } : { r: 236, g: 238, b: 242, a: 1 };
+    const baseBg = { r: 44, g: 52, b: 66, a: 1 };
     const resolveBg = (el) => {
       const chain = [];
       let cur = el;
@@ -220,11 +220,11 @@ async function runDomAudit(page, scheme) {
 
 function collectThemeProblems(view, scheme, checkHeading = true) {
   const problems = [];
-  // 全站深色唯一主题：无论系统偏好浅色还是深色，画布与标题都必须落在暗色令牌上。
-  const validCanvases = ["rgb(17, 19, 24)"];
-  const expectedHeadingColor = "rgb(242, 244, 248)";
+  // 全站晨雾板岩唯一主题：无论系统偏好浅色还是深色，画布与标题都必须落在晨雾板岩令牌上。
+  const validCanvases = ["rgb(44, 52, 66)"];
+  const expectedHeadingColor = "rgb(247, 249, 252)";
   if (!validCanvases.includes(view.canvas)) {
-    problems.push(`页面画布不符合全站深色令牌（scheme=${scheme}，实测 ${view.canvas}）`);
+    problems.push(`页面画布不符合晨雾板岩令牌（scheme=${scheme}，实测 ${view.canvas}）`);
   }
   if (view.headerPosition && view.headerPosition !== "relative") {
     problems.push(`顶栏定位应为 relative（实测 ${view.headerPosition}）`);
@@ -234,7 +234,7 @@ function collectThemeProblems(view, scheme, checkHeading = true) {
       problems.push(`主标题未使用 SF Pro 字族（实测 ${view.headingSize}px / ${view.headingFont}）`);
     }
     if (view.headingColor !== expectedHeadingColor) {
-      problems.push(`主标题未使用深色主题色 #f2f4f8（实测 ${view.headingColor}）`);
+      problems.push(`主标题未使用晨雾板岩标题色 #f7f9fc（实测 ${view.headingColor}）`);
     }
   }
   if (view.overflow > 1) problems.push(`横向溢出 ${view.overflow}px`);
