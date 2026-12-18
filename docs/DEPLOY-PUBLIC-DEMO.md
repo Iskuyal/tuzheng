@@ -193,7 +193,7 @@ GET /api/health
 | 额度耗尽（`DEMO_QUOTA_EXCEEDED`） | 在线核验入口收起，自动切到历史真实核验回放 + 图内确定性核验 | 次日自动恢复；也可临时把 `PUBLIC_DEMO_DAILY_QUOTA` 调大后重启 |
 | 单 IP 刷得太快（`RATE_LIMIT_EXCEEDED`） | 提示「稍后再试或先看回放」，带 `Retry-After` | 无需运维介入；恶意来源可在反代层加 IP 黑名单 |
 | 模型服务不可用 | 502 + 「暂时无法完成来源调查」，页面其它部分正常 | 检查 `MODEL_BASE_URL` / 网络出口；不降级成假结果 |
-| 密钥缺失或配置缺项 | 在线核验 502；启动日志有明确缺项提示 | 补齐环境变量后重启，**不会回退到本机配置** |
+| 密钥缺失或配置缺项 | 环境配置缺项时拒绝启动，日志提示缺项 | 补齐环境变量后重启，**不会回退到本机配置** |
 | `dist/client` 不存在 | 页面 503 `CLIENT_NOT_BUILT`；`/api/*` 仍可用 | 先跑 `npm run build` 再启动 |
 | 前端发版后仍看到旧页面 | — | `index.html` 是 `no-cache`，正常刷新即可；不是缓存问题就去查反代是否覆盖了 `Cache-Control` |
 
@@ -229,3 +229,9 @@ curl -i http://127.0.0.1:3001/api/nope
 若服务端产物不在 `dist/server/server/`（取决于 `config/tsconfig.server.build.json` 的 `rootDir`），直接用 `npx tsx server/serve-prod.ts` 启动同样生效——两者跑的是同一份代码。
 
 相关的运行与模型配置说明见[开发与运行](DEVELOPMENT.md)与[模型配置](MODEL-CONFIG.md)；更早的临时演示方案见[临时演示方案](DEPLOY-DEMO-QUICK.md)。
+
+## 版本切换与回退
+
+先在独立目录按固定提交执行 `npm ci` 和 `npm run build`。用独立端口验证健康检查、样例、深链与回放，保留上一版本的服务端和静态目录。生产服务会为支持 gzip 的客户端压缩大于等于 1 KiB 的静态文本，API 和事件流不参与。检查反向代理保留 Vary 头。
+
+仅在授权部署且依赖风险已处理后切换上游。探活异常、深链空白、流式输出停滞或额度异常时，恢复上一版本的整套进程和静态目录，复查回放与探活。不得把本机可写配置暴露给外部。当前仅完成回环演练。
