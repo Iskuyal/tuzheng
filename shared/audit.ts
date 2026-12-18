@@ -122,21 +122,30 @@ function needsConfirmation(
   };
 }
 
-function periodKey(period: string | null): number | null {
-  if (!period) return null;
+// 只比较同一时间粒度。完整匹配标签，避免把 13 月截成 3 月或把未知季度当作整年。
+function periodKey(period: string | null): { unit: "year" | "quarter" | "month"; key: number } | null {
+  const label = period?.normalize("NFKC").replace(/\s+/g, "");
+  const parts = label?.match(/^((?:19|20|21)\d{2})(.*)$/);
+  if (!parts) return null;
 
-  const yearMatch = period.match(/(?:19|20|21)\d{2}/);
-  if (!yearMatch) return null;
+  const year = Number(parts[1]);
+  const suffix = parts[2];
+  if (/^(?:年(?:度)?)?$/.test(suffix)) return { unit: "year", key: year };
+  const quarter = suffix.match(/^(?:年|-)?(?:Q([1-4])|第?([1-4一二三四])季(?:度)?|([1-4])Q)$/i);
+  if (quarter) {
+    const value = quarter[1] ?? quarter[2] ?? quarter[3];
+    return { unit: "quarter", key: year * 4 + (Number(value) || "一二三四".indexOf(value) + 1) };
+  }
 
-  const year = Number(yearMatch[0]);
-  const remainder = period.slice((yearMatch.index ?? 0) + yearMatch[0].length);
-  const quarterMatch = remainder.match(/(?:第\s*)?([1-4])\s*(?:季度|季|Q)/i);
-  if (quarterMatch) return year * 100 + Number(quarterMatch[1]) * 3;
+  const month = suffix.match(/^(?:年(?:第)?(\d{1,2})月份?|[-/](\d{1,2}))$/);
+  if (!month) return null;
+  const value = Number(month[1] ?? month[2]);
+  return value >= 1 && value <= 12 ? { unit: "month", key: year * 12 + value } : null;
+}
 
-  const monthMatch = remainder.match(/(?:第\s*)?([1-9]|1[0-2])\s*月/);
-  if (monthMatch) return year * 100 + Number(monthMatch[1]);
-
-  return year * 100;
+function formatOperand(value: number): string {
+  // 计算只舍入结果；公式中的原始读数必须可以用于复算。
+  return new Intl.NumberFormat("zh-CN", { maximumSignificantDigits: 17 }).format(value);
 }
 
 export function evaluateGrowth(observation: AuditObservation): AuditResult {
@@ -163,7 +172,7 @@ export function evaluateGrowth(observation: AuditObservation): AuditResult {
 
   const olderPeriod = periodKey(observation.older.period);
   const newerPeriod = periodKey(observation.newer.period);
-  if (olderPeriod === null || newerPeriod === null || newerPeriod <= olderPeriod) {
+  if (olderPeriod === null || newerPeriod === null || olderPeriod.unit !== newerPeriod.unit || newerPeriod.key <= olderPeriod.key) {
     return needsConfirmation("时间顺序无法从标签确认。");
   }
 
@@ -174,7 +183,10 @@ export function evaluateGrowth(observation: AuditObservation): AuditResult {
   }
 
   const growth = Number((((newValue - oldValue) / oldValue) * 100).toFixed(2));
-  const formula = `(${formatNumber(newValue)} - ${formatNumber(oldValue)}) / ${formatNumber(oldValue)} × 100 = ${formatPercent(growth)}`;
+  if (!Number.isFinite(growth)) {
+    return needsConfirmation("计算结果超出可表示的范围，请核对数值和单位。");
+  }
+  const formula = `(${formatOperand(newValue)} - ${formatOperand(oldValue)}) / ${formatOperand(oldValue)} × 100 = ${formatPercent(growth)}`;
   const reasons: string[] = [];
 
   if (observation.older.valueSource === "user") {
