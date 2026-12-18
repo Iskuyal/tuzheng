@@ -1,3 +1,4 @@
+import { beginModelWork } from "../server/model-admission.js";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -199,10 +200,36 @@ describe("公网演示限流", () => {
 });
 
 describe("每日额度", () => {
+  const png = Buffer.from("89504e470d0a1a0a", "hex");
+
+  it("输入无效或没有密钥时不消耗每日模型额度，仍执行 IP 限流", async () => {
+    const { app, quota } = demoApp({ rateLimit: { limit: 3 } });
+    await request(app).post("/api/audit/image").send({}).expect(400);
+    await request(app).post("/api/audit/image").attach("image", png, "chart.png").expect(503);
+    await request(app).post("/api/source-audit/investigate/stream").field("caption", "测试").attach("image", png, "chart.png").expect(503);
+    expect(quota.status().used).toBe(0);
+    await request(app).post("/api/audit/image").send({}).expect(429);
+  });
+
+  it("并发请求仅一个能进入最后一次模型调用，上游失败也计一次", async () => {
+    let calls = 0;
+    const { app, quota } = demoApp({
+      quota: { limit: 1 },
+      appOptions: { visionAdapter: { extract: async () => { calls++; throw new Error("offline"); } } },
+    });
+    const responses = await Promise.all([1, 2].map(() => request(app).post("/api/audit/image").attach("image", png, "chart.png")));
+    expect(calls).toBe(1);
+    expect(responses.filter(r => r.status === 429)).toHaveLength(1);
+    expect(quota.status().used).toBe(1);
+  });
+
   it("额度耗尽后返回 DEMO_QUOTA_EXCEEDED 并给出回放入口", async () => {
     const clock = createManualClock(BASE_TIME);
-    const { app, quota } = demoApp({ clock, quota: { limit: 1 }, rateLimit: { limit: 120 }, trustProxy: false });
-    const ok = await request(app).post("/api/source-audit/investigate").send({});
+    const { app, quota } = demoApp({
+      clock, quota: { limit: 1 }, rateLimit: { limit: 120 }, trustProxy: false,
+      appOptions: { visionAdapter: { extract: async () => { throw new Error("offline"); } } },
+    });
+    const ok = await request(app).post("/api/audit/image").attach("image", png, "chart.png");
     const blocked = await request(app).post("/api/source-audit/investigate").send({});
     expect(ok.status).not.toBe(429);
     expect(blocked.status).toBe(429);
@@ -229,7 +256,7 @@ describe("每日额度", () => {
       let status = 0;
       let called = false;
       const response = { status: (code: number) => { status = code; return { json: () => {} }; }, json: () => {} };
-      guard({ path: "/api/audit/image" } as never, response as never, () => { called = true; });
+      guard({ path: "/api/audit/image" } as never, response as never, () => { called = beginModelWork(response as never); });
       return { status, called };
     };
     expect(demoDayKey(clock.now())).toBe("2026-10-13");

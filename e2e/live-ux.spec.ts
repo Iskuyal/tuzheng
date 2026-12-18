@@ -341,8 +341,9 @@ test("实时流式：时间线逐条出现，预算走到 6/6，结果与摘要�
   // 流向图不是摆设：点一个主张节点，必须落到带 data-claim-id 的那张卡并高亮一次。
   await page.locator(".evidence-flow-node.is-claim").first().click();
   const focusedCard = page.locator(".source-claim-card.is-flow-focus");
-  await expect(focusedCard).toHaveCount(1);
-  await expect(focusedCard).toHaveAttribute("data-claim-id", /^claim-\d+$/);
+  // 在同一次浏览器取样中核对唯一性和目标，避免两次跨进程查询跨过 1.6 秒的高亮窗口。
+  await expect.poll(() => focusedCard.evaluateAll(cards => cards.map(card => card.getAttribute("data-claim-id"))))
+    .toEqual([expect.stringMatching(/^claim-\d+$/)]);
   // 高亮是一次性的：1.6 秒后自行退场，不残留常亮边框。
   await expect(focusedCard).toHaveCount(0, { timeout: 4_000 });
 

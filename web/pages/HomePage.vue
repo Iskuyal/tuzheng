@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import { sampleCases } from "../../shared/samples.js";
+import { evaluateGrowth, toAuditObservation } from "../../shared/audit.js";
 import SiteHeader from "../components/SiteHeader.vue";
 import GlassButtonIsland from "../components/glass/GlassButtonIsland.vue";
 import GlassLinkIsland from "../components/glass/GlassLinkIsland.vue";
@@ -25,29 +27,43 @@ const steps = [
   { title: "带着依据继续", text: "结论旁边留着出处，可以原样带走。" }
 ];
 
+const axis = sampleCases.find(sample => sample.id === "axis-truncated")!;
+const multi = sampleCases.find(sample => sample.id === "multi-claims")!;
+const conflict = sampleCases.find(sample => sample.id === "conflict")!;
+const conflictClaim = conflict.observation.claims[0]!;
+const conflictResult = evaluateGrowth({ ...toAuditObservation(conflict.observation, conflictClaim), confirmed: true });
+const axisClaim = axis.observation.claims[0]!;
+const axisResult = evaluateGrowth({ ...toAuditObservation(axis.observation, axisClaim), confirmed: true });
 const demos = [
   {
     key: "conflict",
+    sample: conflict,
     title: "图内矛盾",
-    rule: "图上 80 万改成 100 万，标题写增长 40%。",
-    result: "按图上数字算是 25%，差 15 个点。",
-    note: "两根柱标 80 与 100，按图算是 25%；配文写的 40% 在图上找不到。",
+    rule: conflict.description,
+    result: conflictResult.summary,
+    note: `按图中读数验算，${conflictResult.formula}。这只能说明图内数字与标题不一致。`,
     keyed: false
   },
   {
     key: "axis",
+    sample: axis,
     title: "纵轴截断",
-    rule: "纵轴从 80 起，柱子只画差值那一段。",
-    result: "80 到 100 的 25%，被画成了一眼的陡增。",
-    note: "轴底从 80 起，82 与 100 差 20 个单位，占满整幅纵轴。",
+    rule: `纵轴从 ${axis.observation.axis?.min} 起，柱子只画超出起点的部分。`,
+    result: `从 ${axisClaim.older.value} 到 ${axisClaim.newer.value}，实际增长 ${axisResult.calculatedGrowthPercent}%。`,
+    note: `第一根柱子与轴底齐平，柱高无法反映实际增幅。计算依据为 ${axisResult.formula}。`,
     keyed: false
   },
   {
     key: "claims",
+    sample: multi,
     title: "多条主张分组核对",
     rule: "收入、利润、用户数挤在同一条配文里。",
     result: "拆成三条，各自对上图上的位置。",
-    note: "一句话带了三条主张，只有收入能在图上找到对应柱，另两条是空的。",
+    note: multi.observation.claims.map(claim => {
+      if (claim.id === "profit-growth") return "利润：请核对 2025 年预填值";
+      const missing = [claim.older, claim.newer].filter(point => point.value === null);
+      return `${claim.metric}：${missing.length ? "缺少" + missing.map(point => point.period).join("、") + "数值" : "两期读数齐全"}`;
+    }).join("。"),
     keyed: false
   },
   {
@@ -204,7 +220,7 @@ onBeforeUnmount(() => {
 
               <div class="beta-hero-side">
                 <div ref="cardEl" class="beta-card" role="group" aria-labelledby="beta-claim">
-                  <p class="beta-badge">免 Key 示例</p>
+                  <p class="beta-badge">口径核对示例</p>
 
                   <div class="beta-card-top">
                     <div class="beta-thumb">
@@ -225,9 +241,10 @@ onBeforeUnmount(() => {
                   </div>
 
                   <div class="beta-actions">
+                    <RouterLink class="beta-replay" to="/source-audit?replay=product-live-2026-10-13">看完整回放 · 免密钥</RouterLink>
                     <GlassButtonIsland
                       class="glass-cta glass-cta-primary"
-                      label="核对这一条"
+                      label="核对这一条 · 需密钥"
                       icon="arrow-right"
                       size="lg"
                       material="tinted"
@@ -290,7 +307,7 @@ onBeforeUnmount(() => {
                   </div>
 
                   <div class="beta-verdict" :class="{ 'is-on': frameStep >= 3 }">
-                    <p class="beta-verdict-text">图上把同比说成了环比。</p>
+                    <p class="beta-verdict-text">配文把同比数据误作环比。</p>
                   </div>
                 </div>
               </div>
@@ -386,56 +403,9 @@ onBeforeUnmount(() => {
               <div class="beta-demo-panel-wrap" :class="{ 'is-open': openDemo === demo.key }">
                 <div :id="`beta-demo-panel-${demo.key}`" class="beta-demo-panel" :aria-hidden="openDemo !== demo.key">
                   <div class="beta-demo-figure">
-                    <svg class="beta-demo-svg" viewBox="0 0 560 140" role="img" :aria-label="`${demo.title}的示意`">
-                      <g v-if="demo.key === 'conflict'">
-                        <line class="dv-rule" x1="48" y1="116" x2="520" y2="116" />
-                        <rect class="dv-bar" x="88" y="52" width="64" height="64" rx="2" />
-                        <rect class="dv-bar" x="184" y="36" width="64" height="80" rx="2" />
-                        <text class="dv-t-strong" x="120" y="44" text-anchor="middle">80</text>
-                        <text class="dv-t-strong" x="216" y="28" text-anchor="middle">100</text>
-                        <text class="dv-t" x="88" y="132">同一刻度上的两根柱</text>
-                        <path class="dv-red-dash" d="M250 42 L286 54" />
-                        <rect class="dv-red-chip" x="292" y="34" width="196" height="30" rx="6" />
-                        <text class="dv-red-t" x="306" y="54">配文写：增长 40%</text>
-                        <text class="dv-t-strong" x="306" y="88">按图上算 (100−80)/80 = 25%</text>
-                        <text class="dv-t" x="306" y="110">差的 15 个点，图里找不到</text>
-                      </g>
-                      <g v-else-if="demo.key === 'axis'">
-                        <line class="dv-rule" x1="64" y1="116" x2="500" y2="116" />
-                        <line class="dv-axis" x1="64" y1="20" x2="64" y2="116" />
-                        <path class="dv-break" d="M56 106 L70 100 L56 94 L70 88" />
-                        <text class="dv-t" x="46" y="40" text-anchor="end">100</text>
-                        <text class="dv-t" x="46" y="80" text-anchor="end">90</text>
-                        <text class="dv-t" x="46" y="120" text-anchor="end">80</text>
-                        <rect class="dv-bar" x="96" y="108" width="64" height="8" rx="2" />
-                        <rect class="dv-bar" x="192" y="36" width="64" height="80" rx="2" />
-                        <text class="dv-t-strong" x="128" y="100" text-anchor="middle">82</text>
-                        <text class="dv-t-strong" x="224" y="28" text-anchor="middle">100</text>
-                        <line class="dv-red-dash" x1="272" y1="36" x2="272" y2="108" />
-                        <rect class="dv-amber-chip" x="300" y="30" width="196" height="28" rx="6" />
-                        <text class="dv-amber-t" x="314" y="49">纵轴从 80 起，不是 0</text>
-                        <text class="dv-t-strong" x="300" y="80">82 与 100 只差 20 个单位</text>
-                        <text class="dv-t" x="300" y="102">却占满整幅纵轴</text>
-                      </g>
-                      <g v-else-if="demo.key === 'claims'">
-                        <rect class="dv-card" x="20" y="26" width="190" height="92" rx="8" />
-                        <text class="dv-t-strong" x="38" y="58">一句话</text>
-                        <text class="dv-t" x="38" y="84">收入 · 利润 · 用户数</text>
-                        <text class="dv-t" x="38" y="104">三处数字挨在一起</text>
-                        <line class="dv-rule" x1="228" y1="20" x2="228" y2="132" />
-                        <text class="dv-t-strong" x="248" y="46">收入</text>
-                        <rect class="dv-found" x="428" y="32" width="18" height="18" rx="3" />
-                        <text class="dv-t" x="458" y="46">图上有一根柱</text>
-                        <text class="dv-t-strong" x="248" y="86">利润</text>
-                        <rect class="dv-miss" x="428" y="72" width="18" height="18" rx="3" />
-                        <path class="dv-miss-x" d="M432 76 l10 10 M442 76 l-10 10" />
-                        <text class="dv-miss-t" x="458" y="86">图上没有</text>
-                        <text class="dv-t-strong" x="248" y="126">用户数</text>
-                        <rect class="dv-miss" x="428" y="112" width="18" height="18" rx="3" />
-                        <path class="dv-miss-x" d="M432 116 l10 10 M442 116 l-10 10" />
-                        <text class="dv-miss-t" x="458" y="126">图上没有</text>
-                      </g>
-                      <g v-else>
+                    <img v-if="demo.sample" class="beta-demo-svg" loading="lazy" :src="demo.sample.imageUrl" :alt="demo.sample.description" />
+                    <svg v-else class="beta-demo-svg" viewBox="0 0 560 140" role="img" aria-label="同比与环比口径对照">
+                      <g>
                         <text class="dv-t" x="20" y="42">同比</text>
                         <rect class="dv-track" x="88" y="26" width="300" height="22" rx="4" />
                         <rect class="dv-fill" x="88" y="26" width="300" height="22" rx="4" />
@@ -450,6 +420,10 @@ onBeforeUnmount(() => {
                       </g>
                     </svg>
                     <p class="beta-demo-note">{{ demo.note }}</p>
+                    <RouterLink v-if="openDemo === demo.key" class="beta-replay"
+                      :to="demo.sample ? { path: '/audit', query: { sample: demo.sample.id, autocheck: '1' } } : '/source-audit?replay=product-live-2026-10-13'">
+                      {{ demo.sample ? "用这张图核对" : "看完整回放" }}
+                    </RouterLink>
                   </div>
                 </div>
               </div>
@@ -775,6 +749,15 @@ onBeforeUnmount(() => {
   font-size: var(--sk-fs-12);
   line-height: var(--sk-lh-12);
   color: var(--sk-text-secondary);
+}
+
+.beta-replay {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sk-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .beta-actions {

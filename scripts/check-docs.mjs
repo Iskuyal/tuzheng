@@ -1,11 +1,24 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 // 检查已跟踪与新建文档的本地链接；不把文件存在当作网络可达或内容已验收。
-const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], {
-  encoding: "utf8",
-}).split("\0").filter((file) => (/\.md$/.test(file) || file.startsWith("docs/") && file.endsWith(".html")) && existsSync(file));
+// git archive 不含仓库元数据。只遍历源码，不跟随链接或读取安装、构建产物。
+const generated = new Set([".git", "node_modules", ".cache", "dist", "dist-server", "coverage",
+  "outputs", "test-results", "playwright-report", "blob-report"]);
+function* archiveFiles(prefix = "") {
+  for (const entry of readdirSync(prefix || ".", { withFileTypes: true })) {
+    const file = prefix + entry.name;
+    if (entry.isFile()) yield file;
+    else if (entry.isDirectory() && !generated.has(entry.name)) yield* archiveFiles(file + "/");
+  }
+}
+const paths = existsSync(".git")
+  ? execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], {
+    encoding: "utf8",
+  }).split("\0")
+  : [...archiveFiles()];
+const files = paths.filter((file) => (/\.md$/.test(file) || file.startsWith("docs/") && file.endsWith(".html")) && existsSync(file));
 const missing = [];
 let checked = 0;
 for (const file of files) {

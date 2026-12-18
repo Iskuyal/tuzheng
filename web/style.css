@@ -511,6 +511,8 @@ h2 { font-family: var(--sk-font-display);margin: 0; color: var(--ink); font-size
   .settings-security-note { font-size: var(--sk-fs-14); letter-spacing: var(--sk-ls-14); }
 }
 
+#audit-result { scroll-margin-top: 4rem; }
+
 @media (max-width: 780px) {
   .audit-step-nav {
     position: sticky;
@@ -531,8 +533,10 @@ h2 { font-family: var(--sk-font-display);margin: 0; color: var(--ink); font-size
   .audit-step-nav > a, .audit-step-nav > span:not(.audit-step-nav-label) { display: none; }
   .audit-mobile-step-picker { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; color:var(--sk-text-secondary); font-size: var(--sk-fs-12); font-weight: var(--sk-w-semibold); white-space: nowrap; letter-spacing: var(--sk-ls-12); }
   .audit-mobile-step-picker select { width: 112px; min-height: 40px; padding: 0 7px; border:1px solid var(--sk-line); border-radius:var(--sk-r-tight); color:var(--sk-text-primary); background:var(--sk-fill-2); font-size: var(--sk-fs-14); font-weight: var(--sk-w-semibold); letter-spacing: var(--sk-ls-14); }
-  #audit-image, #audit-review, #audit-result { scroll-margin-top: 58px; }
-  #evidence-details { scroll-margin-top: 58px; }
+  /* 窄屏步骤选择器包含标题和控件两行，给吸顶栏与焦点轮廓留出空间。 */
+  #audit-image, #audit-review, #audit-result, #audit-claim-results, #evidence-details {
+    scroll-margin-top: 7rem;
+  }
   .ledger-summary-note { display: none; }
 }
 

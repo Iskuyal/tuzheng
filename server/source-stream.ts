@@ -1,3 +1,4 @@
+import { beginModelWork } from "./model-admission.js";
 import OpenAI from "openai";
 import multer, { MulterError } from "multer";
 import type { Express, NextFunction, Request, Response } from "express";
@@ -449,6 +450,7 @@ export function registerSourceStreamRoute(app: Express, deps: SourceStreamDeps =
       }
     });
 
+    if (!beginModelWork(response)) return;
     response.status(200);
     response.setHeader("Content-Type", "text/event-stream; charset=utf-8");
     response.setHeader("Cache-Control", "no-cache, no-transform");

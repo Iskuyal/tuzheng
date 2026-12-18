@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { pickSample } from "./glass-select.js";
 
-// 只走预置示例路径，不读取模型、不需要 API Key；真实云端读取另见 docs/STAGE-1.md 的复验步骤。
+// 只走预置示例与模型替身，不读取真实模型。
+async function mockConfiguredModel(page: Page): Promise<void> {
+  await page.route("**/api/runtime-status", route => route.fulfill({ json: { modelConfigured: true } }));
+}
 
 // 切换主图在窄屏用折叠的选择器、桌面用样例卡，两者都调同一个 loadSample。
 async function selectMainSample(page: Page, id: string): Promise<void> {
@@ -29,6 +32,7 @@ test("上传读取失败能辨认原因、重试，且不沿用旧结论", async
     { status: 502, code: "VISION_REQUEST_FAILED", message: "暂时无法读取图片。" },
   ];
   let attempts = 0;
+  await mockConfiguredModel(page);
   await page.route("**/api/audit/image", async (route) => {
     const failure = failures[attempts++];
     await route.fulfill(failure
@@ -67,6 +71,7 @@ test("取消、换图与重试使迟到的模型响应失效", async ({ page, re
   let started = 0;
   let settled = 0;
   let responseNumber = 0;
+  await mockConfiguredModel(page);
   await page.route("**/api/audit/image", async (route) => {
     const number = ++responseNumber;
     started += 1;
@@ -116,6 +121,7 @@ test("重新框选使旧区域的在途结果失效", async ({ page, request }) 
   let releaseOld!: () => void;
   let started = 0;
   let settled = 0;
+  await mockConfiguredModel(page);
   await page.route("**/api/audit/image", async (route) => {
     const number = ++started;
     if (number === 1) await new Promise<void>((resolve) => { releaseOld = resolve; });
@@ -178,6 +184,7 @@ test("更换对照样例失败时清除旧配对结论", async ({ page }) => {
 test("对照图读取失败在空状态可见并能重试", async ({ page, request }) => {
   const preset = (await (await request.post("/api/audit/sample", { data: { id: "cross-b-consistent" } })).json()).observation;
   let attempts = 0;
+  await mockConfiguredModel(page);
   await page.route("**/api/audit/image", async (route) => {
     attempts += 1;
     await route.fulfill(attempts === 1
@@ -384,7 +391,7 @@ test("逐条核对、更正、重算，查看审计记录并重置", async ({ pa
   await expect(cards.nth(0).locator("summary .confirmation-state")).toHaveText("输入已确认");
   await expect(points(0, 0).locator(".value-source")).toHaveText("预置示例值");
 
-  // 更正利润主张的 2025 年读数：来源变为用户手动更正，原始读数标出已更正，图内矛盾
+  // 更正利润主张的 2025 年读数，保留练习预填值和原图证据
   await points(1, 1).getByLabel("核对数值").fill("100");
   await expect(points(1, 1).locator(".value-source")).toHaveText("用户手动更正");
   await expect(points(1, 0).locator(".value-source")).toHaveText("预置示例值");
@@ -393,7 +400,9 @@ test("逐条核对、更正、重算，查看审计记录并重置", async ({ pa
   await cards.nth(1).getByRole("button", { name: "确认并计算此主张" }).click();
   await expect(cards.nth(1).locator(".claim-result-sheet .result-status")).toHaveText("图内矛盾");
   await expect(cards.nth(1).locator(".claim-result-sheet")).toContainText("新数值由用户手动更正");
-  await expect(cards.nth(1)).toContainText("图上原始读数：2025 年 · 70 万元");
+  await expect(points(1, 1).locator(".claim-raw-observation")).toContainText("练习预填值：2025 年 · 70 万元");
+  await expect(points(1, 1)).toContainText("2025 年利润 100 万元");
+  await expect(cards.nth(1)).not.toContainText("图上原始读数：2025 年 · 70 万元");
 
   // 更正利润主张不改变收入主张
   await expect(cards.nth(0).locator(".claim-result-sheet .result-status")).toHaveText("图内一致");
