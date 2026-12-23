@@ -1,6 +1,8 @@
 # 当前阶段与路线图
 
-更新：2026-12-18。规划、实现、实测和负责人验收分别记录。本文说明当前进度；整理前的完整日期记录、原始分母、失败及当时待办，见[历史路线图](history/PHASES-2026-10-18.md)。
+更新：2026-12-23。规划、实现、实测和负责人验收分别记录。本文说明当前进度；整理前的完整日期记录、原始分母、失败及当时待办，见[历史路线图](history/PHASES-2026-10-18.md)。
+
+**12 月 23 日交付同步**　本地与远端 `main` 同在 `24fc80e`（合并 PR #36/#37，主线 CI [50282141643](https://github.com/Iskuyal/tuzheng/actions/runs/50282141643) 通过）。已在仓库外基于 `24fc80e` 重录 423.99 秒 1080p 演示视频并升级为 Edge 神经普通话配音（0 次付费模型调用），重打并校验国赛候选包，并生成人工提交向导 [submit-wizard.sh](../.scratch/national-finals-2026/submit-wizard.sh)。详情见[任务板](../.scratch/project-integration/spec.md)与[材料清单](submission/README.md)；视频最终确认、仓库权限、网盘上传与官网提交回执仍待人工完成。
 
 **12 月 18 日整合候选**　[任务板](../.scratch/project-integration/spec.md)与[复验报告](reviews/2026-12-18-integration.md)记录新版首页、选区保护、数值与 OCR 修复。功能提交 8e81fea 已通过 817 项单元与 API 和 303 项浏览器测试，3 项按视口跳过。后续平板适配与远端结果单列。下文按历史版本保留。
 

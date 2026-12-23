@@ -6,6 +6,14 @@
 
 以下保留前轮材料来源：h09已在新v2包明确季调口径，v1及旧判保留；本轮核对预指导与正式提交入口，具体操作见[预指导提交指南](pre-guidance-submit-guide.md)。有声视频及第二Windows确认见[交付更新](closeout/delivery-update-2026-10-28.json)。当前材料由 [materials.json](materials.json)选择；团队、访问、报名和停止核账的旧记录保留。
 
+## 12 月 23 日最新主线演示视频与候选包
+
+2026-12-23 已确认本地与远端 `main` 同步于 `24fc80e6fa3f794ec4cd706602a999358f906fc9`（主线 CI [50282141643](https://github.com/Iskuyal/tuzheng/actions/runs/50282141643) 通过），并在仓库外独立目录重录 24fc80e 实机演示视频、升级神经普通话配音与重打候选压缩包（不覆盖 12 月 18 日历史包与 `materials.json` 原确认范围）：
+
+- 新版有声演示视频（`03_图证演示视频.mp4`）：基于 `24fc80e` 生产构建 `serve-prod.js` 实机 1920×1080 / 30 fps 录制，全长 423.99 秒（7 分 04 秒），90,038,348 字节，SHA-256 `1e640ba24a5863fc45bb4203c47e44d6d7ad73a8a2391724d6f353d5027db518`，全帧解码通过，0 次付费模型调用；配音替换此前本机合成音，改用 Edge Neural `zh-CN-YunyangNeural` 经 48 kHz 立体声母带润色与 `-16 LUFS` 响度归一化，附同帧率无声母版与女声 `zh-CN-XiaoxiaoNeural` 试听样片。
+- 新版国赛候选包（`图证_国赛候选材料.zip`）：453,161,649 字节，SHA-256 `deb27e2348854390f70d63b92ed13c5662239f105c2c75d6d4ef17ab52756fc1`，外层 8 文件 CRC 与 7 项成员 SHA-256 交叉校验通过。
+- 人工提交向导已生成在 [submit-wizard.sh](../../.scratch/national-finals-2026/submit-wizard.sh)（已通过 `bash -n`）；用户已确认可采用本版 `zh-CN-YunyangNeural` 男声演示视频，并授权关闭历史 PR #32/#34/#35 与清理 9 个临时工作树。GitHub 仓库权限调整、网盘上传、公开视频页与官网提交回执仍待负责人完成。
+
 ## 12 月 18 日整合候选与国赛要求
 
 [组委会通知](https://www.boxuegu.com/matchNotice/)列明 AI WEB 国赛作品截止为 2026 年 12 月 27 日 15:00。12 月 17 日为内部收尾节点。[官方赛道页](https://www.boxuegu.com/matchTrack/detail/?id=10037)允许私有仓库为评审授权，公网演示为可选项。缴费、账号可见的提交字段、评审访问和回执均未核实。

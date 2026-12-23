@@ -7,3 +7,5 @@
 ## Comments
 
 2026-12-18　候选待审。详见[整合复验](../../../docs/reviews/2026-12-18-integration.md)。
+
+2026-12-23　基于最新主线 `24fc80e6fa3f794ec4cd706602a999358f906fc9` 生产构建（`serve-prod.js`）重录 1920×1080 / 30 fps 9 段演示视频，配音升级为 Microsoft Edge Neural TTS（`zh-CN-YunyangNeural`，`+2%` 语速，48 kHz 立体声 192 kbps AAC，`-16 LUFS` 广播级响度母带），时长 423.99 秒、90,038,348 字节、SHA-256 `1e640ba24a5863fc45bb4203c47e44d6d7ad73a8a2391724d6f353d5027db518`，全帧解码通过、0 次付费模型调用。另在仓库外交付目录提供同帧率无声母版、`zh-CN-XiaoxiaoNeural` 试听样片与一键换声脚本。用户已确认可采用当前 `zh-CN-YunyangNeural` 男声版；正式上传与官网提交回执仍待完成。
