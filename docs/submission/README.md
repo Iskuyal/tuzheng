@@ -1,10 +1,29 @@
 # 当前提交材料与收尾事项
 
-更新：2026-12-18。省赛历史材料以[11月16日指南](formal-submit-guide-2026-11-16.md)保留记录；11月11日旧包不含后续技术PDF重建和提交。用户报告预参赛得分与评语，随后报告省赛获奖并晋级国赛；原始成绩和正式提交回执尚未提供，本页不记录具体分数。国赛内部死线为2026-12-17，计划12月16日完成提交；仓库所载赛事文档写12月27日，最新通知与提交入口待负责人核对。
+更新：2026-12-26。省赛历史材料以[11月16日指南](formal-submit-guide-2026-11-16.md)保留记录；11月11日旧包不含后续技术PDF重建和提交。用户报告预参赛得分与评语，随后报告省赛获奖并晋级国赛；原始成绩和正式提交回执尚未提供，本页不记录具体分数。2026-12-25 已实地读取官网通知与赛道页，确认第九届传智杯全国总决赛作品提交截止为 2026-12-27 15:00（无补交通道），2026-12-26 已实测确认 GitHub 仓库为 PUBLIC。
 
 国赛阶段的任务板、死线和不一致记录见[国赛提交计划](../../.scratch/national-finals-2026/map.md)。2026-12-17 主线已同步深色液态玻璃界面与 CI 修复（提交 `2e83ab6`），在生产构建（`serve-prod.js`）上刷新 36 张状态截图、三视口无密钥回放走查与三份国赛 PDF（内嵌提交 `2e83ab6`）：36 屏与 24 组主题对比度全通过（最低 5.97:1、0 对比度/触控违规）、36 张刷新截图结构自检 0 异常（[结构核验](../evidence/national-finals-2026/03-materials/screenshot-structure-2026-12-17.json)）、单测 59 文件 781 项通过、CI 模式全量端到端 285 通过 / 3 既有跳过（3 分 37 秒）、文档链接 0 缺失、157 项材料核对通过（详见根目录 [README](../../README.md) 与 [证据清单](../evidence/national-finals-2026/03-materials/manifest.json)）；本轮截图与 PDF 重建均为 0 次付费模型调用。另本机独立目录 `docs/submission/demo-2026-12-06/` 存有 2026-12-06 录制的双输出演示视频（361.967 秒，含经授权的 1 次实时流式模型调用，待负责人完整看听确认后再决定是否替换 2026-10-28 正式主视频及 `materials.json`）。尚未完成公网域名上线、仓库转公开、新版视频切换确认与官方最终提交。
 
 以下保留前轮材料来源：h09已在新v2包明确季调口径，v1及旧判保留；本轮核对预指导与正式提交入口，具体操作见[预指导提交指南](pre-guidance-submit-guide.md)。有声视频及第二Windows确认见[交付更新](closeout/delivery-update-2026-10-28.json)。当前材料由 [materials.json](materials.json)选择；团队、访问、报名和停止核账的旧记录保留。
+
+## 12 月 26 日抗闪烁定稿视频、官网核验与作品介绍文档
+
+2026-12-25 实地读取组委会官网（`https://www.boxuegu.com/matchNotice/` 与 `https://www.boxuegu.com/matchTrack/detail/?id=10037`），确认第九届传智杯 AI WEB 全国总决赛作品截止为 2026-12-27 15:00（需先完成报名缴费，提交后不可修改）。2026-12-26 实测确认 GitHub 仓库 `Iskuyal/tuzheng` 已设为 `PUBLIC`。
+
+针对 12 月 23 日版演示视频在深色板岩背景出现的色度跳色闪烁问题，已完成根因定位（Playwright 内置低码率 VP8 编码与缺失 BT.709 色彩标签）并改用 Chromium CDP 无损 PNG 逐帧直出全链路 BT.709 H.264 编码，重新打包并交叉校验国赛定稿提交包（仓库外独立目录，不覆盖 `materials.json` 原确认范围）：
+
+- 抗闪烁定稿演示视频（`03_图证演示视频.mp4`）：基于 `24fc80e` 生产构建 `serve-prod.js` 实机 1920×1080 / 30 fps 录制，全链路 `bt709 / bt709 / bt709 / tv`，全长 423.85 秒（7 分 04 秒），56,180,507 字节，SHA-256 `ed772bf735e5f66c3088e458fd10fc9f486a97ed05d5009a62ba1a82a1b6bbbb`，复用已确认的 Edge Neural `zh-CN-YunyangNeural` 48 kHz 立体声 `-16 LUFS` 音轨；全片 9 段自动化色差回归校验 0 次色度跳色（最大帧间色偏 0.01，Ch02/Ch06/Ch08 背景边缘 RGB 波动 0.0），全帧解码通过，0 次付费模型调用。
+- 国赛最终提交包（`图证_第九届传智杯国赛提交包_20261226.zip`）：419,349,608 字节，SHA-256 `a4dbe80f9b4fc43f18e502a6e508066eec2e8d8e347c991471f94a9e09dc28d8`（外层 8 文件 CRC 与 7 项成员 SHA-256 全部通过；含 4 页介绍 PDF、18 页技术报告 PDF、8 页说明书 PDF、抗闪烁 MP4 与 `24fc80e` 完整源码包），另备轻量源码包 `图证_轻量源码_24fc80e_不含历史视频.zip`（127,452,740 字节，SHA-256 `b38bf65d97a02ddcd13c8784a1ab25ecca354e85c34f4c7408385962ffe10c6e`）。
+- 七项在线作品介绍文档：已同步入库至 [作品介绍文档（2026-12-26）](national-finals-2026/project-intro-2026-12-26.md)（含 7 张 `24fc80e` 实机配图），仓库外同步产出 `.docx`、7 页 `.pdf` 与单文件 `.html` 版本，覆盖官网表单全部 7 项要求。
+- 人工提交向导 [submit-wizard.sh](../../.scratch/national-finals-2026/submit-wizard.sh) 已同步指向 2026-12-26 最终包与作品介绍文档。剩余人工项仅剩网盘上传、公开视频播放页上传、官网表单填写确认提交与回执保存，以及现场答辩掐表彩排。
+
+## 12 月 23 日最新主线演示视频与候选包
+
+2026-12-23 已确认本地与远端 `main` 同步于 `24fc80e6fa3f794ec4cd706602a999358f906fc9`（主线 CI [50282141643](https://github.com/Iskuyal/tuzheng/actions/runs/50282141643) 通过），并在仓库外独立目录重录 24fc80e 实机演示视频、升级神经普通话配音与重打候选压缩包（不覆盖 12 月 18 日历史包与 `materials.json` 原确认范围）：
+
+- 新版有声演示视频（`03_图证演示视频.mp4`）：基于 `24fc80e` 生产构建 `serve-prod.js` 实机 1920×1080 / 30 fps 录制，全长 423.99 秒（7 分 04 秒），90,038,348 字节，SHA-256 `1e640ba24a5863fc45bb4203c47e44d6d7ad73a8a2391724d6f353d5027db518`，全帧解码通过，0 次付费模型调用；配音替换此前本机合成音，改用 Edge Neural `zh-CN-YunyangNeural` 经 48 kHz 立体声母带润色与 `-16 LUFS` 响度归一化，附同帧率无声母版与女声 `zh-CN-XiaoxiaoNeural` 试听样片。
+- 新版国赛候选包（`图证_国赛候选材料.zip`）：453,161,649 字节，SHA-256 `deb27e2348854390f70d63b92ed13c5662239f105c2c75d6d4ef17ab52756fc1`，外层 8 文件 CRC 与 7 项成员 SHA-256 交叉校验通过。
+- 人工提交向导已生成在 [submit-wizard.sh](../../.scratch/national-finals-2026/submit-wizard.sh)（已通过 `bash -n`）；用户已确认可采用本版 `zh-CN-YunyangNeural` 男声演示视频，并授权关闭历史 PR #32/#34/#35 与清理 9 个临时工作树。GitHub 仓库权限调整、网盘上传、公开视频页与官网提交回执仍待负责人完成。
 
 ## 12 月 18 日整合候选与国赛要求
 
@@ -37,7 +56,7 @@
 | 国赛重录稿 | [11 段配音稿 v2](demo-2026-10-18/voiceover-v2.md)、[章节 SRT v2](demo-2026-10-18/chapters-v2.srt)、[拍摄执行单](national-finals-2026/video-script-2026-11-30.md) | 2026-11-30 按当前能力重写，合计 1666 汉字 / 427 秒（7 分 07 秒），SRT 22 条末条对齐 00:07:07,000；**对应的是待重录的新版本，不是现有成片**，现有成片仍以上一行 v1 为准 |
 | 实录工程与证明 | [工程及原片](demo-2026-10-18/README.md)、[视频检查](../evidence/formal-demo-2026-10-18/video-verification.json) | 当次官方模型 7 次实际 HTTP；当前图文路径演示，非独立评测 |
 | 版本交付与人工回执 | [固定交付工具](closeout/README.md)、[非视频接管](closeout/non-video-handoff.md)、[空白回执](closeout/acceptance-receipt.json) | 基线固定包已重新验证；新提交的包以其 manifest 为准，模板不是人工验收结果 |
-| 代码访问 | [GitHub 仓库](https://github.com/Iskuyal/tuzheng)、[匿名访问证据](../evidence/non-video-closeout-2026-10-23/anonymous-access.json) | 2026-10-23 曾设为 PUBLIC 并做过匿名访问核对（当时远端 `4d37f74`）；**2026-12-18 复核为 PRIVATE**，匿名访问不再成立，是否重新公开待负责人决定 |
+| 代码访问 | [GitHub 仓库](https://github.com/Iskuyal/tuzheng)、[匿名访问证据](../evidence/non-video-closeout-2026-10-23/anonymous-access.json) | 2026-10-23 曾设为 PUBLIC 并做过匿名访问核对（当时远端 `4d37f74`）；2026-12-18 曾复核为 PRIVATE；**2026-12-26 实测确认已恢复为 PUBLIC** |
 | 报名、缴费与联系人 | [用户确认记录](closeout/progress-2026-10-23.json) | 用户确认“已报名缴费，联系人已核对”；未读取赛事个人中心，尚无作品提交回执 |
 | 第二台 Windows | [用户确认记录](closeout/delivery-update-2026-10-28.json) | 用户确认另一位开发者已验收；原机器报告、环境与测试版本未提供，不代填，也不要求重复验收 |
 | 12 题代理复核 | [原v1报告](../reviews/2026-10-28-holdout-agent-review.md)、[v2修订](../../samples/holdout-v2/README.md)、[v2复核记录](../evidence/submission-prep-2026-10-29/h09-v2-review.json) | v1的11通过/1待澄清结果保留；新v2明确h09口径，代理复核12项通过；无人员盲审、人工签字或新模型成绩 |

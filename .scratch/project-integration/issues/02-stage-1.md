@@ -7,3 +7,5 @@
 ## Comments
 
 2026-12-18　待远端验收。详见[整合复验](../../../docs/reviews/2026-12-18-integration.md)。
+
+2026-12-23　已核对远端状态：PR #36（`88b24c2`）与稳定测试 PR #37（`24fc80e`）均已合并到 `main`，主线 CI 运行 [50282141643](https://github.com/Iskuyal/tuzheng/actions/runs/50282141643) 通过；经负责人确认，已关闭被 PR #36 吸收的历史 PR #32、#34、#35 并移除 9 个临时工作树。
