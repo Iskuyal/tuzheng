@@ -204,34 +204,35 @@ mkdir -p .cache
 ENV_FILE=".cache/national-finals-submit.env"
 TOTAL_STAGES=6
 
-banner "图证国赛最终提交向导（截稿 2026-12-27 15:00 · 提交 24fc80e）"
+banner "图证国赛最终提交向导（截稿 2026-12-27 15:00 · 2026-12-26 抗闪烁定稿）"
 
-# ── Stage 1: Audition and approve the new 24fc80e video ──────────────────
-stage "审看并确认 24fc80e 最新有声演示视频"
-say "新演示视频基于主线 24fc80e 实机录制，并已升级为 Edge 广播级神经普通话配音。"
-step "打开并完整观看：F:/VibeCoding/tuzheng-release/候选-24fc80e6-20261223/材料/03_图证演示视频.mp4"
-step "如想对比女声效果，试听：F:/VibeCoding/tuzheng-release/demo-2026-12-23/voice-samples/sample-xiaoxiao-mastered.m4a"
-step "检查画面、字幕、音画同步与口播边界是否符合预期。"
-if confirm "确认新版演示视频听审通过、可用于本次提交吗？"; then
+# ── Stage 1: Audition and approve the flicker-free 24fc80e video ─────────
+stage "复核 2026-12-26 抗闪烁定稿演示视频与作品介绍文档"
+say "新演示视频基于主线 24fc80e 实机录制，已改用 CDP 无损 PNG 直出全链路 BT.709 H.264 消除暗背景色度闪烁，并配 Edge 广播级神经普通话配音。"
+step "打开并确认抗闪烁视频：F:/VibeCoding/tuzheng-release/国赛最终提交包-20261226/单文件直接上传备用/03_图证演示视频.mp4"
+step "确认七项作品介绍文档（在线链接版）：F:/VibeCoding/tuzheng-release/国赛最终提交包-20261226/作品介绍文档_在线链接版/图证_作品介绍文档_20261226.docx"
+step "检查画面无闪烁、音画同步与七项介绍内容无误。"
+if confirm "确认新版抗闪烁演示视频与作品介绍文档可用于本次提交吗？"; then
   write_env VIDEO_REVIEW_APPROVED "yes-$(date +%Y-%m-%d)"
 else
-  warn "未通过审片，请先调整配音或换无声母版录真人旁白后再继续提交。"
+  warn "未通过复核，请调整后再继续提交。"
   exit 1
 fi
 
-# ── Stage 2: GitHub repo access for judges ───────────────────────────────
-stage "配置 GitHub 仓库评审访问权限（Iskuyal/tuzheng）"
-say "赛道要求代码仓库设为 Public，或为评审开通访问权限。当前仓库为 PRIVATE。"
-open_url "https://github.com/Iskuyal/tuzheng/settings"
-step "方案 A：在 Settings -> Danger Zone -> Change repository visibility 切换为 Public。"
-step "方案 B：若保持 Private，在 Settings -> Collaborators 添加组委会指定评审账号。"
-step "操作前再次确认仓库内无真实 API Key、手机号或个人敏感信息。"
-ask REPO_ACCESS_MODE "记录本次采用的仓库权限方案（public 或 private-judge-access）："
-write_env REPO_ACCESS_MODE "$REPO_ACCESS_MODE"
+# ── Stage 2: Verify PUBLIC GitHub repo access & intro online URL ─────────
+stage "确认 GitHub 公开仓库匿名访问与作品介绍在线链接"
+say "2026-12-26 已核实 Iskuyal/tuzheng 为 PUBLIC；同时准备作品介绍文档的公开在线链接。"
+open_url "https://github.com/Iskuyal/tuzheng"
+step "在无痕窗口打开 https://github.com/Iskuyal/tuzheng 确认无需登录即可浏览代码、README 与提交历史。"
+step "将 图证_作品介绍文档_20261226.docx 导入腾讯文档/飞书/语雀设为“互联网获得链接的人可阅读”，或直接使用 GitHub 公开文档页。"
+ask REPO_ACCESS_MODE "确认当前仓库状态（默认 public）："
+write_env REPO_ACCESS_MODE "${REPO_ACCESS_MODE:-public}"
+ask INTRO_DOC_ONLINE_URL "粘贴作品介绍文档在线访问链接："
+write_env INTRO_DOC_ONLINE_URL "$INTRO_DOC_ONLINE_URL"
 
 # ── Stage 3: Upload delivery ZIP to cloud drive ──────────────────────────
-stage "上传国赛候选压缩包到网盘并验证匿名下载"
-say "待上传压缩包：F:/VibeCoding/tuzheng-release/候选-24fc80e6-20261223/图证_国赛候选材料.zip"
+stage "上传 2026-12-26 国赛最终提交包到网盘并验证匿名下载"
+say "待上传完整压缩包：F:/VibeCoding/tuzheng-release/国赛最终提交包-20261226/图证_第九届传智杯国赛提交包_20261226.zip"
 step "将上述 ZIP 上传至百度网盘、夸克网盘或阿里云盘，设置永久有效分享链接。"
 step "打开浏览器无痕窗口访问分享链接，确认未登录也能正常查看并下载。"
 ask CLOUD_DRIVE_URL "粘贴网盘分享链接："
@@ -243,19 +244,19 @@ write_env CLOUD_DRIVE_CODE "$CLOUD_DRIVE_CODE"
 stage "上传或确认公开演示视频播放页"
 say "表单要求填写公开可访问的视频播放页地址。"
 open_url "https://member.bilibili.com/platform/upload/video/frame"
-step "上传新版 03_图证演示视频.mp4 到 B 站（或大赛认可的公开视频平台）。"
-step "审核通过后，用无痕窗口从头播放检查清晰度、音量与连贯性。"
+step "上传新版抗闪烁 03_图证演示视频.mp4（53.6 MB）到 B 站或大赛认可的公开视频平台。"
+step "审核通过后，用无痕窗口从头播放检查清晰度、色彩稳定性与音量连贯性。"
 ask PUBLIC_VIDEO_URL "粘贴新版公开视频播放页链接："
 write_env PUBLIC_VIDEO_URL "$PUBLIC_VIDEO_URL"
 
 # ── Stage 5: Check official notice and fill submission portal ────────────
 stage "核对组委会最新通知并填写官网提交表单"
-say "官方截稿时间：2026-12-27 15:00。提交后不可自行修改，请逐项核对。"
+say "官方截稿时间：2026-12-27 15:00（无补交通道）。提交后不可自行修改，请逐项核对。"
+open_url "https://www.boxuegu.com/match/"
 open_url "https://www.boxuegu.com/matchNotice/"
-open_url "https://www.boxuegu.com/matchTrack/detail/?id=10037"
-step "确认报名缴费状态、团队名称（岭南凤翔）、成员信息与赛道提交入口。"
-step "表单上传 4 页介绍 PDF：F:/VibeCoding/tuzheng-release/候选-24fc80e6-20261223/材料/01_图证作品介绍.pdf"
-step "填入真实赛事 UID、联系人手机号、网盘链接（$CLOUD_DRIVE_URL）和公开视频页（$PUBLIC_VIDEO_URL）。"
+step "登录博学谷 -> 个人中心 -> 我的竞赛 -> AI WEB网页开发挑战赛 -> 参赛流程，确认已缴费。"
+step "填入作品介绍在线链接（$INTRO_DOC_ONLINE_URL）、GitHub 公开地址、网盘链接（$CLOUD_DRIVE_URL）和公开视频页（$PUBLIC_VIDEO_URL）。"
+step "如表单需要上传 PDF 附件，使用：F:/VibeCoding/tuzheng-release/国赛最终提交包-20261226/单文件直接上传备用/01_图证作品介绍.pdf 与 02_图证技术报告.pdf。"
 ask_secret CONTEST_UID_LOCAL "仅本机备忘用，输入你的真实赛事 UID（不会提交进 Git）："
 write_env CONTEST_UID_LOCAL "$CONTEST_UID_LOCAL"
 if confirm "已在官网确认所有字段无误并点击最终提交了吗？"; then
@@ -268,9 +269,9 @@ fi
 
 # ── Stage 6: Live defense rehearsal reminder ─────────────────────────────
 stage "现场答辩掐表彩排确认"
-say "答辩资料包：F:/VibeCoding/tuzheng-release/候选-24fc80e6-20261223/图证_答辩资料.zip"
+say "答辩资料包：F:/VibeCoding/tuzheng-release/国赛最终提交包-20261226/图证_答辩资料.zip"
 step "解压后用 12 页 PPT 与 5 分钟 / 3 分钟讲稿实景掐表彩排至少一遍。"
-step "把本机演示包（图证_本机演示.zip）和离线视频同步备份到答辩备用机或 U 盘。"
+step "把本机演示包（图证_本机演示.zip）和离线抗闪烁视频同步备份到答辩备用机或 U 盘。"
 pause "完成彩排检查后按回车结束向导"
 
 finish
